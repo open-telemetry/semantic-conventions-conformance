@@ -138,3 +138,5 @@ under test.
 - [`go/`](go/README.md) — `httpcontract`: `Respond` looks up answers for any Go
   framework and `Drive` sends one runner-selected request, with unit tests over
   both halves.
+- [`rust/`](rust/README.md) — answers server requests and drives one
+  runner-selected request through a caller-supplied async sender.
