@@ -37,10 +37,11 @@ otel-conformance scenarios/http/rust/awc/opentelemetry-actix-web/client
 otel-conformance scenarios/http/rust/actix-web/opentelemetry-actix-web/server
 ```
 
-`otel-conformance-rust build` compiles the package containing the current
-scenario directory in release mode. `otel-conformance-rust run` then executes
-that package's binary by absolute path, including the Windows `.exe` suffix.
-Cargo is therefore never the measured process's parent.
+Rust separates the build from the measured run. `otel-conformance-rust build`
+compiles the package containing the current scenario directory in release mode.
+`otel-conformance-rust run` starts the workspace's absolute release binary path
+without invoking Cargo. The same package declaration works on Windows, where
+the launcher adds `.exe`.
 
 Run all Rust checks from this directory:
 
