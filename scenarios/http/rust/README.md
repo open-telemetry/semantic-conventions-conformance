@@ -33,8 +33,8 @@ root, install the runner and Rust support, then run a package:
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
   -e tools/http/test-client/python -e tools/rust
-otel-conformance scenarios/http/rust/awc/opentelemetry-actix-web/client
 otel-conformance scenarios/http/rust/actix-web/opentelemetry-actix-web/server
+otel-conformance scenarios/http/rust/awc/opentelemetry-actix-web/client
 ```
 
 Rust separates the build from the measured run. `otel-conformance-rust build`
