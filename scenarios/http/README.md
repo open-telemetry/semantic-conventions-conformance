@@ -36,13 +36,6 @@ The `main` classes are per instrumentation because attaching library
 instrumentation is code rather than a command-line flag; everything they do
 beyond that is in `scenarios/`.
 
-In Rust the split is between crates. Its plain workload crates hold Actix
-Web's native routes and the awc request sequence without importing
-OpenTelemetry. The instrumentation-specific binary crates install
-`opentelemetry-instrumentation-actix-web` around those workloads. One Cargo
-workspace at `rust/` includes the shared crates under `tools/` and commits one
-lockfile for all of them.
-
 A Python instrumentation has nothing to build. Its workload is a module in
 `python/<library>/scenarios/`, and each `<side>/` directory holds the
 `pyproject.toml` and `uv.lock` that pin one instrumentation, next to the
@@ -51,6 +44,13 @@ A Python instrumentation has nothing to build. Its workload is a module in
 See [`ruby/`](ruby/README.md) for its runtime, locked package setup, and
 exporter configuration, and [`php/`](php/README.md) for Composer installation
 and the request-scoped server lifecycle.
+
+In Rust the split is between crates. Its plain workload crates hold Actix
+Web's native routes and the awc request sequence without importing
+OpenTelemetry. The instrumentation-specific binary crates install
+`opentelemetry-instrumentation-actix-web` around those workloads. One Cargo
+workspace at `rust/` includes the shared crates under `tools/` and commits one
+lockfile for all of them.
 
 ## The scenario contract
 
