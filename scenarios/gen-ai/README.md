@@ -129,6 +129,7 @@ classes than the row, the row says so.
 | Library | Classes | Implementations |
 | --- | --- | --- |
 | `a2a-sdk` | send_message, send_streaming_message, get_task, task_not_found, over JSON-RPC | `native` (`a2a.plugins.otel`, the SDK's OpenTelemetry plugin) |
+| `ag2` | invoke_agent, automatic_tool_calling | `native` (the library's `TelemetryMiddleware`)<br>no `openinference`: its AG2 instrumentation supports only AG2 below 1.0<br>no `openllmetry` for this library |
 | `agent-framework` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `agno` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
 | `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`<br>no automatic_tool_calling in `opentelemetry-langchain-anthropic`: langchain binds tools but does not run them outside an agent |
