@@ -16,6 +16,7 @@ undici/scenarios/                     what the client does, no OTel
 undici/opentelemetry-undici/          client.js, client/
 xml-http-request/scenarios/           what the browser XMLHttpRequest client does, no OTel
 xml-http-request/opentelemetry-xml-http-request/ browser.js, client/
+xml-http-request/opentelemetry-browser-instrumentation/ browser.js, client/
 ```
 
 This directory is the build root: one npm workspace, whose `package.json` and
@@ -105,6 +106,7 @@ otel-conformance scenarios/http/js/http/opentelemetry-http/client
 otel-conformance scenarios/http/js/http/opentelemetry-http/server
 otel-conformance scenarios/http/js/undici/opentelemetry-undici/client
 otel-conformance scenarios/http/js/xml-http-request/opentelemetry-xml-http-request/client
+otel-conformance scenarios/http/js/xml-http-request/opentelemetry-browser-instrumentation/client
 ```
 
 Each package's `setup:` is `otel-conformance-js install`, which installs this
