@@ -10,12 +10,12 @@
  * Bundled into the page; the counter is also tested in Node.
  */
 
+const { logs } = require("@opentelemetry/api");
 const {
   BatchLogRecordProcessor,
   LoggerProvider,
 } = require("@opentelemetry/sdk-logs");
 const { OTLPLogExporter } = require("@opentelemetry/exporter-logs-otlp-proto");
-const { registerInstrumentations } = require("@opentelemetry/instrumentation");
 const {
   exportUrl,
   exposeScenario,
@@ -71,7 +71,10 @@ function exposeEvents({ instrumentations = [], events = {} } = {}, workload) {
       counted.processor,
     ],
   });
-  registerInstrumentations({ instrumentations, loggerProvider: provider });
+  logs.setGlobalLoggerProvider(provider);
+  for (const instrumentation of instrumentations) {
+    instrumentation.enable();
+  }
 
   exposeScenario(async () => {
     await workload();
