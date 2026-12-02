@@ -9,6 +9,7 @@ express/scenarios/                    what the server does, no OTel
 express/opentelemetry-express/        server.js, server/
 fetch/scenarios/                      what the browser Fetch client does, no OTel
 fetch/opentelemetry-fetch/            browser.js, client/
+fetch/opentelemetry-browser-instrumentation/ browser.js, client/
 http/scenarios/                       built-in client and server, no OTel
 http/opentelemetry-http/              client.js, server.js, client/, server/
 undici/scenarios/                     what the client does, no OTel
@@ -99,6 +100,7 @@ pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
   -e tools/http/test-client/python -e tools/js
 otel-conformance scenarios/http/js/express/opentelemetry-express/server
 otel-conformance scenarios/http/js/fetch/opentelemetry-fetch/client
+otel-conformance scenarios/http/js/fetch/opentelemetry-browser-instrumentation/client
 otel-conformance scenarios/http/js/http/opentelemetry-http/client
 otel-conformance scenarios/http/js/http/opentelemetry-http/server
 otel-conformance scenarios/http/js/undici/opentelemetry-undici/client
