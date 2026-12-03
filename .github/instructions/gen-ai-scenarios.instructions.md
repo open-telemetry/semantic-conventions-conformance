@@ -6,7 +6,11 @@ applyTo: "scenarios/gen-ai/**"
 
 - Each GenAI workload performs the exchange defined for its scenario class, using the client SDK's equivalents for the documented request settings and message roles it supports.
 
-- Each GenAI scenario class has its own workload file named after the class, and every implemented class is listed in `scenarios/gen-ai/README.md`.
+- Each GenAI scenario class has its own workload file.
+
+- Each GenAI workload file is named after its scenario class.
+
+- Every implemented GenAI scenario class is listed in `scenarios/gen-ai/README.md`.
 
 - GenAI workloads do not work around missing or incorrect mock responses. Every response field and behavior a workload depends on is served by `tools/gen-ai/mock-server`.
 
