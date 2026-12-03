@@ -4,4 +4,6 @@ applyTo: "tools/database/runner/src/database_conformance/**"
 
 # Database runner
 
-- A database readiness probe succeeds only when the backend is ready for fixture initialization, not merely when it accepts a connection or login. A not-ready reply must fail the startup gate: for example, SQL Server's `model` must be ready for `CREATE DATABASE`, and an exit-status gate needs `sqlcmd -b`, `redis-cli -e`, or equivalent reply validation to detect server errors.
+- A database readiness probe checks that the backend can initialize its fixture, not merely that it accepts a connection or login.
+
+- A not-ready reply fails the startup gate. If the gate checks only an exit code, the readiness command must exit nonzero on a not-ready reply.
