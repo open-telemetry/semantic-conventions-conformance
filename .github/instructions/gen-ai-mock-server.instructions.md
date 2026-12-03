@@ -10,4 +10,4 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Each OpenAI Responses API create that returns `queued` gets a distinct response ID, even when the request body is identical.
 
-- If an OpenAI Responses API create returns `queued`, the first `GET` for that response ID returns `in_progress` and subsequent `GET` requests return `completed`.
+- If an OpenAI Responses API create returns `queued`, the first non-streaming `GET` for that response ID returns `in_progress` and subsequent non-streaming `GET` requests return `completed`.
