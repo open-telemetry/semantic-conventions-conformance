@@ -228,9 +228,6 @@ def test_absent_scope_field_overrides_default_for_matching_span(
 
     import grpc  # noqa: PLC0415
 
-    from opentelemetry.test.weaver_live_check import (  # noqa: PLC0415
-        WeaverLiveCheck,
-    )
     from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (  # noqa: PLC0415
         ExportTraceServiceRequest,
     )
@@ -244,6 +241,9 @@ def test_absent_scope_field_overrides_default_for_matching_span(
         ResourceSpans,
         ScopeSpans,
         Span,
+    )
+    from opentelemetry.test.weaver_live_check import (  # noqa: PLC0415
+        WeaverLiveCheck,
     )
     policies = tmp_path / "policies"
     policies.mkdir()

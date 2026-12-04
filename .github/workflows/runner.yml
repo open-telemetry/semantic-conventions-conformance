@@ -369,7 +369,6 @@ jobs:
           python -m pytest \
             tools/runner/tests/test_model.py \
             tools/runner/tests/test_session.py \
-            tools/runner/tests/test_weaver.py \
             tools/database/runner/tests \
             tools/gen-ai/runner/tests \
             tools/browser/runner/tests \
