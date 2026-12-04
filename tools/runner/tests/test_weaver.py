@@ -7,7 +7,7 @@ import os
 import subprocess
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import MagicMock, Mock
+from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 from urllib3 import HTTPResponse
@@ -27,15 +27,12 @@ from opentelemetry.conformance._session import _start_weaver
 
 @pytest.fixture
 def starting_weaver() -> _weaver.WeaverLiveCheck:
-    weaver = _weaver.WeaverLiveCheck.__new__(_weaver.WeaverLiveCheck)
-    weaver._ready = False
-    weaver._stopped = False
-    weaver._admin_port = 1234
+    with patch("shutil.which", return_value="weaver"):
+        weaver = _weaver.WeaverLiveCheck(
+            registry="registry", otlp_port=4317, admin_port=1234
+        )
     weaver._process = Mock()
     weaver._process.poll.return_value = None
-    weaver._command = ["weaver"]
-    weaver._stdout_path = None
-    weaver._stderr_path = None
     return weaver
 
 
