@@ -28,7 +28,7 @@ _OPERATION_NAMES = {
     "gen_ai.fetch_response.client": {"fetch_response"},
     "gen_ai.inference.client": {"chat", "generate_content", "text_completion"},
     "gen_ai.invoke_agent.client": {"invoke_agent"},
-    "gen_ai.invoke_agent.internal": {"invoke_agent"},
+    "gen_ai.invoke_agent.internal": {"invoke_agent", "invoke_runner"},
     "gen_ai.invoke_workflow.internal": {"invoke_workflow"},
     "gen_ai.memory.client": {
         "create_memory",
@@ -41,6 +41,7 @@ _OPERATION_NAMES = {
     },
     "gen_ai.plan.internal": {"plan"},
     "gen_ai.retrieval.client": {"retrieval"},
+    "gen_ai.retrieval": {"retrieval"},
     # Newer registries name span types gen_ai.{kind}.{operation}. A registry
     # declares one name per type, and the classifier keeps whichever it declares.
     "gen_ai.client.embeddings": {"embeddings"},
@@ -67,6 +68,13 @@ _IDENTIFYING_ATTRIBUTES = {
     "gen_ai.invoke_agent.internal": {"gen_ai.agent.id", "gen_ai.agent.name"},
     "gen_ai.invoke_workflow.internal": {"gen_ai.workflow.name"},
     "gen_ai.retrieval.client": {"gen_ai.data_source.id"},
+    "gen_ai.retrieval": {"gen_ai.data_source.id"},
+}
+
+# Types newer registries fold into another one, e.g. workflows became
+# in-process agent invocations.
+_FOLDED_INTO = {
+    "gen_ai.invoke_workflow.internal": "gen_ai.invoke_agent.internal",
 }
 
 
@@ -116,6 +124,9 @@ def classifier(
             if identifying & present
         }
 
+        matched = {
+            t if t in spans else _FOLDED_INTO.get(t, t) for t in matched
+        }
         matched = {t for t in matched if t in spans} or matched
 
         # Span kind separates otherwise identical types, e.g. an agent invoked

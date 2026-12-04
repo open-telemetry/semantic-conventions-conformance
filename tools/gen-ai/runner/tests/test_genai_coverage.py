@@ -280,3 +280,42 @@ def test_renamed_client_agent_type_still_separates_from_internal() -> None:
 
     assert classify("", "client", attributes) == {"gen_ai.client.invoke_agent"}
     assert classify("", "internal", attributes) == {"gen_ai.invoke_agent.internal"}
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [
+        ("gen_ai.invoke_workflow.internal", "gen_ai.invoke_workflow.internal"),
+        ("gen_ai.invoke_agent.internal", "gen_ai.invoke_agent.internal"),
+    ],
+)
+def test_a_workflow_is_an_agent_invocation_when_the_registry_has_no_workflow_type(
+    declared, expected
+) -> None:
+    model = {
+        "spans": {
+            declared: {"kind": "internal"},
+            "gen_ai.invoke_agent.internal": {"kind": "internal"},
+        }
+    }
+
+    assert DOMAIN.classifier(model)(
+        "", "internal", {"gen_ai.operation.name": "invoke_workflow"}
+    ) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "expected"),
+    [("client", "gen_ai.retrieval.client"), ("internal", "gen_ai.retrieval")],
+)
+def test_span_kind_tells_the_two_retrieval_types_apart(kind, expected) -> None:
+    model = {
+        "spans": {
+            "gen_ai.retrieval.client": {"kind": "client"},
+            "gen_ai.retrieval": {"kind": "internal"},
+        }
+    }
+
+    assert DOMAIN.classifier(model)(
+        "", kind, {"gen_ai.operation.name": "retrieval"}
+    ) == {expected}
