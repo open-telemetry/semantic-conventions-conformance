@@ -266,7 +266,7 @@ def test_weaver_reserves_distinct_ports(
         raise RuntimeError("weaver configured")
 
     monkeypatch.setattr(
-        "opentelemetry.conformance._weaver.WeaverLiveCheck", construct
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", construct
     )
 
     with pytest.raises(RuntimeError, match="weaver configured"):
@@ -277,6 +277,28 @@ def test_weaver_reserves_distinct_ports(
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as other:
             other.bind(("127.0.0.1", port))
 
+
+def test_weaver_gets_startup_timeout_and_config(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("opentelemetry.test.weaver_live_check")
+    monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", "2.5")
+    received: dict[str, object] = {}
+
+    def construct(**kwargs: object) -> None:
+        received.update(kwargs)
+        raise RuntimeError("weaver configured")
+
+    monkeypatch.setattr(
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", construct
+    )
+
+    with pytest.raises(RuntimeError, match="weaver configured"):
+        session(directory, tmp_path / "data.json").run("inference")
+
+    assert received["startup_timeout"] == 2.5
+    assert Path(str(received["config"])).is_file()
+    assert "extra_args" not in received
 
 @pytest.mark.parametrize("index", [None, 3])
 @pytest.mark.parametrize(
