@@ -14,7 +14,7 @@
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
     ],
-    "gen_ai.execute_tool.internal": [
+    "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.result",
@@ -50,36 +50,6 @@
       "signal_name": "conformance_workflow",
       "context": {
         "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'conformance_workflow' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
-      "signal_type": "span",
-      "signal_name": "conformance_workflow",
-      "context": {
-        "missing_attribute": "gen_ai.response.finish_reasons",
-        "operation": "invoke_agent"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'conformance_workflow' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
-      "signal_type": "span",
-      "signal_name": "conformance_workflow",
-      "context": {
-        "missing_attribute": "gen_ai.usage.input_tokens",
-        "operation": "invoke_agent"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'conformance_workflow' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
-      "signal_type": "span",
-      "signal_name": "conformance_workflow",
-      "context": {
-        "missing_attribute": "gen_ai.usage.output_tokens",
-        "operation": "invoke_agent"
       }
     },
     {
@@ -573,36 +543,6 @@
       "signal_name": "weather_assistant",
       "context": {
         "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "missing_attribute": "gen_ai.response.finish_reasons",
-        "operation": "invoke_agent"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "missing_attribute": "gen_ai.usage.input_tokens",
-        "operation": "invoke_agent"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "missing_attribute": "gen_ai.usage.output_tokens",
-        "operation": "invoke_agent"
       }
     },
     {

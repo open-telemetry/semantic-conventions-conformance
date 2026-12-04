@@ -141,7 +141,7 @@ def test_a_span_without_an_operation_name_is_identified_by_its_attributes(
 ) -> None:
     assert classify_span(
         "tool", "internal", {"gen_ai.tool.name": "get_weather"}
-    ) == {"gen_ai.execute_tool.internal"}
+    ) == {"gen_ai.execute_tool"}
 
 
 def test_the_operation_name_wins_over_identifying_attributes(
@@ -163,7 +163,7 @@ def test_span_kind_tells_the_two_invoke_agent_types_apart(
     attributes = {"gen_ai.operation.name": "invoke_agent"}
 
     assert classify_span("", "client", attributes) == {
-        "gen_ai.invoke_agent.client"
+        "gen_ai.client.invoke_agent"
     }
     assert classify_span("", "internal", attributes) == {
         "gen_ai.invoke_agent.internal"

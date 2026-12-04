@@ -23,7 +23,7 @@
       "server.address",
       "server.port"
     ],
-    "gen_ai.execute_tool.internal": [
+    "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.id",
@@ -127,36 +127,6 @@
         "expected_form": "chat claude-sonnet-4-20250514",
         "keyed_attr": "gen_ai.request.model",
         "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'anthropic.messages.tool_runner' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.tool_runner",
-      "context": {
-        "missing_attribute": "gen_ai.response.finish_reasons",
-        "operation": "invoke_agent"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'anthropic.messages.tool_runner' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.tool_runner",
-      "context": {
-        "missing_attribute": "gen_ai.usage.input_tokens",
-        "operation": "invoke_agent"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'anthropic.messages.tool_runner' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.tool_runner",
-      "context": {
-        "missing_attribute": "gen_ai.usage.output_tokens",
-        "operation": "invoke_agent"
       }
     },
     {
