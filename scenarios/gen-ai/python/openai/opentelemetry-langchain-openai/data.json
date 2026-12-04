@@ -24,6 +24,9 @@
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens",
       "gen_ai.usage.reasoning.output_tokens"
+    ],
+    "gen_ai.invoke_agent.internal": [
+      "gen_ai.operation.name"
     ]
   },
   "events": {

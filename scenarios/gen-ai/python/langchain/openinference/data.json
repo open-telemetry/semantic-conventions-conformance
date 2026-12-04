@@ -22,7 +22,7 @@
       "gen_ai.tool.name",
       "gen_ai.tool.type"
     ],
-    "gen_ai.retrieval.client": [
+    "gen_ai.retrieval": [
       "gen_ai.operation.name",
       "gen_ai.retrieval.documents",
       "gen_ai.retrieval.query.text"
