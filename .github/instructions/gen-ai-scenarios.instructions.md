@@ -22,7 +22,7 @@ applyTo: "scenarios/gen-ai/**"
 
 - GenAI configurations do not declare span, metric, or event expectations. A span `match` with `type` and no `expect` is allowed only when reduction cannot classify the span otherwise.
 
-- Document why reduction needs each GenAI span classification hint.
+- For each GenAI span `match` used only for classification, add a nearby YAML comment explaining why reduction cannot classify the span without it.
 
 - GenAI configurations map `${MOCK_SERVER_URL}` to the client SDK's native base-URL environment variable. The workload reads and passes an injected URL itself only when the SDK has no such setting.
 
