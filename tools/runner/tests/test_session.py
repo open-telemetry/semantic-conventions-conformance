@@ -293,11 +293,16 @@ def test_weaver_gets_startup_timeout_and_config(
         "opentelemetry.test.weaver_live_check.WeaverLiveCheck", construct
     )
 
+    opened = session(directory, tmp_path / "data.json")
+    opened._weaver = WeaverSpec(  # noqa: SLF001
+        registry="model", config="weaver.toml", advice_data="advice.json"
+    )
     with pytest.raises(RuntimeError, match="weaver configured"):
-        session(directory, tmp_path / "data.json").run("inference")
+        opened.run("inference")
 
     assert received["startup_timeout"] == 2.5
-    assert Path(str(received["config"])).is_file()
+    assert received["config"] == str(directory / "weaver.toml")
+    assert received["advice_data"] == str(directory / "advice.json")
     assert "extra_args" not in received
 
 @pytest.mark.parametrize("index", [None, 3])
@@ -553,7 +558,9 @@ def test_a_scenario_replaces_only_its_own_report(
     (reports / "tool_calling.json").write_text('{"run": "first"}')
 
     opened = session(directory, tmp_path / "data.json", report_dir=reports)
-    opened._dump("inference", SimpleNamespace(_report={"run": "second"}))
+    opened._dump(
+        "inference", SimpleNamespace(to_dict=lambda: {"run": "second"})
+    )
 
     assert json.loads((reports / "inference.json").read_text()) == {
         "run": "second"
