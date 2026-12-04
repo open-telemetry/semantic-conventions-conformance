@@ -376,7 +376,20 @@ def _tool_response(body):
 def _stream_chunks():
     """Return the list of streaming chunks for Google GenAI / Vertex AI."""
     chunks = []
-    for word in ["This ", "is ", "a ", "mock ", "streamed ", "response."]:
+    for index, word in enumerate(
+        ["This ", "is ", "a ", "mock ", "streamed ", "response."]
+    ):
+        usage = {}
+        if index == 0:
+            usage = {
+                "usageMetadata": {
+                    "promptTokenCount": 25,
+                    "toolUsePromptTokenCount": 8,
+                    "candidatesTokenCount": 2,
+                    "thoughtsTokenCount": 3,
+                    "totalTokenCount": 38,
+                }
+            }
         chunks.append(
             {
                 "candidates": [
@@ -385,6 +398,7 @@ def _stream_chunks():
                         "index": 0,
                     }
                 ],
+                **usage,
             }
         )
     chunks.append(
@@ -398,8 +412,10 @@ def _stream_chunks():
             ],
             "usageMetadata": {
                 "promptTokenCount": 25,
-                "candidatesTokenCount": 6,
-                "totalTokenCount": 31,
+                "toolUsePromptTokenCount": 8,
+                "candidatesTokenCount": 12,
+                "thoughtsTokenCount": 3,
+                "totalTokenCount": 48,
             },
         }
     )
