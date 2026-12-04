@@ -201,10 +201,9 @@ otlp_protocol: http/protobuf
 ```
 
 The runner gives the package a generic HTTP endpoint. The Ruby exporters append
-the signal-specific `/v1/traces`, `/v1/metrics`, and `/v1/logs` paths. The
-runner's local bridge accepts those protobuf requests and forwards them to
-Weaver over gRPC. Packages that use the default `grpc` protocol continue to
-export directly to Weaver.
+the signal-specific `/v1/traces`, `/v1/metrics`, and `/v1/logs` paths and
+export to Weaver's OTLP/HTTP endpoint. Packages that use the default `grpc`
+protocol export to Weaver over gRPC.
 
 PHP packages use `otel-conformance-php install` to install their own committed
 lockfile. Servers run through `otel-conformance-php serve`, which owns

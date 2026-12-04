@@ -80,11 +80,9 @@ exposeScenario(async ({ exchanges }) => {
 });
 ```
 
-Everything is one origin, since the runner's OTLP/HTTP bridge does not answer
-a CORS preflight. Exports under `/_otel-conformance/v1/` are relayed to the
-endpoint the runner injected, with a `Content-Length` because the bridge
-refuses a chunked body, and an export it does not accept fails the run. Any
-other path is proxied to `MOCK_SERVER_URL` when there is one, so a request
+Everything is one origin, so the page never needs a CORS preflight. Exports
+under `/_otel-conformance/v1/` are relayed to the endpoint the runner
+injected, and an export it does not accept fails the run. Any other path is proxied to `MOCK_SERVER_URL` when there is one, so a request
 keeps the contract's path and query. A scenario declares
 `otlp_protocol: http/protobuf`, as a browser cannot export gRPC.
 

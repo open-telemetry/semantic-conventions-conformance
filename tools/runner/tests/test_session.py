@@ -12,14 +12,13 @@ directly.
 from __future__ import annotations
 
 import json
-import socket
 import subprocess
 import sys
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Literal
+from typing import Literal, cast
 
 import pytest
 
@@ -245,24 +244,15 @@ def session(
     )
 
 
-def test_weaver_reserves_distinct_ports(
+def test_weaver_gets_distinct_ports(
     directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("opentelemetry.test.weaver_live_check")
 
-    ports: list[int] = []
+    received: dict[str, object] = {}
 
-    def construct(
-        *, otlp_port: int, admin_port: int, **kwargs: object
-    ) -> None:
-        ports.extend([otlp_port, admin_port])
-        assert 0 < otlp_port <= 65535
-        assert 0 < admin_port <= 65535
-        assert otlp_port != admin_port
-        for port in ports:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as other:
-                with pytest.raises(OSError):
-                    other.bind(("127.0.0.1", port))
+    def construct(**kwargs: object) -> None:
+        received.update(kwargs)
         raise RuntimeError("weaver configured")
 
     monkeypatch.setattr(
@@ -272,10 +262,15 @@ def test_weaver_reserves_distinct_ports(
     with pytest.raises(RuntimeError, match="weaver configured"):
         session(directory, tmp_path / "data.json").run("inference")
 
-    assert len(ports) == 2
-    for port in ports:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as other:
-            other.bind(("127.0.0.1", port))
+    extra_args = cast("list[str]", received["extra_args"])
+    http_args = [a for a in extra_args if a.startswith("--otlp-http-port=")]
+    assert len(http_args) == 1
+    ports = {
+        received["otlp_port"],
+        received["admin_port"],
+        int(http_args[0].partition("=")[2]),
+    }
+    assert len(ports) == 3
 
 
 @pytest.mark.parametrize("index", [None, 3])
@@ -315,6 +310,7 @@ def test_scenario_uses_only_generic_otlp_configuration(
             f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL",
             "ambient",
         )
+        monkeypatch.setenv(f"OTEL_EXPORTER_OTLP_{signal}_COMPRESSION", "gzip")
     opened = session(
         directory,
         tmp_path / "data.json",
@@ -333,6 +329,9 @@ def test_scenario_uses_only_generic_otlp_configuration(
     for signal in ("TRACES", "METRICS", "LOGS"):
         assert f"OTEL_EXPORTER_OTLP_{signal}_ENDPOINT" not in captured
         assert f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL" not in captured
+        assert f"OTEL_EXPORTER_OTLP_{signal}_COMPRESSION" not in captured
+    if otlp_protocol == "http/protobuf":
+        assert captured["OTEL_EXPORTER_OTLP_COMPRESSION"] == "none"
 
 
 def test_a_complete_run_writes_the_data_file(
