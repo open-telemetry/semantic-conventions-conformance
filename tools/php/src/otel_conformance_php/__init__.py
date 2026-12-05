@@ -22,6 +22,7 @@ LOCKFILE = "composer.lock"
 RELOCK = "relock"
 # What a lock copies from a path package's ``composer.json`` and what runs.
 _SNAPSHOT_KEYS = (
+    "name",
     "require",
     "require-dev",
     "conflict",
@@ -319,8 +320,15 @@ def _snapshot_problems(
     for key in _SNAPSHOT_KEYS:
         locked = entry.get(key) or None
         source = declared.get(key) or None
-        if key == "bin" and isinstance(source, str):
-            source = [source]  # Composer locks a single bin as a list
+        if key == "bin":
+            # Composer locks binaries as a list of paths without leading slashes.
+            if isinstance(source, str):
+                source = [source]
+            if isinstance(source, list):
+                source = [
+                    path.lstrip("/") if isinstance(path, str) else path
+                    for path in cast(list[object], source)
+                ]
         if locked != source:
             problems.append(
                 f"{name}: the lock has {key} {_show(entry.get(key))} but "

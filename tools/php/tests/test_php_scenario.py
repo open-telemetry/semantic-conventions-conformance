@@ -423,6 +423,18 @@ def test_stale_autoload_is_reported(scenario: Path) -> None:
     assert "the lock has autoload" in problem
 
 
+def test_renamed_path_package_is_reported(scenario: Path) -> None:
+    edit_json(
+        scenario.parent / "client" / "composer.json",
+        lambda manifest: manifest.update({"name": "acme/renamed-client"}),
+    )
+
+    assert lock_problems(scenario) == [
+        'acme/client: the lock has name "acme/client" but '
+        '../client/composer.json has "acme/renamed-client"'
+    ]
+
+
 def test_missing_type_means_library(scenario: Path) -> None:
     # The lock records Composer's default type; the source need not.
     edit_json(
@@ -444,15 +456,24 @@ def test_changed_type_is_reported(scenario: Path) -> None:
     assert "the lock has type" in problem
 
 
-def test_single_bin_means_a_list(scenario: Path) -> None:
-    # Composer locks a single bin as a one-item list.
+@pytest.mark.parametrize(
+    "manifest_bin, locked_bin",
+    [
+        ("bin/tool", ["bin/tool"]),
+        ("//bin/tool", ["bin/tool"]),
+        (["/bin/tool", "//bin/other"], ["bin/tool", "bin/other"]),
+    ],
+)
+def test_bin_paths_match_composer_normalization(
+    scenario: Path, manifest_bin: str | list[str], locked_bin: list[str]
+) -> None:
     edit_json(
         scenario / "composer.lock",
-        lambda lock: lock["packages"][1].update({"bin": ["bin/tool"]}),
+        lambda lock: lock["packages"][1].update({"bin": locked_bin}),
     )
     edit_json(
         scenario.parent / "client" / "composer.json",
-        lambda manifest: manifest.update({"bin": "bin/tool"}),
+        lambda manifest: manifest.update({"bin": manifest_bin}),
     )
 
     assert lock_problems(scenario) == []
