@@ -13,7 +13,6 @@ axum.workspace = true
 otel-conformance-http.workspace = true
 
 [dev-dependencies]
-http-body-util.workspace = true
 tokio.workspace = true
 tower = { workspace = true, features = ["util"] }
 
