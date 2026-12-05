@@ -218,7 +218,7 @@ pub fn respond(method: &str, path: &str, request_body: &str) -> Result<Response,
 /// # Errors
 ///
 /// Returns an error when the base URL is blank, the scenario index is invalid,
-/// or the sender fails.
+/// the sender fails, or the response differs from the contract.
 pub async fn drive<F, Fut, E>(base_url: &str, mut send: F) -> Result<(), ContractError>
 where
     F: FnMut(Exchange, String) -> Fut,
@@ -241,7 +241,7 @@ where
         response.status,
         abbreviate(&response.body)
     );
-    Ok(())
+    verify(exchange, &response)
 }
 
 /// Checks one response against the exchange that describes it.
@@ -318,22 +318,41 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn client_drive_sends_only_the_selected_request() {
+    async fn client_drive_sends_and_checks_only_the_selected_request() {
         let calls = std::cell::Cell::new(0);
         std::env::set_var(SCENARIO_INDEX_VARIABLE, "2");
-        drive("http://example.test", |exchange, _url| {
+        let accepted = drive("http://example.test", |exchange, _url| {
             calls.set(calls.get() + 1);
-            async move {
-                Ok::<_, std::convert::Infallible>(Response {
-                    status: 599,
-                    body: exchange.path,
-                })
-            }
+            assert_eq!(exchange.path, "/items");
+            async move { respond(&exchange.method, &exchange.path, &exchange.body) }
         })
-        .await
-        .expect("the selected request should be sent");
+        .await;
+        for (response, expected) in [
+            (
+                Response {
+                    status: 599,
+                    body: String::new(),
+                },
+                "answered 599",
+            ),
+            (
+                Response {
+                    status: 201,
+                    body: "{}".to_owned(),
+                },
+                "answered {}",
+            ),
+        ] {
+            let error = drive("http://example.test", |_, _| {
+                std::future::ready(Ok::<_, std::convert::Infallible>(response.clone()))
+            })
+            .await
+            .expect_err("the wrong response should fail");
+            assert!(error.to_string().contains(expected), "{error}");
+        }
         std::env::remove_var(SCENARIO_INDEX_VARIABLE);
 
+        accepted.expect("the matching response should pass");
         assert_eq!(calls.get(), 1);
     }
 
