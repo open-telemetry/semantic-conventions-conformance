@@ -146,18 +146,25 @@ def cargo_package(manifest: Path) -> CargoPackage:
     )
 
 
-def _built_executable(package: CargoPackage, output: str) -> Path:
-    executables: set[Path] = set()
-    for line in output.splitlines():
+def _cargo_messages(output: bytes) -> list[dict[str, object]]:
+    messages: list[dict[str, object]] = []
+    for line in output.splitlines(keepends=True):
         try:
             message = cast(object, json.loads(line))
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, UnicodeDecodeError):
             # Tools invoked by Cargo can write plain text to stdout.
-            print(line)
+            sys.stdout.buffer.write(line)
             continue
-        if not isinstance(message, dict):
-            continue
-        artifact = cast(dict[str, object], message)
+        if isinstance(message, dict):
+            messages.append(cast(dict[str, object], message))
+    return messages
+
+
+def _built_executable(
+    package: CargoPackage, messages: list[dict[str, object]]
+) -> Path:
+    executables: set[Path] = set()
+    for artifact in messages:
         if artifact.get("reason") != "compiler-artifact":
             continue
         target = artifact.get("target")
@@ -217,13 +224,13 @@ def build(manifest: Path) -> int:
         stdin=0,
         stdout=subprocess.PIPE,
         stderr=2,
-        encoding="utf-8",
         creationflags=CREATION_FLAGS,
     )
+    messages = _cargo_messages(result.stdout)
     if result.returncode:
         return result.returncode
 
-    executable = _built_executable(package, result.stdout)
+    executable = _built_executable(package, messages)
     record = manifest.parent / BUILD_RECORD
     try:
         record.parent.mkdir(parents=True, exist_ok=True)
