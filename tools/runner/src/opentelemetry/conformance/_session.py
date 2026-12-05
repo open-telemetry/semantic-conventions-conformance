@@ -294,22 +294,24 @@ class ConformanceSession:
         with TemporaryDirectory(prefix="otel-conformance-policies-") as root:
             extra = Path(root)
             policies: list[str] = []
-            for source in declared:
+            for index, source in enumerate(declared):
+                conflicts = (
+                    (source / _SCOPE_POLICY_NAME).exists()
+                    if source.is_dir()
+                    else source.name == _SCOPE_POLICY_NAME
+                )
+                if conflicts:
+                    raise SpecError(
+                        "declared advice policy conflicts with generated "
+                        f"policy: {_SCOPE_POLICY_NAME}"
+                    )
                 if source.is_dir():
                     policies.append(str(source))
-                    if (source / _SCOPE_POLICY_NAME).exists():
-                        raise SpecError(
-                            "declared advice policy conflicts with generated "
-                            f"policy: {_SCOPE_POLICY_NAME}"
-                        )
                 else:
-                    shutil.copy(source, extra / source.name)
+                    # Prefixed so files sharing a basename don't overwrite
+                    # each other.
+                    shutil.copy(source, extra / f"{index}_{source.name}")
             generated = extra / _SCOPE_POLICY_NAME
-            if generated.exists():
-                raise SpecError(
-                    f"declared advice policy conflicts with generated policy: "
-                    f"{_SCOPE_POLICY_NAME}"
-                )
             generated.write_text(
                 render_scope_policy(scenario.spans),
                 encoding="utf-8",

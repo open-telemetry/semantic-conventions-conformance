@@ -211,6 +211,45 @@ def test_generated_scope_policy_does_not_replace_a_declared_policy(
             pass
 
 
+def test_declared_policy_files_with_the_same_name_are_all_kept(
+    directory: Path, tmp_path: Path
+) -> None:
+    for name in ("shared", "scenario"):
+        (directory / name).mkdir()
+        (directory / name / "checks.rego").write_text(f"# {name}\n")
+    opened = session(directory, tmp_path / "data.json")
+    scenario = opened.spec.scenarios["inference"]
+
+    with opened._scenario_policies(
+        scenario,
+        WeaverSpec(policies=("shared/checks.rego", "scenario/checks.rego")),
+    ) as rendered:
+        assert len(rendered) == 1
+        contents = sorted(
+            p.read_text()
+            for p in Path(rendered[0]).iterdir()
+            if p.name != "instrumentation_scope_validation.rego"
+        )
+        assert contents == ["# scenario\n", "# shared\n"]
+
+
+def test_generated_scope_policy_does_not_replace_a_declared_policy_file(
+    directory: Path, tmp_path: Path
+) -> None:
+    (directory / "instrumentation_scope_validation.rego").write_text(
+        "package live_check_advice\n"
+    )
+    opened = session(directory, tmp_path / "data.json")
+    scenario = opened.spec.scenarios["inference"]
+
+    with pytest.raises(SpecError, match="conflicts with generated policy"):
+        with opened._scenario_policies(
+            scenario,
+            WeaverSpec(policies=("instrumentation_scope_validation.rego",)),
+        ):
+            pass
+
+
 @pytest.fixture
 def directory(tmp_path: Path) -> Path:
     (tmp_path / "conformance.yaml").write_text(SPEC)
