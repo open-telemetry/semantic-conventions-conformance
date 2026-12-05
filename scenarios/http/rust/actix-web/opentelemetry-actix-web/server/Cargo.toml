@@ -15,6 +15,7 @@ opentelemetry-instrumentation-actix-web.workspace = true
 otel-conformance-http.workspace = true
 otel-conformance-scenario.workspace = true
 otel-conformance-scenario-sdk.workspace = true
+tokio = { workspace = true, features = ["sync"] }
 
 [lints]
 workspace = true

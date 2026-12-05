@@ -214,6 +214,7 @@ dependencies = [
  "otel-conformance-http",
  "otel-conformance-scenario",
  "otel-conformance-scenario-sdk",
+ "tokio",
 ]
 
 [[package]]

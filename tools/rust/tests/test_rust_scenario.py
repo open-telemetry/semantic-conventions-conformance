@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -418,3 +419,40 @@ class TestRunning:
             str(executable),
         ]
         assert commands[-1] == [str(executable), "--flag"]
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows console-free pipes")
+    def test_running_preserves_the_driver_stdin_and_stdout_on_windows(
+        self, package: CargoPackage, build_record: Path
+    ) -> None:
+        build_record.write_text(sys.executable, encoding="utf-8")
+        script = (
+            "import os, sys, threading\n"
+            "timeout = threading.Timer(5, os._exit, args=(1,))\n"
+            "timeout.daemon = True\n"
+            "timeout.start()\n"
+            "sys.stdout.write(sys.stdin.read())"
+        )
+        completed = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "from otel_conformance_rust import main; raise SystemExit(main())",
+                "run",
+                "-c",
+                script,
+            ],
+            cwd=package.manifest.parent,
+            env={
+                **os.environ,
+                "PYTHONPATH": str(
+                    Path(otel_conformance_rust.__file__).resolve().parents[1]
+                ),
+            },
+            input="driver input\n",
+            capture_output=True,
+            text=True,
+            timeout=10,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+            check=True,
+        )
+        assert completed.stdout == "driver input\n"
