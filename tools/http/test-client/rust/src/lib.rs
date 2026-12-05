@@ -225,6 +225,7 @@ where
     Fut: Future<Output = Result<Response, E>>,
     E: fmt::Display,
 {
+    let base_url = base_url.trim_end_matches('/');
     if base_url.trim().is_empty() {
         return Err(ContractError::new("base URL must not be blank"));
     }
@@ -321,9 +322,10 @@ mod tests {
     async fn client_drive_sends_and_checks_only_the_selected_request() {
         let calls = std::cell::Cell::new(0);
         std::env::set_var(SCENARIO_INDEX_VARIABLE, "2");
-        let accepted = drive("http://example.test", |exchange, _url| {
+        let accepted = drive("http://example.test///", |exchange, url| {
             calls.set(calls.get() + 1);
             assert_eq!(exchange.path, "/items");
+            assert_eq!(url, "http://example.test/items");
             async move { respond(&exchange.method, &exchange.path, &exchange.body) }
         })
         .await;
