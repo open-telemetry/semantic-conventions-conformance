@@ -17,6 +17,8 @@ from typing import Sequence, cast
 MANIFEST = "Cargo.toml"
 PROFILE = "release"
 RUN = "run"
+BUILD_RECORD = Path("target", "otel-conformance-executable")
+CREATION_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 CARGO_MISSING = "cargo was not found"
 BINARY_MISSING = (
@@ -67,6 +69,7 @@ def cargo_package(manifest: Path) -> CargoPackage:
         check=False,
         capture_output=True,
         text=True,
+        creationflags=CREATION_FLAGS,
     )
     output = "\n".join(
         stream.strip()
@@ -174,11 +177,45 @@ def build_command(package: CargoPackage) -> list[str]:
     ]
 
 
-def run_command(
-    package: CargoPackage, arguments: Sequence[str] = ()
-) -> list[str]:
-    """Execute the binary produced by :func:`build_command`."""
-    return [str(binary(package)), *arguments]
+def build(manifest: Path) -> int:
+    """Build the scenario and record its executable for future runs."""
+    package = cargo_package(manifest)
+    status = subprocess.call(  # noqa: S603
+        build_command(package), creationflags=CREATION_FLAGS
+    )
+    if status != 0:
+        return status
+
+    executable = binary(package)
+    if not executable.is_file():
+        raise LayoutError(
+            f"Cargo did not produce a scenario binary at {executable}"
+        )
+    record = manifest.parent / BUILD_RECORD
+    try:
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(str(executable), encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        raise LayoutError(
+            f"could not write build record {record}: {error}"
+        ) from error
+    return 0
+
+
+def run_command(manifest: Path, arguments: Sequence[str] = ()) -> list[str]:
+    """Read the path recorded by the last successful build without Cargo."""
+    record = manifest.parent / BUILD_RECORD
+    try:
+        executable = Path(record.read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        raise LayoutError(BINARY_MISSING) from error
+    except (OSError, UnicodeError) as error:
+        raise LayoutError(
+            f"could not read build record {record}: {error}"
+        ) from error
+    if not executable.is_absolute() or "\0" in str(executable):
+        raise LayoutError(f"invalid executable path in build record {record}")
+    return [str(executable), *arguments]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -200,23 +237,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments = parser.parse_args(words)
     try:
         manifest = package_manifest()
-        # Each call names the program it could not start, because a
-        # `FileNotFoundError` says which one only on some platforms: Windows
-        # raises it out of `CreateProcess`, which leaves `filename` unset.
+        if arguments.command == RUN:
+            command = run_command(manifest, scenario_arguments)
+            try:
+                return subprocess.call(  # noqa: S603
+                    command, creationflags=CREATION_FLAGS
+                )
+            except FileNotFoundError:
+                return _fail(parser, BINARY_MISSING)
         try:
-            package = cargo_package(manifest)
+            return build(manifest)
         except FileNotFoundError:
             return _fail(parser, CARGO_MISSING)
-        if arguments.command == RUN:
-            command = run_command(package, scenario_arguments)
-            absent = BINARY_MISSING
-        else:
-            command = build_command(package)
-            absent = CARGO_MISSING
-        try:
-            return subprocess.call(command)  # noqa: S603
-        except FileNotFoundError:
-            return _fail(parser, absent)
     except LayoutError as error:
         return _fail(parser, str(error))
 

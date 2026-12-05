@@ -230,9 +230,9 @@ holds how a Go package is built and started: `setup:` compiles the scenario and
 
 Rust separates the build from the measured run. `otel-conformance-rust build`
 compiles the current package in release mode, then `otel-conformance-rust run`
-starts the workspace's absolute release binary path. Cargo is not the measured
-process's parent, and the same package declaration works on Windows because
-the launcher adds `.exe` there.
+starts the release executable recorded by `build`, without invoking Cargo.
+The same package declaration works on Windows, where the recorded path
+includes `.exe`.
 
 A finding weaver or a policy raises is a result, not a build break: CI runs
 with `--report-only`. What must not change silently is `data.json`, which every

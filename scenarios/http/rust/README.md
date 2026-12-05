@@ -25,9 +25,8 @@ Combining them would let one side's telemetry hide a missing signal from the
 other, even though one instrumentation crate covers both.
 
 `otel-conformance-rust build` compiles the package containing the current
-scenario directory in release mode. `otel-conformance-rust run` then executes
-that package's binary by absolute path, including the Windows `.exe` suffix.
-Cargo is therefore never the measured process's parent.
+scenario directory in release mode and records the executable's path.
+`otel-conformance-rust run` executes that binary without invoking Cargo.
 
 Run all Rust checks from this directory:
 
