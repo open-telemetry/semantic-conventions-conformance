@@ -12,13 +12,14 @@ import base64
 import json
 import re
 import struct
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 import pytest
 from flask.testing import FlaskClient
 
-from genai_mock_server import app
+from genai_mock_server import app, bedrock_agent, openai
 
 # Inference-style endpoints: same request in, same bytes out.
 ENDPOINTS = [
@@ -284,6 +285,13 @@ def test_create_endpoint_answers_with_a_stable_shape(client, method, path, body)
     second = getattr(client, method)(path, json=body)
     assert second.status_code == first.status_code
     assert first.json.keys() == second.json.keys()
+
+
+def _post_deterministically(client, path, body):
+    response = client.post(path, json=body)
+    assert response.status_code == 200
+    assert client.post(path, json=body).data == response.data
+    return response
 
 
 def _openai_tool(name):
@@ -923,6 +931,79 @@ def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
     assert response.json["stop_reason"] == "end_turn"
 
 
+def _sse_blocks(response):
+    assert response.mimetype == "text/event-stream"
+    text = response.get_data(as_text=True)
+    *blocks, tail = text.replace("\r\n", "\n").replace("\r", "\n").split("\n\n")
+    assert not tail, "SSE events must be delimited by a blank line"
+    return blocks
+
+
+def _sse_value(line, field):
+    prefix = f"{field}:"
+    assert line.startswith(prefix)
+    return line.removeprefix(prefix).removeprefix(" ")
+
+
+def test_anthropic_text_stream_events(client):
+    response = _post_deterministically(client, "/v1/messages", {
+        "model": "test-claude", "stream": True,
+        "messages": [{"role": "user", "content": "hi"}],
+    })
+    events = []
+    for block in _sse_blocks(response):
+        name, data = block.split("\n")
+        event = json.loads(_sse_value(data, "data"))
+        assert _sse_value(name, "event") == event["type"]
+        events.append(event)
+
+    start, block_start, *deltas, block_stop, end, stop = events
+    assert start["type"] == "message_start"
+    message = start["message"]
+    assert message["id"]
+    assert message["type"] == "message"
+    assert message["model"] == "test-claude"
+    assert message["role"] == "assistant"
+    assert message["content"] == []
+    assert message["stop_reason"] is None
+    assert message["usage"] == {"input_tokens": 25, "output_tokens": 0}
+    assert block_start == {
+        "type": "content_block_start", "index": 0,
+        "content_block": {"type": "text", "text": ""},
+    }
+    assert len(deltas) > 1
+    for event in deltas:
+        assert event["type"] == "content_block_delta"
+        assert event["index"] == 0
+        assert event["delta"]["type"] == "text_delta"
+    assert "".join(event["delta"]["text"] for event in deltas) == "This is a mock streamed response."
+    assert block_stop == {"type": "content_block_stop", "index": 0}
+    assert end == {
+        "type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
+        "usage": {"output_tokens": 6},
+    }
+    assert stop == {"type": "message_stop"}
+
+
+def test_anthropic_compaction_response(client):
+    response = _post_deterministically(client, "/v1/messages", {
+        "model": "test-claude", "messages": [{"role": "user", "content": "compact"}],
+        "context_management": {"edits": [{"type": "compact_20260112"}]},
+    })
+    assert response.json["model"] == "test-claude"
+    assert response.json["stop_reason"] == "compaction"
+    assert response.json["content"] == [{
+        "type": "compaction", "encrypted_content": "opaque encrypted compaction state",
+    }]
+    assert response.json["usage"] == {
+        "input_tokens": 25, "output_tokens": 8,
+        "iterations": [{
+            "type": "compaction", "input_tokens": 80, "output_tokens": 8,
+            "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
+        }],
+    }
+
+
 def test_chat_echoes_the_requested_model(client):
     response = client.post(
         "/v1/chat/completions",
@@ -1037,6 +1118,104 @@ def test_bedrock_converse_answers_when_no_tool_is_offered(client):
         },
     )
     assert response.json["stopReason"] == "end_turn"
+
+
+def _aws_events(response):
+    assert response.mimetype == "application/vnd.amazon.eventstream"
+    data = response.data
+    events = []
+    offset = 0
+    while offset < len(data):
+        total, header_length, prelude_crc = struct.unpack_from("!III", data, offset)
+        assert total >= 16 + header_length
+        assert offset + total <= len(data)
+        frame = data[offset : offset + total]
+        assert zlib.crc32(frame[:8]) == prelude_crc
+        assert zlib.crc32(frame[:-4]) == struct.unpack("!I", frame[-4:])[0]
+        headers = {}
+        position = 12
+        while position < 12 + header_length:
+            name_length = frame[position]
+            position += 1
+            name = frame[position : position + name_length].decode()
+            position += name_length
+            assert frame[position] == 7
+            value_length = struct.unpack_from("!H", frame, position + 1)[0]
+            position += 3
+            headers[name] = frame[position : position + value_length].decode()
+            position += value_length
+        assert position == 12 + header_length
+        assert headers[":message-type"] == "event"
+        assert headers[":content-type"] == "application/json"
+        events.append(
+            (headers[":event-type"], json.loads(frame[position:-4]))
+        )
+        offset += total
+    assert offset == len(data)
+    return events
+
+
+def test_bedrock_converse_stream_events(client):
+    response = _post_deterministically(client, "/model/amazon.titan-text-express-v1/converse-stream", {
+        "messages": [{"role": "user", "content": [{"text": "hi"}]}],
+    })
+    start, *deltas, block_stop, stop, metadata = _aws_events(response)
+    assert start == ("messageStart", {"role": "assistant"})
+    assert len(deltas) > 1
+    assert all(
+        name == "contentBlockDelta" and event["contentBlockIndex"] == 0
+        for name, event in deltas
+    )
+    assert "".join(event["delta"]["text"] for _, event in deltas) == "This is a mock streamed response."
+    assert block_stop == ("contentBlockStop", {"contentBlockIndex": 0})
+    assert stop == ("messageStop", {"stopReason": "end_turn"})
+    assert metadata == ("metadata", {
+        "usage": {"inputTokens": 25, "outputTokens": 6, "totalTokens": 31},
+        "metrics": {"latencyMs": 100},
+    })
+
+
+def test_bedrock_agent_creation_reports_model_and_status(client, monkeypatch):
+    monkeypatch.setattr(bedrock_agent, "_AGENT_COUNTER", 0)
+    body = {"agentName": "test-agent", "foundationModel": "test-model"}
+    response = client.put("/agents/", json=body)
+    assert response.status_code == 202
+    agent = response.json["agent"]
+    assert agent["agentId"]
+    assert agent["agentArn"].endswith(f":agent/{agent['agentId']}")
+    assert agent["agentName"] == "test-agent"
+    assert agent["foundationModel"] == "test-model"
+    assert agent["agentStatus"] == "CREATING"
+    assert agent["agentVersion"] == "DRAFT"
+
+    second = client.put("/agents/", json=body)
+    assert second.status_code == 202
+    second_id = second.json["agent"]["agentId"]
+    assert second_id
+    assert second_id != agent["agentId"]
+
+
+@pytest.mark.parametrize("enable_trace", [False, True])
+def test_bedrock_agent_invocation_events(client, enable_trace):
+    path = "/agents/agent-test/agentAliases/alias-test/sessions/session-test/text"
+    response = _post_deterministically(client, path, {"inputText": "hi", "enableTrace": enable_trace})
+    assert response.headers["x-amzn-bedrock-agent-session-id"] == "session-test"
+    assert response.headers["x-amz-bedrock-agent-content-type"] == "application/json"
+    events = _aws_events(response)
+    assert [name for name, _ in events] == (["chunk", "trace"] if enable_trace else ["chunk"])
+    assert base64.b64decode(events[0][1]["bytes"]) == b"This is a response from the mock server."
+    if enable_trace:
+        assert events[1][1] == {
+            "agentId": "agent-test",
+            "agentAliasId": "alias-test",
+            "agentVersion": "1",
+            "sessionId": "session-test",
+            "eventTime": "2026-04-08T00:00:00Z",
+            "trace": {"customOrchestrationTrace": {
+                "traceId": "trace-mock-001",
+                "event": {"text": "Mock orchestration trace"},
+            }},
+        }
 
 
 def _event_stream_chunks(data):
@@ -1318,6 +1497,15 @@ def test_v1_agents_stays_anthropic(client):
     assert response.json["model"] == {"id": "claude-sonnet-4-20250514"}
 
 
+@pytest.mark.parametrize("body,expected", [
+    ({}, {"name": "agents/mock-agent-123", "displayName": "test-agent"}),
+    ({"name": "custom-agent", "display_name": "Custom"},
+     {"name": "agents/custom-agent", "displayName": "Custom"}),
+])
+def test_google_agent_creation(client, body, expected):
+    assert _post_deterministically(client, "/v1beta/agents", body).json == expected
+
+
 def test_google_batch_embeddings_answer_one_vector_per_request(client):
     response = client.post(
         "/v1beta/models/text-embedding-004:batchEmbedContents",
@@ -1330,6 +1518,28 @@ def test_google_batch_embeddings_answer_one_vector_per_request(client):
     )
     assert len(response.json["embeddings"]) == 2
     assert response.json["usageMetadata"]["promptTokenCount"] == 16
+
+
+def test_google_single_embedding_response(client):
+    response = _post_deterministically(client, "/v1beta/models/text-embedding-004:embedContent", {
+        "content": {"parts": [{"text": "hi"}]},
+    })
+    assert response.json == {
+        "embedding": {"values": [0.001] * 256},
+        "usageMetadata": {"promptTokenCount": 8},
+    }
+
+
+@pytest.mark.parametrize("instances", [[], [{"content": "hi"}], [{"content": "hi"}, {"content": "there"}]])
+def test_vertex_predict_embeddings(client, instances):
+    response = _post_deterministically(client,
+        "/v1/projects/test/locations/us-central1/publishers/google/models/text-embedding-004:predict",
+        {"instances": instances},
+    )
+    assert response.json == {
+        "predictions": [{"embeddings": {"values": [0.001] * 256}} for _ in instances],
+        "metadata": {"billableCharacterCount": 13},
+    }
 
 
 def test_embeddings_answer_one_vector_per_input(client):
@@ -1385,6 +1595,81 @@ def test_chat_answers_a_json_schema_with_a_matching_object(client):
         "conditions": "sunny",
         "days": [{"summary": "mock-summary"}],
     }
+
+
+@pytest.mark.parametrize("prompt,count", [
+    ("Format your final answer according to the following OpenAPI schema", 1),
+    ("Task Execution Planner", 1),
+    ("Task Execution Planner: Task Number 1 - first; Task Number 2 - second", 2),
+])
+def test_openai_planner_responses(client, prompt, count):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "test-model", "messages": [{"role": "system", "content": prompt}],
+    })
+    assert response.json["model"] == "test-model"
+    assert response.json["choices"][0]["finish_reason"] == "stop"
+    plans = json.loads(response.json["choices"][0]["message"]["content"])
+    assert plans == {"list_of_plans_per_task": [
+        {
+            "task_number": index, "task": f"task {index}",
+            "plan": f"Step 1: Identify the inputs required for task {index}. Step 2: Run the appropriate tool. Step 3: Summarize the result.",
+        }
+        for index in range(1, count + 1)
+    ]}
+
+
+def test_openai_end_of_plan_response(client):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "messages": [{"role": "system", "content": "End the plan with <END_OF_PLAN>"}],
+    })
+    assert response.json["choices"][0]["message"]["content"] == (
+        "Plan:\n1. Identify the inputs required to answer the question.\n"
+        "2. Look up the relevant facts.\n"
+        "3. Given the above steps taken, please respond to the users original question.\n"
+        "<END_OF_PLAN>"
+    )
+
+
+@pytest.mark.parametrize("prompt,explanation", [
+    ("Relevance-Judge", "The response directly answers the user's question and stays fully on topic."),
+    ("Relevance Evaluator", "The response directly answers the user's question and stays fully on topic."),
+    ("Evaluate this answer", "The response satisfies the evaluator request."),
+])
+def test_openai_json_object_evaluator_response(client, prompt, explanation):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "messages": [{"role": "system", "content": prompt}],
+        "response_format": {"type": "json_object"},
+    })
+    assert json.loads(response.json["choices"][0]["message"]["content"]) == {
+        "explanation": explanation, "score": 5,
+    }
+
+
+def test_openai_planner_retry_responses(client):
+    body = {
+        "model": "test-model",
+        "messages": [{"role": "system", "content": "Task Execution Planner [FORCE_PLANNER_MULTI_CALL]"}],
+    }
+    refused = _post_deterministically(client, "/v1/chat/completions", {
+        **body, "response_format": {"type": "json_schema"},
+    }).json
+    assert refused["model"] == "test-model"
+    assert refused["choices"][0]["finish_reason"] == "stop"
+    assert refused["choices"][0]["message"]["refusal"] == "I am unable to produce structured output for that request."
+    assert refused["choices"][0]["message"]["content"] is None
+    invalid = _post_deterministically(client, "/v1/chat/completions", body).json
+    assert invalid["model"] == "test-model"
+    assert invalid["choices"][0]["message"]["content"] == "I drafted this plan but it is not in the requested schema."
+    with pytest.raises(json.JSONDecodeError):
+        json.loads(invalid["choices"][0]["message"]["content"])
+    converted = _post_deterministically(client, "/v1/chat/completions", {
+        "messages": [{
+            "role": "system",
+            "content": "Format your final answer according to the following OpenAPI schema",
+        }],
+    }).json
+    plans = json.loads(converted["choices"][0]["message"]["content"])
+    assert plans["list_of_plans_per_task"][0]["task_number"] == 1
 
 
 def test_chat_streams_when_asked(client):
@@ -1553,6 +1838,52 @@ def test_mistral_chat_streams_the_same_answer_it_would_return(client):
     assert streamed.get_data(as_text=True).rstrip().endswith("data: [DONE]")
 
 
+@pytest.mark.parametrize("provider,path,model", [
+    ("mistral", "/mistral/v1/chat/completions", "mistral-small-latest"),
+    ("ollama", "/api/chat", "llama3.2"),
+])
+def test_tool_call_stream_matches_non_streaming_response(client, provider, path, model):
+    body = {
+        "model": model, "messages": [{"role": "user", "content": "weather?"}],
+        "tools": [{"type": "function", "function": {
+            "name": "get_weather", "parameters": {
+                "type": "object", "properties": {"location": {"type": "string"}},
+                "required": ["location"],
+            },
+        }}],
+    }
+    complete = _post_deterministically(client, path, {**body, "stream": False}).json
+    streamed = _post_deterministically(client, path, {**body, "stream": True})
+    if provider == "mistral":
+        *blocks, terminal = _sse_blocks(streamed)
+        assert _sse_value(terminal, "data") == "[DONE]"
+        events = [json.loads(_sse_value(block, "data")) for block in blocks]
+        assert len(events) == 3
+        assert all(event["model"] == model for event in events)
+        assert events[0]["choices"][0]["delta"] == {"role": "assistant", "content": ""}
+        calls = events[1]["choices"][0]["delta"]["tool_calls"]
+        assert calls == complete["choices"][0]["message"]["tool_calls"]
+        assert calls[0]["id"] == "callmock1"
+        assert calls[0]["function"]["name"] == "get_weather"
+        assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
+        assert events[-1]["choices"][0]["finish_reason"] == "tool_calls"
+        assert events[-1]["usage"] == {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70}
+    else:
+        assert streamed.mimetype == "application/x-ndjson"
+        events = [json.loads(line) for line in streamed.get_data(as_text=True).splitlines()]
+        assert len(events) == 2
+        assert events[0]["done"] is False
+        assert events[0]["model"] == model
+        assert events[0]["message"] == complete["message"]
+        assert events[0]["message"]["tool_calls"] == [{
+            "function": {"name": "get_weather", "arguments": {"location": "Seattle"}},
+        }]
+        assert events[-1] == {**complete, "message": {"role": "assistant", "content": ""}}
+        assert events[-1]["done"] is True
+        assert events[-1]["prompt_eval_count"] == 50
+        assert events[-1]["eval_count"] == 20
+
+
 def test_mistral_answers_a_json_schema_request_with_that_schema(client):
     response = client.post(
         "/mistral/v1/chat/completions",
@@ -1607,6 +1938,30 @@ def test_azure_deployment_path_matches_the_plain_one(client):
 # ─── Behaviours a scenario elsewhere depends on ─────────────────────────────
 
 
+def test_azure_agent_version_creation_and_deletion(client):
+    body = {
+        "definition": {"kind": "prompt", "model": "test-model"},
+        "description": "test description",
+        "metadata": {"purpose": "test"},
+    }
+    response = _post_deterministically(client, "/agents/test-agent/versions", body)
+    assert response.json == {
+        "object": "agent.version",
+        "id": "agent-version-mock-001",
+        "name": "test-agent",
+        "version": "1",
+        "created_at": "2026-04-08T00:00:00Z",
+        **body,
+    }
+    deleted = client.delete("/agents/test-agent/versions/1")
+    assert deleted.status_code == 200
+    assert deleted.json == {
+        "object": "agent.version.deleted", "name": "test-agent",
+        "version": "1", "deleted": True,
+    }
+    assert client.delete("/agents/test-agent/versions/1").data == deleted.data
+
+
 def test_responses_report_a_terminal_status(client):
     """Instrumentation reads `status` to know the response finished."""
     response = client.post(
@@ -1614,6 +1969,41 @@ def test_responses_report_a_terminal_status(client):
     )
 
     assert response.json["status"] == "completed"
+
+
+def test_openai_compaction_output_is_stored(client, monkeypatch):
+    monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
+    body = {
+        "model": "test-model", "input": "compact",
+        "context_management": [{"type": "compaction"}],
+    }
+    response = _post_deterministically(client, "/v1/responses", body)
+    result = response.json
+    assert result["status"] == "completed"
+    assert result["model"] == "test-model"
+    assert result["output"][0]["content"][0]["text"] == "Great question. Here is Jevons Paradox in simple terms."
+    assert result["output"][1] == {
+        "type": "compaction", "id": "cmp-mock-001",
+        "encrypted_content": "opaque encrypted compaction state from a prior turn",
+        "created_by": "server",
+    }
+    fetched = client.get(f"/v1/responses/{result['id']}")
+    assert fetched.status_code == 200
+    assert fetched.json == result
+
+
+def test_openai_failed_fetched_response(client):
+    path = "/v1/responses/resp-failed-test"
+    response = client.get(path)
+    assert response.status_code == 200
+    assert client.get(path).data == response.data
+    assert response.json["id"] == "resp-failed-test"
+    assert response.json["status"] == "failed"
+    assert response.json["output"] == []
+    assert response.json["usage"] is None
+    assert response.json["error"] == {
+        "code": "server_error", "message": "The model failed to generate a response.",
+    }
 
 
 @pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
@@ -2065,6 +2455,29 @@ def test_ollama_embeddings_answer_one_vector_per_input(client):
     assert len(response.json["embeddings"]) == 2
     assert len(response.json["embeddings"][0]) == 64
     assert response.json["prompt_eval_count"] == 16
+
+
+def test_cohere_v1_chat_response(client):
+    response = _post_deterministically(client, "/v1/chat", {"model": "command-r", "message": "hi"})
+    assert response.json == {
+        "text": "This is a response from the mock server.",
+        "generation_id": "cohere-mock-001", "finish_reason": "COMPLETE",
+        "meta": {
+            "tokens": {"input_tokens": 25, "output_tokens": 12},
+            "billed_units": {"input_tokens": 25, "output_tokens": 12},
+        },
+    }
+
+
+def test_cohere_v1_embeddings_response(client):
+    response = _post_deterministically(client, "/v1/embed", {
+        "model": "embed-v4.0", "texts": ["hi", "there"], "output_dimension": 4,
+    })
+    assert response.json == {
+        "response_type": "embeddings_floats", "id": "cohere-embed-mock-001",
+        "embeddings": [[0.001] * 4, [0.001] * 4], "texts": ["hi", "there"],
+        "meta": {"api_version": {"version": "1"}, "billed_units": {"input_tokens": 16}},
+    }
 
 
 def test_cohere_chat_calls_an_offered_tool(client):
