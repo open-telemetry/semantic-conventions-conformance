@@ -10,7 +10,13 @@ import zlib
 
 import pytest
 
-from genai_mock_server import app, bedrock_agentcore, openai
+from genai_mock_server import (
+    app,
+    assistants,
+    bedrock_agent,
+    bedrock_agentcore,
+    openai,
+)
 
 
 @pytest.fixture
@@ -18,11 +24,15 @@ def client():
     return app.test_client()
 
 
-@pytest.fixture
-def memory(client, monkeypatch):
+def _reset_memory_store(monkeypatch):
     monkeypatch.setattr(bedrock_agentcore, "_MEMORIES", {})
     monkeypatch.setattr(bedrock_agentcore, "_RECORDS", {})
     monkeypatch.setattr(bedrock_agentcore, "_RECORD_COUNTER", 0)
+
+
+@pytest.fixture
+def memory(client, monkeypatch):
+    _reset_memory_store(monkeypatch)
     response = client.post("/memories/create", json={"name": "test-memory"})
     assert response.status_code == 201
     return response.json["memory"]["id"]
@@ -35,13 +45,18 @@ def _post(client, path, body):
     return response
 
 
-def _sse(response):
+def _sse_blocks(response):
     assert response.mimetype == "text/event-stream"
-    return [
-        json.loads(line.removeprefix("data: "))
-        for line in response.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-    ]
+    text = response.get_data(as_text=True)
+    *blocks, tail = text.replace("\r\n", "\n").replace("\r", "\n").split("\n\n")
+    assert not tail, "SSE events must be delimited by a blank line"
+    return blocks
+
+
+def _sse_value(line, field):
+    prefix = f"{field}:"
+    assert line.startswith(prefix)
+    return line.removeprefix(prefix).removeprefix(" ")
 
 
 def _aws_events(response):
@@ -79,8 +94,24 @@ def _aws_events(response):
     return events
 
 
-@pytest.mark.parametrize("top_k", [None, 1, 2, 5])
-def test_memory_record_lifecycle(client, memory, top_k):
+@pytest.mark.parametrize(
+    "fields,expected_expiry",
+    [({}, 30), ({"eventExpiryDuration": 7}, 7)],
+    ids=["default", "explicit"],
+)
+def test_memory_creation_reports_expiry(client, monkeypatch, fields, expected_expiry):
+    _reset_memory_store(monkeypatch)
+    response = client.post("/memories/create", json={"name": "test-memory", **fields})
+    assert response.status_code == 201
+    memory = response.json["memory"]
+    assert memory["id"]
+    assert memory["arn"].endswith(f":memory/{memory['id']}")
+    assert memory["name"] == "test-memory"
+    assert memory["status"] == "ACTIVE"
+    assert memory["eventExpiryDuration"] == expected_expiry
+
+
+def test_memory_record_lifecycle(client, memory):
     path = f"/memories/{memory}"
     assert _post(client, f"{path}/retrieve", {}).json == {
         "memoryRecordSummaries": []
@@ -122,15 +153,11 @@ def test_memory_record_lifecycle(client, memory, top_k):
             "errorMessage": "Memory record missing-record not found",
         }],
     }
-    criteria = {"memoryStrategyId": "strategy-test"}
-    if top_k is not None:
-        criteria["topK"] = top_k
     retrieved = _post(client, f"{path}/retrieve", {
         "namespace": "/test",
-        "searchCriteria": criteria,
+        "searchCriteria": {"memoryStrategyId": "strategy-test", "topK": 3},
     })
     expected_contents = [{"text": "record-0"}, {"text": "updated"}, {"text": "record-2"}]
-    limit = top_k if top_k is not None else 5
     assert retrieved.json == {"memoryRecordSummaries": [
         {
             "memoryRecordId": record_id,
@@ -141,7 +168,7 @@ def test_memory_record_lifecycle(client, memory, top_k):
             "score": 0.93,
             "metadata": {"author": {"stringValue": "assistant"}},
         }
-        for record_id, content in list(zip(ids, expected_contents))[-limit:]
+        for record_id, content in zip(ids, expected_contents, strict=True)
     ]}
 
     deleted = client.delete(f"{path}/memoryRecords/{ids[1]}")
@@ -150,24 +177,49 @@ def test_memory_record_lifecycle(client, memory, top_k):
     missing = client.delete(f"{path}/memoryRecords/{ids[1]}")
     assert missing.status_code == 404
     assert missing.json == {"message": f"Memory record {ids[1]} not found"}
-    remaining = _post(client, f"{path}/retrieve", {}).json["memoryRecordSummaries"]
+    remaining = _post(
+        client, f"{path}/retrieve", {"searchCriteria": {"topK": 3}}
+    ).json["memoryRecordSummaries"]
     assert [record["memoryRecordId"] for record in remaining] == [ids[0], ids[2]]
     assert all(record["namespaces"] == ["/"] for record in remaining)
     assert all(record["memoryStrategyId"] == "" for record in remaining)
     deleted_memory = client.delete(f"{path}/delete")
     assert deleted_memory.status_code == 200
     assert deleted_memory.json == {"memoryId": memory, "status": "DELETING"}
-    assert memory not in bedrock_agentcore._MEMORIES
-    assert memory not in bedrock_agentcore._RECORDS
     assert client.post(f"{path}/retrieve", json={}).status_code == 404
+
+    replacement = client.post("/memories/create", json={"name": "replacement"})
+    assert replacement.status_code == 201
+    replacement_id = replacement.json["memory"]["id"]
+    assert _post(client, f"/memories/{replacement_id}/retrieve", {}).json == {
+        "memoryRecordSummaries": []
+    }
+
+
+@pytest.mark.parametrize(
+    "criteria,count",
+    [({}, 5), ({"topK": 2}, 2), ({"topK": 10}, 6)],
+    ids=["default", "explicit", "above-record-count"],
+)
+def test_memory_retrieves_the_most_recent_records(client, memory, criteria, count):
+    path = f"/memories/{memory}"
+    created = client.post(
+        f"{path}/memoryRecords/batchCreate",
+        json={"records": [{"content": {"text": str(i)}} for i in range(6)]},
+    )
+    assert created.status_code == 201
+    ids = [record["memoryRecordId"] for record in created.json["successfulRecords"]]
+    assert len(ids) == len(set(ids)) == 6
+    retrieved = _post(client, f"{path}/retrieve", {"searchCriteria": criteria})
+    assert [
+        record["memoryRecordId"] for record in retrieved.json["memoryRecordSummaries"]
+    ] == ids[-count:]
 
 
 def test_memory_sequence_replays_identically(client, monkeypatch):
     sequences = []
     for _ in range(2):
-        monkeypatch.setattr(bedrock_agentcore, "_MEMORIES", {})
-        monkeypatch.setattr(bedrock_agentcore, "_RECORDS", {})
-        monkeypatch.setattr(bedrock_agentcore, "_RECORD_COUNTER", 0)
+        _reset_memory_store(monkeypatch)
         created = client.post("/memories/create", json={"name": "replay"})
         assert created.status_code == 201
         path = f"/memories/{created.json['memory']['id']}"
@@ -205,6 +257,21 @@ def test_memory_operations_reject_missing_memory(client, memory, method, operati
     assert response.json == {"message": f"Memory {memory} not found"}
 
 
+def test_bedrock_agent_creation_reports_model_and_status(client, monkeypatch):
+    monkeypatch.setattr(bedrock_agent, "_AGENT_COUNTER", 0)
+    response = client.put(
+        "/agents/", json={"agentName": "test-agent", "foundationModel": "test-model"}
+    )
+    assert response.status_code == 202
+    agent = response.json["agent"]
+    assert agent["agentId"]
+    assert agent["agentArn"].endswith(f":agent/{agent['agentId']}")
+    assert agent["agentName"] == "test-agent"
+    assert agent["foundationModel"] == "test-model"
+    assert agent["agentStatus"] == "CREATING"
+    assert agent["agentVersion"] == "DRAFT"
+
+
 @pytest.mark.parametrize("enable_trace", [False, True])
 def test_bedrock_agent_invocation_events(client, enable_trace):
     path = "/agents/agent-test/agentAliases/alias-test/sessions/session-test/text"
@@ -232,19 +299,20 @@ def test_bedrock_converse_stream_events(client):
     response = _post(client, "/model/amazon.titan-text-express-v1/converse-stream", {
         "messages": [{"role": "user", "content": [{"text": "hi"}]}],
     })
-    events = _aws_events(response)
-    assert [name for name, _ in events] == [
-        "messageStart", *(["contentBlockDelta"] * 6),
-        "contentBlockStop", "messageStop", "metadata",
-    ]
-    assert events[0][1] == {"role": "assistant"}
-    assert "".join(event["delta"]["text"] for _, event in events[1:7]) == "This is a mock streamed response."
-    assert all(event["contentBlockIndex"] == 0 for _, event in events[1:8])
-    assert events[-2][1] == {"stopReason": "end_turn"}
-    assert events[-1][1] == {
+    start, *deltas, block_stop, stop, metadata = _aws_events(response)
+    assert start == ("messageStart", {"role": "assistant"})
+    assert len(deltas) > 1
+    assert all(
+        name == "contentBlockDelta" and event["contentBlockIndex"] == 0
+        for name, event in deltas
+    )
+    assert "".join(event["delta"]["text"] for _, event in deltas) == "This is a mock streamed response."
+    assert block_stop == ("contentBlockStop", {"contentBlockIndex": 0})
+    assert stop == ("messageStop", {"stopReason": "end_turn"})
+    assert metadata == ("metadata", {
         "usage": {"inputTokens": 25, "outputTokens": 6, "totalTokens": 31},
         "metrics": {"latencyMs": 100},
-    }
+    })
 
 
 def test_azure_agent_version_creation_and_deletion(client):
@@ -273,10 +341,10 @@ def test_azure_agent_version_creation_and_deletion(client):
 
 def test_assistant_message_creation_and_listing(client):
     path = "/v1/threads/thread-test/messages"
-    response = _post(client, path, {"role": "user", "content": "hello"})
+    response = _post(client, path, {"role": "assistant", "content": "hello"})
     assert response.json == {
         "id": "msg-mock-001", "object": "thread.message",
-        "created_at": 1700000000, "thread_id": "thread-test", "role": "user",
+        "created_at": 1700000000, "thread_id": "thread-test", "role": "assistant",
         "content": [{"type": "text", "text": {"value": "hello", "annotations": []}}],
         "metadata": {},
     }
@@ -295,6 +363,37 @@ def test_assistant_message_creation_and_listing(client):
         }],
         "first_id": "msg-mock-002", "last_id": "msg-mock-002", "has_more": False,
     }
+
+
+def test_assistant_run_is_listed_and_deletion_removes_tools(client, monkeypatch):
+    monkeypatch.setattr(assistants, "_assistants", {})
+    monkeypatch.setattr(assistants, "_runs", {})
+    monkeypatch.setattr(assistants, "_run_tool_calls", {})
+    tools = [{"type": "function", "function": {"name": "get_weather"}}]
+    created = client.post("/v1/assistants", json={"tools": tools})
+    assert created.status_code == 200
+    assistant = created.json
+    assert assistant["object"] == "assistant"
+    assert assistant["tools"] == tools
+
+    path = "/v1/threads/thread-with-assistant/runs"
+    body = {"assistant_id": assistant["id"]}
+    started = client.post(path, json=body)
+    assert started.status_code == 200
+    assert started.json["status"] == "requires_action"
+    listed = client.get(path)
+    assert listed.status_code == 200
+    assert listed.json["data"] == [started.json]
+
+    deleted = client.delete(f"/v1/assistants/{assistant['id']}")
+    assert deleted.status_code == 200
+    assert deleted.json == {
+        "id": assistant["id"], "object": "assistant.deleted", "deleted": True,
+    }
+    next_run = client.post(path, json=body)
+    assert next_run.status_code == 200
+    assert next_run.json["status"] == "completed"
+    assert "required_action" not in next_run.json
 
 
 def test_assistant_unknown_run_returns_canned_completion(client):
@@ -370,28 +469,39 @@ def test_anthropic_text_stream_events(client):
         "model": "test-claude", "stream": True,
         "messages": [{"role": "user", "content": "hi"}],
     })
-    events = _sse(response)
-    assert [event["type"] for event in events] == [
-        "message_start", "content_block_start", *(["content_block_delta"] * 6),
-        "content_block_stop", "message_delta", "message_stop",
-    ]
-    names = [line.removeprefix("event: ") for line in response.get_data(as_text=True).splitlines() if line.startswith("event: ")]
-    assert names == [event["type"] for event in events]
-    message = events[0]["message"]
+    events = []
+    for block in _sse_blocks(response):
+        name, data = block.split("\n")
+        event = json.loads(_sse_value(data, "data"))
+        assert _sse_value(name, "event") == event["type"]
+        events.append(event)
+
+    start, block_start, *deltas, block_stop, end, stop = events
+    assert start["type"] == "message_start"
+    message = start["message"]
+    assert message["id"]
+    assert message["type"] == "message"
     assert message["model"] == "test-claude"
     assert message["role"] == "assistant"
     assert message["content"] == []
     assert message["stop_reason"] is None
     assert message["usage"] == {"input_tokens": 25, "output_tokens": 0}
-    assert events[1]["content_block"] == {"type": "text", "text": ""}
-    assert all(event["index"] == 0 for event in events[1:9])
-    assert all(event["delta"]["type"] == "text_delta" for event in events[2:8])
-    assert "".join(event["delta"]["text"] for event in events[2:8]) == "This is a mock streamed response."
-    assert events[-2] == {
+    assert block_start == {
+        "type": "content_block_start", "index": 0,
+        "content_block": {"type": "text", "text": ""},
+    }
+    assert len(deltas) > 1
+    for event in deltas:
+        assert event["type"] == "content_block_delta"
+        assert event["index"] == 0
+        assert event["delta"]["type"] == "text_delta"
+    assert "".join(event["delta"]["text"] for event in deltas) == "This is a mock streamed response."
+    assert block_stop == {"type": "content_block_stop", "index": 0}
+    assert end == {
         "type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
         "usage": {"output_tokens": 6},
     }
-    assert events[-1] == {"type": "message_stop"}
+    assert stop == {"type": "message_stop"}
 
 
 def test_anthropic_compaction_response(client):
@@ -540,9 +650,10 @@ def test_tool_call_stream_matches_non_streaming_response(client, provider, path,
     complete = _post(client, path, {**body, "stream": False}).json
     streamed = _post(client, path, {**body, "stream": True})
     if provider == "mistral":
-        events = _sse(streamed)
+        *blocks, terminal = _sse_blocks(streamed)
+        assert _sse_value(terminal, "data") == "[DONE]"
+        events = [json.loads(_sse_value(block, "data")) for block in blocks]
         assert len(events) == 3
-        assert streamed.get_data(as_text=True).endswith("data: [DONE]\n\n")
         assert all(event["model"] == model for event in events)
         assert events[0]["choices"][0]["delta"] == {"role": "assistant", "content": ""}
         calls = events[1]["choices"][0]["delta"]["tool_calls"]
