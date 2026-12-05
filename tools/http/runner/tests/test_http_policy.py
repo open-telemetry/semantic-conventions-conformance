@@ -11,13 +11,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 
 from http_conformance import DOMAIN
 from opentelemetry.conformance import WeaverNotInstalledError, check_weaver
+from otel_http_test_client import REQUESTS
 
 _POLICIES = Path(__file__).parents[1] / "src/http_conformance/policies"
-_CONTRACT = Path(__file__).parents[2] / "test-client/contract.yaml"
 _HTTP_POLICY_IDS = {
     "http_route_not_present",
     "http_span_name_format",
@@ -33,14 +32,10 @@ def _contract_query_request() -> tuple[str, str]:
     that request by its path, so a path the two sides spell differently would
     leave the `url.query` check firing on nothing and reporting nothing.
     """
-    scenarios = yaml.safe_load(_CONTRACT.read_text(encoding="utf-8"))[
-        "scenarios"
-    ]
     targets = [
-        request["path"]
-        for scenario in scenarios
-        if (request := scenario["action"]["request"])
-        if request["method"] == "GET" and "?" in request["path"]
+        request.path
+        for request in REQUESTS
+        if request.method == "GET" and "?" in request.path
     ]
     assert len(targets) == 1, f"expected one query request, got {targets}"
     path, _, query = targets[0].partition("?")
