@@ -180,9 +180,7 @@ def build_command(package: CargoPackage) -> list[str]:
 def build(manifest: Path) -> int:
     """Build the scenario and record its executable for future runs."""
     package = cargo_package(manifest)
-    status = subprocess.call(  # noqa: S603
-        build_command(package), creationflags=CREATION_FLAGS
-    )
+    status = _call(build_command(package))
     if status != 0:
         return status
 
@@ -218,6 +216,13 @@ def run_command(manifest: Path, arguments: Sequence[str] = ()) -> list[str]:
     return [str(executable), *arguments]
 
 
+def _call(command: list[str]) -> int:
+    # A Windows process without a console needs the runner's pipes explicitly.
+    return subprocess.call(  # noqa: S603
+        command, stdin=0, stdout=1, stderr=2, creationflags=CREATION_FLAGS
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="otel-conformance-rust",
@@ -240,9 +245,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if arguments.command == RUN:
             command = run_command(manifest, scenario_arguments)
             try:
-                return subprocess.call(  # noqa: S603
-                    command, creationflags=CREATION_FLAGS
-                )
+                return _call(command)
             except FileNotFoundError:
                 return _fail(parser, BINARY_MISSING)
         try:
