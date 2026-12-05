@@ -26,11 +26,14 @@ does not notice when they have changed since. `install` therefore first runs
 `otel-conformance-php check-lock` and fails if the lock disagrees with a path
 package: its `name`, `require`, `require-dev`, `conflict`, `replace`,
 `provide`, `autoload`, `bin` or `type` differ from the package's
-`composer.json`, or a dependency it names is locked at a different version
-than in the package's own `composer.lock`. As in Composer, an omitted `type`
-counts as `library`, and leading slashes are stripped from manifest `bin`
-paths. The check is offline and changes nothing; regenerate a stale lock
-with `composer update <package> --with-dependencies`.
+`composer.json`. As in Composer, an omitted `type` counts as `library`, and
+leading slashes are stripped from manifest `bin` paths. The check is offline
+and changes nothing; regenerate a stale lock with
+`composer update <package> --with-dependencies`.
+
+A scenario can lock a different compatible version of a dependency than the
+path package does. Composer checks the scenario lock's versions against the
+requirements during `install`.
 
 The check also fails when the scenario's `composer.json` does not pin a path
 package's version with `"versions": {"<package>": "dev-main"}` in the path

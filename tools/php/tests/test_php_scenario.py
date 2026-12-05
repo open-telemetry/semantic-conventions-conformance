@@ -364,10 +364,6 @@ def scenario(tmp_path: Path) -> Path:
             "autoload": {"psr-4": {"Acme\\": "src/"}},
         },
     )
-    write_json(
-        tmp_path / "client" / "composer.lock",
-        {"packages": [locked("acme/yaml", "v8.1.6")]},
-    )
     return root
 
 
@@ -504,54 +500,13 @@ def test_type_is_compared_in_lowercase(scenario: Path) -> None:
     assert lock_problems(scenario) == []
 
 
-def test_version_that_differs_from_the_package_lock_is_reported(
-    scenario: Path,
-) -> None:
-    edit_json(
-        scenario / "composer.lock",
-        lambda lock: lock["packages"][0].update({"version": "v7.4.18"}),
-    )
-
-    [problem] = lock_problems(scenario)
-
-    assert problem == (
-        "acme/client: acme/yaml is locked at v7.4.18 but the package's own "
-        "composer.lock pins v8.1.6"
-    )
-
-
-def test_requirement_missing_from_the_scenario_lock_is_reported(
-    scenario: Path,
-) -> None:
-    edit_json(
-        scenario / "composer.lock",
-        lambda lock: lock["packages"].pop(0),
-    )
-
-    [problem] = lock_problems(scenario)
-
-    assert "acme/yaml is locked at nothing" in problem
-
-
-def test_platform_requirements_are_not_compared(scenario: Path) -> None:
-    edit_json(
+def test_compatible_dependency_versions_can_differ(scenario: Path) -> None:
+    write_json(
         scenario.parent / "client" / "composer.lock",
-        lambda lock: lock["packages"].append(locked("php", "8.4.1")),
+        {"packages": [locked("acme/yaml", "v8.1.7")]},
     )
 
-    assert lock_problems(scenario) == []
-
-
-def test_path_package_without_a_lock_skips_the_version_check(
-    scenario: Path,
-) -> None:
-    (scenario.parent / "client" / "composer.lock").unlink()
-    edit_json(
-        scenario / "composer.lock",
-        lambda lock: lock["packages"][0].update({"version": "v7.4.18"}),
-    )
-
-    assert lock_problems(scenario) == []
+    check_lock(scenario)
 
 
 def test_missing_path_package_is_reported(scenario: Path) -> None:
@@ -876,17 +831,26 @@ def test_missing_scenario_manifest_is_reported(scenario: Path) -> None:
 
 
 def test_every_problem_is_reported_together(scenario: Path) -> None:
-    def stale(lock: dict[str, Any]) -> None:
-        lock["packages"][0]["version"] = "v7.4.18"
-        lock["packages"][1]["require"]["acme/yaml"] = "^7.2"
-
-    edit_json(scenario / "composer.lock", stale)
+    edit_json(
+        scenario / "composer.json",
+        lambda manifest: manifest["repositories"][0]["options"].pop(
+            "versions"
+        ),
+    )
+    edit_json(
+        scenario / "composer.lock",
+        lambda lock: lock["packages"][1]["require"].update(
+            {"acme/yaml": "^7.2"}
+        ),
+    )
 
     with pytest.raises(LayoutError) as error:
         check_lock(scenario)
 
     message = str(error.value)
     assert message.count("\n  - ") == 2
+    assert 'has no "versions" pin' in message
+    assert "the lock has require" in message
     assert "composer update acme/client --with-dependencies" in message
 
 

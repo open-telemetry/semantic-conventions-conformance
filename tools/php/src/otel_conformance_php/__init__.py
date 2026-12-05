@@ -170,8 +170,8 @@ def check_lock(root: Path) -> None:
 def lock_problems(root: Path) -> list[str]:
     """How the lock at ``root`` disagrees with its path packages, if it does.
 
-    Offline: it reads the lock, the scenario's ``composer.json``, each path
-    package's ``composer.json`` and, when it has one, its ``composer.lock``.
+    Offline: it reads the scenario's ``composer.lock`` and ``composer.json``,
+    plus each path package's ``composer.json``.
     """
     lock = root / "composer.lock"
     if not lock.is_file():
@@ -203,9 +203,6 @@ def lock_problems(root: Path) -> list[str]:
 
         declared = _read_json(manifest)
         problems.extend(_snapshot_problems(name, entry, declared, url))
-        problems.extend(
-            _version_problems(name, locked, declared, source / "composer.lock")
-        )
     return problems
 
 
@@ -340,36 +337,6 @@ def _snapshot_problems(
             f"{name}: the lock has type {_show(entry.get('type'))} but "
             f"{url}/composer.json has {_show(declared.get('type'))}"
         )
-    return problems
-
-
-def _version_problems(
-    name: str,
-    locked: dict[str, dict[str, Any]],
-    declared: dict[str, Any],
-    package_lock: Path,
-) -> list[str]:
-    """Where a direct dependency's locked version is not the one the path
-    package's own lock, which is what its tests run against, pins."""
-    if not package_lock.is_file():
-        return []
-
-    tested = {
-        dependency: package["version"]
-        for dependency, package in _locked_packages(
-            _read_json(package_lock)
-        ).items()
-    }
-    problems: list[str] = []
-    for dependency in sorted(declared.get("require", {})):
-        if "/" not in dependency or dependency not in tested:
-            continue  # a platform requirement, or not locked by the package
-        version = locked.get(dependency, {}).get("version")
-        if version != tested[dependency]:
-            problems.append(
-                f"{name}: {dependency} is locked at {version or 'nothing'} "
-                f"but the package's own composer.lock pins {tested[dependency]}"
-            )
     return problems
 
 
