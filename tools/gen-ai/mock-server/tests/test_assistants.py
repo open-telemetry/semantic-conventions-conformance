@@ -6,7 +6,7 @@ import json
 import pytest
 from flask.testing import FlaskClient
 
-from genai_mock_server import app
+from genai_mock_server import app, assistants
 
 _TOOL = {
     "type": "function",
@@ -225,3 +225,77 @@ def test_repeated_streamed_tool_output_submission_is_identical(
 
     assert b"thread.run.step.completed" in first
     assert first == second
+
+
+def test_assistant_message_creation_and_listing(client):
+    path = "/v1/threads/thread-test/messages"
+    body = {"role": "assistant", "content": "hello"}
+    response = client.post(path, json=body)
+    assert response.status_code == 200
+    assert client.post(path, json=body).data == response.data
+    assert response.json == {
+        "id": "msg-mock-001", "object": "thread.message",
+        "created_at": 1700000000, "thread_id": "thread-test", "role": "assistant",
+        "content": [{"type": "text", "text": {"value": "hello", "annotations": []}}],
+        "metadata": {},
+    }
+    listed = client.get(path)
+    assert listed.status_code == 200
+    assert client.get(path).data == listed.data
+    assert listed.json == {
+        "object": "list",
+        "data": [{
+            "id": "msg-mock-002", "object": "thread.message",
+            "created_at": 1700000001, "thread_id": "thread-test", "role": "assistant",
+            "content": [{"type": "text", "text": {
+                "value": "This is a response from the mock server.", "annotations": [],
+            }}],
+            "metadata": {},
+        }],
+        "first_id": "msg-mock-002", "last_id": "msg-mock-002", "has_more": False,
+    }
+
+
+def test_assistant_run_is_listed_and_deletion_removes_tools(client, monkeypatch):
+    monkeypatch.setattr(assistants, "_assistants", {})
+    monkeypatch.setattr(assistants, "_runs", {})
+    monkeypatch.setattr(assistants, "_run_tool_calls", {})
+    tools = [{"type": "function", "function": {"name": "get_weather"}}]
+    created = client.post("/v1/assistants", json={"tools": tools})
+    assert created.status_code == 200
+    assistant = created.json
+    assert assistant["object"] == "assistant"
+    assert assistant["tools"] == tools
+
+    path = "/v1/threads/thread-with-assistant/runs"
+    body = {"assistant_id": assistant["id"]}
+    started = client.post(path, json=body)
+    assert started.status_code == 200
+    assert started.json["status"] == "requires_action"
+    listed = client.get(path)
+    assert listed.status_code == 200
+    assert listed.json["data"] == [started.json]
+
+    deleted = client.delete(f"/v1/assistants/{assistant['id']}")
+    assert deleted.status_code == 200
+    assert deleted.json == {
+        "id": assistant["id"], "object": "assistant.deleted", "deleted": True,
+    }
+    next_run = client.post(path, json=body)
+    assert next_run.status_code == 200
+    assert next_run.json["status"] == "completed"
+    assert "required_action" not in next_run.json
+
+
+def test_assistant_unknown_run_returns_canned_completion(client):
+    path = "/v1/threads/thread-test/runs/run-unknown-test"
+    response = client.get(path)
+    assert response.status_code == 200
+    assert client.get(path).data == response.data
+    assert response.json == {
+        "id": "run-unknown-test", "object": "thread.run",
+        "created_at": 1700000000, "thread_id": "thread-test",
+        "assistant_id": "asst-mock-001", "status": "completed", "model": "gpt-4o-mini",
+        "usage": {"prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37},
+        "metadata": {},
+    }
