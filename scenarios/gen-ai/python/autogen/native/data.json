@@ -1,20 +1,20 @@
 {
   "spans": {
+    "gen_ai.client.invoke_agent": [
+      "gen_ai.agent.description",
+      "gen_ai.agent.name",
+      "gen_ai.operation.name"
+    ],
     "gen_ai.create_agent.client": [
       "gen_ai.agent.description",
       "gen_ai.agent.name",
       "gen_ai.operation.name"
     ],
-    "gen_ai.execute_tool.internal": [
+    "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.id",
       "gen_ai.tool.description",
       "gen_ai.tool.name"
-    ],
-    "gen_ai.invoke_agent.client": [
-      "gen_ai.agent.description",
-      "gen_ai.agent.name",
-      "gen_ai.operation.name"
     ]
   },
   "events": {},
@@ -78,16 +78,6 @@
       "signal_name": "invoke_agent weather_assistant",
       "context": {
         "attribute_key": "gen_ai.system"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.provider.name'",
-      "signal_type": "span",
-      "signal_name": "invoke_agent weather_assistant",
-      "context": {
-        "missing_attribute": "gen_ai.provider.name",
-        "operation": "invoke_agent"
       }
     },
     {

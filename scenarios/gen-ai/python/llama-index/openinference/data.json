@@ -1,5 +1,10 @@
 {
   "spans": {
+    "gen_ai.client.embeddings": [
+      "gen_ai.embeddings.dimension.count",
+      "gen_ai.operation.name",
+      "gen_ai.request.model"
+    ],
     "gen_ai.client.inference": [
       "gen_ai.input.messages",
       "gen_ai.operation.name",
@@ -11,12 +16,7 @@
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
     ],
-    "gen_ai.embeddings.client": [
-      "gen_ai.embeddings.dimension.count",
-      "gen_ai.operation.name",
-      "gen_ai.request.model"
-    ],
-    "gen_ai.execute_tool.internal": [
+    "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.result",
@@ -24,7 +24,7 @@
       "gen_ai.tool.name",
       "gen_ai.tool.type"
     ],
-    "gen_ai.retrieval.client": [
+    "gen_ai.retrieval": [
       "gen_ai.operation.name",
       "gen_ai.retrieval.documents",
       "gen_ai.retrieval.query.text"
@@ -1630,6 +1630,16 @@
       }
     },
     {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'VectorIndexRetriever._retrieve' (operation 'retrieval') is missing expected attribute 'gen_ai.retrieval.top_k'",
+      "signal_type": "span",
+      "signal_name": "VectorIndexRetriever._retrieve",
+      "context": {
+        "missing_attribute": "gen_ai.retrieval.top_k",
+        "operation": "retrieval"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'VectorIndexRetriever._retrieve' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -1645,7 +1655,7 @@
       "signal_name": "VectorIndexRetriever._retrieve",
       "context": {
         "expected_form": "retrieval",
-        "keyed_attr": "gen_ai.data_source.id",
+        "keyed_attr": "",
         "operation": "retrieval"
       }
     },
@@ -1740,6 +1750,16 @@
       }
     },
     {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'VectorIndexRetriever.retrieve' (operation 'retrieval') is missing expected attribute 'gen_ai.retrieval.top_k'",
+      "signal_type": "span",
+      "signal_name": "VectorIndexRetriever.retrieve",
+      "context": {
+        "missing_attribute": "gen_ai.retrieval.top_k",
+        "operation": "retrieval"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'VectorIndexRetriever.retrieve' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -1755,7 +1775,7 @@
       "signal_name": "VectorIndexRetriever.retrieve",
       "context": {
         "expected_form": "retrieval",
-        "keyed_attr": "gen_ai.data_source.id",
+        "keyed_attr": "",
         "operation": "retrieval"
       }
     }
