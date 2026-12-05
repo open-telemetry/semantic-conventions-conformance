@@ -65,6 +65,8 @@ SETTLE_VARIABLE = "OTEL_CONFORMANCE_OBI_SETTLE"
 
 GATE_VARIABLE = "OTEL_CONFORMANCE_GATE"
 
+SCENARIO_PORT_VARIABLE = "OTEL_HTTP_SCENARIO_PORT"
+
 POLL_INTERVAL = 0.05
 
 CONFIG_VARIABLE = "OTEL_CONFORMANCE_OBI_CONFIG"
@@ -383,10 +385,14 @@ def executable_name(pid: int) -> str:
         ) from error
 
 
-def free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
-        return int(probe.getsockname()[1])
+def free_port(excluded: str | None = None) -> int:
+    # Two sockets bound at the same time get different ports, so at least one
+    # of them is not the excluded port.
+    with socket.socket() as first, socket.socket() as second:
+        first.bind(("127.0.0.1", 0))
+        second.bind(("127.0.0.1", 0))
+        ports = [int(probe.getsockname()[1]) for probe in (first, second)]
+    return next(port for port in ports if str(port) != excluded)
 
 
 def _scrape(port: int) -> str:
@@ -613,7 +619,9 @@ def run(
                         "reached it"
                     )
                 waiting = executable_name(holder)
-                metrics_port = free_port()
+                metrics_port = free_port(
+                    excluded=environ.get(SCENARIO_PORT_VARIABLE)
+                )
                 config = Path(scratch) / "obi.yaml"
                 config.write_text(
                     render_config(
