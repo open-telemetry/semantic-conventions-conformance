@@ -1655,7 +1655,7 @@
       "signal_name": "VectorIndexRetriever._retrieve",
       "context": {
         "expected_form": "retrieval",
-        "keyed_attr": "gen_ai.data_source.id",
+        "keyed_attr": "",
         "operation": "retrieval"
       }
     },
@@ -1775,7 +1775,7 @@
       "signal_name": "VectorIndexRetriever.retrieve",
       "context": {
         "expected_form": "retrieval",
-        "keyed_attr": "gen_ai.data_source.id",
+        "keyed_attr": "",
         "operation": "retrieval"
       }
     }

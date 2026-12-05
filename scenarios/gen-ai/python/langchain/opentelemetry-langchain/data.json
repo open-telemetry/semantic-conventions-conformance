@@ -183,6 +183,17 @@
       }
     },
     {
+      "id": "genai_span_name_format",
+      "message": "invoke_workflow span name should be 'invoke_workflow', got 'invoke_workflow conformance_workflow'",
+      "signal_type": "span",
+      "signal_name": "invoke_workflow conformance_workflow",
+      "context": {
+        "expected_form": "invoke_workflow",
+        "keyed_attr": "gen_ai.agent.name",
+        "operation": "invoke_workflow"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'retrieval' (operation 'retrieval') is missing expected attribute 'gen_ai.retrieval.top_k'",
       "signal_type": "span",

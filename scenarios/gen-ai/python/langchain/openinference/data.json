@@ -543,7 +543,7 @@
       "signal_name": "VectorStoreRetriever",
       "context": {
         "expected_form": "retrieval",
-        "keyed_attr": "gen_ai.data_source.id",
+        "keyed_attr": "",
         "operation": "retrieval"
       }
     },
