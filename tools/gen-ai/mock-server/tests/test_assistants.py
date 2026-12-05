@@ -271,10 +271,15 @@ def test_assistant_run_is_listed_and_deletion_removes_tools(client, monkeypatch)
     body = {"assistant_id": assistant["id"]}
     started = client.post(path, json=body)
     assert started.status_code == 200
-    assert started.json["status"] == "requires_action"
+    run = started.json
+    assert run["status"] == "requires_action"
+
+    # Creating another run would reuse the fixed run ID.
+    other_run = {**run, "id": "run-other-thread", "thread_id": "thread-other"}
+    assistants._runs[other_run["id"]] = other_run
     listed = client.get(path)
     assert listed.status_code == 200
-    assert listed.json["data"] == [started.json]
+    assert listed.json["data"] == [run]
 
     deleted = client.delete(f"/v1/assistants/{assistant['id']}")
     assert deleted.status_code == 200

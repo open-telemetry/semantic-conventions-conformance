@@ -1177,9 +1177,8 @@ def test_bedrock_converse_stream_events(client):
 
 def test_bedrock_agent_creation_reports_model_and_status(client, monkeypatch):
     monkeypatch.setattr(bedrock_agent, "_AGENT_COUNTER", 0)
-    response = client.put(
-        "/agents/", json={"agentName": "test-agent", "foundationModel": "test-model"}
-    )
+    body = {"agentName": "test-agent", "foundationModel": "test-model"}
+    response = client.put("/agents/", json=body)
     assert response.status_code == 202
     agent = response.json["agent"]
     assert agent["agentId"]
@@ -1188,6 +1187,12 @@ def test_bedrock_agent_creation_reports_model_and_status(client, monkeypatch):
     assert agent["foundationModel"] == "test-model"
     assert agent["agentStatus"] == "CREATING"
     assert agent["agentVersion"] == "DRAFT"
+
+    second = client.put("/agents/", json=body)
+    assert second.status_code == 202
+    second_id = second.json["agent"]["agentId"]
+    assert second_id
+    assert second_id != agent["agentId"]
 
 
 @pytest.mark.parametrize("enable_trace", [False, True])
