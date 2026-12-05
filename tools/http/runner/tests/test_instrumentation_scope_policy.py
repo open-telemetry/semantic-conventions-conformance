@@ -144,7 +144,7 @@ def test_signal_scope_expectation_uses_owning_scope(tmp_path: Path) -> None:
     import opentelemetry.sdk.trace as sdk_trace  # noqa: PLC0415
     import opentelemetry.sdk.trace.export as sdk_trace_export  # noqa: PLC0415
     import opentelemetry.trace as trace  # noqa: PLC0415
-    from opentelemetry.conformance._weaver import (  # noqa: PLC0415
+    from opentelemetry.test.weaver_live_check import (  # noqa: PLC0415
         WeaverLiveCheck,
     )
 
@@ -228,9 +228,6 @@ def test_absent_scope_field_overrides_default_for_matching_span(
 
     import grpc  # noqa: PLC0415
 
-    from opentelemetry.conformance._weaver import (  # noqa: PLC0415
-        WeaverLiveCheck,
-    )
     from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (  # noqa: PLC0415
         ExportTraceServiceRequest,
     )
@@ -244,6 +241,9 @@ def test_absent_scope_field_overrides_default_for_matching_span(
         ResourceSpans,
         ScopeSpans,
         Span,
+    )
+    from opentelemetry.test.weaver_live_check import (  # noqa: PLC0415
+        WeaverLiveCheck,
     )
     policies = tmp_path / "policies"
     policies.mkdir()
