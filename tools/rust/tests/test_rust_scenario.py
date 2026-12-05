@@ -98,14 +98,14 @@ class TestBuilding:
 
 
 class TestCommandLineErrors:
-    def test_run_help_is_handled_by_the_launcher(
+    def test_help_is_handled_by_the_launcher(
         self, capsys: pytest.CaptureFixture[str]
     ) -> None:
         with pytest.raises(SystemExit) as exit_info:
-            otel_conformance_rust.main(["run", "--help"])
+            otel_conformance_rust.main(["--help"])
 
         assert exit_info.value.code == 0
-        assert "usage: otel-conformance-rust run" in capsys.readouterr().out
+        assert "usage: otel-conformance-rust" in capsys.readouterr().out
 
     def test_only_run_accepts_unknown_arguments(self) -> None:
         with pytest.raises(SystemExit) as exit_info:
@@ -322,8 +322,14 @@ class TestRunning:
         with pytest.raises(LayoutError, match="not JSON"):
             cargo_package(package.manifest)
 
+    @pytest.mark.parametrize(
+        "arguments", [["--flag", "value"], ["--help"], ["--he"], ["-h"]]
+    )
     def test_arguments_reach_the_scenario(
-        self, package: CargoPackage, monkeypatch: pytest.MonkeyPatch
+        self,
+        package: CargoPackage,
+        monkeypatch: pytest.MonkeyPatch,
+        arguments: list[str],
     ) -> None:
         commands: list[list[str]] = []
         monkeypatch.chdir(package.manifest.parent)
@@ -336,8 +342,8 @@ class TestRunning:
             lambda command: commands.append(command) or 0,
         )
 
-        assert otel_conformance_rust.main(["run", "--flag", "value"]) == 0
-        assert commands[0][1:] == ["--flag", "value"]
+        assert otel_conformance_rust.main(["run", *arguments]) == 0
+        assert commands[0][1:] == arguments
 
     def test_running_executes_what_building_produced(
         self, package: CargoPackage
