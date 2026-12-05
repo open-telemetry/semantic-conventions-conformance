@@ -518,6 +518,16 @@
       }
     },
     {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'VectorStoreRetriever' (operation 'retrieval') is missing expected attribute 'gen_ai.retrieval.top_k'",
+      "signal_type": "span",
+      "signal_name": "VectorStoreRetriever",
+      "context": {
+        "missing_attribute": "gen_ai.retrieval.top_k",
+        "operation": "retrieval"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'VectorStoreRetriever' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
