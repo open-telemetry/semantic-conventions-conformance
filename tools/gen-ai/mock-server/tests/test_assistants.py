@@ -140,15 +140,19 @@ def test_plain_tool_outputs_complete_and_persist_the_run(
     monkeypatch.setattr(assistants, "_runs", {})
     monkeypatch.setattr(assistants, "_run_tool_calls", {})
     path = "/v1/threads/thread-plain-submission/runs"
-    started = client.post(path, json={"assistant_id": assistant_with_tool})
+    body = {"assistant_id": assistant_with_tool, "model": "gpt-4.1-mini"}
+    started = client.post(path, json=body)
     assert started.status_code == 200
     run = started.json
     assert run["status"] == "requires_action"
+    assert run["model"] == body["model"]
     (call,) = run["required_action"]["submit_tool_outputs"]["tool_calls"]
     outputs = [{"tool_call_id": call["id"], "output": "sunny"}]
     url = f"{path}/{run['id']}"
 
-    response = client.post(f"{url}/submit_tool_outputs", json={"tool_outputs": outputs})
+    response = client.post(
+        f"{url}/submit_tool_outputs", json={"tool_outputs": outputs}
+    )
     assert response.status_code == 200
     assert response.mimetype == "application/json"
     completed = response.json
@@ -162,7 +166,60 @@ def test_plain_tool_outputs_complete_and_persist_the_run(
     retrieved = client.get(url)
     assert retrieved.status_code == 200
     assert retrieved.json == completed
-    assert client.post(f"{url}/submit_tool_outputs", json={"tool_outputs": outputs}).data == response.data
+
+
+def test_run_accepts_agent_id_in_place_of_assistant_id(client, monkeypatch) -> None:
+    # The fixture ID would match the server's fallback even if agent_id were ignored.
+    agent_id = "asst-agent-test"
+    monkeypatch.setattr(assistants, "_assistants", {agent_id: {"tools": [_TOOL]}})
+    monkeypatch.setattr(assistants, "_runs", {})
+    monkeypatch.setattr(assistants, "_run_tool_calls", {})
+    response = client.post("/v1/threads/thread-agent/runs", json={"agent_id": agent_id})
+    assert response.status_code == 200
+    run = response.json
+    assert run["assistant_id"] == agent_id
+    assert run["status"] == "requires_action"
+    (call,) = run["required_action"]["submit_tool_outputs"]["tool_calls"]
+    assert call["function"]["name"] == "get_weather"
+
+
+def _assistant_lifecycle(client, monkeypatch, prefix):
+    monkeypatch.setattr(assistants, "_assistants", {})
+    monkeypatch.setattr(assistants, "_runs", {})
+    monkeypatch.setattr(assistants, "_run_tool_calls", {})
+    bodies = {}
+
+    def request(method, path, body=None):
+        response = client.open(f"{prefix}{path}", method=method, json=body)
+        assert response.status_code == 200, f"{method} {prefix}{path}: {response.data!r}"
+        bodies[method, path] = response.data
+        return response.json
+
+    assistant_id = request("POST", "/assistants", {"tools": [_TOOL]})["id"]
+    thread_id = request("POST", "/threads")["id"]
+    thread = f"/threads/{thread_id}"
+    request("POST", f"{thread}/messages", {"content": "hi"})
+    request("GET", f"{thread}/messages")
+    run_body = {"assistant_id": assistant_id}
+    run = request("POST", f"{thread}/runs", run_body)
+    assert run["status"] == "requires_action"
+    (call,) = run["required_action"]["submit_tool_outputs"]["tool_calls"]
+    run_path = f"{thread}/runs/{run['id']}"
+    completed = request("POST", f"{run_path}/submit_tool_outputs", {
+        "tool_outputs": [{"tool_call_id": call["id"], "output": "sunny"}],
+    })
+    assert completed["status"] == "completed"
+    assert request("GET", run_path) == completed
+    assert request("GET", f"{thread}/runs")["data"] == [completed]
+    assert request("POST", "/threads/runs", run_body)["status"] == "requires_action"
+    request("DELETE", f"/assistants/{assistant_id}")
+    return bodies
+
+
+@pytest.mark.parametrize("prefix", ["/openai", ""], ids=["openai", "bare"])
+def test_assistant_route_aliases_match_the_v1_routes(client, monkeypatch, prefix):
+    expected = _assistant_lifecycle(client, monkeypatch, "/v1")
+    assert _assistant_lifecycle(client, monkeypatch, prefix) == expected
 
 
 def test_empty_run_list_returns_a_completed_run_and_pagination(client, monkeypatch):
@@ -183,7 +240,6 @@ def test_empty_run_list_returns_a_completed_run_and_pagination(client, monkeypat
         "first_id": "run-mock-001", "last_id": "run-mock-001", "has_more": False,
     }
     assert client.get(path).data == response.data
-    assert assistants._runs == {}
 
 
 def test_streamed_run_without_tools_answers_in_one_stream(

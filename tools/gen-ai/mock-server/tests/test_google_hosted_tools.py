@@ -6,6 +6,13 @@ from flask.testing import FlaskClient
 
 from genai_mock_server import app
 
+_GEMINI = "/v1beta/models/gemini-2.5-flash:generateContent"
+_VERTEX = (
+    "/v1/projects/test/locations/us-central1/publishers/google"
+    "/models/gemini-2.5-flash:generateContent"
+)
+_INCLUDE_INVOCATIONS = "includeServerSideToolInvocations"
+
 
 @pytest.fixture
 def client() -> FlaskClient:
@@ -13,13 +20,7 @@ def client() -> FlaskClient:
 
 
 @pytest.mark.parametrize("tool_key", ["codeExecution", "code_execution"])
-@pytest.mark.parametrize(
-    "endpoint",
-    [
-        "/v1beta/models/gemini-2.5-flash:generateContent",
-        "/v1/projects/test/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent",
-    ],
-)
+@pytest.mark.parametrize("endpoint", [_GEMINI, _VERTEX], ids=["gemini", "vertex"])
 def test_code_execution_returns_a_call_and_result(
     client: FlaskClient, tool_key: str, endpoint: str
 ) -> None:
@@ -54,21 +55,19 @@ def test_code_execution_returns_a_call_and_result(
     assert response.json["usageMetadata"]["promptTokenCount"] > 0
 
 
-@pytest.mark.parametrize("tool_key", ["googleSearch", "google_search"])
-@pytest.mark.parametrize("config_key", ["toolConfig", "tool_config"])
 @pytest.mark.parametrize(
-    "include_key",
-    ["includeServerSideToolInvocations", "include_server_side_tool_invocations"],
-)
-@pytest.mark.parametrize(
-    "endpoint",
+    ("endpoint", "tool_key", "config_key", "include_key"),
     [
-        "/v1beta/models/gemini-2.5-flash:generateContent",
-        "/v1/projects/test/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent",
+        (_GEMINI, "googleSearch", "toolConfig", _INCLUDE_INVOCATIONS),
+        (_GEMINI, "google_search", "toolConfig", _INCLUDE_INVOCATIONS),
+        (_GEMINI, "googleSearch", "tool_config", _INCLUDE_INVOCATIONS),
+        (_GEMINI, "googleSearch", "toolConfig", "include_server_side_tool_invocations"),
+        (_VERTEX, "googleSearch", "toolConfig", _INCLUDE_INVOCATIONS),
     ],
+    ids=["gemini", "tool-alias", "config-alias", "opt-in-alias", "vertex"],
 )
 def test_google_search_returns_a_linked_call_and_result(
-    client: FlaskClient, tool_key: str, config_key: str, include_key: str, endpoint: str
+    client: FlaskClient, endpoint: str, tool_key: str, config_key: str, include_key: str
 ) -> None:
     body = {
         "contents": [
@@ -96,16 +95,24 @@ def test_google_search_returns_a_linked_call_and_result(
     assert candidate["groundingMetadata"]["webSearchQueries"] == ["OpenTelemetry"]
 
 
+@pytest.mark.parametrize(
+    "options", [{}, {"toolConfig": {_INCLUDE_INVOCATIONS: False}}],
+    ids=["omitted", "explicit-false"],
+)
 def test_google_search_without_opt_in_returns_only_grounded_text(
-    client: FlaskClient,
+    client: FlaskClient, options: dict,
 ) -> None:
-    response = client.post(
-        "/v1beta/models/gemini-2.5-flash:generateContent",
-        json={"contents": [], "tools": [{"googleSearch": {}}]},
-    )
+    body = {"contents": [], "tools": [{"googleSearch": {}}], **options}
+    response = client.post(_GEMINI, json=body)
+    assert response.status_code == 200
+    assert response.data == client.post(_GEMINI, json=body).data
     candidate = response.json["candidates"][0]
-    assert [list(part) for part in candidate["content"]["parts"]] == [["text"]]
-    assert candidate["groundingMetadata"]["groundingChunks"]
+    assert candidate["content"]["parts"] == [
+        {"text": "OpenTelemetry is an observability framework."},
+    ]
+    assert candidate["groundingMetadata"]["groundingChunks"] == [
+        {"web": {"uri": "https://opentelemetry.io/", "title": "OpenTelemetry"}},
+    ]
 
 
 def test_google_search_with_function_declarations_returns_search_then_function_call(
