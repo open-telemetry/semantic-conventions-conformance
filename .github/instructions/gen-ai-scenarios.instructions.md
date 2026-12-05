@@ -24,7 +24,7 @@ applyTo: "scenarios/gen-ai/**"
 
 - For each GenAI span `match` used only for classification, add a nearby YAML comment explaining why reduction cannot classify the span without it.
 
-- GenAI configurations map `${MOCK_SERVER_URL}` to the client SDK's native base-URL environment variable. The workload reads and passes an injected URL itself only when the SDK has no such setting.
+- GenAI configurations map `${MOCK_SERVER_URL}` to a native base-URL environment variable that takes effect when the workload omits the URL argument, whether the SDK or a wrapper reads it. The workload reads and passes an injected URL itself only if no native setting works.
 
 - When a GenAI client SDK emits its own OpenTelemetry, disable that telemetry in environments measuring a separate instrumentation. For example, set `ANTHROPIC_OPEN_TELEMETRY: "false"` when measuring a separate Anthropic instrumentation.
 
