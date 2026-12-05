@@ -133,7 +133,7 @@ class TestBuilding:
         output = "\n".join(
             json.dumps(artifact(package, package.manifest.parent / str(index)))
             for index in range(count)
-        )
+        ).encode("utf-8")
         monkeypatch.chdir(package.manifest.parent)
         monkeypatch.setattr(
             otel_conformance_rust, "cargo_package", lambda _: package
@@ -147,6 +147,27 @@ class TestBuilding:
         assert otel_conformance_rust.main(["build"]) == 1
         assert error in capsys.readouterr().err
         assert not (package.manifest.parent / BUILD_RECORD).exists()
+
+    def test_failed_build_forwards_plain_stdout_bytes(
+        self,
+        package: CargoPackage,
+        monkeypatch: pytest.MonkeyPatch,
+        capsysbinary: pytest.CaptureFixture[bytes],
+    ) -> None:
+        plain_output = b"build tool: \xe9\r\n"
+        output = plain_output + b'{"reason":"build-finished","success":false}\r\n'
+        monkeypatch.chdir(package.manifest.parent)
+        monkeypatch.setattr(
+            otel_conformance_rust, "cargo_package", lambda _: package
+        )
+        monkeypatch.setattr(
+            otel_conformance_rust.subprocess,
+            "run",
+            lambda command, **_: subprocess.CompletedProcess(command, 101, output),
+        )
+
+        assert otel_conformance_rust.main(["build"]) == 101
+        assert capsysbinary.readouterr().out == plain_output
 
 
 class TestCommandLineErrors:
@@ -425,7 +446,7 @@ class TestRunning:
 
         def cargo(
             command: list[str], **options: object
-        ) -> subprocess.CompletedProcess[str]:
+        ) -> subprocess.CompletedProcess[str] | subprocess.CompletedProcess[bytes]:
             assert options["creationflags"] == (
                 subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
             )
@@ -448,7 +469,7 @@ class TestRunning:
                         artifact(other_package, stale),
                         artifact(package, executable),
                     )
-                ),
+                ).encode("utf-8"),
             )
 
         def call(command: list[str], **options: object) -> int:
