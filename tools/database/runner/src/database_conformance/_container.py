@@ -9,12 +9,16 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import timedelta
 from importlib import resources
+from time import monotonic, sleep
 from types import TracebackType
 from typing import TypeVar, cast
 
 from docker.errors import DockerException
 from testcontainers.core.container import DockerContainer, ExecConfig
-from testcontainers.core.wait_strategies import ExecWaitStrategy
+from testcontainers.core.wait_strategies import (
+    WaitStrategy,
+    WaitStrategyTarget,
+)
 
 from opentelemetry.conformance._env import timeout_seconds
 
@@ -28,6 +32,49 @@ _DatabaseContainerT = TypeVar("_DatabaseContainerT", bound="DatabaseContainer")
 
 class DatabaseBackendError(RuntimeError):
     """A managed database could not be started or initialized."""
+
+
+class _DatabaseReadyWaitStrategy(WaitStrategy):
+    def __init__(self, command: list[str]) -> None:
+        super().__init__()
+        self._command = command
+
+    def wait_until_ready(self, container: WaitStrategyTarget) -> None:
+        if not isinstance(container, DockerContainer):
+            raise TypeError("Database readiness requires a DockerContainer")
+
+        wrapped = container.get_wrapped_container()
+        deadline = monotonic() + self._startup_timeout
+        last_exit_code: int | None = None
+        last_output = ""
+        while True:
+            wrapped.reload()
+            state: Mapping[str, object] = wrapped.attrs["State"]
+            if state["Status"] in ("exited", "dead"):
+                raise RuntimeError(
+                    "Container exited during startup "
+                    f"(Docker exit code: {state['ExitCode']}, "
+                    f"OOMKilled: {state['OOMKilled']})"
+                )
+            if monotonic() > deadline:
+                raise TimeoutError(
+                    f"Command execution did not succeed within "
+                    f"{self._startup_timeout:.3f} seconds. "
+                    f"Command: {' '.join(self._command)}. "
+                    f"Last readiness exit code: {last_exit_code}. "
+                    f"Last output: {last_output}"
+                )
+
+            try:
+                result = container.exec(self._command)
+            except DockerException as error:
+                last_output = str(error)
+            else:
+                if result.exit_code == 0:
+                    return
+                last_exit_code = result.exit_code
+                last_output = result.output.decode("utf-8", errors="replace")
+            sleep(self._poll_interval)
 
 
 @dataclass(frozen=True)
@@ -88,7 +135,7 @@ class DatabaseContainer:
             )
 
         ready = (
-            ExecWaitStrategy(list(self._spec.ready_command))
+            _DatabaseReadyWaitStrategy(list(self._spec.ready_command))
             .with_startup_timeout(
                 timedelta(
                     seconds=timeout_seconds(

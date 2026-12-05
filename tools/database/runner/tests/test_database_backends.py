@@ -11,11 +11,12 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 from importlib import resources
 from typing import Any
+from unittest.mock import Mock, call
 
 import pytest
-from docker.errors import DockerException
-from testcontainers.core.container import ExecConfig
-from testcontainers.core.wait_strategies import ExecWaitStrategy
+from docker.errors import APIError, DockerException
+from testcontainers.core.container import DockerContainer, ExecConfig
+from testcontainers.core.wait_strategies import WaitStrategy
 
 from database_conformance import (
     _cassandra,
@@ -31,7 +32,11 @@ from database_conformance import (
     _sql_server,
 )
 from database_conformance._cassandra import CASSANDRA_IMAGE, Cassandra
-from database_conformance._container import BackendSpec, DatabaseContainer
+from database_conformance._container import (
+    BackendSpec,
+    DatabaseBackendError,
+    DatabaseContainer,
+)
 from database_conformance._elasticsearch import (
     ELASTICSEARCH,
     ELASTICSEARCH_IMAGE,
@@ -504,7 +509,7 @@ def test_backend_startup_timeout(
 
     with DatabaseContainer(spec, container_factory=lambda _: container):
         assert spec.startup_timeout_seconds == default_seconds
-        assert isinstance(container.wait_strategy, ExecWaitStrategy)
+        assert isinstance(container.wait_strategy, WaitStrategy)
         assert container.wait_strategy._startup_timeout == (
             default_seconds if override_seconds is None else override_seconds
         )
@@ -805,7 +810,7 @@ def test_database_startup_timeout_uses_backend_default_or_shared_override(
         )
     timeouts: list[timedelta | int] = []
 
-    class RecordingWaitStrategy(ExecWaitStrategy):
+    class RecordingWaitStrategy(_container._DatabaseReadyWaitStrategy):
         def with_startup_timeout(
             self, timeout: timedelta | int
         ) -> RecordingWaitStrategy:
@@ -813,7 +818,9 @@ def test_database_startup_timeout_uses_backend_default_or_shared_override(
             super().with_startup_timeout(timeout)
             return self
 
-    monkeypatch.setattr(_container, "ExecWaitStrategy", RecordingWaitStrategy)
+    monkeypatch.setattr(
+        _container, "_DatabaseReadyWaitStrategy", RecordingWaitStrategy
+    )
     install_stub(monkeypatch, module, StubContainer(port=port))
     if backend_type is HBase:
         monkeypatch.setattr(_hbase, "DockerImage", lambda **_: StubImage())
@@ -842,13 +849,134 @@ def test_invalid_database_startup_timeout_uses_oracle_default(
         pass
 
     strategy = container.wait_strategy
-    assert isinstance(strategy, ExecWaitStrategy)
+    assert isinstance(strategy, WaitStrategy)
     assert strategy._startup_timeout == 180.0
     assert "OTEL_CONFORMANCE_DATABASE_STARTUP_TIMEOUT" in caplog.text
     assert (
         "is not a finite positive number of seconds; using 180.0"
         in caplog.text
     )
+
+
+@pytest.fixture
+def polling_container() -> Mock:
+    container = Mock(spec=DockerContainer)
+    container.ports = {}
+    container.get_exposed_port.return_value = 32768
+    container.get_logs.return_value = (b"fixture stdout\n", b"fixture stderr\n")
+    container.get_wrapped_container.return_value.attrs = {
+        "State": {"Status": "running"}
+    }
+    container.start.side_effect = (
+        lambda: container.waiting_for.call_args.args[0].wait_until_ready(
+            container
+        )
+    )
+    return container
+
+
+@pytest.mark.parametrize(
+    ("exit_code", "oom_killed", "probe_error"),
+    [(42, False, None), (137, True, APIError("container is not running"))],
+)
+def test_start_stops_polling_when_the_container_exits(
+    monkeypatch: pytest.MonkeyPatch,
+    polling_container: Mock,
+    exit_code: int,
+    oom_killed: bool,
+    probe_error: APIError | None,
+) -> None:
+    monkeypatch.setattr(_container, "monotonic", lambda: 0.0)
+    sleep = Mock()
+    monkeypatch.setattr(_container, "sleep", sleep)
+    wrapped = polling_container.get_wrapped_container.return_value
+    states = iter(
+        [
+            wrapped.attrs,
+            {
+                "State": {
+                    "Status": "exited",
+                    "ExitCode": exit_code,
+                    "OOMKilled": oom_killed,
+                }
+            },
+        ]
+    )
+
+    def reload() -> None:
+        wrapped.attrs = next(states)
+
+    wrapped.reload.side_effect = reload
+    polling_container.exec.side_effect = [
+        probe_error if probe_error is not None else ExecResult(exit_code=137)
+    ]
+    backend = DatabaseContainer(
+        _postgres.POSTGRES, container_factory=lambda _: polling_container
+    )
+
+    with pytest.raises(DatabaseBackendError) as caught:
+        backend.start()
+
+    assert str(caught.value) == (
+        "Could not start PostgreSQL: Container exited during startup "
+        f"(Docker exit code: {exit_code}, OOMKilled: {oom_killed})\n"
+        "--- PostgreSQL logs ---\nfixture stdout\nfixture stderr"
+    )
+    polling_container.exec.assert_called_once_with(
+        list(_postgres.POSTGRES.ready_command)
+    )
+    sleep.assert_called_once_with(0.25)
+    polling_container.stop.assert_called_once()
+
+
+def test_start_times_out_when_the_container_stays_running_but_unready(
+    monkeypatch: pytest.MonkeyPatch, polling_container: Mock
+) -> None:
+    elapsed = 0.0
+
+    def advance(seconds: float) -> None:
+        nonlocal elapsed
+        elapsed += seconds
+
+    monkeypatch.setenv("OTEL_CONFORMANCE_DATABASE_STARTUP_TIMEOUT", "1")
+    monkeypatch.setattr(_container, "monotonic", lambda: elapsed)
+    monkeypatch.setattr(_container, "sleep", advance)
+    polling_container.exec.return_value = ExecResult(1, b"not ready")
+    backend = DatabaseContainer(
+        _postgres.POSTGRES, container_factory=lambda _: polling_container
+    )
+
+    with pytest.raises(
+        DatabaseBackendError,
+        match=r"(?s)did not succeed within 1\.000 seconds.*"
+        r"Last readiness exit code: 1.*not ready.*fixture stderr",
+    ) as caught:
+        backend.start()
+
+    assert isinstance(caught.value.__cause__, TimeoutError)
+    assert polling_container.exec.call_count == 5
+    polling_container.stop.assert_called_once()
+
+
+def test_start_keeps_polling_until_a_live_container_is_ready(
+    monkeypatch: pytest.MonkeyPatch, polling_container: Mock
+) -> None:
+    sleep = Mock()
+    monkeypatch.setattr(_container, "sleep", sleep)
+    polling_container.exec.side_effect = [
+        APIError("exec temporarily unavailable"),
+        ExecResult(1, b"not ready"),
+        ExecResult(),
+        ExecResult(),  # Fixture initialization.
+    ]
+    backend = DatabaseContainer(
+        _postgres.POSTGRES, container_factory=lambda _: polling_container
+    )
+
+    with backend:
+        assert backend.variables["DATABASE_PORT"] == "32768"
+
+    assert sleep.call_args_list == [call(0.25), call(0.25)]
 
 
 def test_start_failure_cleans_up_the_container(
