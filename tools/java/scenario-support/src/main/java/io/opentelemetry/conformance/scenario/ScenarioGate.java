@@ -31,6 +31,7 @@ final class ScenarioGate {
 
     // OBI's transformer and the application can deadlock if both first load LinkedList during
     // dynamic attachment. OBI starts attaching as soon as the pipe is opened.
+    // https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/issues/4244
     try {
       MethodHandles.lookup().ensureInitialized(LinkedList.class);
     } catch (IllegalAccessException error) {

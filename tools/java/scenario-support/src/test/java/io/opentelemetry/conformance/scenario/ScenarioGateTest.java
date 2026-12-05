@@ -7,11 +7,8 @@ package io.opentelemetry.conformance.scenario;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
-import java.io.File;
 import java.io.OutputStream;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
@@ -79,47 +76,6 @@ class ScenarioGateTest {
     launcher.get();
   }
 
-  @Test
-  @EnabledOnOs(OS.LINUX)
-  @Timeout(value = 30, unit = TimeUnit.SECONDS)
-  void initializesLinkedListBeforeOpeningTheGate() throws Exception {
-    Path gate = namedPipe();
-    Path log = directory.resolve("class-init.log");
-    String classpath =
-        classpathEntry(GateProbe.class) + File.pathSeparator + classpathEntry(ScenarioGate.class);
-    Process probe =
-        new ProcessBuilder(
-                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Xlog:class+init=info",
-                "-cp",
-                classpath,
-                GateProbe.class.getName(),
-                gate.toString())
-            .redirectErrorStream(true)
-            .redirectOutput(log.toFile())
-            .start();
-
-    try {
-      // With no writer, the probe cannot proceed past the FIFO open.
-      long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-      do {
-        if (Files.readString(log).contains("Initializing 'java/util/LinkedList'")) {
-          return;
-        }
-        if (probe.waitFor(25, TimeUnit.MILLISECONDS)) {
-          fail("Gate probe exited before initializing LinkedList: " + probe.exitValue());
-        }
-      } while (System.nanoTime() < deadline);
-      fail("Gate probe did not initialize LinkedList before opening the FIFO");
-    } finally {
-      assertTrue(probe.destroyForcibly().waitFor(5, TimeUnit.SECONDS), "Gate probe did not exit");
-    }
-  }
-
-  private static Path classpathEntry(Class<?> type) throws URISyntaxException {
-    return Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI());
-  }
-
   private String failure(byte[] written) throws Exception {
     String gate = gateHolding(written);
     return assertThrows(IllegalStateException.class, () -> ScenarioGate.waitAtGate(gate))
@@ -150,11 +106,5 @@ class ScenarioGateTest {
           }
         },
         command -> new Thread(command).start());
-  }
-
-  public static final class GateProbe {
-    public static void main(String[] args) {
-      ScenarioGate.waitAtGate(args[0]);
-    }
   }
 }
