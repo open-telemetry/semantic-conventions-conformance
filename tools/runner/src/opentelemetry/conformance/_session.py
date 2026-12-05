@@ -67,7 +67,7 @@ _SCENARIO_TIMEOUT = ("OTEL_CONFORMANCE_SCENARIO_TIMEOUT", 600.0)
 _OTLP_SIGNAL_ENV = tuple(
     f"OTEL_EXPORTER_OTLP_{signal}_{setting}"
     for signal in ("TRACES", "METRICS", "LOGS")
-    for setting in ("ENDPOINT", "PROTOCOL")
+    for setting in ("ENDPOINT", "PROTOCOL", "COMPRESSION")
 )
 
 # Both relative to the conformance directory. The raw reports are throwaway;
@@ -335,6 +335,10 @@ class ConformanceSession:
             "OTEL_EXPORTER_OTLP_PROTOCOL": self._spec.otlp_protocol,
             "OTEL_METRIC_EXPORT_INTERVAL": str(METRIC_EXPORT_INTERVAL_MILLIS),
         }
+        if self._spec.otlp_protocol == "http/protobuf":
+            # Weaver's OTLP/HTTP receiver rejects gzip, which some SDKs
+            # (Ruby) send by default.
+            injected["OTEL_EXPORTER_OTLP_COMPRESSION"] = "none"
         if scenario.index is not None:
             injected["OTEL_CONFORMANCE_SCENARIO_INDEX"] = str(scenario.index)
         if scenario.action is not None:
