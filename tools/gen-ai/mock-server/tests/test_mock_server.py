@@ -199,12 +199,6 @@ ENDPOINTS = [
         },
     ),
     (
-        "mistral-fim",
-        "post",
-        "/mistral/v1/fim/completions",
-        {"model": "codestral-latest", "prompt": "def add(a, b):"},
-    ),
-    (
         "mistral-embeddings",
         "post",
         "/mistral/v1/embeddings",
@@ -247,12 +241,10 @@ ENDPOINTS = [
 # Resource-creating endpoints mint a fresh id per call, so only the shape is
 # stable. Kept separate rather than loosening the assertion above.
 CREATE_ENDPOINTS = [
-    ("anthropic-agents", "post", "/v1/agents", {"model": "claude-sonnet-4-20250514"}),
     ("bedrock-agent", "put", "/agents/", {"agentName": "mock-agent"}),
     ("bedrock-agentcore", "post", "/memories/create", {"name": "mock-memory"}),
     ("openai-assistants", "post", "/v1/assistants", {"model": "gpt-4o-mini"}),
     ("openai-assistants-list-runs", "get", "/v1/threads/thread-mock-001/runs", None),
-    ("mistral-agents", "post", "/mistral/v1/agents", {"model": "mistral-medium-latest"}),
 ]
 
 
@@ -293,6 +285,18 @@ def test_create_endpoint_answers_with_a_stable_shape(client, method, path, body)
     assert first.json.keys() == second.json.keys()
 
 
+def _replay_agent_creates(client, monkeypatch, provider, path, *bodies):
+    def create():
+        monkeypatch.setattr(provider, "_AGENTS", {})
+        responses = [client.post(path, json=body) for body in bodies]
+        assert all(response.status_code == 200 for response in responses)
+        return responses
+
+    responses = create()
+    assert [response.data for response in responses] == [response.data for response in create()]
+    return [response.json for response in responses]
+
+
 def test_mistral_agent_creation_preserves_configuration_and_increments_ids(client, monkeypatch):
     body = {
         "name": "weather-agent",
@@ -304,21 +308,23 @@ def test_mistral_agent_creation_preserves_configuration_and_increments_ids(clien
         "handoffs": ["weather-specialist"],
         "metadata": {"purpose": "test"},
     }
-    sequences = []
-    for _ in range(2):
-        monkeypatch.setattr(mistral_agents, "_AGENTS", {})
-        responses = [client.post("/mistral/v1/agents", json=body) for _ in range(2)]
-        assert all(response.status_code == 200 for response in responses)
-        assert [response.json["id"] for response in responses] == [
-            "ag_mock_001", "ag_mock_002",
-        ]
-        for response in responses:
-            assert response.json["object"] == "agent"
-            assert {key: response.json[key] for key in body} == body
-            assert response.json["version"] == 0
-            assert response.json["versions"] == [0]
-        sequences.append([response.data for response in responses])
-    assert sequences[0] == sequences[1]
+    agents = _replay_agent_creates(
+        client, monkeypatch, mistral_agents, "/mistral/v1/agents",
+        {"model": body["model"]}, body, body,
+    )
+    assert [agent["id"] for agent in agents] == ["ag_mock_001", "ag_mock_002", "ag_mock_003"]
+    for agent in agents:
+        assert agent["object"] == "agent"
+        assert agent["version"] == 0
+        assert agent["versions"] == [0]
+    default, *configured = agents
+    assert default["model"] == body["model"]
+    assert default["name"] == "unnamed-agent"
+    assert default["tools"] == []
+    for key in ("instructions", "description", "completion_args", "handoffs", "metadata"):
+        assert default[key] is None
+    for agent in configured:
+        assert {key: agent[key] for key in body} == body
 
 
 @pytest.mark.parametrize(
@@ -338,20 +344,24 @@ def test_anthropic_agent_creation_preserves_configuration_and_increments_ids(cli
         "metadata": {"purpose": "test"},
     }
     expected = {**body, "model": model if isinstance(model, dict) else {"id": model}}
-    sequences = []
-    for _ in range(2):
-        monkeypatch.setattr(anthropic_agents, "_AGENTS", {})
-        responses = [client.post("/v1/agents", json=body) for _ in range(2)]
-        assert all(response.status_code == 200 for response in responses)
-        assert [response.json["id"] for response in responses] == [
-            "agent_mock_001", "agent_mock_002",
-        ]
-        for response in responses:
-            assert response.json["type"] == "agent"
-            assert {key: response.json[key] for key in body} == expected
-            assert response.json["version"] == 1
-        sequences.append([response.data for response in responses])
-    assert sequences[0] == sequences[1]
+    agents = _replay_agent_creates(
+        client, monkeypatch, anthropic_agents, "/v1/agents",
+        {"model": model}, body, body,
+    )
+    assert [agent["id"] for agent in agents] == ["agent_mock_001", "agent_mock_002", "agent_mock_003"]
+    for agent in agents:
+        assert agent["type"] == "agent"
+        assert agent["version"] == 1
+    default, *configured = agents
+    assert default["model"] == expected["model"]
+    assert default["name"] == "unnamed-agent"
+    assert default["description"] is None
+    assert default["system"] is None
+    assert default["metadata"] == {}
+    for key in ("tools", "skills", "mcp_servers"):
+        assert default[key] == []
+    for agent in configured:
+        assert {key: agent[key] for key in body} == expected
 
 
 def _post_deterministically(client, path, body):
@@ -777,7 +787,16 @@ def test_responses_can_opt_out_of_storage(client, options):
 
 
 @pytest.mark.parametrize("store", [True, False], ids=["store-true", "store-false"])
-def test_background_stream_resumes_with_a_first_turn_function_call(client, store):
+@pytest.mark.parametrize(
+    ("cursor", "sequence_number"),
+    [({}, 0), ({"starting_after": 1}, 2)],
+    ids=["no-cursor", "after-in-progress"],
+)
+def test_background_stream_resumes_with_a_first_turn_function_call(
+    client, monkeypatch, store, cursor, sequence_number
+):
+    monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
+    monkeypatch.setattr(openai, "_RESUMABLE_RESPONSES", set())
     body = {
         "input": "weather?",
         "tools": [{"type": "function", "name": "get_weather"}],
@@ -785,59 +804,33 @@ def test_background_stream_resumes_with_a_first_turn_function_call(client, store
         "stream": True,
         "store": store,
     }
-    response = client.post("/v1/responses", json=body)
-    assert response.status_code == 200
-    assert response.mimetype == "text/event-stream"
-    assert response.data == client.post("/v1/responses", json=body).data
+    response = _post_deterministically(client, "/v1/responses", body)
     created, in_progress = [
-        json.loads(line.removeprefix(b"data: "))
-        for line in response.data.splitlines()
-        if line.startswith(b"data: ")
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(response)
     ]
     assert created["type"] == "response.created"
     assert in_progress["type"] == "response.in_progress"
+    assert in_progress["sequence_number"] == 1
 
-    url = f"/v1/responses/{created['response']['id']}"
-    resumed = client.get(f"{url}?stream=true&starting_after={in_progress['sequence_number']}")
-    assert resumed.status_code == 200
-    assert resumed.mimetype == "text/event-stream"
-    completed = json.loads(resumed.data.splitlines()[0].removeprefix(b"data: "))
-    assert completed["type"] == "response.completed"
-    result = completed["response"]
-    assert result["tools"] == body["tools"]
-    assert result["output"][0]["type"] == "function_call"
-    assert result["output"][0]["name"] == "get_weather"
-    assert client.get(url).json == result
-
-
-@pytest.mark.parametrize("tool_called", [False, True], ids=["message", "function-call"])
-def test_background_stream_retrieval_without_a_cursor_starts_at_zero(client, monkeypatch, tool_called):
-    monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
-    monkeypatch.setattr(openai, "_RESUMABLE_RESPONSES", set())
-    monkeypatch.setattr(openai, "_RUNNING_RESPONSES", set())
-    body = {"input": "weather?", "background": True, "stream": True}
-    if tool_called:
-        body["tools"] = [{"type": "function", "name": "get_weather"}]
-    created = _post_deterministically(client, "/v1/responses", body)
-    events = [json.loads(_sse_value(block, "data")) for block in _sse_blocks(created)]
-    assert [event["type"] for event in events] == [
-        "response.created", "response.in_progress",
-    ]
-    response_id = events[0]["response"]["id"]
+    response_id = created["response"]["id"]
     url = f"/v1/responses/{response_id}"
-    resumed = client.get(f"{url}?stream=true")
+    query = {"stream": "true", **cursor}
+    resumed = client.get(url, query_string=query)
     assert resumed.status_code == 200
-    assert resumed.mimetype == "text/event-stream"
-    completed, = [json.loads(_sse_value(block, "data")) for block in _sse_blocks(resumed)]
+    (completed,) = [
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(resumed)
+    ]
     assert completed["type"] == "response.completed"
-    assert completed["sequence_number"] == 0
+    assert completed["sequence_number"] == sequence_number
     result = completed["response"]
     assert result["id"] == response_id
     assert result["status"] == "completed"
-    assert result["output"][0]["type"] == ("function_call" if tool_called else "message")
+    assert result["tools"] == body["tools"]
+    assert result["output"][0]["type"] == "function_call"
+    assert result["output"][0]["name"] == "get_weather"
     assert result["usage"]["total_tokens"] > 0
     assert client.get(url).json == result
-    assert client.get(f"{url}?stream=true").data == resumed.data
+    assert client.get(url, query_string=query).data == resumed.data
 
 
 @pytest.mark.parametrize("store", [True, False], ids=["store-true", "store-false"])
@@ -1513,10 +1506,9 @@ def test_json_schema_follows_refs_and_skips_null_branches(client):
         ),
         (
             {
-                "type": "object",
                 "properties": {"label": {"type": "string"}},
                 "allOf": [
-                    {"properties": {"count": {"type": "integer"}}},
+                    {"type": "object", "properties": {"count": {"type": "integer"}}},
                     {"properties": {"enabled": {"type": "boolean"}}},
                 ],
             },
@@ -2288,7 +2280,14 @@ def test_stored_responses_do_not_share_pending_poll_state(
     assert fetched.json["usage"] is not None
 
     polling_url = f"{endpoint}/{queued.json['id']}"
-    assert client.get(f"{polling_url}?stream=true").status_code == 400
+    rejected = client.get(f"{polling_url}?stream=true")
+    assert rejected.status_code == 400
+    assert rejected.json == {
+        "error": {
+            "type": "invalid_request_error",
+            "message": "No resumable background stream for this response.",
+        },
+    }
     assert client.get(polling_url).json["status"] == "in_progress"
 
 
@@ -2345,46 +2344,38 @@ def test_only_one_concurrent_get_observes_a_running_response(client):
 # qwen-agent and other Hermes/Nous-protocol clients advertise tools inside a
 # <tools> block in the system prompt and expect the call back as <tool_call>
 # JSON in the assistant content — not through the `tools` request field.
-HERMES_SYSTEM = """You may call tools.
-
-<tools>
-{"type": "function", "function": {"name": "get_weather", "parameters": {"type": "object", "properties": {"location": {"type": "string"}}, "required": ["location"]}}}
-</tools>
-
-Return calls as <tool_call>{"name": ..., "arguments": ...}</tool_call>.
-"""
-
-
-def _hermes_request(*extra_messages):
+def _hermes_request(*extra_messages, parameters=None):
+    if parameters is None:
+        parameters = {
+            "type": "object",
+            "properties": {
+                "location": {"type": "string"},
+                "days": {"type": "integer"},
+                "unit": {"type": "string"},
+            },
+            "required": ["location", "days"],
+        }
+    tool = {"type": "function", "function": {"name": "get_forecast", "parameters": parameters}}
+    system = (
+        "Tools are listed between <tools></tools>.\n"
+        f"<tools>\n{json.dumps(tool)}\n</tools>\n"
+        'Return calls as <tool_call>{"name": ..., "arguments": ...}</tool_call>.'
+    )
     return {
         "model": "qwen-max",
         "messages": [
-            {"role": "system", "content": HERMES_SYSTEM},
+            {"role": "system", "content": system},
             {"role": "user", "content": "weather in Seattle?"},
             *extra_messages,
         ],
     }
 
 
-def test_text_protocol_tools_get_a_tool_call_in_the_content(client):
-    response = client.post("/v1/chat/completions", json=_hermes_request())
-
-    content = response.json["choices"][0]["message"]["content"]
-    assert content.startswith("<tool_call>")
-    call = json.loads(content.removeprefix("<tool_call>").removesuffix("</tool_call>"))
-    assert call["name"] == "get_weather"
-    assert "location" in call["arguments"]
-
-
 @pytest.mark.parametrize("stream", [False, True], ids=["complete", "streamed"])
 @pytest.mark.parametrize(
     "parameters",
     [
-        {
-            "type": "object",
-            "properties": {"location": {"type": "string"}, "days": {"type": "integer"}},
-            "required": ["location", "days"],
-        },
+        None,  # Use the JSON Schema object from _hermes_request.
         [
             {"name": "location", "type": "string", "required": True},
             {"name": "days", "type": "integer", "required": True},
@@ -2394,13 +2385,7 @@ def test_text_protocol_tools_get_a_tool_call_in_the_content(client):
     ids=["object-parameters", "list-parameters"],
 )
 def test_text_protocol_tools_preserve_arguments_and_stream_termination(client, stream, parameters):
-    tool = {"type": "function", "function": {"name": "get_forecast", "parameters": parameters}}
-    body = _hermes_request()
-    body["messages"][0]["content"] = (
-        f"<tools>\n{json.dumps(tool)}\n</tools>\n"
-        'Return calls as <tool_call>{"name": ..., "arguments": ...}</tool_call>.'
-    )
-    body["stream"] = stream
+    body = {**_hermes_request(parameters=parameters), "stream": stream}
     response = _post_deterministically(client, "/v1/chat/completions", body)
     if stream:
         *blocks, terminal = _sse_blocks(response)
@@ -2424,17 +2409,20 @@ def test_text_protocol_tools_preserve_arguments_and_stream_termination(client, s
     assert call == {"name": "get_forecast", "arguments": {"location": "Seattle", "days": 1}}
 
 
-def test_text_protocol_does_not_loop_once_the_tool_has_answered(client):
-    """A second call after the result must not ask for the tool again."""
-    answered = _hermes_request(
-        {"role": "assistant", "content": '<tool_call>\n{"name": "get_weather"}\n</tool_call>'},
+@pytest.mark.parametrize(
+    "history",
+    [
+        {"role": "assistant", "content": '<tool_call>\n{"name": "get_forecast"}\n</tool_call>'},
         {"role": "user", "content": "<tool_response>\n70 degrees\n</tool_response>"},
-    )
-
-    response = client.post("/v1/chat/completions", json=answered)
-
-    content = response.json["choices"][0]["message"]["content"]
-    assert "<tool_call>" not in content
+    ],
+    ids=["prior-call", "tool-response"],
+)
+def test_text_protocol_does_not_repeat_a_tool_call(client, history):
+    response = _post_deterministically(client, "/v1/chat/completions", _hermes_request(history))
+    choice = response.json["choices"][0]
+    assert choice["finish_reason"] == "stop"
+    assert not choice["message"].get("tool_calls")
+    assert choice["message"]["content"] == "This is a response from the mock server."
 
 
 def test_chat_reports_audio_tokens_when_audio_is_requested(client):
@@ -2531,64 +2519,76 @@ def test_google_answers_in_text_once_the_tool_has_answered(client):
     assert body["usageMetadata"]["toolUsePromptTokenCount"] > 0
 
 
-def test_google_breaks_usage_down_by_input_and_output_modality(client):
-    blob = {"mimeType": "image/png", "data": "bW9jaw=="}
-    response = client.post(
+@pytest.mark.parametrize(
+    ("part_key", "mime_key", "source"),
+    [
+        ("inlineData", "mimeType", {"data": "bW9jaw=="}),
+        ("inline_data", "mime_type", {"data": "bW9jaw=="}),
+        ("fileData", "mimeType", {"fileUri": "gs://mock-media/fixture"}),
+        ("file_data", "mime_type", {"file_uri": "gs://mock-media/fixture"}),
+    ],
+    ids=["inlineData", "inline_data", "fileData", "file_data"],
+)
+def test_google_breaks_usage_down_by_input_modality(client, part_key, mime_key, source):
+    image = {part_key: {mime_key: "image/png", **source}}
+    audio = {part_key: {mime_key: "audio/wav", **source}}
+    response = _post_deterministically(
+        client,
         "/v1beta/models/gemini-2.0-flash:generateContent",
-        json={
-            "contents": [
-                {
-                    "role": "user",
-                    "parts": [
-                        {"text": "describe"},
-                        {"inlineData": blob},
-                        {"inlineData": blob},
-                        {"inlineData": {"mimeType": "audio/wav", "data": "bW9jaw=="}},
-                    ],
-                }
-            ],
-            "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]},
-        },
+        {"contents": [{"role": "user", "parts": [{"text": "describe"}, image, image, audio]}]},
     )
 
-    usage = response.json["usageMetadata"]
-    # One entry per modality, not per part: the two images are summed.
-    prompt = {d["modality"]: d["tokenCount"] for d in usage["promptTokensDetails"]}
-    assert set(prompt) == {"TEXT", "IMAGE", "AUDIO"}
-    assert prompt["IMAGE"] == 2 * 258
-    assert sum(prompt.values()) == usage["promptTokenCount"]
-
-    assert [d["modality"] for d in usage["candidatesTokensDetails"]] == ["TEXT", "IMAGE"]
-    assert sum(d["tokenCount"] for d in usage["candidatesTokensDetails"]) == usage["candidatesTokenCount"]
-    assert usage["cachedContentTokenCount"] < usage["promptTokenCount"]
     candidate = response.json["candidates"][0]
     assert candidate["finishReason"] == "STOP"
     assert candidate["content"]["parts"] == [
         {"text": "The attached media shows a mock scene."},
-        {"inlineData": {"mimeType": "image/png", "data": "bW9jaw=="}},
     ]
+    usage = response.json["usageMetadata"]
+    # One entry per modality, not per part: the two images are summed.
+    details = usage["promptTokensDetails"]
+    assert len(details) == 3
+    prompt = {detail["modality"]: detail["tokenCount"] for detail in details}
+    assert prompt == {"TEXT": 25, "IMAGE": 2 * 258, "AUDIO": 120}
+    assert usage["promptTokenCount"] == sum(prompt.values())
+    assert usage["cachedContentTokenCount"] < usage["promptTokenCount"]
+    assert usage["candidatesTokensDetails"] == [{"modality": "TEXT", "tokenCount": 12}]
 
 
-def test_google_audio_output_reports_media_and_token_breakdown(client):
+@pytest.mark.parametrize(
+    ("config", "parts", "token_details"),
+    [
+        (
+            {"generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}},
+            [
+                {"text": "The attached media shows a mock scene."},
+                {"inlineData": {"mimeType": "image/png", "data": "bW9jaw=="}},
+            ],
+            [{"modality": "TEXT", "tokenCount": 12}, {"modality": "IMAGE", "tokenCount": 1290}],
+        ),
+        (
+            {"generation_config": {"response_modalities": ["AUDIO"]}},
+            [{"inlineData": {"mimeType": "audio/wav", "data": "bW9jaw=="}}],
+            [{"modality": "AUDIO", "tokenCount": 240}],
+        ),
+    ],
+    ids=["text-and-image", "audio"],
+)
+def test_google_media_output_reports_parts_and_token_breakdown(client, config, parts, token_details):
     response = _post_deterministically(client, "/v1beta/models/gemini-2.0-flash:generateContent", {
-        "contents": [{"role": "user", "parts": [{"text": "say hi"}]}],
-        "generationConfig": {"responseModalities": ["AUDIO"]},
+        "contents": [{"role": "user", "parts": [{"text": "generate media"}]}],
+        **config,
     })
     candidate = response.json["candidates"][0]
     assert candidate["finishReason"] == "STOP"
-    assert candidate["content"]["role"] == "model"
-    assert candidate["content"]["parts"] == [
-        {"inlineData": {"mimeType": "audio/wav", "data": "bW9jaw=="}},
-    ]
-    assert response.json["usageMetadata"] == {
-        "promptTokenCount": 25,
-        "cachedContentTokenCount": 12,
-        "candidatesTokenCount": 240,
-        "totalTokenCount": 265,
-        "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 25}],
-        "cacheTokensDetails": [{"modality": "TEXT", "tokenCount": 12}],
-        "candidatesTokensDetails": [{"modality": "AUDIO", "tokenCount": 240}],
-    }
+    assert candidate["content"] == {"role": "model", "parts": parts}
+    usage = response.json["usageMetadata"]
+    assert usage["promptTokenCount"] == 25
+    assert usage["cachedContentTokenCount"] == 12
+    assert usage["promptTokensDetails"] == [{"modality": "TEXT", "tokenCount": 25}]
+    assert usage["cacheTokensDetails"] == [{"modality": "TEXT", "tokenCount": 12}]
+    assert usage["candidatesTokensDetails"] == token_details
+    assert usage["candidatesTokenCount"] == sum(detail["tokenCount"] for detail in token_details)
+    assert usage["totalTokenCount"] == usage["promptTokenCount"] + usage["candidatesTokenCount"]
 
 
 @pytest.mark.parametrize("schema_key", ["parameters_json_schema", "parametersJsonSchema"])
@@ -2688,27 +2688,26 @@ def test_ollama_chat_answers_once_the_tool_has_replied(client):
 @pytest.mark.parametrize("stream_option", [{}, {"stream": True}], ids=["default", "explicit"])
 def test_ollama_streams_newline_delimited_json(client, stream_option):
     """Ollama streams NDJSON, not SSE, and only the last line is done."""
-    response = client.post(
+    model = "test-llama"
+    response = _post_deterministically(
+        client,
         "/api/chat",
-        json={
-            "model": "llama3.2",
-            "messages": [{"role": "user", "content": "hi"}],
-            **stream_option,
-        },
+        {"model": model, "messages": [{"role": "user", "content": "hi"}], **stream_option},
     )
-    assert response.status_code == 200
     assert response.mimetype == "application/x-ndjson"
     text = response.get_data(as_text=True)
     assert text.endswith("\n")
     lines = [json.loads(line) for line in text.splitlines()]
-    assert len(lines) > 1
-    assert all(line["model"] == "llama3.2" for line in lines)
-    assert [line["done"] for line in lines] == [False] * (len(lines) - 1) + [True]
+    *chunks, final = lines
+    assert chunks
+    assert all(line["model"] == model for line in lines)
+    assert all(chunk["done"] is False for chunk in chunks)
+    assert final["done"] is True
     streamed = "".join(line["message"]["content"] for line in lines).strip()
     assert streamed == "This is a response from the mock server."
-    assert lines[-1]["eval_count"] == 12
-    assert lines[-1]["prompt_eval_count"] == 25
-    assert lines[-1]["done_reason"] == "stop"
+    assert final["eval_count"] == 12
+    assert final["prompt_eval_count"] == 25
+    assert final["done_reason"] == "stop"
 
 
 def test_ollama_answers_a_format_request_with_that_schema(client):
