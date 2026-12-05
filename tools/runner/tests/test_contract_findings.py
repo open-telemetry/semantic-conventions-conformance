@@ -156,7 +156,7 @@ def test_semantic_findings_persist_and_control_exit(
             return observed
 
     monkeypatch.setattr(
-        "opentelemetry.conformance._weaver.WeaverLiveCheck", Weaver
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", Weaver
     )
 
     @contextmanager
@@ -524,7 +524,7 @@ def test_saved_finding_names_are_stable_across_mapped_ports(
                 return observed
 
         monkeypatch.setattr(
-            "opentelemetry.conformance._weaver.WeaverLiveCheck", Weaver
+            "opentelemetry.test.weaver_live_check.WeaverLiveCheck", Weaver
         )
         with ConformanceSession(
             load_spec(directory),
