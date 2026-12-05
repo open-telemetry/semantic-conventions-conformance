@@ -1,0 +1,66 @@
+{
+  "spans": {
+    "db.postgresql.client": [
+      "db.namespace",
+      "db.operation.batch.size",
+      "db.query.summary",
+      "db.query.text",
+      "db.stored_procedure.name",
+      "db.system.name",
+      "error.type",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "events": {},
+  "metrics": {
+    "db.client.operation.duration": [
+      "db.namespace",
+      "db.query.summary",
+      "db.system.name",
+      "error.type",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.response.status_code expected '42P01' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "SELECT conformance.missing_items",
+      "context": {
+        "attribute_key": "db.response.status_code",
+        "match": {
+          "attributes": {
+            "db.system.name": "postgresql"
+          }
+        },
+        "scenario": "error"
+      }
+    }
+  ]
+}

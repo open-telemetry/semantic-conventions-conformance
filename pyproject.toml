@@ -26,6 +26,7 @@ ignore = [
 [tool.ruff.lint.isort]
 detect-same-package = false
 known-first-party = [
+  "browser_conformance",
   "database_conformance",
   "opentelemetry",
   "conformance_report",
@@ -38,6 +39,7 @@ known-first-party = [
   "otel_conformance_java",
   "otel_conformance_go",
   "otel_conformance_js",
+  "otel_conformance_obi",
   "otel_conformance_php",
   "otel_conformance_ruby",
   "otel_conformance_rust",
@@ -55,6 +57,7 @@ pythonVersion = "3.10"
 # nothing the JSON literals next to them don't.
 include = [
   "tools/runner/src",
+  "tools/browser/runner/src",
   "tools/database/runner/src",
   "tools/report/src",
   "tools/gen-ai/runner/src",
@@ -67,6 +70,7 @@ include = [
   "tools/python/src",
   "tools/php/src",
   "tools/go/src",
+  "tools/obi/src",
   "tools/ruby/src",
   "tools/rust/src",
 ]

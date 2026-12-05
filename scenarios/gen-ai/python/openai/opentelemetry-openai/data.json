@@ -1,5 +1,16 @@
 {
   "spans": {
+    "gen_ai.client.embeddings": [
+      "gen_ai.embeddings.dimension.count",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.encoding_formats",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.usage.input_tokens",
+      "server.address",
+      "server.port"
+    ],
     "gen_ai.client.inference": [
       "gen_ai.input.messages",
       "gen_ai.operation.name",
@@ -28,17 +39,7 @@
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens",
       "gen_ai.usage.reasoning.output_tokens",
-      "server.address",
-      "server.port"
-    ],
-    "gen_ai.embeddings.client": [
-      "gen_ai.embeddings.dimension.count",
-      "gen_ai.operation.name",
-      "gen_ai.provider.name",
-      "gen_ai.request.encoding_formats",
-      "gen_ai.request.model",
-      "gen_ai.response.model",
-      "gen_ai.usage.input_tokens",
+      "openai.api.type",
       "server.address",
       "server.port"
     ]
@@ -89,6 +90,33 @@
   "entities": {},
   "findings": [
     {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.request.service_tier' does not exist in the registry.",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute_key": "openai.request.service_tier"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute_key": "openai.response.service_tier"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.operation.duration",
+      "context": {
+        "attribute_key": "openai.response.service_tier"
+      }
+    },
+    {
       "id": "missing_metric",
       "message": "Metric does not exist in the registry.",
       "signal_type": "metric",
@@ -110,10 +138,46 @@
       }
     },
     {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.token.usage",
+      "context": {
+        "attribute_key": "openai.response.service_tier"
+      }
+    },
+    {
       "id": "missing_metric",
       "message": "Metric does not exist in the registry.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage"
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute_key": "openai.response.service_tier"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.request.service_tier' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "openai.request.service_tier"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "openai.response.service_tier"
+      }
     }
   ]
 }

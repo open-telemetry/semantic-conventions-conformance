@@ -160,6 +160,18 @@
         "opentelemetry-distro"
       ],
       "enabled": false
+    },
+    {
+      // browser-instrumentation 0.8.1 requires the 0.222 SDK line. Delete
+      // this rule once it moves to 0.300, and bump these four packages with it.
+      "matchFileNames": ["scenarios/browser/js/**"],
+      "matchPackageNames": [
+        "@opentelemetry/api",
+        "@opentelemetry/exporter-logs-otlp-proto",
+        "@opentelemetry/instrumentation",
+        "@opentelemetry/sdk-logs"
+      ],
+      "enabled": false
     }
   ],
   "customManagers": [
@@ -169,7 +181,7 @@
       "customType": "regex",
       "managerFilePatterns": ["/(^|/)versions\\.env$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?\\s+[A-Z_]+=(?<currentValue>[^\\s]+)"
+        "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?\\s+[A-Z0-9_]+=(?<currentValue>[^\\s@]+)(?:@sha256:(?<currentDigest>[a-f0-9]{64}))?"
       ],
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
     },

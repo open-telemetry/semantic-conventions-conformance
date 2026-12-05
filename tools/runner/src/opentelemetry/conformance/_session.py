@@ -32,7 +32,7 @@ from typing import (
     TypeVar,
 )
 
-from ._checks import check
+from ._checks import check, stable_signal_names
 from ._coverage import coverage
 from ._env import (
     METRIC_EXPORT_INTERVAL_MILLIS,
@@ -63,6 +63,7 @@ _WEAVER_INACTIVITY_TIMEOUT = (
     "OTEL_CONFORMANCE_WEAVER_INACTIVITY_TIMEOUT",
     300.0,
 )
+_WEAVER_STARTUP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", 120.0)
 _WEAVER_STOP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT", 120.0)
 _SCENARIO_TIMEOUT = ("OTEL_CONFORMANCE_SCENARIO_TIMEOUT", 600.0)
 _OTLP_SIGNAL_ENV = tuple(
@@ -181,19 +182,21 @@ class ConformanceSession:
                 f"{name!r} is not declared in {self._spec.directory}; "
                 f"declared: {sorted(self._spec.scenarios)}"
             )
-        from ._weaver import (  # noqa: PLC0415
+        from opentelemetry.test.weaver_live_check import (  # noqa: PLC0415
             WeaverLiveCheck,
         )
 
         weaver_spec = self._weaver
-        extra_args: list[str] = []
-        if weaver_spec.config:
-            extra_args += ["--config", self._resolve_path(weaver_spec.config)]
-        if weaver_spec.advice_data:
-            extra_args += [
-                "--advice-data",
-                self._resolve_path(weaver_spec.advice_data),
-            ]
+        config = (
+            self._resolve_path(weaver_spec.config)
+            if weaver_spec.config
+            else None
+        )
+        advice_data = (
+            self._resolve_path(weaver_spec.advice_data)
+            if weaver_spec.advice_data
+            else None
+        )
 
         def start_weaver(policies: str | None) -> WeaverLiveCheck:
             with (
@@ -215,7 +218,9 @@ class ConformanceSession:
                         )
                     ),
                     policies_dir=policies,
-                    extra_args=extra_args,
+                    config=config,
+                    advice_data=advice_data,
+                    startup_timeout=timeout_seconds(*_WEAVER_STARTUP_TIMEOUT),
                     otlp_port=otlp.getsockname()[1],
                     admin_port=admin.getsockname()[1],
                 )
@@ -233,8 +238,13 @@ class ConformanceSession:
                 timeout=int(timeout_seconds(*_WEAVER_STOP_TIMEOUT))
             )
 
-        # Before the checks, so a failing run still leaves a report to read.
-        self._dump(name, report)
+        # Record semantic findings even when the scenario fails.
+        contract_checks: list[dict[str, object]] = []
+        try:
+            findings = check(scenario, report, variables=self._variables)
+            contract_checks = findings.contract_checks
+        finally:
+            self._dump(name, report, contract_checks=contract_checks)
         self._ran.add(name)
 
         failures: list[str] = []
@@ -245,7 +255,6 @@ class ConformanceSession:
                 f"--- stdout ---\n{completed.stdout}\n"
                 f"--- stderr ---\n{completed.stderr}"
             )
-        findings = check(scenario, report)
         failures += findings.failures
         return ScenarioReport(
             name=scenario.display_name,
@@ -358,13 +367,23 @@ class ConformanceSession:
             )
         return completed
 
-    def _dump(self, name: str, report: LiveCheckReport) -> None:
+    def _dump(
+        self,
+        name: str,
+        report: LiveCheckReport,
+        *,
+        contract_checks: list[dict[str, object]] | None = None,
+    ) -> None:
+        # Keep runner advice separate from the Weaver samples.
+        document = stable_signal_names(report.to_dict(), self._variables)
+        if contract_checks:
+            document["contract_checks"] = {
+                "live_check_result": {"all_advice": contract_checks}
+            }
         self._report_dir.mkdir(parents=True, exist_ok=True)
         (self._report_dir / f"{name}.json").write_text(
-            # The report's own dict; weaver_live_check exposes no public
-            # accessor for it yet.
-            json.dumps(  # noqa: SLF001
-                report._report,  # pyright: ignore[reportPrivateUsage]
+            json.dumps(
+                document,
                 indent=2,
                 sort_keys=True,
             )

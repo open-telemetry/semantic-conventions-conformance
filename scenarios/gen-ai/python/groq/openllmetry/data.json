@@ -74,16 +74,6 @@
       }
     },
     {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.tool.definitions' value does not conform to the GenAI schema: {\"function\":{\"description\":\"Get the current weather in a given location\",\"name\":\"get_current_weather\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"location\":{\"description\":\"The city and state, e.g. Boston, MA\",\"type\":\"string\"}},\"required\":[\"location\"],\"type\":\"object\"}},\"type\":\"function\"} is not valid under any of the schemas listed in the 'anyOf' keyword",
-      "signal_type": "span",
-      "signal_name": "chat llama-3.3-70b-versatile",
-      "context": {
-        "attribute": "gen_ai.tool.definitions",
-        "errors": "{\"function\":{\"description\":\"Get the current weather in a given location\",\"name\":\"get_current_weather\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"location\":{\"description\":\"The city and state, e.g. Boston, MA\",\"type\":\"string\"}},\"required\":[\"location\"],\"type\":\"object\"}},\"type\":\"function\"} is not valid under any of the schemas listed in the 'anyOf' keyword"
-      }
-    },
-    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
       "signal_type": "span",
