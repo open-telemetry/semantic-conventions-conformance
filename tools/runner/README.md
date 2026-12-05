@@ -484,8 +484,10 @@ ships the ones that hold for every domain, in
 not set span status to `OK`, and `error.type` must be set on a failed span and
 only on a failed span.
 
-A domain adds its own; the two sets are loaded together. Every file lands in
-one rego package, so prefix your helpers.
+A domain adds its own; the two sets are loaded together, each as its own
+`--advice-policies`. `weaver.policies` in a `conformance.yaml` takes one path or
+a list, and `--policies` can be repeated. Every file lands in one rego package,
+so prefix your helpers: weaver fails when two sources define the same one.
 
 ## The coverage model
 

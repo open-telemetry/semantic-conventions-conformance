@@ -178,13 +178,11 @@ def test_scope_expectation_is_rendered_beside_declared_policies(
     )
 
     with opened._scenario_policies(
-        scenario, WeaverSpec(policies="policies")
+        scenario, WeaverSpec(policies=("policies",))
     ) as rendered:
-        assert rendered is not None
-        rendered_path = Path(rendered)
-        assert (rendered_path / "declared.rego").is_file()
+        assert rendered == [str(directory / "policies"), rendered[-1]]
         scope_policy = (
-            rendered_path / "instrumentation_scope_validation.rego"
+            Path(rendered[-1]) / "instrumentation_scope_validation.rego"
         ).read_text()
         assert (
             '"global": {"name": {"present": true}, '
@@ -208,7 +206,7 @@ def test_generated_scope_policy_does_not_replace_a_declared_policy(
 
     with pytest.raises(SpecError, match="conflicts with generated policy"):
         with opened._scenario_policies(
-            scenario, WeaverSpec(policies="policies")
+            scenario, WeaverSpec(policies=("policies",))
         ):
             pass
 

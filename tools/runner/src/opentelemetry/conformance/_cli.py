@@ -182,8 +182,9 @@ def _parser(prog: str) -> argparse.ArgumentParser:
     weaver.add_argument(
         "--policies",
         metavar="PATH",
+        action="append",
         help="directory of weaver advice .rego policies, run on top of the "
-        "registry's own checks",
+        "registry's own checks; repeat for more",
     )
     weaver.add_argument(
         "--advice-data",
@@ -333,7 +334,9 @@ def _run(
         data_file=args.data_file,
         weaver=WeaverSpec(
             registry=_registry_argument(args.registry),
-            policies=_absolute(args.policies),
+            policies=tuple(
+                str(Path(p).absolute()) for p in args.policies or ()
+            ),
             advice_data=_absolute(args.advice_data),
             config=_absolute(args.weaver_config),
         ),

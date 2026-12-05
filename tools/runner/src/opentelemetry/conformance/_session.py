@@ -208,7 +208,7 @@ class ConformanceSession:
 
         otlp_port, admin_port, http_port = _free_ports(3)
 
-        def start_weaver(policies: str | None) -> WeaverLiveCheck:
+        def start_weaver(policies: list[str]) -> WeaverLiveCheck:
             return WeaverLiveCheck(
                 inactivity_timeout=int(
                     timeout_seconds(*_WEAVER_INACTIVITY_TIMEOUT)
@@ -220,9 +220,16 @@ class ConformanceSession:
                         variables=self._variables,
                     )
                 ),
-                policies_dir=policies,
                 # Weaver binds OTLP/HTTP on 4318 unless told otherwise.
-                extra_args=[*extra_args, f"--otlp-http-port={http_port}"],
+                extra_args=[
+                    *extra_args,
+                    f"--otlp-http-port={http_port}",
+                    *(
+                        arg
+                        for path in policies
+                        for arg in ("--advice-policies", path)
+                    ),
+                ],
                 otlp_port=otlp_port,
                 admin_port=admin_port,
             )
@@ -271,21 +278,28 @@ class ConformanceSession:
     @contextmanager
     def _scenario_policies(
         self, scenario: ScenarioSpec, weaver: WeaverSpec
-    ) -> Generator[str | None, None, None]:
-        """Add instrumentation-scope validation to its advice policies."""
-        declared = (
-            self._resolve_path(weaver.policies) if weaver.policies else None
-        )
+    ) -> Generator[list[str], None, None]:
+        """The declared advice policies plus instrumentation-scope validation.
+
+        Directories are passed to weaver as they are. A single file and the
+        generated scope policy go into one temporary directory, since weaver
+        takes directories.
+        """
+        declared = [Path(self._resolve_path(p)) for p in weaver.policies]
         with TemporaryDirectory(prefix="otel-conformance-policies-") as root:
-            policies = Path(root)
-            if declared:
-                source = Path(declared)
+            extra = Path(root)
+            policies: list[str] = []
+            for source in declared:
                 if source.is_dir():
-                    for policy in source.glob("*.rego"):
-                        shutil.copy(policy, policies / policy.name)
+                    policies.append(str(source))
+                    if (source / _SCOPE_POLICY_NAME).exists():
+                        raise SpecError(
+                            "declared advice policy conflicts with generated "
+                            f"policy: {_SCOPE_POLICY_NAME}"
+                        )
                 else:
-                    shutil.copy(source, policies / source.name)
-            generated = policies / _SCOPE_POLICY_NAME
+                    shutil.copy(source, extra / source.name)
+            generated = extra / _SCOPE_POLICY_NAME
             if generated.exists():
                 raise SpecError(
                     f"declared advice policy conflicts with generated policy: "
@@ -295,7 +309,7 @@ class ConformanceSession:
                 render_scope_policy(scenario.spans),
                 encoding="utf-8",
             )
-            yield str(policies)
+            yield [*policies, str(extra)]
 
     def _resolve(self, value: str) -> str:
         return Template(value).safe_substitute(self._variables)

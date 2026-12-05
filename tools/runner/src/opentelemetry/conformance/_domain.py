@@ -13,7 +13,6 @@ and any advice policies of its own.
 from __future__ import annotations
 
 import inspect
-import shutil
 import sys
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
@@ -104,23 +103,6 @@ class Domain:
         return f"{label}-{self.ref}-{self.registry_dir.replace('/', '-')}"
 
     @cached_property
-    def advice_policies(self) -> Path:
-        """The runner's policies and this domain's, in one directory.
-
-        Weaver takes a single ``--advice-policies``, so the two sets are
-        assembled into one. Rebuilt each time: the domain's move with the
-        checkout, the runner's with an upgrade.
-        """
-        assembled = cache_dir() / "advice-policies" / self.name
-        if assembled.exists():
-            shutil.rmtree(assembled)
-        assembled.mkdir(parents=True)
-        for source in (_RUNNER_POLICIES, self.policies):
-            for policy in sorted(source.glob("*.rego")) if source else ():
-                shutil.copy(policy, assembled / policy.name)
-        return assembled
-
-    @cached_property
     def weaver_config(self) -> Path:
         """The runner's config and this domain's, in one file.
 
@@ -167,7 +149,9 @@ class Domain:
 
         return WeaverSpec(
             registry=str(registry),
-            policies=str(self.advice_policies),
+            policies=tuple(
+                str(p) for p in (_RUNNER_POLICIES, self.policies) if p
+            ),
             advice_data=advice_data,
             config=str(self.weaver_config),
         )
