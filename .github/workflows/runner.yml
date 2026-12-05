@@ -692,7 +692,7 @@ jobs:
         if: matrix.language == 'rust'
         uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
         with:
-          rust-src-dir: ${{ env.SCENARIO_ROOT }}
+          rust-src-dir: ${{ matrix.scenario_roots }}
 
       - name: Install weaver
         run: |
