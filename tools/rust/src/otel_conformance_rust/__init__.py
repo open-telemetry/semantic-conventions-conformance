@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -15,7 +14,6 @@ from pathlib import Path
 from typing import Sequence, cast
 
 MANIFEST = "Cargo.toml"
-PROFILE = "release"
 RUN = "run"
 BUILD_RECORD = Path("target", "otel-conformance-executable")
 CREATION_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
@@ -33,10 +31,9 @@ class LayoutError(RuntimeError):
 
 @dataclass(frozen=True)
 class CargoPackage:
-    """The Cargo paths and binary target for a scenario package."""
+    """The manifest and selected binary target for a scenario package."""
 
     manifest: Path
-    target_directory: Path
     binary_name: str
 
 
@@ -87,11 +84,8 @@ def cargo_package(manifest: Path) -> CargoPackage:
             f"cargo metadata returned invalid JSON for {manifest}: {detail}"
         ) from error
 
-    target_directory = metadata.get("target_directory")
     package_values = metadata.get("packages")
-    if not isinstance(target_directory, str) or not isinstance(
-        package_values, list
-    ):
+    if not isinstance(package_values, list):
         raise LayoutError(
             f"cargo metadata for {manifest} has an invalid package layout"
         )
@@ -148,19 +142,55 @@ def cargo_package(manifest: Path) -> CargoPackage:
 
     return CargoPackage(
         manifest=resolved_manifest,
-        target_directory=Path(target_directory),
         binary_name=binary_name,
     )
 
 
-def binary(package: CargoPackage) -> Path:
-    """Return the absolute release binary path for ``package``."""
-    suffix = ".exe" if os.name == "nt" else ""
-    return (
-        package.target_directory
-        / PROFILE
-        / f"{package.binary_name}{suffix}"
-    ).resolve()
+def _built_executable(package: CargoPackage, output: str) -> Path:
+    executables: set[Path] = set()
+    for line in output.splitlines():
+        try:
+            message = cast(object, json.loads(line))
+        except json.JSONDecodeError:
+            # Tools invoked by Cargo can write plain text to stdout.
+            print(line)
+            continue
+        if not isinstance(message, dict):
+            continue
+        artifact = cast(dict[str, object], message)
+        if artifact.get("reason") != "compiler-artifact":
+            continue
+        target = artifact.get("target")
+        if not isinstance(target, dict):
+            continue
+        target = cast(dict[str, object], target)
+        if (
+            target.get("name") != package.binary_name
+            or target.get("kind") != ["bin"]
+        ):
+            continue
+        manifest_path = artifact.get("manifest_path")
+        executable = artifact.get("executable")
+        if (
+            isinstance(manifest_path, str)
+            and Path(manifest_path).resolve() == package.manifest
+            and isinstance(executable, str)
+        ):
+            executables.add(Path(executable))
+
+    if not executables:
+        raise LayoutError(
+            f"Cargo did not report an executable for {package.binary_name!r}"
+        )
+    if len(executables) > 1:
+        raise LayoutError(
+            f"Cargo reported multiple executables for {package.binary_name!r}; "
+            "configure a single build target"
+        )
+    (path,) = executables
+    if not path.is_absolute() or not path.is_file():
+        raise LayoutError(f"Cargo reported an invalid executable path: {path}")
+    return path
 
 
 def build_command(package: CargoPackage) -> list[str]:
@@ -170,6 +200,7 @@ def build_command(package: CargoPackage) -> list[str]:
         "build",
         "--release",
         "--locked",
+        "--message-format=json-render-diagnostics",
         "--manifest-path",
         str(package.manifest),
         "--bin",
@@ -180,15 +211,19 @@ def build_command(package: CargoPackage) -> list[str]:
 def build(manifest: Path) -> int:
     """Build the scenario and record its executable for future runs."""
     package = cargo_package(manifest)
-    status = _call(build_command(package))
-    if status != 0:
-        return status
+    result = subprocess.run(
+        build_command(package),
+        check=False,
+        stdin=0,
+        stdout=subprocess.PIPE,
+        stderr=2,
+        encoding="utf-8",
+        creationflags=CREATION_FLAGS,
+    )
+    if result.returncode:
+        return result.returncode
 
-    executable = binary(package)
-    if not executable.is_file():
-        raise LayoutError(
-            f"Cargo did not produce a scenario binary at {executable}"
-        )
+    executable = _built_executable(package, result.stdout)
     record = manifest.parent / BUILD_RECORD
     try:
         record.parent.mkdir(parents=True, exist_ok=True)
