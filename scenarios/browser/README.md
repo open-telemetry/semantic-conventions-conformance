@@ -19,9 +19,10 @@ runner. See [`js/`](js/README.md) for the build root and what is measured.
 
 ## Not covered yet
 
-Only three of the nine modules in `@opentelemetry/browser-instrumentation`
-0.8.1 are measured: `errors`, `console` and `web-vitals`. `navigation`,
-`navigation-timing`, `resource-timing`, `user-action`, `fetch` and `xhr` are
-not. The current scenarios emit events only. To measure spans from `fetch`
-or `xhr`, use an HTTP-domain scenario such as
+Only three of the twelve modules in `@opentelemetry/browser-instrumentation`
+0.13.0 are measured: `errors`, `console` and `web-vitals`. `document-load`,
+`element-timing`, `long-animation-frame`, `navigation`, `navigation-timing`,
+`resource-timing`, `user-action`, `fetch` and `xhr` are not. The current
+scenarios emit events only. To measure spans from `fetch` or `xhr`, use an
+HTTP-domain scenario such as
 [HTTP Fetch](../http/js/fetch/opentelemetry-fetch/client/conformance.yaml).
