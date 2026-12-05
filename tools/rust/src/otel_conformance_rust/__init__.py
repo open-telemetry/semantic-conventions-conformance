@@ -190,15 +190,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     subcommands.add_parser("build", help="compile this scenario in release mode")
     subcommands.add_parser(
         RUN,
-        help="run the compiled scenario; unrecognized arguments are passed to it",
+        help="run the compiled scenario; pass it all following arguments",
     )
 
     words = list(sys.argv[1:] if argv is None else argv)
-    arguments, scenario_arguments = parser.parse_known_args(words)
-    if arguments.command != RUN and scenario_arguments:
-        parser.error(
-            f"unrecognized arguments: {' '.join(scenario_arguments)}"
-        )
+    scenario_arguments: list[str] = []
+    if words and words[0] == RUN:
+        words, scenario_arguments = words[:1], words[1:]
+    arguments = parser.parse_args(words)
     try:
         manifest = package_manifest()
         # Each call names the program it could not start, because a
