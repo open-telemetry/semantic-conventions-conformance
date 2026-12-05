@@ -171,15 +171,22 @@ _level_expected(level, attr) if {
 	not _excluded_recommended[attr]
 }
 
-# The in-process agent span recommends some attributes only "when
+# The in-process agent span recommends these only "when
 # `gen_ai.operation.name` is `invoke_agent`", not for `invoke_workflow` or
 # `invoke_{framework_entrypoint}`. The model keeps only the level, so the
-# condition is restated here.
+# condition is restated here. Others, like `gen_ai.request.model`, carry
+# extra conditions ("if applicable") the policy can't check.
+_invoke_agent_conditionally_expected := {
+	"gen_ai.response.finish_reasons",
+	"gen_ai.usage.input_tokens",
+	"gen_ai.usage.output_tokens",
+}
+
 _conditionally_expected(op, span_type, level, attr) if {
 	op in _invoke_agent_ops
 	span_type == "gen_ai.invoke_agent.internal"
 	level == "recommended_conditional"
-	not _excluded_recommended[attr]
+	attr in _invoke_agent_conditionally_expected
 }
 
 _attr_expected(_, _, level, attr) if _level_expected(level, attr)

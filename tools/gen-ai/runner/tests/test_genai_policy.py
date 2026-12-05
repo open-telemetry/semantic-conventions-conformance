@@ -230,6 +230,7 @@ def missing_attributes(
                 "kind": "internal",
                 "attributes": {
                     "gen_ai.usage.input_tokens": "recommended_conditional",
+                    "gen_ai.request.model": "recommended_conditional",
                 },
             },
         }
