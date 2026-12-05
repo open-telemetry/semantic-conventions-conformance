@@ -26,18 +26,19 @@ add_action('init', static function () use ($conformanceRoutes): void {
     }
 });
 
-// Include the workload routes even when WordPress has cached older rewrite rules.
+// The site has no permalink structure, so WordPress stores no rewrite rules
+// ('' or absent) and would never match the ones registered above.
 $includeConformanceRoutes = static function (
-    array|false $rules,
+    mixed $rules,
 ) use ($conformanceRoutes): array {
-    return $conformanceRoutes + ($rules === false ? [] : $rules);
+    return $conformanceRoutes + (is_array($rules) ? $rules : []);
 };
 add_filter('option_rewrite_rules', $includeConformanceRoutes);
 add_filter('default_option_rewrite_rules', $includeConformanceRoutes);
 
 add_action('template_redirect', static function () use ($conformanceRoutes): void {
     global $wp, $wp_query;
-    if (!isset($conformanceRoutes[$wp->matched_rule])) {
+    if (!isset($conformanceRoutes[$wp->matched_rule ?? ''])) {
         return;
     }
 
