@@ -19,7 +19,6 @@ from otel_conformance_rust import (
     MANIFEST,
     CargoPackage,
     LayoutError,
-    binary,
     build_command,
     cargo_package,
     package_manifest,
@@ -45,7 +44,6 @@ def root(tmp_path: Path) -> Path:
 def package(root: Path) -> CargoPackage:
     return CargoPackage(
         manifest=(root / "server" / MANIFEST).resolve(),
-        target_directory=root / "custom-target",
         binary_name="rust-server",
     )
 
@@ -54,7 +52,9 @@ def package(root: Path) -> CargoPackage:
 def build_record(package: CargoPackage) -> Path:
     record = package.manifest.parent / BUILD_RECORD
     record.parent.mkdir()
-    record.write_text(str(binary(package)), encoding="utf-8")
+    record.write_text(
+        str(package.manifest.parent / package.binary_name), encoding="utf-8"
+    )
     return record
 
 
@@ -67,7 +67,7 @@ def metadata(
     names = binaries or (package.binary_name,)
     return {
         "workspace_root": str(package.manifest.parent.parent),
-        "target_directory": str(package.target_directory),
+        "target_directory": str(package.manifest.parent.parent / "custom-target"),
         "packages": [
             {
                 "manifest_path": str(package.manifest),
@@ -77,6 +77,16 @@ def metadata(
                 ],
             }
         ],
+    }
+
+
+def artifact(package: CargoPackage, executable: Path) -> dict[str, object]:
+    return {
+        "reason": "compiler-artifact",
+        "manifest_path": str(package.manifest),
+        "target": {"name": package.binary_name, "kind": ["bin"]},
+        "executable": str(executable),
+        "fresh": True,
     }
 
 
@@ -104,6 +114,39 @@ class TestBuilding:
             package.manifest
         )
         assert command[command.index("--bin") + 1] == package.binary_name
+
+    @pytest.mark.parametrize(
+        ("count", "error"),
+        [
+            (0, "Cargo did not report an executable"),
+            (2, "Cargo reported multiple executables"),
+        ],
+    )
+    def test_build_requires_a_unique_executable(
+        self,
+        package: CargoPackage,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        count: int,
+        error: str,
+    ) -> None:
+        output = "\n".join(
+            json.dumps(artifact(package, package.manifest.parent / str(index)))
+            for index in range(count)
+        )
+        monkeypatch.chdir(package.manifest.parent)
+        monkeypatch.setattr(
+            otel_conformance_rust, "cargo_package", lambda _: package
+        )
+        monkeypatch.setattr(
+            otel_conformance_rust.subprocess,
+            "run",
+            lambda command, **_: subprocess.CompletedProcess(command, 0, output),
+        )
+
+        assert otel_conformance_rust.main(["build"]) == 1
+        assert error in capsys.readouterr().err
+        assert not (package.manifest.parent / BUILD_RECORD).exists()
 
 
 class TestCommandLineErrors:
@@ -133,20 +176,22 @@ class TestCommandLineErrors:
         assert otel_conformance_rust.main(["build"]) == 1
         assert "error: no package Cargo.toml" in capsys.readouterr().err
 
-    def test_missing_executable_is_reported(
+    def test_missing_cargo_is_reported_when_building(
         self,
         package: CargoPackage,
         monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str],
     ) -> None:
-        def missing(command: list[str], **_: object) -> int:
+        def missing(
+            command: list[str], **_: object
+        ) -> subprocess.CompletedProcess[str]:
             raise FileNotFoundError(2, "No such file or directory")
 
         monkeypatch.chdir(package.manifest.parent)
         monkeypatch.setattr(
             otel_conformance_rust, "cargo_package", lambda _: package
         )
-        monkeypatch.setattr(otel_conformance_rust.subprocess, "call", missing)
+        monkeypatch.setattr(otel_conformance_rust.subprocess, "run", missing)
 
         assert otel_conformance_rust.main(["build"]) == 1
         assert (
@@ -219,14 +264,6 @@ class TestCommandLineErrors:
 
 
 class TestRunning:
-    def test_the_binary_is_absolute_and_platform_specific(
-        self, package: CargoPackage
-    ) -> None:
-        path = binary(package)
-
-        assert path.is_absolute()
-        assert path.name == f"rust-server{'.exe' if os.name == 'nt' else ''}"
-
     def test_the_layout_comes_from_cargo(
         self, package: CargoPackage, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -257,7 +294,6 @@ class TestRunning:
     ) -> None:
         expected = CargoPackage(
             package.manifest,
-            package.target_directory,
             "scenario-server",
         )
         monkeypatch.setattr(
@@ -377,20 +413,42 @@ class TestRunning:
         self, package: CargoPackage, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         commands: list[list[str]] = []
-        executable = binary(package)
+        target = package.manifest.parent.parent / "custom-target"
+        filename = f"{package.binary_name}{'.exe' if os.name == 'nt' else ''}"
+        stale = target / "release" / filename
+        stale.parent.mkdir(parents=True)
+        stale.touch()
+        executable = target / "host-triple" / "release" / filename
         executable.parent.mkdir(parents=True)
         executable.touch()
         monkeypatch.chdir(package.manifest.parent)
 
-        def cargo_metadata(
+        def cargo(
             command: list[str], **options: object
         ) -> subprocess.CompletedProcess[str]:
             assert options["creationflags"] == (
                 subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
             )
             commands.append(command)
+            if command[1] == "metadata":
+                return subprocess.CompletedProcess(
+                    command, 0, stdout=json.dumps(metadata(package))
+                )
+            assert command[1] == "build"
+            assert "--message-format=json-render-diagnostics" in command
+            other_package = CargoPackage(
+                package.manifest.parent.parent / MANIFEST, package.binary_name
+            )
             return subprocess.CompletedProcess(
-                command, 0, stdout=json.dumps(metadata(package))
+                command,
+                0,
+                stdout="\n".join(
+                    json.dumps(item)
+                    for item in (
+                        artifact(other_package, stale),
+                        artifact(package, executable),
+                    )
+                ),
             )
 
         def call(command: list[str], **options: object) -> int:
@@ -401,7 +459,7 @@ class TestRunning:
             return 0
 
         monkeypatch.setattr(
-            otel_conformance_rust.subprocess, "run", cargo_metadata
+            otel_conformance_rust.subprocess, "run", cargo
         )
         monkeypatch.setattr(otel_conformance_rust.subprocess, "call", call)
         assert otel_conformance_rust.main(["build"]) == 0
