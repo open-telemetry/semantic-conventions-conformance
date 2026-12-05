@@ -4,7 +4,7 @@ applyTo: "**/README.md"
 
 # READMEs
 
-- A README covers what its readers need to understand, run, configure, or troubleshoot the directory it lives in. Implementation details that don't change what a reader does, such as the exact command a readiness probe runs, stay in code and tests.
+- A README explains the directory’s purpose and what readers need to run, configure, or troubleshoot it. For internal behavior, document only what readers must do or what they can check to diagnose a failure. Keep how the code does it in code and tests.
 
 - A detail that applies to one backend, scenario, or language goes in that directory's README, not in a shared parent README. The parent links to it only when its own readers need that detail to do something there.
 
