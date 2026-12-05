@@ -83,17 +83,16 @@ async fn shutdown_server(
     server: tokio::task::JoinHandle<io::Result<()>>,
     wait: io::Result<()>,
 ) -> Result<(), BoxError> {
-    if shutdown_sender.send(()).is_err() {
-        server.await??;
+    let stopped_early = shutdown_sender.send(()).is_err();
+    server.await??;
+    wait?;
+    if stopped_early {
         return Err(io::Error::new(
             io::ErrorKind::BrokenPipe,
             "Tower server stopped before the shutdown signal",
         )
         .into());
     }
-    let server_result = server.await?;
-    wait?;
-    server_result?;
     Ok(())
 }
 
@@ -174,7 +173,9 @@ mod tests {
         drop(receiver);
         let server = tokio::spawn(async { Err(io::Error::other("server failed")) });
 
-        let error = shutdown_server(sender, server, Ok(())).await.unwrap_err();
+        let error = shutdown_server(sender, server, Err(io::Error::other("stdin failed")))
+            .await
+            .unwrap_err();
 
         assert_eq!(
             error.downcast_ref::<io::Error>().unwrap().kind(),
@@ -225,6 +226,19 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn unexpected_successful_exit_preserves_stdin_error() {
+        let (sender, receiver) = oneshot::channel();
+        drop(receiver);
+        let server = tokio::spawn(async { Ok(()) });
+
+        let error = shutdown_server(sender, server, Err(io::Error::other("stdin failed")))
+            .await
+            .unwrap_err();
+
+        assert_eq!(error.to_string(), "stdin failed");
+    }
+
+    #[tokio::test]
     async fn graceful_shutdown_succeeds() {
         let (sender, receiver) = oneshot::channel();
         let server = tokio::spawn(async {
@@ -236,20 +250,22 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn graceful_shutdown_preserves_server_error() {
+    async fn graceful_shutdown_preserves_stdin_error() {
         let (sender, receiver) = oneshot::channel();
         let server = tokio::spawn(async {
             receiver.await.expect("shutdown signal");
-            Err(io::Error::other("server failed"))
+            Ok(())
         });
 
-        let error = shutdown_server(sender, server, Ok(())).await.unwrap_err();
+        let error = shutdown_server(sender, server, Err(io::Error::other("stdin failed")))
+            .await
+            .unwrap_err();
 
-        assert_eq!(error.to_string(), "server failed");
+        assert_eq!(error.to_string(), "stdin failed");
     }
 
     #[tokio::test]
-    async fn graceful_shutdown_preserves_eof_error_priority() {
+    async fn graceful_shutdown_prioritizes_server_error() {
         let (sender, receiver) = oneshot::channel();
         let server = tokio::spawn(async {
             receiver.await.expect("shutdown signal");
@@ -260,6 +276,6 @@ mod tests {
             .await
             .unwrap_err();
 
-        assert_eq!(error.to_string(), "stdin failed");
+        assert_eq!(error.to_string(), "server failed");
     }
 }
