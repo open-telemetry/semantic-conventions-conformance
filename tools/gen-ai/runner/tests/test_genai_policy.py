@@ -270,3 +270,63 @@ def test_agent_conditional_recommendations_apply_to_invoke_agent_only(
     assert missing_attributes["invoke_agent"] == {"gen_ai.usage.input_tokens"}
     assert missing_attributes["invoke_workflow"] == set()
     assert missing_attributes["invoke_runner"] == set()
+
+
+def _named_span(
+    name: str, kind: str, operation: str, **attributes: str
+) -> dict[str, Any]:
+    return {
+        "span": {
+            "name": name,
+            "kind": kind,
+            "attributes": [
+                {"name": "gen_ai.operation.name", "value": operation},
+                *({"name": k, "value": v} for k, v in attributes.items()),
+            ],
+        }
+    }
+
+
+@pytest.fixture(scope="module")
+def name_advice(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> dict[tuple[str, str], set[str]]:
+    try:
+        check_weaver()
+        registry = DOMAIN.registry
+    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+        pytest.skip(f"GenAI policy test unavailable: {error}")
+
+    data_source = {"gen_ai.data_source.id": "notes"}
+    return _run_policy(
+        tmp_path_factory.mktemp("genai-policy-names"),
+        registry,
+        {"spans": {}},
+        [
+            _named_span("retrieval", "internal", "retrieval", **data_source),
+            _named_span("retrieval", "client", "retrieval", **data_source),
+            _named_span(
+                "invoke_workflow pipeline",
+                "internal",
+                "invoke_workflow",
+                **{"gen_ai.agent.name": "pipeline"},
+            ),
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "name", "violates"),
+    [
+        ("internal", "retrieval", False),
+        ("client", "retrieval", True),
+        ("internal", "invoke_workflow pipeline", False),
+    ],
+)
+def test_span_name_format_follows_the_registry_template(
+    name_advice: dict[tuple[str, str], set[str]],
+    kind: str,
+    name: str,
+    violates: bool,
+) -> None:
+    assert ("genai_span_name_format" in name_advice[(kind, name)]) is violates

@@ -80,8 +80,21 @@ _span_name_keyed_attr["embeddings"]        := "gen_ai.request.model"
 _span_name_keyed_attr["execute_tool"]      := "gen_ai.tool.name"
 _span_name_keyed_attr["invoke_agent"]      := "gen_ai.agent.name"
 _span_name_keyed_attr["create_agent"]      := "gen_ai.agent.name"
-_span_name_keyed_attr["invoke_workflow"]   := "gen_ai.workflow.name"
+_span_name_keyed_attr["invoke_workflow"]   := "gen_ai.agent.name"
+_span_name_keyed_attr["invoke_runner"]     := "gen_ai.agent.name"
 _span_name_keyed_attr["retrieval"]         := "gen_ai.data_source.id"
+
+# Internal retrieval spans are named `{op}` only, so they key on no attribute.
+_span_name_key(op, kind) := "" if _unkeyed_span_name(op, kind)
+
+_span_name_key(op, kind) := _span_name_keyed_attr[op] if {
+	not _unkeyed_span_name(op, kind)
+}
+
+_unkeyed_span_name(op, kind) if {
+	op == "retrieval"
+	kind == "internal"
+}
 
 # Span name SHOULD be `{op}` (when the keyed attribute is absent) or
 # `{op} {value}` (when present). Mirrors the "SHOULD append when known"
@@ -110,7 +123,7 @@ deny contains _span_finding(
 	input.sample.span
 	not _is_mcp_span(input.sample.span)
 	op := _attr_value(input.sample.span, "gen_ai.operation.name")
-	keyed_attr := _span_name_keyed_attr[op]
+	keyed_attr := _span_name_key(op, input.sample.span.kind)
 	not _valid_op_and_attr_span_name(input.sample.span, op, keyed_attr)
 	expected := _expected_span_name(input.sample.span, op, keyed_attr)
 }
