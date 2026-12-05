@@ -62,6 +62,7 @@ _WEAVER_INACTIVITY_TIMEOUT = (
     "OTEL_CONFORMANCE_WEAVER_INACTIVITY_TIMEOUT",
     300.0,
 )
+_WEAVER_STARTUP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", 120.0)
 _WEAVER_STOP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT", 120.0)
 _SCENARIO_TIMEOUT = ("OTEL_CONFORMANCE_SCENARIO_TIMEOUT", 600.0)
 _OTLP_SIGNAL_ENV = tuple(
@@ -192,19 +193,21 @@ class ConformanceSession:
                 f"{name!r} is not declared in {self._spec.directory}; "
                 f"declared: {sorted(self._spec.scenarios)}"
             )
-        from ._weaver import (  # noqa: PLC0415
+        from opentelemetry.test.weaver_live_check import (  # noqa: PLC0415
             WeaverLiveCheck,
         )
 
         weaver_spec = self._weaver
-        extra_args: list[str] = []
-        if weaver_spec.config:
-            extra_args += ["--config", self._resolve_path(weaver_spec.config)]
-        if weaver_spec.advice_data:
-            extra_args += [
-                "--advice-data",
-                self._resolve_path(weaver_spec.advice_data),
-            ]
+        config = (
+            self._resolve_path(weaver_spec.config)
+            if weaver_spec.config
+            else None
+        )
+        advice_data = (
+            self._resolve_path(weaver_spec.advice_data)
+            if weaver_spec.advice_data
+            else None
+        )
 
         otlp_port, admin_port, http_port = _free_ports(3)
 
@@ -220,9 +223,13 @@ class ConformanceSession:
                         variables=self._variables,
                     )
                 ),
+                config=config,
+                advice_data=advice_data,
+                startup_timeout=timeout_seconds(*_WEAVER_STARTUP_TIMEOUT),
+                otlp_port=otlp_port,
+                admin_port=admin_port,
                 # Weaver binds OTLP/HTTP on 4318 unless told otherwise.
                 extra_args=[
-                    *extra_args,
                     f"--otlp-http-port={http_port}",
                     *(
                         arg
@@ -230,8 +237,6 @@ class ConformanceSession:
                         for arg in ("--advice-policies", path)
                     ),
                 ],
-                otlp_port=otlp_port,
-                admin_port=admin_port,
             )
 
         with (
@@ -396,10 +401,7 @@ class ConformanceSession:
         contract_checks: list[dict[str, object]] | None = None,
     ) -> None:
         # Keep runner advice separate from the Weaver samples.
-        document = stable_signal_names(
-            report._report,  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
-            self._variables,
-        )
+        document = stable_signal_names(report.to_dict(), self._variables)
         if contract_checks:
             document["contract_checks"] = {
                 "live_check_result": {"all_advice": contract_checks}
