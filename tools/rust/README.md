@@ -31,7 +31,7 @@ scenarios:
     run: otel-http-drive --serve otel-conformance-rust run
 ```
 
-The launcher searches upward for both the package and workspace manifests.
-`build` compiles only that package in release mode. `run` starts the resulting
-absolute binary path, adding `.exe` on Windows, so Cargo is not part of the
-measured process tree.
+The launcher searches upward for the package manifest. `build` uses Cargo to
+compile the package in release mode and records the executable's absolute path
+under the package's ignored `target/` directory. `run` uses that record to
+start the executable without Cargo.

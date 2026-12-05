@@ -14,6 +14,7 @@ import pytest
 
 import otel_conformance_rust
 from otel_conformance_rust import (
+    BUILD_RECORD,
     MANIFEST,
     CargoPackage,
     LayoutError,
@@ -21,7 +22,6 @@ from otel_conformance_rust import (
     build_command,
     cargo_package,
     package_manifest,
-    run_command,
 )
 
 
@@ -47,6 +47,14 @@ def package(root: Path) -> CargoPackage:
         target_directory=root / "custom-target",
         binary_name="rust-server",
     )
+
+
+@pytest.fixture
+def build_record(package: CargoPackage) -> Path:
+    record = package.manifest.parent / BUILD_RECORD
+    record.parent.mkdir()
+    record.write_text(str(binary(package)), encoding="utf-8")
+    return record
 
 
 def metadata(
@@ -130,7 +138,7 @@ class TestCommandLineErrors:
         monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str],
     ) -> None:
-        def missing(command: list[str]) -> int:
+        def missing(command: list[str], **_: object) -> int:
             raise FileNotFoundError(2, "No such file or directory")
 
         monkeypatch.chdir(package.manifest.parent)
@@ -145,7 +153,7 @@ class TestCommandLineErrors:
             in capsys.readouterr().err
         )
 
-    def test_missing_cargo_is_reported_before_running(
+    def test_missing_cargo_is_reported_before_building(
         self,
         package: CargoPackage,
         monkeypatch: pytest.MonkeyPatch,
@@ -159,7 +167,7 @@ class TestCommandLineErrors:
         monkeypatch.chdir(package.manifest.parent)
         monkeypatch.setattr(otel_conformance_rust.subprocess, "run", missing)
 
-        assert otel_conformance_rust.main(["run"]) == 1
+        assert otel_conformance_rust.main(["build"]) == 1
         assert (
             "otel-conformance-rust: error: cargo was not found"
             in capsys.readouterr().err
@@ -168,24 +176,45 @@ class TestCommandLineErrors:
     def test_missing_scenario_binary_suggests_building(
         self,
         package: CargoPackage,
+        build_record: Path,
         monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str],
     ) -> None:
-        def missing(command: list[str]) -> int:
+        def missing(command: list[str], **_: object) -> int:
             raise FileNotFoundError(2, "No such file or directory")
 
         monkeypatch.chdir(package.manifest.parent)
-        monkeypatch.setattr(
-            otel_conformance_rust, "cargo_package", lambda _: package
-        )
         monkeypatch.setattr(otel_conformance_rust.subprocess, "call", missing)
 
         assert otel_conformance_rust.main(["run"]) == 1
         assert (
             "scenario binary was not found; run "
-            "`otel-conformance-rust build` first"
-            in capsys.readouterr().err
+            "`otel-conformance-rust build` first" in capsys.readouterr().err
         )
+
+    def test_run_without_build_suggests_building(
+        self,
+        package: CargoPackage,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        monkeypatch.chdir(package.manifest.parent)
+
+        assert otel_conformance_rust.main(["run"]) == 1
+        assert "`otel-conformance-rust build` first" in capsys.readouterr().err
+
+    def test_invalid_record_does_not_run_a_relative_path(
+        self,
+        package: CargoPackage,
+        build_record: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        monkeypatch.chdir(package.manifest.parent)
+        build_record.write_text("relative-binary", encoding="utf-8")
+
+        assert otel_conformance_rust.main(["run"]) == 1
+        assert "invalid executable path" in capsys.readouterr().err
 
 
 class TestRunning:
@@ -328,24 +357,64 @@ class TestRunning:
     def test_arguments_reach_the_scenario(
         self,
         package: CargoPackage,
+        build_record: Path,
         monkeypatch: pytest.MonkeyPatch,
         arguments: list[str],
     ) -> None:
         commands: list[list[str]] = []
         monkeypatch.chdir(package.manifest.parent)
         monkeypatch.setattr(
-            otel_conformance_rust, "cargo_package", lambda _: package
-        )
-        monkeypatch.setattr(
             otel_conformance_rust.subprocess,
             "call",
-            lambda command: commands.append(command) or 0,
+            lambda command, **_: commands.append(command) or 0,
         )
 
         assert otel_conformance_rust.main(["run", *arguments]) == 0
         assert commands[0][1:] == arguments
 
-    def test_running_executes_what_building_produced(
-        self, package: CargoPackage
+    def test_running_executes_what_building_produced_without_cargo(
+        self, package: CargoPackage, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        assert run_command(package)[0] == str(binary(package))
+        commands: list[list[str]] = []
+        executable = binary(package)
+        executable.parent.mkdir(parents=True)
+        executable.touch()
+        monkeypatch.chdir(package.manifest.parent)
+
+        def cargo_metadata(
+            command: list[str], **options: object
+        ) -> subprocess.CompletedProcess[str]:
+            assert options["creationflags"] == (
+                subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+            )
+            commands.append(command)
+            return subprocess.CompletedProcess(
+                command, 0, stdout=json.dumps(metadata(package))
+            )
+
+        def call(command: list[str], **options: object) -> int:
+            assert options["creationflags"] == (
+                subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+            )
+            commands.append(command)
+            return 0
+
+        monkeypatch.setattr(
+            otel_conformance_rust.subprocess, "run", cargo_metadata
+        )
+        monkeypatch.setattr(otel_conformance_rust.subprocess, "call", call)
+        assert otel_conformance_rust.main(["build"]) == 0
+
+        def missing_cargo(command: list[str], **_: object) -> None:
+            pytest.fail(f"run must not invoke Cargo: {command}")
+
+        monkeypatch.setattr(
+            otel_conformance_rust.subprocess, "run", missing_cargo
+        )
+        assert otel_conformance_rust.main(["run", "--flag"]) == 0
+        assert [command[0] for command in commands] == [
+            "cargo",
+            "cargo",
+            str(executable),
+        ]
+        assert commands[-1] == [str(executable), "--flag"]
