@@ -73,9 +73,7 @@ environment, and the driver's shutdown protocol — cannot live beside the SDK.
 Its `ScenarioLauncher` is the scenario side of
 [`otel-conformance-obi`](../obi)'s gate: when `OTEL_CONFORMANCE_GATE` is set,
 it waits at the gate before it calls the scenario's `main`, so an OBI package
-runs the shared workload class directly. The launcher initializes `LinkedList`
-before opening the gate so the workload cannot race the OBI agent to load it
-during [dynamic attachment](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/issues/4244).
+runs the shared workload class directly.
 
 [`scenario-sdk/`](scenario-sdk) is the other half: SDK autoconfiguration, the
 OTLP exporter, and shutdown, for scenarios measuring explicit library
