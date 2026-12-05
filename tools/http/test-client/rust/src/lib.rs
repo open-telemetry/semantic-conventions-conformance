@@ -181,13 +181,14 @@ fn scenario_request_for(index: &str) -> Result<&'static Exchange, ContractError>
             "{SCENARIO_INDEX_VARIABLE} must be a zero-based decimal index, got {index:?}"
         )));
     }
+    if let Some(exchange) = requests()?.nth(parsed) {
+        return Ok(exchange);
+    }
     let count = requests()?.count();
-    requests()?.nth(parsed).ok_or_else(|| {
-        ContractError::new(format!(
-            "{SCENARIO_INDEX_VARIABLE}={index} selects no contract entry; expected 0..{}",
-            count.saturating_sub(1)
-        ))
-    })
+    Err(ContractError::new(format!(
+        "{SCENARIO_INDEX_VARIABLE}={index} selects no contract entry; expected 0..{}",
+        count.saturating_sub(1)
+    )))
 }
 
 /// Returns the contract answer for one concrete request.
@@ -367,7 +368,8 @@ mod tests {
             "/users/123"
         );
         assert!(scenario_request_for("05").is_err());
-        assert!(scenario_request_for("5").is_err());
+        let error = scenario_request_for("5").expect_err("index 5 is out of range");
+        assert!(error.to_string().ends_with("expected 0..4"));
     }
 
     #[test]
