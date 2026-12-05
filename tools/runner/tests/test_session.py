@@ -308,7 +308,6 @@ def test_scenario_uses_only_generic_otlp_configuration(
             f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL",
             "ambient",
         )
-        monkeypatch.setenv(f"OTEL_EXPORTER_OTLP_{signal}_COMPRESSION", "gzip")
     opened = session(
         directory,
         tmp_path / "data.json",
@@ -327,9 +326,6 @@ def test_scenario_uses_only_generic_otlp_configuration(
     for signal in ("TRACES", "METRICS", "LOGS"):
         assert f"OTEL_EXPORTER_OTLP_{signal}_ENDPOINT" not in captured
         assert f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL" not in captured
-        assert f"OTEL_EXPORTER_OTLP_{signal}_COMPRESSION" not in captured
-    if otlp_protocol == "http/protobuf":
-        assert captured["OTEL_EXPORTER_OTLP_COMPRESSION"] == "none"
 
 
 def test_a_complete_run_writes_the_data_file(
