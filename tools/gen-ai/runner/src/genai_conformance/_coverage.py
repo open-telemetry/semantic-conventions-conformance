@@ -58,6 +58,11 @@ _EMBEDDINGS_ATTRIBUTES = {
 }
 _AGENT_ATTRIBUTES = {"gen_ai.agent.id", "gen_ai.agent.name"}
 _TOOL_ATTRIBUTES = {"gen_ai.tool.call.id", "gen_ai.tool.name"}
+_RETRIEVAL_ATTRIBUTES = {
+    "gen_ai.retrieval.documents",
+    "gen_ai.retrieval.query.text",
+    "gen_ai.retrieval.top_k",
+}
 _IDENTIFYING_ATTRIBUTES = {
     "gen_ai.client.embeddings": _EMBEDDINGS_ATTRIBUTES,
     "gen_ai.embeddings.client": _EMBEDDINGS_ATTRIBUTES,
@@ -67,8 +72,8 @@ _IDENTIFYING_ATTRIBUTES = {
     "gen_ai.invoke_agent.client": _AGENT_ATTRIBUTES,
     "gen_ai.invoke_agent.internal": {"gen_ai.agent.id", "gen_ai.agent.name"},
     "gen_ai.invoke_workflow.internal": {"gen_ai.workflow.name"},
-    "gen_ai.retrieval.client": {"gen_ai.data_source.id"},
-    "gen_ai.retrieval": {"gen_ai.data_source.id"},
+    "gen_ai.retrieval.client": _RETRIEVAL_ATTRIBUTES,
+    "gen_ai.retrieval": _RETRIEVAL_ATTRIBUTES,
 }
 
 # Types newer registries fold into another one, e.g. workflows became
@@ -102,8 +107,9 @@ def classifier(
             name for name, value in attributes.items() if value is not None
         }
         spans = coverage_model["spans"]
+        kind = span_kind.lower()
 
-        mcp_span_type = _MCP_SPAN_TYPES.get(span_kind.lower())
+        mcp_span_type = _MCP_SPAN_TYPES.get(kind)
         if (
             "mcp.method.name" in present
             and mcp_span_type is not None
@@ -123,6 +129,10 @@ def classifier(
             for span_type, identifying in _IDENTIFYING_ATTRIBUTES.items()
             if identifying & present
         }
+        # Agent spans can also carry a data source ID. Use it only as a
+        # last-resort hint for the deprecated client retrieval span type.
+        if not matched and kind == "client" and "gen_ai.data_source.id" in present:
+            matched.add("gen_ai.retrieval.client")
 
         matched = {
             t if t in spans else _FOLDED_INTO.get(t, t) for t in matched
@@ -134,7 +144,7 @@ def classifier(
         of_this_kind = {
             span_type
             for span_type in matched
-            if spans.get(span_type, {}).get("kind") == span_kind.lower()
+            if spans.get(span_type, {}).get("kind") == kind
         }
         return of_this_kind or matched
 

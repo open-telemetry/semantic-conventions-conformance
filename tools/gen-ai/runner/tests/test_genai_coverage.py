@@ -319,3 +319,38 @@ def test_span_kind_tells_the_two_retrieval_types_apart(kind, expected) -> None:
     assert DOMAIN.classifier(model)(
         "", kind, {"gen_ai.operation.name": "retrieval"}
     ) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "attributes", "expected"),
+    [
+        ("internal", {"gen_ai.retrieval.top_k": 5}, "gen_ai.retrieval"),
+        ("client", {"gen_ai.retrieval.top_k": 5}, "gen_ai.retrieval.client"),
+        ("client", {"gen_ai.data_source.id": "docs"}, "gen_ai.retrieval.client"),
+    ],
+)
+def test_retrieval_without_an_operation_name_uses_retrieval_attributes(
+    classify_span, kind, attributes, expected
+) -> None:
+    assert classify_span("", kind, attributes) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "span_type"),
+    [
+        ("internal", "gen_ai.invoke_agent.internal"),
+        ("client", "gen_ai.client.invoke_agent"),
+    ],
+)
+def test_agent_with_data_source_is_not_retrieval(
+    classify_span, kind, span_type
+) -> None:
+    assert classify_span(
+        "invoke_agent docs",
+        kind,
+        {
+            "gen_ai.agent.name": "docs",
+            "gen_ai.data_source.id": "index",
+            "error.type": "TimeoutError",
+        },
+    ) == {span_type}
