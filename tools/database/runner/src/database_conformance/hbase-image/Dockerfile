@@ -8,7 +8,7 @@ ARG HBASE_SHA512=8290bc3cece084d36f7f47aae726268c7332e4828c6e8599df1343b03348e93
 # archive.apache.org throttles and resets CI connections, so the CDN mirrors are
 # tried first and the archive (which keeps every release) is the last resort.
 # The pinned checksum makes every mirror equally trustworthy.
-FROM curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40 AS download
+FROM curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93 AS download
 
 ARG HBASE_VERSION
 ARG HBASE_SHA512
@@ -34,7 +34,7 @@ RUN set -eu; \
     done; \
     exit 1
 
-FROM eclipse-temurin:25-jre-jammy@sha256:659b528cca74a0edc5c25315ec5819f35bce40bbcec645c4c534987e4c6be7c1
+FROM eclipse-temurin:25-jre-jammy@sha256:1c6798886da1ae157e6c751cedb80eacf15d883e651ffe9acdcc534c19f482de
 
 ARG HBASE_VERSION
 ARG HBASE_SHA512

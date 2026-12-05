@@ -41,12 +41,12 @@ def _span(name: str, kind: str) -> dict[str, Any]:
     }
 
 
-def _run_policy(
+def _live_check(
     root: Path,
     registry: Path,
     model: dict[str, Any],
     samples: list[dict[str, Any]],
-) -> dict[tuple[str, str], set[str]]:
+) -> dict[str, Any]:
     input_path = root / "input.json"
     model_path = root / "coverage-model.json"
     report_dir = root / "report"
@@ -81,9 +81,18 @@ def _run_policy(
     )
     assert result.returncode == 0, result.stderr
 
-    report: dict[str, Any] = json.loads(
+    return json.loads(
         (report_dir / "live_check.json").read_text(encoding="utf-8")
     )
+
+
+def _run_policy(
+    root: Path,
+    registry: Path,
+    model: dict[str, Any],
+    samples: list[dict[str, Any]],
+) -> dict[tuple[str, str], set[str]]:
+    report = _live_check(root, registry, model, samples)
     return {
         (span["kind"], span["name"]): {
             advice["id"]
@@ -160,3 +169,189 @@ def test_missing_mcp_definitions_keep_genai_shape_rules(
     advice = without_mcp[("client", "tools/call get_weather")]
 
     assert "genai_span_name_format" in advice
+
+
+def _missing_attributes(
+    root: Path,
+    registry: Path,
+    model: dict[str, Any],
+    samples: list[dict[str, Any]],
+) -> dict[str, set[str]]:
+    """Missing expected attributes per span name."""
+    report = _live_check(root, registry, model, samples)
+    return {
+        span["name"]: {
+            advice["context"]["missing_attribute"]
+            for advice in span["live_check_result"]["all_advice"]
+            if advice["id"] == "genai_expected_attribute_missing"
+        }
+        for sample in report["samples"]
+        if (span := sample.get("span")) is not None
+    }
+
+
+def _operation_span(name: str, kind: str, operation: str) -> dict[str, Any]:
+    return {
+        "span": {
+            "name": name,
+            "kind": kind,
+            "attributes": [
+                {"name": "gen_ai.operation.name", "value": operation},
+            ],
+        }
+    }
+
+
+def test_workflow_and_runner_require_internal_span_kind(tmp_path: Path) -> None:
+    try:
+        check_weaver()
+        registry = DOMAIN.registry
+        model = DOMAIN.coverage_model
+    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+        pytest.skip(f"GenAI policy test unavailable: {error}")
+
+    operations = ("invoke_workflow", "invoke_runner")
+    advice = _run_policy(
+        tmp_path,
+        registry,
+        model,
+        [
+            _operation_span(operation, kind, operation)
+            for operation in operations
+            for kind in ("internal", "client")
+        ],
+    )
+
+    for operation in operations:
+        assert "genai_span_kind_unexpected" not in advice[("internal", operation)]
+        assert "genai_span_kind_unexpected" in advice[("client", operation)]
+
+
+@pytest.fixture(scope="module")
+def missing_attributes(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> dict[str, set[str]]:
+    try:
+        check_weaver()
+        registry = DOMAIN.registry
+    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+        pytest.skip(f"GenAI policy test unavailable: {error}")
+
+    model = {
+        "spans": {
+            "gen_ai.execute_tool": {
+                "kind": "internal",
+                "attributes": {"gen_ai.tool.call.id": "recommended"},
+            },
+            "gen_ai.retrieval": {
+                "kind": "internal",
+                "attributes": {"gen_ai.retrieval.top_k": "recommended"},
+            },
+            "gen_ai.retrieval.client": {
+                "kind": "client",
+                "attributes": {"server.address": "recommended"},
+            },
+            "gen_ai.invoke_agent.internal": {
+                "kind": "internal",
+                "attributes": {
+                    "gen_ai.usage.input_tokens": "recommended_conditional",
+                    "gen_ai.request.model": "recommended_conditional",
+                },
+            },
+        }
+    }
+    return _missing_attributes(
+        tmp_path_factory.mktemp("genai-policy-expected"),
+        registry,
+        model,
+        [
+            _operation_span("execute_tool", "internal", "execute_tool"),
+            _operation_span("retrieval", "internal", "retrieval"),
+            _operation_span("retrieval remote", "client", "retrieval"),
+            _operation_span("invoke_agent", "internal", "invoke_agent"),
+            _operation_span("invoke_workflow", "internal", "invoke_workflow"),
+            _operation_span("invoke_runner", "internal", "invoke_runner"),
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    ("span_name", "expected"),
+    [
+        ("execute_tool", {"gen_ai.tool.call.id"}),
+        ("retrieval", {"gen_ai.retrieval.top_k"}),
+        ("retrieval remote", {"server.address"}),
+    ],
+)
+def test_span_types_without_a_kind_suffix_are_checked(
+    missing_attributes: dict[str, set[str]], span_name: str, expected: set[str]
+) -> None:
+    assert missing_attributes[span_name] == expected
+
+
+def test_agent_conditional_recommendations_apply_to_invoke_agent_only(
+    missing_attributes: dict[str, set[str]],
+) -> None:
+    assert missing_attributes["invoke_agent"] == {"gen_ai.usage.input_tokens"}
+    assert missing_attributes["invoke_workflow"] == set()
+    assert missing_attributes["invoke_runner"] == set()
+
+
+def _named_span(
+    name: str, kind: str, operation: str, **attributes: str
+) -> dict[str, Any]:
+    return {
+        "span": {
+            "name": name,
+            "kind": kind,
+            "attributes": [
+                {"name": "gen_ai.operation.name", "value": operation},
+                *({"name": k, "value": v} for k, v in attributes.items()),
+            ],
+        }
+    }
+
+
+@pytest.fixture(scope="module")
+def name_advice(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> dict[tuple[str, str], set[str]]:
+    try:
+        check_weaver()
+        registry = DOMAIN.registry
+    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+        pytest.skip(f"GenAI policy test unavailable: {error}")
+
+    data_source = {"gen_ai.data_source.id": "notes"}
+    return _run_policy(
+        tmp_path_factory.mktemp("genai-policy-names"),
+        registry,
+        {"spans": {}},
+        [
+            _named_span("retrieval", "internal", "retrieval", **data_source),
+            _named_span("retrieval", "client", "retrieval", **data_source),
+            _named_span(
+                "invoke_workflow pipeline",
+                "internal",
+                "invoke_workflow",
+                **{"gen_ai.agent.name": "pipeline"},
+            ),
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "name", "violates"),
+    [
+        ("internal", "retrieval", False),
+        ("client", "retrieval", True),
+        ("internal", "invoke_workflow pipeline", False),
+    ],
+)
+def test_span_name_format_follows_the_registry_template(
+    name_advice: dict[tuple[str, str], set[str]],
+    kind: str,
+    name: str,
+    violates: bool,
+) -> None:
+    assert ("genai_span_name_format" in name_advice[(kind, name)]) is violates

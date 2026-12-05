@@ -37,7 +37,9 @@ and maps each digest to the new release's archive.
    launcher wrote `1` before closing it, so a scenario whose launcher died
    exits instead of running unmeasured. In Go,
    [`scenario.Run` and `scenario.RunServer`](../go/scenario) wait at the gate
-   before the workload.
+   before the workload; in Java,
+   [`ScenarioLauncher`](../java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java)
+   waits before it calls the scenario's `main`.
 3. Starts OBI with [`obi.yaml`](src/otel_conformance_obi/obi.yaml) selecting
    processes by OBI's own process match: `--exe` on the resolved executable
    path, `--args` on the command line without `argv[0]`. Without either it
@@ -85,6 +87,12 @@ the result to `obi -config`. It
 selects every attribute OBI can emit (`attributes.select: {"*": {include:
 ["*"]}}`) and every HTTP payload extractor with 64 KiB capture buffers, so a
 run measures the most OBI can say, not its default subset.
+
+The shared OBI configuration sets `unmatched: unset` for incoming and outgoing
+routes and keeps framework route discovery enabled. When OBI doesn't know the
+route, server spans omit `http.route`, client spans omit `url.template`, and the
+span name is just the HTTP method. The pinned OBI release still emits
+`http.route` on server metrics even when it doesn't know the route.
 
 `wakeup_len: 0` makes the kernel wake OBI's ring-buffer reader on every event.
 Any other value sizes the wakeup threshold by the Go tracer's event, which the

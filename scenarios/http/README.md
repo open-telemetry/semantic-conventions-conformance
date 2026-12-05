@@ -44,7 +44,9 @@ The traffic is shared because both mechanisms measure the same Armeria
 behavior. Bootstrap and runtime classpaths are not: the agent launchers use
 plain Armeria and attach the agent, while the library launchers use the shared
 [`scenario-sdk`](../../tools/java/scenario-sdk) project for SDK lifecycle and
-install their framework-specific decorators. The version-pinned Gradle build
+install their framework-specific decorators. The `obi` launchers use neither:
+they wait at [`otel-conformance-obi`](../../tools/obi)'s gate and are
+instrumented from outside. The version-pinned Gradle build
 they all belong to is rooted at `java/`, which also pulls in the projects
 under [`tools/java`](../../tools/java) that any domain's scenarios share.
 
@@ -199,10 +201,9 @@ otlp_protocol: http/protobuf
 ```
 
 The runner gives the package a generic HTTP endpoint. The Ruby exporters append
-the signal-specific `/v1/traces`, `/v1/metrics`, and `/v1/logs` paths. The
-runner's local bridge accepts those protobuf requests and forwards them to
-Weaver over gRPC. Packages that use the default `grpc` protocol continue to
-export directly to Weaver.
+the signal-specific `/v1/traces`, `/v1/metrics`, and `/v1/logs` paths and
+export to Weaver's OTLP/HTTP endpoint. Packages that use the default `grpc`
+protocol export to Weaver over gRPC.
 
 PHP packages use `otel-conformance-php install` to install their own committed
 lockfile. Servers run through `otel-conformance-php serve`, which owns

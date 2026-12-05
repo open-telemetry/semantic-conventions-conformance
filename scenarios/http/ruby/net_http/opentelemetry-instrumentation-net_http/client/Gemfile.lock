@@ -56,9 +56,9 @@ GEM
     googleapis-common-protos-types (1.25.0)
       google-protobuf (~> 4.26)
     logger (1.7.0)
-    minitest (6.0.6)
+    minitest (6.1.0)
       drb (~> 2.0)
-      prism (~> 1.5)
+      prism (>= 1.5, < 3)
     opentelemetry-api (1.11.1)
       logger
     opentelemetry-common (0.25.2)
@@ -92,7 +92,7 @@ GEM
       opentelemetry-logs-api (~> 0.6)
       opentelemetry-metrics-api (~> 0.9)
       opentelemetry-registry (~> 0.1)
-    opentelemetry-instrumentation-net_http (0.29.2)
+    opentelemetry-instrumentation-net_http (0.30.0)
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-logs-api (0.7.0)
       opentelemetry-api (~> 1.0)
@@ -112,7 +112,14 @@ GEM
       opentelemetry-semantic_conventions
     opentelemetry-semantic_conventions (1.44.0)
       opentelemetry-api (~> 1.0)
-    prism (1.9.0)
+    prism (2.1.0)
+    prism (2.1.0-aarch64-linux-gnu)
+    prism (2.1.0-aarch64-linux-musl)
+    prism (2.1.0-arm64-darwin)
+    prism (2.1.0-x64-mingw-ucrt)
+    prism (2.1.0-x86_64-darwin)
+    prism (2.1.0-x86_64-linux-gnu)
+    prism (2.1.0-x86_64-linux-musl)
     rake (13.4.2)
 
 PLATFORMS
@@ -133,7 +140,7 @@ DEPENDENCIES
   opentelemetry-conformance-http!
   opentelemetry-exporter-otlp (= 0.37.0)
   opentelemetry-exporter-otlp-metrics (= 0.15.0)
-  opentelemetry-instrumentation-net_http (= 0.29.2)
+  opentelemetry-instrumentation-net_http (= 0.30.0)
   opentelemetry-metrics-sdk (= 0.22.0)
   opentelemetry-sdk (= 1.13.1)
   otel-conformance-scenario-sdk!

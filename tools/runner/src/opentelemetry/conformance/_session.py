@@ -32,14 +32,13 @@ from typing import (
     TypeVar,
 )
 
-from ._checks import check
+from ._checks import check, stable_signal_names
 from ._coverage import coverage
 from ._env import (
     METRIC_EXPORT_INTERVAL_MILLIS,
     build_env,
     timeout_seconds,
 )
-from ._otlp_http import OtlpHttpBridge
 from ._registry import check_weaver, local_registry, parse_git_registry
 from ._scope_policy import render as render_scope_policy
 from ._server import Server
@@ -63,12 +62,13 @@ _WEAVER_INACTIVITY_TIMEOUT = (
     "OTEL_CONFORMANCE_WEAVER_INACTIVITY_TIMEOUT",
     300.0,
 )
+_WEAVER_STARTUP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", 120.0)
 _WEAVER_STOP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT", 120.0)
 _SCENARIO_TIMEOUT = ("OTEL_CONFORMANCE_SCENARIO_TIMEOUT", 600.0)
 _OTLP_SIGNAL_ENV = tuple(
     f"OTEL_EXPORTER_OTLP_{signal}_{setting}"
     for signal in ("TRACES", "METRICS", "LOGS")
-    for setting in ("ENDPOINT", "PROTOCOL")
+    for setting in ("ENDPOINT", "PROTOCOL", "COMPRESSION")
 )
 
 # Both relative to the conformance directory. The raw reports are throwaway;
@@ -90,6 +90,18 @@ class _WeaverProcess(Protocol):
 
 
 _TWeaver = TypeVar("_TWeaver", bound=_WeaverProcess)
+
+
+def _free_ports(count: int) -> list[int]:
+    """Distinct free local ports, held together so none is handed out twice."""
+    with ExitStack() as stack:
+        sockets = [
+            stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_STREAM))
+            for _ in range(count)
+        ]
+        for sock in sockets:
+            sock.bind(("127.0.0.1", 0))
+        return [sock.getsockname()[1] for sock in sockets]
 
 
 @contextmanager
@@ -181,60 +193,73 @@ class ConformanceSession:
                 f"{name!r} is not declared in {self._spec.directory}; "
                 f"declared: {sorted(self._spec.scenarios)}"
             )
-        from ._weaver import (  # noqa: PLC0415
+        from opentelemetry.test.weaver_live_check import (  # noqa: PLC0415
             WeaverLiveCheck,
         )
 
         weaver_spec = self._weaver
-        extra_args: list[str] = []
-        if weaver_spec.config:
-            extra_args += ["--config", self._resolve_path(weaver_spec.config)]
-        if weaver_spec.advice_data:
-            extra_args += [
-                "--advice-data",
-                self._resolve_path(weaver_spec.advice_data),
-            ]
+        config = (
+            self._resolve_path(weaver_spec.config)
+            if weaver_spec.config
+            else None
+        )
+        advice_data = (
+            self._resolve_path(weaver_spec.advice_data)
+            if weaver_spec.advice_data
+            else None
+        )
 
-        def start_weaver(policies: str | None) -> WeaverLiveCheck:
-            with (
-                socket.socket(socket.AF_INET, socket.SOCK_STREAM) as otlp,
-                socket.socket(socket.AF_INET, socket.SOCK_STREAM) as admin,
-            ):
-                # Hold both sockets so the OS cannot assign the same port twice.
-                otlp.bind(("127.0.0.1", 0))
-                admin.bind(("127.0.0.1", 0))
-                return WeaverLiveCheck(
-                    inactivity_timeout=int(
-                        timeout_seconds(*_WEAVER_INACTIVITY_TIMEOUT)
+        otlp_port, admin_port, http_port = _free_ports(3)
+
+        def start_weaver(policies: list[str]) -> WeaverLiveCheck:
+            return WeaverLiveCheck(
+                inactivity_timeout=int(
+                    timeout_seconds(*_WEAVER_INACTIVITY_TIMEOUT)
+                ),
+                registry=str(
+                    registry_path(
+                        self._registry,
+                        directory=self._spec.directory,
+                        variables=self._variables,
+                    )
+                ),
+                config=config,
+                advice_data=advice_data,
+                startup_timeout=timeout_seconds(*_WEAVER_STARTUP_TIMEOUT),
+                otlp_port=otlp_port,
+                admin_port=admin_port,
+                # Weaver binds OTLP/HTTP on 4318 unless told otherwise.
+                extra_args=[
+                    f"--otlp-http-port={http_port}",
+                    *(
+                        arg
+                        for path in policies
+                        for arg in ("--advice-policies", path)
                     ),
-                    registry=str(
-                        registry_path(
-                            self._registry,
-                            directory=self._spec.directory,
-                            variables=self._variables,
-                        )
-                    ),
-                    policies_dir=policies,
-                    extra_args=extra_args,
-                    otlp_port=otlp.getsockname()[1],
-                    admin_port=admin.getsockname()[1],
-                )
+                ],
+            )
 
         with (
             self._scenario_policies(scenario, weaver_spec) as policies,
             _start_weaver(lambda: start_weaver(policies)) as weaver,
         ):
             if self._spec.otlp_protocol == "http/protobuf":
-                with OtlpHttpBridge(weaver.otlp_endpoint) as bridge:
-                    completed = self._execute(scenario, bridge.url)
+                completed = self._execute(
+                    scenario, f"http://127.0.0.1:{http_port}"
+                )
             else:
                 completed = self._execute(scenario, weaver.otlp_endpoint)
             report = weaver.end(
                 timeout=int(timeout_seconds(*_WEAVER_STOP_TIMEOUT))
             )
 
-        # Before the checks, so a failing run still leaves a report to read.
-        self._dump(name, report)
+        # Record semantic findings even when the scenario fails.
+        contract_checks: list[dict[str, object]] = []
+        try:
+            findings = check(scenario, report, variables=self._variables)
+            contract_checks = findings.contract_checks
+        finally:
+            self._dump(name, report, contract_checks=contract_checks)
         self._ran.add(name)
 
         failures: list[str] = []
@@ -245,7 +270,6 @@ class ConformanceSession:
                 f"--- stdout ---\n{completed.stdout}\n"
                 f"--- stderr ---\n{completed.stderr}"
             )
-        findings = check(scenario, report)
         failures += findings.failures
         return ScenarioReport(
             name=scenario.display_name,
@@ -259,31 +283,40 @@ class ConformanceSession:
     @contextmanager
     def _scenario_policies(
         self, scenario: ScenarioSpec, weaver: WeaverSpec
-    ) -> Generator[str | None, None, None]:
-        """Add instrumentation-scope validation to its advice policies."""
-        declared = (
-            self._resolve_path(weaver.policies) if weaver.policies else None
-        )
+    ) -> Generator[list[str], None, None]:
+        """The declared advice policies plus instrumentation-scope validation.
+
+        Directories are passed to weaver as they are. A single file and the
+        generated scope policy go into one temporary directory, since weaver
+        takes directories.
+        """
+        declared = [Path(self._resolve_path(p)) for p in weaver.policies]
         with TemporaryDirectory(prefix="otel-conformance-policies-") as root:
-            policies = Path(root)
-            if declared:
-                source = Path(declared)
-                if source.is_dir():
-                    for policy in source.glob("*.rego"):
-                        shutil.copy(policy, policies / policy.name)
-                else:
-                    shutil.copy(source, policies / source.name)
-            generated = policies / _SCOPE_POLICY_NAME
-            if generated.exists():
-                raise SpecError(
-                    f"declared advice policy conflicts with generated policy: "
-                    f"{_SCOPE_POLICY_NAME}"
+            extra = Path(root)
+            policies: list[str] = []
+            for index, source in enumerate(declared):
+                conflicts = (
+                    (source / _SCOPE_POLICY_NAME).exists()
+                    if source.is_dir()
+                    else source.name == _SCOPE_POLICY_NAME
                 )
+                if conflicts:
+                    raise SpecError(
+                        "declared advice policy conflicts with generated "
+                        f"policy: {_SCOPE_POLICY_NAME}"
+                    )
+                if source.is_dir():
+                    policies.append(str(source))
+                else:
+                    # Prefixed so files sharing a basename don't overwrite
+                    # each other.
+                    shutil.copy(source, extra / f"{index}_{source.name}")
+            generated = extra / _SCOPE_POLICY_NAME
             generated.write_text(
                 render_scope_policy(scenario.spans),
                 encoding="utf-8",
             )
-            yield str(policies)
+            yield [*policies, str(extra)]
 
     def _resolve(self, value: str) -> str:
         return Template(value).safe_substitute(self._variables)
@@ -309,6 +342,10 @@ class ConformanceSession:
             "OTEL_EXPORTER_OTLP_PROTOCOL": self._spec.otlp_protocol,
             "OTEL_METRIC_EXPORT_INTERVAL": str(METRIC_EXPORT_INTERVAL_MILLIS),
         }
+        if self._spec.otlp_protocol == "http/protobuf":
+            # Weaver's OTLP/HTTP receiver rejects gzip, which some SDKs
+            # (Ruby) send by default.
+            injected["OTEL_EXPORTER_OTLP_COMPRESSION"] = "none"
         if scenario.index is not None:
             injected["OTEL_CONFORMANCE_SCENARIO_INDEX"] = str(scenario.index)
         if scenario.action is not None:
@@ -358,13 +395,23 @@ class ConformanceSession:
             )
         return completed
 
-    def _dump(self, name: str, report: LiveCheckReport) -> None:
+    def _dump(
+        self,
+        name: str,
+        report: LiveCheckReport,
+        *,
+        contract_checks: list[dict[str, object]] | None = None,
+    ) -> None:
+        # Keep runner advice separate from the Weaver samples.
+        document = stable_signal_names(report.to_dict(), self._variables)
+        if contract_checks:
+            document["contract_checks"] = {
+                "live_check_result": {"all_advice": contract_checks}
+            }
         self._report_dir.mkdir(parents=True, exist_ok=True)
         (self._report_dir / f"{name}.json").write_text(
-            # The report's own dict; weaver_live_check exposes no public
-            # accessor for it yet.
-            json.dumps(  # noqa: SLF001
-                report._report,  # pyright: ignore[reportPrivateUsage]
+            json.dumps(
+                document,
                 indent=2,
                 sort_keys=True,
             )
