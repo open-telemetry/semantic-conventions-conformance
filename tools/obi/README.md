@@ -102,8 +102,6 @@ buffer when it stops.
 
 A replacement template must keep the internal metrics endpoint on
 `${OBI_INTERNAL_METRICS_PORT}`: readiness is read from it.
-For HTTP server scenarios, the launcher picks a different port from the
-server's `OTEL_HTTP_SCENARIO_PORT`.
 
 | Variable | |
 | --- | --- |
