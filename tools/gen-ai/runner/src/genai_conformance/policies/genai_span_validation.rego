@@ -80,8 +80,21 @@ _span_name_keyed_attr["embeddings"]        := "gen_ai.request.model"
 _span_name_keyed_attr["execute_tool"]      := "gen_ai.tool.name"
 _span_name_keyed_attr["invoke_agent"]      := "gen_ai.agent.name"
 _span_name_keyed_attr["create_agent"]      := "gen_ai.agent.name"
-_span_name_keyed_attr["invoke_workflow"]   := "gen_ai.workflow.name"
+_span_name_keyed_attr["invoke_workflow"]   := "gen_ai.agent.name"
+_span_name_keyed_attr["invoke_runner"]     := "gen_ai.agent.name"
 _span_name_keyed_attr["retrieval"]         := "gen_ai.data_source.id"
+
+# Internal retrieval spans are named `{op}` only, so they key on no attribute.
+_span_name_key(op, kind) := "" if _unkeyed_span_name(op, kind)
+
+_span_name_key(op, kind) := _span_name_keyed_attr[op] if {
+	not _unkeyed_span_name(op, kind)
+}
+
+_unkeyed_span_name(op, kind) if {
+	op == "retrieval"
+	kind == "internal"
+}
 
 # Span name SHOULD be `{op}` (when the keyed attribute is absent) or
 # `{op} {value}` (when present). Mirrors the "SHOULD append when known"
@@ -108,8 +121,9 @@ deny contains _span_finding(
 	]),
 ) if {
 	input.sample.span
+	not _is_mcp_span(input.sample.span)
 	op := _attr_value(input.sample.span, "gen_ai.operation.name")
-	keyed_attr := _span_name_keyed_attr[op]
+	keyed_attr := _span_name_key(op, input.sample.span.kind)
 	not _valid_op_and_attr_span_name(input.sample.span, op, keyed_attr)
 	expected := _expected_span_name(input.sample.span, op, keyed_attr)
 }
@@ -121,11 +135,18 @@ _matching_span_type(op, _, span_type) if {
 	span_type in _inference_span_types
 }
 
+# A span type for an operation is named `gen_ai.{op}`, `gen_ai.{op}.{kind}`
+# or `gen_ai.{kind}.{op}`, depending on the registry version. The kind comes
+# from the model, so `gen_ai.retrieval` (internal) and
+# `gen_ai.retrieval.client` select by span kind.
 _matching_span_type(op, kind, span_type) if {
-	not op in {"chat", "generate_content", "text_completion"}
-	data["coverage-model"].spans[span_type]
-	startswith(span_type, sprintf("gen_ai.%v", [op]))
-	endswith(span_type, sprintf(".%v", [kind]))
+	not op in _inference_ops
+	span_type in {
+		sprintf("gen_ai.%v", [op]),
+		sprintf("gen_ai.%v.%v", [op, kind]),
+		sprintf("gen_ai.%v.%v", [kind, op]),
+	}
+	data["coverage-model"].spans[span_type].kind == kind
 }
 
 _matching_span_type(op, kind, span_type) if {
@@ -163,6 +184,30 @@ _level_expected(level, attr) if {
 	not _excluded_recommended[attr]
 }
 
+# The in-process agent span recommends these only "when
+# `gen_ai.operation.name` is `invoke_agent`", not for `invoke_workflow` or
+# `invoke_{framework_entrypoint}`. The model keeps only the level, so the
+# condition is restated here. Others, like `gen_ai.request.model`, carry
+# extra conditions ("if applicable") the policy can't check.
+_invoke_agent_conditionally_expected := {
+	"gen_ai.response.finish_reasons",
+	"gen_ai.usage.input_tokens",
+	"gen_ai.usage.output_tokens",
+}
+
+_conditionally_expected(op, span_type, level, attr) if {
+	op in _invoke_agent_ops
+	span_type == "gen_ai.invoke_agent.internal"
+	level == "recommended_conditional"
+	attr in _invoke_agent_conditionally_expected
+}
+
+_attr_expected(_, _, level, attr) if _level_expected(level, attr)
+
+_attr_expected(op, span_type, level, attr) if {
+	_conditionally_expected(op, span_type, level, attr)
+}
+
 _expected_for_op(op, kind) := expected if {
 	data["coverage-model"].spans
 	some span_type
@@ -170,7 +215,7 @@ _expected_for_op(op, kind) := expected if {
 	attrs := data["coverage-model"].spans[span_type].attributes
 	expected := { attr |
 		some attr, level in attrs
-		_level_expected(level, attr)
+		_attr_expected(op, span_type, level, attr)
 	}
 }
 
@@ -189,6 +234,7 @@ deny contains _span_finding(
 	),
 ) if {
 	input.sample.span
+	not _is_mcp_span(input.sample.span)
 	op := _attr_value(input.sample.span, "gen_ai.operation.name")
 	expected := _expected_for_op(op, input.sample.span.kind)
 	some attr_name in expected
@@ -235,6 +281,12 @@ _expected_kinds_for_op[op] := kinds if {
 	count(kinds) > 0
 }
 
+_expected_kinds_for_op[op] := {kind} if {
+	some op in {"invoke_workflow", "invoke_runner"}
+	_known_operation_names[op]
+	kind := data["coverage-model"].spans["gen_ai.invoke_agent.internal"].kind
+}
+
 deny contains _span_finding(
 	"genai_span_kind_unexpected",
 	"violation",
@@ -249,6 +301,7 @@ deny contains _span_finding(
 	),
 ) if {
 	input.sample.span
+	not _is_mcp_span(input.sample.span)
 	op := _attr_value(input.sample.span, "gen_ai.operation.name")
 	expected_kinds := _expected_kinds_for_op[op]
 	not expected_kinds[input.sample.span.kind]
@@ -287,6 +340,17 @@ deny contains _span_finding(
 # ─── Helpers ────────────────────────────────────────────────────────────────
 
 # Span attributes arrive as `[{"name": ..., "value": ..., "type": ...}]`.
+
+# MCP spans can carry GenAI compatibility attributes for tool calls, but their
+# shape and name are governed by the MCP span conventions.
+_mcp_span_type["client"] := "mcp.client"
+_mcp_span_type["server"] := "mcp.server"
+
+_is_mcp_span(span) if {
+	_has_attr(span, "mcp.method.name")
+	span_type := _mcp_span_type[span.kind]
+	data["coverage-model"].spans[span_type]
+}
 
 # True when the span has an attribute named `name`.
 _has_attr(span, name) if {

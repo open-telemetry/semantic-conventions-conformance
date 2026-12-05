@@ -23,10 +23,10 @@ jobs:
         include:
           # Test the runner on each supported operating system.
           - os: ubuntu-latest
-            python-version: "3.14"
+            python-version: "3.15"
           # A native PowerShell run for the supported Windows path.
           - os: windows-latest
-            python-version: "3.14"
+            python-version: "3.15"
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,13 +38,12 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      # --no-deps skips the OTel stack: these tests never reach the lazy
-      # opentelemetry-test-utils import, so only the listed packages are needed.
+      # Install the test dependencies once for all editable tool packages.
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest pyyaml flask grpcio opentelemetry-proto testcontainers opentelemetry-sdk
-          python -m pip install --no-deps -e tools/runner -e tools/database/runner -e tools/gen-ai/mock-server -e tools/gen-ai/runner -e tools/http/runner -e tools/http/mock-server -e tools/http/test-client/python -e tools/python -e tools/java -e tools/js -e tools/ruby -e tools/dotnet -e tools/php -e tools/go -e tools/report
+          python -m pip install pytest pyyaml flask grpcio opentelemetry-proto testcontainers opentelemetry-sdk "opentelemetry-test-utils>=0.67b1,<1" "opentelemetry-exporter-otlp-proto-grpc>=1.27,<2"
+          python -m pip install --no-deps -e tools/runner -e tools/database/runner -e tools/gen-ai/mock-server -e tools/gen-ai/runner -e tools/browser/runner -e tools/http/runner -e tools/http/mock-server -e tools/http/test-client/python -e tools/python -e tools/java -e tools/js -e tools/ruby -e tools/dotnet -e tools/php -e tools/go -e tools/obi -e tools/report
 
       - name: Set up Java for Redis connection tests
         if: runner.os == 'Linux'
@@ -77,7 +76,7 @@ jobs:
       # The report tests run here, not with the nightly rebuild: they never
       # resolve a coverage model, so they do not need weaver.
       - name: Test
-        run: python -m pytest --junitxml=runner-tests.xml tools/runner/tests tools/database/runner/tests tools/gen-ai/mock-server/tests tools/http/runner/tests tools/http/test-client/python/tests tools/java/tests tools/js/tests tools/ruby/tests tools/dotnet/tests tools/php/tests tools/go/tests tools/python/tests tools/report/tests
+        run: python -m pytest --junitxml=runner-tests.xml tools/runner/tests tools/database/runner/tests tools/gen-ai/mock-server/tests tools/browser/runner/tests tools/http/runner/tests tools/http/test-client/python/tests tools/java/tests tools/js/tests tools/ruby/tests tools/dotnet/tests tools/php/tests tools/go/tests tools/obi/tests tools/python/tests tools/report/tests
 
       - name: Require Redis connection coverage
         if: runner.os == 'Linux'
@@ -139,6 +138,9 @@ jobs:
           npm --prefix scenarios/http/js test
           npm --prefix scenarios/gen-ai/js ci
           npm --prefix scenarios/gen-ai/js run format:check
+          npm --prefix scenarios/browser/js ci
+          npm --prefix scenarios/browser/js run format:check
+          npm --prefix scenarios/browser/js test
 
       - name: Check the site
         run: |
@@ -274,7 +276,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: "3.15"
 
       # Real dependencies here, unlike the test job: pyright needs every import
       # to resolve. `semconv_genai` is the exception — it ships with the
@@ -282,14 +284,12 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pyright pytest pyyaml flask testcontainers \
-            opentelemetry-sdk opentelemetry-exporter-otlp-proto-grpc \
-            opentelemetry-test-utils
-          python -m pip install --no-deps \
+          python -m pip install pyright pytest \
             -e tools/runner \
             -e tools/database/runner \
             -e tools/gen-ai/mock-server \
             -e tools/gen-ai/runner \
+            -e tools/browser/runner \
             -e tools/http/runner \
             -e tools/http/mock-server \
             -e tools/http/test-client/python \
@@ -321,7 +321,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: "3.15"
 
       - name: Install weaver
         run: |
@@ -339,13 +339,12 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/otel-conformance/semconv
-          key: semconv-${{ hashFiles('tools/**/versions.env') }}
+          key: semconv-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}
 
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest opentelemetry-exporter-otlp-proto-grpc
-          python -m pip install \
+          python -m pip install pytest opentelemetry-exporter-otlp-proto-grpc \
             -e tools/runner \
             -e tools/database/runner \
             -e tools/java \
@@ -353,6 +352,7 @@ jobs:
             -e tools/gen-ai/runner \
             -e tools/http/test-client/python \
             -e tools/http/mock-server \
+            -e tools/browser/runner \
             -e tools/http/runner
 
       # Separate step: the tests below skip when a model won't resolve, which
@@ -361,15 +361,17 @@ jobs:
         run: |
           python -c 'from database_conformance import DOMAIN; DOMAIN.coverage_model'
           python -c 'from genai_conformance import DOMAIN; DOMAIN.coverage_model'
+          python -c 'from browser_conformance import DOMAIN; DOMAIN.coverage_model'
           python -c 'from http_conformance import DOMAIN; DOMAIN.coverage_model'
 
       - name: Test the coverage models and Weaver lifecycle
         run: |
           python -m pytest \
+            tools/runner/tests/test_model.py \
             tools/runner/tests/test_session.py \
-            tools/runner/tests/test_weaver.py \
             tools/database/runner/tests \
             tools/gen-ai/runner/tests \
+            tools/browser/runner/tests \
             tools/http/runner/tests
 
   discover-scenarios:
@@ -446,7 +448,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: "3.15"
 
       # Toolchains pinned exactly as in the scenarios job, since the tool
       # version can change what a lock file says. Every setup step below
@@ -588,7 +590,14 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: "3.15"
+
+      # uv normally prefers interpreters it downloaded, so a fallback for
+      # one scenario can take precedence over 3.15 for later scenarios.
+      # Remove this step once all Python scenarios can run on 3.15.
+      - name: Prefer system Python for uv
+        if: matrix.language == 'python'
+        run: echo "UV_PYTHON_PREFERENCE=system" >> "$GITHUB_ENV"
 
       - name: Set up uv
         if: matrix.language == 'python'
@@ -682,6 +691,7 @@ jobs:
             -e tools/gen-ai/mock-server \
             -e tools/gen-ai/runner \
             -e tools/http/mock-server \
+            -e tools/browser/runner \
             -e tools/http/runner \
             -e tools/http/test-client/python \
             -e tools/python \
@@ -690,7 +700,8 @@ jobs:
             -e tools/ruby \
             -e tools/dotnet \
             -e tools/php \
-            -e tools/go
+            -e tools/go \
+            -e tools/obi
 
       # Keyed by domain too: a matrix job fetches only the registry its own
       # domain pins, so one key per domain keeps every cache complete.
@@ -698,7 +709,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/otel-conformance/semconv
-          key: semconv-${{ matrix.domain }}-${{ hashFiles('tools/**/versions.env') }}
+          key: semconv-${{ matrix.domain }}-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}
 
       - name: Run scenarios
         id: run-scenarios

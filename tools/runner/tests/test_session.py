@@ -266,7 +266,7 @@ def test_weaver_reserves_distinct_ports(
         raise RuntimeError("weaver configured")
 
     monkeypatch.setattr(
-        "opentelemetry.conformance._weaver.WeaverLiveCheck", construct
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", construct
     )
 
     with pytest.raises(RuntimeError, match="weaver configured"):
@@ -277,6 +277,33 @@ def test_weaver_reserves_distinct_ports(
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as other:
             other.bind(("127.0.0.1", port))
 
+
+def test_weaver_gets_startup_timeout_and_config(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("opentelemetry.test.weaver_live_check")
+    monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", "2.5")
+    received: dict[str, object] = {}
+
+    def construct(**kwargs: object) -> None:
+        received.update(kwargs)
+        raise RuntimeError("weaver configured")
+
+    monkeypatch.setattr(
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", construct
+    )
+
+    opened = session(directory, tmp_path / "data.json")
+    opened._weaver = WeaverSpec(  # noqa: SLF001
+        registry="model", config="weaver.toml", advice_data="advice.json"
+    )
+    with pytest.raises(RuntimeError, match="weaver configured"):
+        opened.run("inference")
+
+    assert received["startup_timeout"] == 2.5
+    assert received["config"] == str(directory / "weaver.toml")
+    assert received["advice_data"] == str(directory / "advice.json")
+    assert "extra_args" not in received
 
 @pytest.mark.parametrize("index", [None, 3])
 @pytest.mark.parametrize(
@@ -531,7 +558,9 @@ def test_a_scenario_replaces_only_its_own_report(
     (reports / "tool_calling.json").write_text('{"run": "first"}')
 
     opened = session(directory, tmp_path / "data.json", report_dir=reports)
-    opened._dump("inference", SimpleNamespace(_report={"run": "second"}))
+    opened._dump(
+        "inference", SimpleNamespace(to_dict=lambda: {"run": "second"})
+    )
 
     assert json.loads((reports / "inference.json").read_text()) == {
         "run": "second"

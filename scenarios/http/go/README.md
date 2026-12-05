@@ -27,8 +27,10 @@ the answer each route writes. Their tests share
 [`internal/httpservertest`](internal/httpservertest), which asserts that a
 handler answers every exchange in the contract. The per-instrumentation `main`
 packages attach `otelhttp`, `echo-otel`, `otelgin`, `otelmux`, or `otelrestful`
-and start the SDK. The difference between instrumentations should be visible as
-the code that differs, and nothing else.
+and start the SDK; the `obi` packages start neither, wait at
+[`otel-conformance-obi`](../../../tools/obi)'s gate, and are instrumented from
+outside. The difference between instrumentations should be visible as the code
+that differs, and nothing else.
 
 Go's `main` package is a directory, so a launch package and its
 `conformance.yaml` land in the same directory naturally, and `<side>` is that
@@ -50,6 +52,15 @@ server span name and the metrics' `http.route`. It does not add `http.route` to
 the server span: it records the span's request attributes before the mux
 matches, and what it adds to the span afterwards is the status and the body
 sizes.
+
+OBI gets the route from outside the process. For `net/http`, gin and
+gorilla/mux it reads the template the framework matched, so `http.route` and the
+span name carry the declared route (`/users/{userId}`, `/users/:userId`). It has
+no route support for echo or go-restful.
+
+With the [shared OBI configuration](../../../tools/obi/README.md#configuration),
+the `net/http` client spans omit `url.template` and use method-only names
+(`GET` and `POST`).
 
 ## Running one
 
