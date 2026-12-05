@@ -202,6 +202,31 @@ def _operation_span(name: str, kind: str, operation: str) -> dict[str, Any]:
     }
 
 
+def test_workflow_and_runner_require_internal_span_kind(tmp_path: Path) -> None:
+    try:
+        check_weaver()
+        registry = DOMAIN.registry
+        model = DOMAIN.coverage_model
+    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+        pytest.skip(f"GenAI policy test unavailable: {error}")
+
+    operations = ("invoke_workflow", "invoke_runner")
+    advice = _run_policy(
+        tmp_path,
+        registry,
+        model,
+        [
+            _operation_span(operation, kind, operation)
+            for operation in operations
+            for kind in ("internal", "client")
+        ],
+    )
+
+    for operation in operations:
+        assert "genai_span_kind_unexpected" not in advice[("internal", operation)]
+        assert "genai_span_kind_unexpected" in advice[("client", operation)]
+
+
 @pytest.fixture(scope="module")
 def missing_attributes(
     tmp_path_factory: pytest.TempPathFactory,

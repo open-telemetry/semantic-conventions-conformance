@@ -281,6 +281,12 @@ _expected_kinds_for_op[op] := kinds if {
 	count(kinds) > 0
 }
 
+_expected_kinds_for_op[op] := {kind} if {
+	some op in {"invoke_workflow", "invoke_runner"}
+	_known_operation_names[op]
+	kind := data["coverage-model"].spans["gen_ai.invoke_agent.internal"].kind
+}
+
 deny contains _span_finding(
 	"genai_span_kind_unexpected",
 	"violation",
