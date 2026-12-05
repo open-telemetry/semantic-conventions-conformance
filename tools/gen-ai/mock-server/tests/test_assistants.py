@@ -134,6 +134,58 @@ def test_streamed_tool_outputs_complete_the_run(
     assert retrieved == completed
 
 
+def test_plain_tool_outputs_complete_and_persist_the_run(
+    client: FlaskClient, assistant_with_tool: str, monkeypatch
+) -> None:
+    monkeypatch.setattr(assistants, "_runs", {})
+    monkeypatch.setattr(assistants, "_run_tool_calls", {})
+    path = "/v1/threads/thread-plain-submission/runs"
+    started = client.post(path, json={"assistant_id": assistant_with_tool})
+    assert started.status_code == 200
+    run = started.json
+    assert run["status"] == "requires_action"
+    (call,) = run["required_action"]["submit_tool_outputs"]["tool_calls"]
+    outputs = [{"tool_call_id": call["id"], "output": "sunny"}]
+    url = f"{path}/{run['id']}"
+
+    response = client.post(f"{url}/submit_tool_outputs", json={"tool_outputs": outputs})
+    assert response.status_code == 200
+    assert response.mimetype == "application/json"
+    completed = response.json
+    assert completed == {
+        **{key: value for key, value in run.items() if key != "required_action"},
+        "status": "completed", "tool_outputs": outputs,
+    }
+    assert completed["usage"] == {
+        "prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37,
+    }
+    retrieved = client.get(url)
+    assert retrieved.status_code == 200
+    assert retrieved.json == completed
+    assert client.post(f"{url}/submit_tool_outputs", json={"tool_outputs": outputs}).data == response.data
+
+
+def test_empty_run_list_returns_a_completed_run_and_pagination(client, monkeypatch):
+    monkeypatch.setattr(assistants, "_runs", {})
+    path = "/v1/threads/thread-empty-list/runs"
+    response = client.get(path)
+    assert response.status_code == 200
+    assert response.json == {
+        "object": "list",
+        "data": [{
+            "id": "run-mock-001", "object": "thread.run",
+            "created_at": 1700000000, "thread_id": "thread-empty-list",
+            "assistant_id": "asst-mock-001", "status": "completed",
+            "model": "gpt-4o-mini", "instructions": None, "tools": [],
+            "usage": {"prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37},
+            "metadata": {},
+        }],
+        "first_id": "run-mock-001", "last_id": "run-mock-001", "has_more": False,
+    }
+    assert client.get(path).data == response.data
+    assert assistants._runs == {}
+
+
 def test_streamed_run_without_tools_answers_in_one_stream(
     client: FlaskClient,
 ) -> None:

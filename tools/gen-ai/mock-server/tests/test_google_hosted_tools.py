@@ -55,6 +55,11 @@ def test_code_execution_returns_a_call_and_result(
 
 
 @pytest.mark.parametrize("tool_key", ["googleSearch", "google_search"])
+@pytest.mark.parametrize("config_key", ["toolConfig", "tool_config"])
+@pytest.mark.parametrize(
+    "include_key",
+    ["includeServerSideToolInvocations", "include_server_side_tool_invocations"],
+)
 @pytest.mark.parametrize(
     "endpoint",
     [
@@ -63,14 +68,14 @@ def test_code_execution_returns_a_call_and_result(
     ],
 )
 def test_google_search_returns_a_linked_call_and_result(
-    client: FlaskClient, tool_key: str, endpoint: str
+    client: FlaskClient, tool_key: str, config_key: str, include_key: str, endpoint: str
 ) -> None:
     body = {
         "contents": [
             {"role": "user", "parts": [{"text": "Search for OpenTelemetry."}]}
         ],
         "tools": [{tool_key: {}}],
-        "toolConfig": {"includeServerSideToolInvocations": True},
+        config_key: {include_key: True},
     }
     response = client.post(endpoint, json=body)
     assert response.status_code == 200

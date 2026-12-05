@@ -787,13 +787,14 @@ def test_responses_can_opt_out_of_storage(client, options):
 
 
 @pytest.mark.parametrize("store", [True, False], ids=["store-true", "store-false"])
+@pytest.mark.parametrize("stream", ["true", "1"])
 @pytest.mark.parametrize(
     ("cursor", "sequence_number"),
     [({}, 0), ({"starting_after": 1}, 2)],
     ids=["no-cursor", "after-in-progress"],
 )
 def test_background_stream_resumes_with_a_first_turn_function_call(
-    client, monkeypatch, store, cursor, sequence_number
+    client, monkeypatch, store, stream, cursor, sequence_number
 ):
     monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
     monkeypatch.setattr(openai, "_RESUMABLE_RESPONSES", set())
@@ -814,7 +815,7 @@ def test_background_stream_resumes_with_a_first_turn_function_call(
 
     response_id = created["response"]["id"]
     url = f"/v1/responses/{response_id}"
-    query = {"stream": "true", **cursor}
+    query = {"stream": stream, **cursor}
     resumed = client.get(url, query_string=query)
     assert resumed.status_code == 200
     (completed,) = [
@@ -1418,6 +1419,22 @@ def test_embeddings_survive_an_unusable_dimension_count(client):
     assert len(response.json["data"][0]["embedding"]) == 256
 
 
+@pytest.mark.parametrize(
+    ("dimensions", "expected_width"), [(-1, 1), (4097, 4096)],
+    ids=["below-minimum", "above-maximum"],
+)
+def test_embeddings_clamp_dimensions(client, dimensions, expected_width):
+    response = _post_deterministically(client, "/v1/embeddings", {
+        "model": "text-embedding-3-small",
+        "input": ["one", "two"],
+        "dimensions": dimensions,
+    })
+    data = response.json["data"]
+    assert [entry["index"] for entry in data] == [0, 1]
+    assert all(entry["embedding"] == [0.001] * expected_width for entry in data)
+    assert response.json["usage"] == {"prompt_tokens": 16, "total_tokens": 16}
+
+
 def test_chat_reports_the_service_tier_that_served_the_request(client):
     def tier(requested):
         response = client.post(
@@ -1498,6 +1515,36 @@ def test_json_schema_follows_refs_and_skips_null_branches(client):
 
 
 @pytest.mark.parametrize(
+    ("string_format", "expected"),
+    [
+        ("date", "2023-11-14"),
+        ("time", "22:13:20"),
+        ("uuid", "00000000-0000-4000-8000-000000000000"),
+        ("email", "mock@example.com"),
+        ("uri", "https://example.com/mock"),
+    ],
+)
+def test_json_schema_returns_formatted_strings(client, string_format, expected):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "user", "content": "hi"}],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "result",
+                "schema": {
+                    "type": "object",
+                    "properties": {"result": {"type": "string", "format": string_format}},
+                },
+            },
+        },
+    })
+    assert json.loads(response.json["choices"][0]["message"]["content"]) == {
+        "result": expected,
+    }
+
+
+@pytest.mark.parametrize(
     ("schema", "expected"),
     [
         (
@@ -1565,15 +1612,19 @@ def test_json_schema_cuts_off_a_self_referencing_model(client):
     json.loads(response.json["choices"][0]["message"]["content"])
 
 
-def test_google_answers_a_response_schema_with_matching_json(client):
-    response = client.post(
+@pytest.mark.parametrize("config_key", ["generationConfig", "generation_config"])
+@pytest.mark.parametrize("mime_key", ["responseMimeType", "response_mime_type"])
+@pytest.mark.parametrize("schema_key", ["responseSchema", "response_schema"])
+def test_google_answers_a_response_schema_with_matching_json(client, config_key, mime_key, schema_key):
+    response = _post_deterministically(
+        client,
         "/v1beta/models/gemini-2.0-flash:generateContent",
-        json={
+        {
             "contents": [{"role": "user", "parts": [{"text": "weather?"}]}],
-            "generationConfig": {
-                "responseMimeType": "application/json",
+            config_key: {
+                mime_key: "application/json",
                 # Gemini spells its schema in upper-case enum names.
-                "responseSchema": {
+                schema_key: {
                     "type": "OBJECT",
                     "properties": {
                         "location": {"type": "STRING"},
@@ -2060,18 +2111,23 @@ def test_mistral_fim_returns_a_completion_with_the_requested_model(client, model
     }
 
 
-def test_mistral_embeddings_answer_one_vector_per_input(client):
-    response = client.post(
+@pytest.mark.parametrize("input_key", ["inputs", "input"])
+@pytest.mark.parametrize("inputs", [["one", "two", "three"], "one"], ids=["list", "scalar"])
+def test_mistral_embeddings_answer_one_vector_per_input(client, input_key, inputs):
+    response = _post_deterministically(
+        client,
         "/mistral/v1/embeddings",
-        json={
+        {
             "model": "mistral-embed",
-            "inputs": ["one", "two", "three"],
+            input_key: inputs,
             "output_dimension": 8,
         },
     )
+    count = len(inputs) if isinstance(inputs, list) else 1
     data = response.json["data"]
-    assert [entry["index"] for entry in data] == [0, 1, 2]
-    assert all(len(entry["embedding"]) == 8 for entry in data)
+    assert [entry["index"] for entry in data] == list(range(count))
+    assert all(entry["embedding"] == [0.001] * 8 for entry in data)
+    assert response.json["usage"] == {"prompt_tokens": 8 * count, "total_tokens": 8 * count}
 
 
 # Azure routes the same operation under a deployment path; instrumentations
@@ -2503,20 +2559,28 @@ def test_google_bills_tool_use_tokens_separately_from_the_prompt(client):
     assert usage["totalTokenCount"] == expected
 
 
-def test_google_answers_in_text_once_the_tool_has_answered(client):
+@pytest.mark.parametrize("response_key", ["functionResponse", "function_response"])
+def test_google_answers_in_text_once_the_tool_has_answered(client, response_key):
     answered = {
         "contents": [
             {"role": "user", "parts": [{"text": "weather?"}]},
-            {"role": "user", "parts": [{"functionResponse": {"name": "get_weather", "response": {"temp": 70}}}]},
+            {"role": "user", "parts": [{response_key: {"name": "get_weather", "response": {"temp": 70}}}]},
         ],
         "tools": [{"functionDeclarations": [{"name": "get_weather"}]}],
     }
 
-    body = client.post("/v1beta/models/gemini-2.0-flash:generateContent", json=answered).json
+    body = _post_deterministically(client, "/v1beta/models/gemini-2.0-flash:generateContent", answered).json
 
     parts = body["candidates"][0]["content"]["parts"]
-    assert all("functionCall" not in part for part in parts)
-    assert body["usageMetadata"]["toolUsePromptTokenCount"] > 0
+    assert parts == [{"text": "This is a response from the mock server using tools."}]
+    assert body["candidates"][0]["finishReason"] == "STOP"
+    usage = body["usageMetadata"]
+    assert usage["toolUsePromptTokenCount"] == 8
+    assert usage["toolUsePromptTokensDetails"] == [{"modality": "TEXT", "tokenCount": 8}]
+    assert usage["totalTokenCount"] == (
+        usage["promptTokenCount"] + usage["candidatesTokenCount"]
+        + usage["toolUsePromptTokenCount"] + usage["thoughtsTokenCount"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -2592,10 +2656,11 @@ def test_google_media_output_reports_parts_and_token_breakdown(client, config, p
 
 
 @pytest.mark.parametrize("schema_key", ["parameters_json_schema", "parametersJsonSchema"])
-def test_google_function_schema_aliases_generate_arguments(client, schema_key):
+@pytest.mark.parametrize("declaration_key", ["functionDeclarations", "function_declarations"])
+def test_google_function_schema_aliases_generate_arguments(client, schema_key, declaration_key):
     response = _post_deterministically(client, "/v1beta/models/gemini-2.0-flash:generateContent", {
         "contents": [{"role": "user", "parts": [{"text": "weather?"}]}],
-        "tools": [{"functionDeclarations": [{
+        "tools": [{declaration_key: [{
             "name": "get_forecast",
             schema_key: {
                 "type": "object",
@@ -2631,14 +2696,24 @@ def test_google_function_schema_aliases_generate_arguments(client, schema_key):
         ),
     ],
 )
-def test_google_stream_reports_response_id_and_model_on_every_chunk(client, path, parse):
-    response = client.post(path, json={"contents": [{"role": "user", "parts": [{"text": "hi"}]}]})
+def test_google_stream_reports_text_finish_usage_and_identifiers(client, path, parse):
+    response = _post_deterministically(client, path, {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]})
 
     chunks = parse(response.get_data(as_text=True))
-    assert len(chunks) > 1
+    assert len(chunks) == 7
     for chunk in chunks:
-        assert chunk["responseId"]
+        assert chunk["responseId"] == "resp-mock-stream-001"
         assert chunk["modelVersion"] == "gemini-2.0-flash"
+    text = "".join(
+        part["text"] for chunk in chunks
+        for part in chunk["candidates"][0]["content"]["parts"]
+    )
+    assert text == "This is a mock streamed response."
+    assert all("finishReason" not in chunk["candidates"][0] for chunk in chunks[:-1])
+    assert chunks[-1]["candidates"][0]["finishReason"] == "STOP"
+    assert chunks[-1]["usageMetadata"] == {
+        "promptTokenCount": 25, "candidatesTokenCount": 6, "totalTokenCount": 31,
+    }
 
 
 def test_ollama_chat_calls_an_offered_tool(client):
@@ -2733,14 +2808,16 @@ def test_ollama_answers_a_format_request_with_that_schema(client):
     }
 
 
-def test_ollama_embeddings_answer_one_vector_per_input(client):
-    response = client.post(
+@pytest.mark.parametrize("inputs", [["one", "two"], "one"], ids=["list", "scalar"])
+def test_ollama_embeddings_answer_one_vector_per_input(client, inputs):
+    response = _post_deterministically(
+        client,
         "/api/embed",
-        json={"model": "nomic-embed-text", "input": ["one", "two"], "dimensions": 64},
+        {"model": "nomic-embed-text", "input": inputs, "dimensions": 64},
     )
-    assert len(response.json["embeddings"]) == 2
-    assert len(response.json["embeddings"][0]) == 64
-    assert response.json["prompt_eval_count"] == 16
+    count = len(inputs) if isinstance(inputs, list) else 1
+    assert response.json["embeddings"] == [[0.001] * 64 for _ in range(count)]
+    assert response.json["prompt_eval_count"] == 8 * count
 
 
 def test_cohere_v1_chat_response(client):
@@ -2755,14 +2832,23 @@ def test_cohere_v1_chat_response(client):
     }
 
 
-def test_cohere_v1_embeddings_response(client):
+@pytest.mark.parametrize(
+    ("input_body", "texts"),
+    [
+        ({"texts": ["hi", "there"]}, ["hi", "there"]),
+        ({"inputs": ["hi", "there"]}, ["hi", "there"]),
+        ({}, ["Hello, world!"]),
+    ],
+    ids=["texts", "inputs", "default"],
+)
+def test_cohere_v1_embeddings_response(client, input_body, texts):
     response = _post_deterministically(client, "/v1/embed", {
-        "model": "embed-v4.0", "texts": ["hi", "there"], "output_dimension": 4,
+        "model": "embed-v4.0", **input_body, "output_dimension": 4,
     })
     assert response.json == {
         "response_type": "embeddings_floats", "id": "cohere-embed-mock-001",
-        "embeddings": [[0.001] * 4, [0.001] * 4], "texts": ["hi", "there"],
-        "meta": {"api_version": {"version": "1"}, "billed_units": {"input_tokens": 16}},
+        "embeddings": [[0.001] * 4 for _ in texts], "texts": texts,
+        "meta": {"api_version": {"version": "1"}, "billed_units": {"input_tokens": 8 * len(texts)}},
     }
 
 
@@ -2874,15 +2960,17 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
     assert events[-1]["delta"]["finish_reason"] == "TOOL_CALL"
 
 
-def test_cohere_answers_a_json_object_request_with_its_schema(client):
-    response = client.post(
+@pytest.mark.parametrize("schema_key", ["json_schema", "schema"])
+def test_cohere_answers_a_json_object_request_with_its_schema(client, schema_key):
+    response = _post_deterministically(
+        client,
         "/v2/chat",
-        json={
+        {
             "model": "command-a-03-2025",
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
             "response_format": {
                 "type": "json_object",
-                "json_schema": {
+                schema_key: {
                     "type": "object",
                     "properties": {
                         "location": {"type": "string"},
@@ -2898,19 +2986,33 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client):
     }
 
 
-def test_cohere_embeddings_answer_one_vector_per_input(client):
-    response = client.post(
+@pytest.mark.parametrize(
+    ("input_body", "texts"),
+    [
+        ({"texts": ["one", "two"]}, ["one", "two"]),
+        ({"inputs": ["one", "two"]}, ["one", "two"]),
+        ({}, ["Hello, world!"]),
+    ],
+    ids=["texts", "inputs", "default"],
+)
+def test_cohere_embeddings_answer_one_vector_per_input(client, input_body, texts):
+    response = _post_deterministically(
+        client,
         "/v2/embed",
-        json={
+        {
             "model": "embed-v4.0",
-            "texts": ["one", "two"],
+            **input_body,
             "input_type": "search_document",
             "output_dimension": 64,
         },
     )
     vectors = response.json["embeddings"]["float"]
-    assert len(vectors) == 2
-    assert len(vectors[0]) == 64
+    assert vectors == [[0.001] * 64 for _ in texts]
+    assert response.json["texts"] == texts
+    assert response.json["meta"] == {
+        "api_version": {"version": "2"},
+        "billed_units": {"input_tokens": 8 * len(texts)},
+    }
 
 
 @pytest.mark.parametrize("interaction_id", ["interaction-fetch-1", "interaction-fetch-2"])
@@ -3093,3 +3195,13 @@ def test_agentcore_evaluate_result_matches_the_evaluator_rating_scale(client):
     assert result["context"] == {
         "spanContext": {"sessionId": "session-001", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"}
     }
+
+
+def test_agentcore_evaluate_defaults_to_session_context_without_a_trace(client):
+    response = _post_deterministically(
+        client, "/evaluations/evaluate/eval-mock-0123456789",
+        {"evaluationInput": {}},
+    )
+    (result,) = response.json["evaluationResults"]
+    assert result["context"] == {"spanContext": {"sessionId": "session-mock-001"}}
+    assert result["tokenUsage"] == {"inputTokens": 120, "outputTokens": 30, "totalTokens": 150}
