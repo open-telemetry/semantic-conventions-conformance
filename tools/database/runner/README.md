@@ -33,7 +33,8 @@ are documented in the [HBase scenario notes](../../../scenarios/database/java/hb
 MongoDB uses deterministic bootstrap fixtures as
 described in its [backend notes](../../../scenarios/database/java/mongodb/README.md).
 MySQL readiness runs an authenticated `SELECT 1` against the conformance
-database; authentication and query failures keep the startup gate closed.
+database. `mysqladmin ping --silent` can exit zero even when the server
+rejects the login.
 
 Backend readiness timeouts default to 60 seconds, 120 seconds for MySQL, and
 180 seconds for Cassandra and Oracle. Set

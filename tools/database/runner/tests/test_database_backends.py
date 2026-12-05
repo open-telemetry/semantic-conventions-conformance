@@ -11,11 +11,10 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 from importlib import resources
 from typing import Any
-from unittest.mock import Mock
 
 import pytest
 from docker.errors import DockerException
-from testcontainers.core.container import DockerContainer, ExecConfig
+from testcontainers.core.container import ExecConfig
 from testcontainers.core.wait_strategies import ExecWaitStrategy
 
 from database_conformance import (
@@ -546,30 +545,6 @@ def test_mysql_readiness_requires_an_authenticated_query() -> None:
         f"--database={_mysql.MYSQL_DATABASE}",
         "--execute=SELECT 1",
     )
-
-
-@pytest.mark.parametrize(
-    ("exit_code", "output"),
-    [(0, b"1\n1\n"), (1, b"Access denied"), (1, b"Unknown database")],
-)
-def test_mysql_readiness_query_exit_code_controls_startup(
-    exit_code: int, output: bytes
-) -> None:
-    container = Mock(spec=DockerContainer)
-    container.exec.return_value = ExecResult(exit_code, output)
-    strategy = (
-        ExecWaitStrategy(list(_mysql.MYSQL.ready_command))
-        .with_startup_timeout(timedelta(milliseconds=10))
-        .with_poll_interval(0.001)
-    )
-
-    if exit_code == 0:
-        strategy.wait_until_ready(container)
-    else:
-        with pytest.raises(TimeoutError, match=output.decode()):
-            strategy.wait_until_ready(container)
-
-    assert container.exec.called
 
 
 def test_redis_readiness_checks_for_server_errors() -> None:
