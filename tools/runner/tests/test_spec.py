@@ -668,11 +668,11 @@ class TestOver:
 
     def test_weaver_takes_defaults_per_field(self) -> None:
         merged = WeaverSpec(registry="mine").over(
-            WeaverSpec(registry="theirs", policies="theirs", config="theirs")
+            WeaverSpec(registry="theirs", policies=("theirs",), config="theirs")
         )
 
         assert merged.registry == "mine"
-        assert merged.policies == "theirs"
+        assert merged.policies == ("theirs",)
         assert merged.config == "theirs"
 
     def test_server_without_run_takes_every_default(self) -> None:
@@ -809,3 +809,23 @@ scenarios:
 
     with pytest.raises(SpecError, match="already declared"):
         load_spec(write(tmp_path, document))
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [("policies: one", ("one",)), ("policies: [one, two]", ("one", "two"))],
+)
+def test_weaver_policies_take_one_path_or_a_list(
+    tmp_path: Path, declared: str, expected: tuple[str, ...]
+) -> None:
+    spec = load_spec(write(tmp_path, f"{MINIMAL}weaver:\n  {declared}\n"))
+
+    assert spec.weaver.policies == expected
+
+
+@pytest.mark.parametrize("declared", ["policies: []", "policies: [one, 2]"])
+def test_weaver_policies_reject_empty_or_non_strings(
+    tmp_path: Path, declared: str
+) -> None:
+    with pytest.raises(SpecError, match="policies"):
+        load_spec(write(tmp_path, f"{MINIMAL}weaver:\n  {declared}\n"))

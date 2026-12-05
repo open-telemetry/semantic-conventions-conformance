@@ -205,7 +205,8 @@ class WeaverSpec:
     """
 
     registry: str | None = None
-    policies: str | None = None
+    # Each a directory (or one file) of advice policies, loaded together.
+    policies: tuple[str, ...] = ()
     advice_data: str | None = None
     config: str | None = None
 
@@ -338,6 +339,24 @@ def _optional_string(
     if not isinstance(value, str) or not value:
         raise SpecError(f"{where}.{key}: expected a non-empty string")
     return value
+
+
+def _optional_strings(
+    mapping: Mapping[str, object], key: str, where: str
+) -> tuple[str, ...]:
+    """A string or a list of strings, as a tuple."""
+    value = mapping.get(key)
+    if value is None:
+        return ()
+    values = (
+        cast("list[object]", value) if isinstance(value, list) else [value]
+    )
+    strings = [v for v in values if isinstance(v, str) and v]
+    if not values or len(strings) != len(values):
+        raise SpecError(
+            f"{where}.{key}: expected a non-empty string or list of strings"
+        )
+    return tuple(strings)
 
 
 def _required_string(
@@ -540,7 +559,7 @@ def _parse_weaver(value: object, where: str) -> WeaverSpec:
     )
     return WeaverSpec(
         registry=_optional_string(weaver, "registry", where),
-        policies=_optional_string(weaver, "policies", where),
+        policies=_optional_strings(weaver, "policies", where),
         advice_data=_optional_string(weaver, "advice_data", where),
         config=_optional_string(weaver, "config", where),
     )
