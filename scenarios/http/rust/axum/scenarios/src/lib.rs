@@ -3,7 +3,7 @@
 
 //! The Axum HTTP server workload, with no OpenTelemetry dependency.
 
-use axum::body::{Body, Bytes};
+use axum::body::Body;
 use axum::http::{Method, StatusCode, Uri};
 use axum::response::Response;
 use axum::routing::{get, post};
@@ -25,10 +25,8 @@ async fn without_body(method: Method, uri: Uri) -> Result<Response, HandlerError
     answer(&method, &uri, "")
 }
 
-async fn with_body(method: Method, uri: Uri, body: Bytes) -> Result<Response, HandlerError> {
-    let body =
-        std::str::from_utf8(&body).map_err(|error| (StatusCode::BAD_REQUEST, error.to_string()))?;
-    answer(&method, &uri, body)
+async fn with_body(method: Method, uri: Uri, body: String) -> Result<Response, HandlerError> {
+    answer(&method, &uri, &body)
 }
 
 fn answer(method: &Method, uri: &Uri, body: &str) -> Result<Response, HandlerError> {
