@@ -43,7 +43,6 @@ fn answer(method: &Method, uri: &Uri, body: &str) -> Result<Response, HandlerErr
 mod tests {
     use axum::body::{to_bytes, Body, Bytes};
     use axum::http::{Request, StatusCode};
-    use http_body_util::BodyExt;
     use otel_conformance_http::{exchanges, verify, Response, CONTENT_TYPE};
     use tower::ServiceExt;
 
@@ -96,12 +95,7 @@ mod tests {
         let response = router().oneshot(request).await.unwrap();
 
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
-        assert!(!response
-            .into_body()
-            .collect()
-            .await
-            .unwrap()
-            .to_bytes()
-            .is_empty());
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        assert!(!body.is_empty());
     }
 }

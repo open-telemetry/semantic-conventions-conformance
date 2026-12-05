@@ -406,7 +406,6 @@ name = "axum-scenarios"
 version = "0.1.0"
 dependencies = [
  "axum",
- "http-body-util",
  "otel-conformance-http",
  "tokio",
  "tower",
