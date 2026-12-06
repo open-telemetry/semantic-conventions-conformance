@@ -69,8 +69,14 @@ function trackingExporter(exporter, expected) {
   };
 }
 
-/** Runs a browser workload after registering its tracing instrumentation. */
-async function runWithTracing({ instrumentations, expectedSpans, workload }) {
+/** A custom register(provider) can return cleanup to run after export. */
+async function runWithTracing({
+  instrumentations,
+  register = (tracerProvider) =>
+    registerInstrumentations({ tracerProvider, instrumentations }),
+  expectedSpans,
+  workload,
+}) {
   const exporter = trackingExporter(
     new OTLPTraceExporter({ url: exportUrl("traces") }),
     expectedSpans,
@@ -78,12 +84,16 @@ async function runWithTracing({ instrumentations, expectedSpans, workload }) {
   const provider = new TracerProvider({
     spanProcessors: [new SimpleSpanProcessor({ exporter })],
   });
-  registerInstrumentations({ tracerProvider: provider, instrumentations });
-  const answered = await workload();
-  await exporter.waitForExpectedSpans();
-  await provider.forceFlush();
-  exporter.assertExpectedSpans();
-  return answered;
+  const unregister = register(provider);
+  try {
+    const answered = await workload();
+    await exporter.waitForExpectedSpans();
+    await provider.forceFlush();
+    exporter.assertExpectedSpans();
+    return answered;
+  } finally {
+    unregister?.();
+  }
 }
 
 module.exports = { runWithTracing };
