@@ -6,4 +6,4 @@ applyTo: ".github/workflows/**,tools/database/runner/tests/**"
 
 - Database project-discovery tests that invoke real Gradle builds are skipped unless `OTEL_CONFORMANCE_TEST_JAVA_DISCOVERY=1`.
 
-- The Runner workflow runs the real Gradle project-discovery tests in a dedicated Linux step after setting up Java and Gradle, with `OTEL_CONFORMANCE_TEST_JAVA_DISCOVERY=1`. The default test step skips them.
+- Pull request CI must run the real Gradle project-discovery tests on Linux after setting up Java and Gradle. The default test step skips them, so use a dedicated step with `OTEL_CONFORMANCE_TEST_JAVA_DISCOVERY=1`.
