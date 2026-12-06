@@ -9,6 +9,9 @@ plain-string encoding in logical database zero:
 | `pipeline` | Queue `SET conformance:pipeline:1 first` and `SET conformance:pipeline:2 second`, then get and verify both values. |
 | `error`    | Set `conformance:error` to `not-a-list`, then run `LPUSH conformance:error value` and verify `WRONGTYPE`.          |
 
+Rediscala also runs a `transaction` scenario that sets and gets a key inside
+one `MULTI` transaction.
+
 The named scenario contracts live in
 [`scenarios/database/contracts`](../../../contracts). They include telemetry
 from connection-startup commands. Unlike the SQL workloads, Redis launchers
@@ -26,15 +29,7 @@ provides database zero and the `default` user without authentication.
 Jedis omits `HELLO` and `CLIENT SETINFO`, so neither command appears in its
 startup telemetry.
 
-Lettuce's explicit pipelining and Rediscala's implicit pipelining emit one span
-per queued command; Jedis and Redisson expose a pipeline batch span. Rediscala
-also has a separate `transaction` scenario that records a `MULTI` batch.
-
-Expectations record client differences: Rediscala does not emit query text,
-while Jedis does not currently mark the rejected command as an error. Lettuce
-records the Redis server's `WRONGTYPE` code in `error.type` rather than the Java
-exception class. No client emits `db.response.status_code: WRONGTYPE` on the
-rejected `LPUSH` span. The contracts record this omission as a semantic finding.
+## Connection tests
 
 Connection tests require Docker and prepared scenario runtimes. Clients whose
 runtimes have not been prepared are skipped locally. Linux CI prepares the

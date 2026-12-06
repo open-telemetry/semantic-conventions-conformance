@@ -40,10 +40,10 @@ directory rather than a name inside a build file.
 
 Every workload declares the contract's routes in its framework's native model.
 
-OBI gets the route from outside the process. For `net/http`, gin and
-gorilla/mux it reads the template the framework matched, so `http.route` and the
-span name carry the declared route (`/users/{userId}`, `/users/:userId`). It has
-no route support for echo or go-restful.
+OBI reads the matched route template from outside the process, for frameworks
+it supports. See the
+[shared OBI configuration](../../../tools/obi/README.md#configuration) for what
+spans and metrics report when OBI doesn't know the route.
 
 ## Running one
 
