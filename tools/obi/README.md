@@ -88,7 +88,10 @@ Keep `wakeup_len: 0` for short HTTP workloads. A higher threshold can leave
 request telemetry buffered until OBI stops.
 
 A replacement template must expose `obi_instrumented_processes` at `/metrics`
-on `${OBI_INTERNAL_METRICS_PORT}` for readiness.
+on `${OBI_INTERNAL_METRICS_PORT}` for readiness. It must also keep the exclude
+rule for `${OBI_LAUNCHER_PIDS}` ahead of the include rule for
+`${OBI_PROCESS_MATCH}`. Otherwise OBI can instrument the launcher, which may
+share the scenario's executable name and release the gate early.
 
 | Variable | |
 | --- | --- |
