@@ -14,8 +14,10 @@ one `MULTI` transaction.
 
 The named scenario contracts live in
 [`scenarios/database/contracts`](../../../contracts). They include telemetry
-from connection-startup commands. Unlike the SQL workloads, Redis launchers
-select a named workload rather than consume an `action` object.
+from connection-startup commands, except for Jedis: its scenario turns off
+protocol negotiation and `CLIENT SETINFO`, so it sends neither `HELLO` nor
+`CLIENT SETINFO`. Unlike the SQL workloads, Redis launchers select a named
+workload rather than consume an `action` object.
 
 ## Connection settings
 
@@ -23,11 +25,6 @@ Launchers use `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`,
 `DATABASE_USER`, and `DATABASE_PASSWORD`. Here `DATABASE_NAME` is the Redis
 logical database index; an empty password disables authentication. The runner
 provides database zero and the `default` user without authentication.
-
-## Telemetry differences
-
-Jedis omits `HELLO` and `CLIENT SETINFO`, so neither command appears in its
-startup telemetry.
 
 ## Connection tests
 
