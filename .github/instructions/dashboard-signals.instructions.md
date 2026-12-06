@@ -4,4 +4,5 @@ applyTo: "docs/assets/**"
 
 # Dashboard signal declarations
 
-- When different runners declare the same span name with different span kinds, the dashboard fails to load the report instead of treating them as separate signals.
+- The dashboard rejects reports in which runners declare different kinds for
+  the same span name instead of indexing a separate signal for each kind.
