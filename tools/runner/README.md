@@ -498,31 +498,32 @@ registry span type, metric and event declares, and which of those attributes
 the run carried.
 
 That view is `weaver registry generate --v2` over the
-[coverage-model template](src/opentelemetry/conformance/weaver-templates/coverage-model),
-resolved once into the cache, under the pin it came from and the template that
-produced it. Starting a session resolves it if the pin hasn't got one, so the weaver run
-happens up front rather than after the scenarios have. A registry passed with
-`--registry` uses a digest of the YAML files weaver reads in the registry and
-its local dependencies. This catches edits, deletions and renames. Registries
-with URL or archive dependencies resolve on every call, since their transitive
-dependencies may change. So do registries that are, or depend on, a published
-registry, since its resolved registry can be anywhere. Weaver is called with its
-defaults for `follow_symlinks` and `include_unreferenced`, so those two settings
-in a `.weaver.toml` above the working directory don't change the model. While
-that file sets `[resolve.schema_url_overrides]`, every model, pinned or not,
-resolves on every call. Finish registry edits before starting a session.
+[coverage-model template](src/opentelemetry/conformance/weaver-templates/coverage-model).
+A session reuses a cached model for its registry pin and template when
+available, or resolves one before running scenarios. With `--registry`, editing,
+deleting, or renaming YAML files that Weaver reads in the registry or its local
+dependencies invalidates the cached model. Finish registry edits before starting
+the session; if files change during resolution, the runner can return a model
+without caching it.
+
+Registries with URL or archive dependencies resolve on every call, as do
+published registries and registries that depend on them. The runner disables
+`follow_symlinks` and `include_unreferenced`, so changing those settings in a
+`.weaver.toml` above the working directory doesn't affect the model. While that
+file sets `[resolve.schema_url_overrides]`, every model, pinned or not, resolves
+on every call.
 
 `coverage-models/working-trees` and `coverage-models/pinned` each keep the 8 most
-recently used models. If temporary model files remain after exit on Windows,
-check whether a process still has them open. Models stored directly in
-`coverage-models/` come from older runners. Nothing prunes them, so they can
-be deleted. `SEMCONV_CACHE` must not be a folder weaver reads as part of the
-registry or a local dependency. A hidden folder such as `.cache` inside it is
-fine. A repo that needs the same model for its own reports can call
-`coverage_model_for(registry)` for it. The path it returns lasts until that
-process exits, so copy the file if a later step needs it. To see what was
-resolved, list the cached models and choose the file whose name contains the
-pin and fingerprint you need:
+recently used models. On Windows, an open model that cannot be removed stays
+until a later prune. Models stored directly in `coverage-models/` come from
+older runners and can be deleted; they are not pruned. Set `SEMCONV_CACHE` to
+a directory Weaver doesn't read as part of the registry or a local dependency,
+such as a hidden `.cache` directory inside the registry.
+
+To use the resolved model in your own reports, call `coverage_model_for(registry)`.
+The returned path stays valid until the calling process exits, even if another run
+prunes the cache. Copy the file if it needs to outlive that process. Cached
+filenames include the pin or registry name and a fingerprint. List them with:
 
 ```console
 python -c "from opentelemetry.conformance import cache_dir; print(*sorted((cache_dir() / 'coverage-models').glob('*/*.json')), sep='\n')"

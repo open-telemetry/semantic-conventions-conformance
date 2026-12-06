@@ -26,27 +26,19 @@ each other's builds.
 
 ## What a scenario shares
 
-[`scenario/`](scenario) carries no OpenTelemetry dependency at all. An
-out-of-process agent — eBPF, for Go — measures a binary that asked for no SDK,
-so what every scenario needs regardless, the runner's environment and the
-driver's shutdown protocol, is kept where such a scenario can reach it. So are
-`Run` and `RunServer`, which hold such a scenario at the agent launcher's gate
-before its workload, and `Serve`, the driver's shutdown protocol that
-[`scenariomain/`](scenariomain) also builds on.
+Use [`scenario/`](scenario) in shared workloads and launchers that run without
+an SDK. It provides the runner's environment and the driver's shutdown protocol
+(`Serve`), without adding OpenTelemetry or gRPC dependencies. For OBI, use
+`Run` or `RunServer` to wait at the gate before the workload starts. From an
+OBI scenario directory, run `go list -deps .` to check for accidental SDK
+imports: the list should include no `scenariomain`, `scenariosdk`, or
+`go.opentelemetry.io` package.
 
-[`scenariosdk/`](scenariosdk) is the other half: the OTLP exporters over gRPC,
-the providers installed globally where instrumentation libraries look for them,
-and the flush that runs before the process exits. Go has no SDK
-autoconfiguration package, so this wiring is written down once rather than in
-each scenario.
-
-[`scenariomain/`](scenariomain) owns the command boundary for an instrumented
-scenario: SDK initialization and shutdown, the driver's standard-input
-shutdown protocol for servers, and reporting a fatal command error.
-
-For an uninstrumented workload, use `scenario` and keep SDK imports out of the
-workload and its dependencies. Use `scenariomain` and `scenariosdk` only in the
-launcher for explicit library instrumentation.
+For explicit library instrumentation, use [`scenariomain/`](scenariomain) in
+the scenario's entry point, not the shared workload. It uses
+[`scenariosdk/`](scenariosdk) to configure global providers and OTLP export
+over gRPC, and flushes before exit. It also handles the driver's
+standard-input shutdown protocol for servers and reports fatal command errors.
 
 ## `otel-conformance-go`
 

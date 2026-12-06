@@ -27,39 +27,39 @@ and maps each digest to the new release's archive.
 
 `run [--exe GLOB] [--args GLOB] COMMAND...` runs a scenario:
 
-1. Starts `COMMAND` with `OTEL_CONFORMANCE_GATE` set. The scenario and its
-   child processes are stopped if the launcher dies, whether the scenario is
-   still starting, waiting at the gate, or running.
-2. Waits for the scenario to reach the gate before its workload. Use
-   [`scenario.Run` or `scenario.RunServer`](../go/scenario) in Go; in Java, use
+1. Starts `COMMAND` with `OTEL_CONFORMANCE_GATE` set to the path of a named
+   pipe and waits for the scenario to open it. Use
+   [`scenario.Run` or `scenario.RunServer`](../go/scenario) in Go, or
    [`ScenarioLauncher`](../java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java)
-   to launch the scenario's `main`. A scenario whose launcher dies exits
-   instead of running unmeasured.
-3. Starts OBI with [`obi.yaml`](src/otel_conformance_obi/obi.yaml) selecting
-   processes by OBI's own process match: `--exe` on the resolved executable
-   path, `--args` on the command line without `argv[0]`. Without either it
-   selects `COMMAND`'s resolved executable, which is exact for a binary run
-   directly. A scenario behind a wrapper names what the wrapper finally runs,
-   usually with `--args`: the Python interpreter and the Java runtime are the
-   same executable as the mock server and every other scenario. The launcher,
-   its ancestors, and its cleanup helper are excluded from matching. OBI is
-   stopped if the launcher dies.
-4. Releases the scenario once OBI's `obi_instrumented_processes` internal
-   metric counts the executable of the process holding the gate open. OBI
-   raises it after it registered the process, so the first request is
-   measured. Reaching the gate and OBI attaching share one deadline, below
-   `otel-http-drive`'s startup timeout.
-5. After `COMMAND` exits, keeps OBI running for the settle period, longer than
-   both the span batch delay and the metric export interval, then stops it.
-   OBI does not export what it still buffers when it is stopped.
+   to launch the scenario's `main` in Java. In other languages, open the pipe
+   for reading before the workload and read to EOF. Start the workload only
+   if the entire payload is the single ASCII byte `1`; otherwise exit without
+   running it.
+2. Starts OBI with [`obi.yaml`](src/otel_conformance_obi/obi.yaml). `--exe`
+   matches the resolved executable path; `--args` matches the command line
+   without `argv[0]`. With neither option, OBI selects `COMMAND`'s resolved
+   executable. If a wrapper starts the workload, match the process that
+   reaches the gate, usually with `--args` to distinguish it from other
+   processes using the same Python or Java executable. The default configuration
+   excludes the launcher, its ancestors, and its cleanup helper from matching.
+3. Releases the workload only when `obi_instrumented_processes` reports a
+   positive count for the executable name at the gate, so even the first
+   request of a short run waits for instrumentation. Reaching the gate and
+   attaching share one deadline, shorter than `otel-http-drive`'s startup
+   timeout by default. On a timeout, check that the scenario uses the gate
+   helper and that the selector matches the process at the gate.
+4. Keeps OBI running for the settle period after `COMMAND` exits so it can
+   export buffered telemetry. Keep `OTEL_CONFORMANCE_OBI_SETTLE` longer than
+   both the span batch delay and the metric export interval. OBI does not
+   export telemetry still buffered when it stops.
 
-Keep the workload behind the gate so even a short-lived scenario waits for
-instrumentation readiness before making its first request.
+If the launcher dies, OBI stops, and the scenario's process group is stopped
+whether the scenario is starting, waiting at the gate, or running. A scenario
+still waiting at the gate does not start its workload.
 
-`run` exits with `COMMAND`'s status. It fails instead when the scenario exits
-before or never reaches the gate, when OBI exits before it is stopped, or when
-the scenario exits before OBI attached to it, so a missing signal in the
-report is never a crashed agent.
+`run` exits with `COMMAND`'s status. It fails instead if startup times out,
+the scenario exits before reaching the gate or before OBI attaches, or OBI
+exits before the launcher stops it.
 
 OBI needs root and a Linux kernel with BTF. The launcher runs it with
 `sudo -n` when it is not root, which the GitHub-hosted runners allow. `install`
@@ -84,14 +84,11 @@ route, server spans omit `http.route`, client spans omit `url.template`, and the
 span name is just the HTTP method. The pinned OBI release still emits
 `http.route` on server metrics even when it doesn't know the route.
 
-`wakeup_len: 0` makes the kernel wake OBI's ring-buffer reader on every event.
-Any other value sizes the wakeup threshold by the Go tracer's event, which the
-generic tracer's smaller HTTP event never reaches, so a single request is only
-read by a fallback poll every 3 s, and OBI drops what is still in the ring
-buffer when it stops.
+Keep `wakeup_len: 0` for short HTTP workloads. A higher threshold can leave
+request telemetry buffered until OBI stops.
 
-A replacement template must keep the internal metrics endpoint on
-`${OBI_INTERNAL_METRICS_PORT}`: readiness is read from it.
+A replacement template must expose `obi_instrumented_processes` at `/metrics`
+on `${OBI_INTERNAL_METRICS_PORT}` for readiness.
 
 | Variable | |
 | --- | --- |

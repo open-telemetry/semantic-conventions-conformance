@@ -30,11 +30,15 @@ autoconfiguration registers its result as `GlobalOpenTelemetry`, which HBase's
 `3.0.0`. The runner supplies a fresh OTLP endpoint for each measured process.
 
 The workload closes its table and connection before the SDK flushes traces,
-logs, then metrics and shuts down. Log export is disabled. The prepared
-application classpath contains HBase 3.0.0, the OpenTelemetry SDK and OTLP exporter,
-but no agent or external HBase instrumentation. Keep the native runtime
-classpath free of agent-control support jars, and do not use `--agent` for
-these scenarios.
+logs, then metrics and shuts down. Log export is disabled.
+
+To check the prepared native classpath, inspect `lib/` under
+`scenarios/database/java/build/scenario-runtime/shared-hbase-hbase-client-native/`.
+It contains HBase 3.0.0, the OpenTelemetry SDK, and the OTLP exporter, but no
+agent or external HBase instrumentation. The sibling
+`agent/otel-conformance-agent-control.jar` is not on the classpath and is
+unused by the native run. If invoking `otel-conformance-java run` directly,
+omit `--agent`.
 
 ## Java toolchains
 

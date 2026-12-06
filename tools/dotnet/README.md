@@ -47,21 +47,20 @@ never meant to record.
 [`OpenTelemetry.Conformance.Scenario.Sdk`](OpenTelemetry.Conformance.Scenario.Sdk)
 is the other half: the tracer, logger, and meter providers, the OTLP exporter, and the
 flush, for scenarios measuring explicit library instrumentation. A scenario
-passes only the instrumentation under test:
+passes only the instrumentation under test. Both projects use the
+`OpenTelemetry.Conformance.Scenario` namespace:
 
 ```csharp
+using OpenTelemetry.Conformance.Scenario;
+
 using var sdk = ScenarioSdk.Initialize(
     tracing => tracing.AddAspNetCoreInstrumentation(),
     metrics => metrics.AddAspNetCoreInstrumentation());
 ```
 
-The flush is explicit rather than left to the providers' own shutdown, because
-the runner sets an effectively infinite metric export interval so that a run
-reads one deliberate export rather than whatever the interval happened to catch.
-Traces and logs flush before metrics, all within one 15-second budget. A
-timeout or failed flush fails the scenario before normal SDK disposal returns.
-
-Import `OpenTelemetry.Conformance.Scenario` to use either project's helpers.
+Dispose `ScenarioSdk` after the workload so it flushes before shutdown rather
+than waiting for a periodic export. Traces and logs flush before metrics, all
+within one 15-second budget. A timeout or failed flush fails the scenario.
 
 ## `otel-conformance-dotnet`
 

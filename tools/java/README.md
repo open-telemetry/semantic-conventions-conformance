@@ -86,9 +86,15 @@ await both, flush metrics, then let normal SDK and process shutdown continue.
 The 15-second budget is shared across the flush phases. A timeout or failed
 flush fails the scenario.
 
-For `--agent`, use `prepare` before `run`. The shared scenario launcher flushes
-the agent's telemetry after the scenario main returns; scenario code does not
-need to call a flush helper.
+With `--agent`, return from the scenario's `main` so the shared launcher can
+flush the agent's telemetry. If background threads would keep the JVM alive,
+call `ScenarioLifecycle.exitAfterFlush()` and return rather than calling
+`System.exit`.
+
+If a run reports `the Java agent did not register its flush control`, check
+the agent's startup logs and the prepared runtime's
+`agent/otel-conformance-agent-control.jar`. If the runtime is incomplete or
+stale, rerun `otel-conformance-java prepare <project>` before retrying.
 
 ## `otel-conformance-java`
 
