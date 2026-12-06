@@ -86,11 +86,9 @@ await both, flush metrics, then let normal SDK and process shutdown continue.
 The 15-second budget is shared across the flush phases. A timeout or failed
 flush fails the scenario.
 
-For `--agent`, `prepare` packages a Java-agent extension that captures the
-agent's processors and metric readers through
-`AutoConfigurationCustomizerProvider`. The shared scenario launcher invokes
-that extension through an in-process JMX control after the scenario main
-returns. Scenario code does not know about the control or call a flush helper.
+For `--agent`, use `prepare` before `run`. The shared scenario launcher flushes
+the agent's telemetry after the scenario main returns; scenario code does not
+need to call a flush helper.
 
 ## `otel-conformance-java`
 

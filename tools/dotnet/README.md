@@ -61,9 +61,7 @@ reads one deliberate export rather than whatever the interval happened to catch.
 Traces and logs flush before metrics, all within one 15-second budget. A
 timeout or failed flush fails the scenario before normal SDK disposal returns.
 
-Both projects share the `OpenTelemetry.Conformance.Scenario` namespace: a
-namespace ending in `Sdk` would shadow `OpenTelemetry.Sdk` in every file that
-built a provider.
+Import `OpenTelemetry.Conformance.Scenario` to use either project's helpers.
 
 ## `otel-conformance-dotnet`
 

@@ -44,11 +44,9 @@ each scenario.
 scenario: SDK initialization and shutdown, the driver's standard-input
 shutdown protocol for servers, and reporting a fatal command error.
 
-Go's linker keeps whatever the import graph reaches, and an imported package is
-initialized even when nothing calls it, so the package boundary is what holds
-the exporters out: a binary importing only `scenario` links no SDK and no gRPC,
-while one package holding both would link both. The two halves ship in one
-module, because it is the import that decides this and not the module.
+For an uninstrumented workload, use `scenario` and keep SDK imports out of the
+workload and its dependencies. Use `scenariomain` and `scenariosdk` only in the
+launcher for explicit library instrumentation.
 
 ## `otel-conformance-go`
 

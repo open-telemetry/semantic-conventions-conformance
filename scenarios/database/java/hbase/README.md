@@ -32,9 +32,9 @@ autoconfiguration registers its result as `GlobalOpenTelemetry`, which HBase's
 The workload closes its table and connection before the SDK flushes traces,
 logs, then metrics and shuts down. Log export is disabled. The prepared
 application classpath contains HBase 3.0.0, the OpenTelemetry SDK and OTLP exporter,
-but no agent or external HBase instrumentation. The shared launcher plugin copies
-an unused agent-control support jar outside that classpath; native commands never
-attach it.
+but no agent or external HBase instrumentation. Keep the native runtime
+classpath free of agent-control support jars, and do not use `--agent` for
+these scenarios.
 
 ## Java toolchains
 

@@ -27,31 +27,23 @@ and maps each digest to the new release's archive.
 
 `run [--exe GLOB] [--args GLOB] COMMAND...` runs a scenario:
 
-1. Starts `COMMAND` in its own session with `OTEL_CONFORMANCE_GATE` naming a
-   named pipe, with a reaper that kills that session's process group if the
-   launcher dies, whether the scenario is still starting, waiting at the
-   gate, or running.
-2. Waits for the scenario to reach the gate: before its workload, the
-   scenario opens the pipe and reads it until end of file, which cannot come
-   while the launcher holds the write end. The scenario runs only if the
-   launcher wrote `1` before closing it, so a scenario whose launcher died
-   exits instead of running unmeasured. In Go,
-   [`scenario.Run` and `scenario.RunServer`](../go/scenario) wait at the gate
-   before the workload; in Java,
+1. Starts `COMMAND` with `OTEL_CONFORMANCE_GATE` set. The scenario and its
+   child processes are stopped if the launcher dies, whether the scenario is
+   still starting, waiting at the gate, or running.
+2. Waits for the scenario to reach the gate before its workload. Use
+   [`scenario.Run` or `scenario.RunServer`](../go/scenario) in Go; in Java, use
    [`ScenarioLauncher`](../java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java)
-   waits before it calls the scenario's `main`.
+   to launch the scenario's `main`. A scenario whose launcher dies exits
+   instead of running unmeasured.
 3. Starts OBI with [`obi.yaml`](src/otel_conformance_obi/obi.yaml) selecting
    processes by OBI's own process match: `--exe` on the resolved executable
    path, `--args` on the command line without `argv[0]`. Without either it
    selects `COMMAND`'s resolved executable, which is exact for a binary run
    directly. A scenario behind a wrapper names what the wrapper finally runs,
    usually with `--args`: the Python interpreter and the Java runtime are the
-   same executable as the mock server and every other scenario. The launcher
-   and its ancestors are excluded ahead of that match, since their command
-   lines carry the scenario command too, and so is the launcher's reaper,
-   which runs the same interpreter. OBI runs under a small root-side `sh`
-   that stops it when its standard input from the launcher closes, so OBI
-   never outlives the launcher, however it dies.
+   same executable as the mock server and every other scenario. The launcher,
+   its ancestors, and its cleanup helper are excluded from matching. OBI is
+   stopped if the launcher dies.
 4. Releases the scenario once OBI's `obi_instrumented_processes` internal
    metric counts the executable of the process holding the gate open. OBI
    raises it after it registered the process, so the first request is
@@ -61,10 +53,8 @@ and maps each digest to the new release's archive.
    both the span batch delay and the metric export interval, then stops it.
    OBI does not export what it still buffers when it is stopped.
 
-The gate exists because OBI finds new processes by polling `/proc` and then
-attaches from user space, which takes about a second, while a scenario's whole
-workload can finish in less than 100 ms. Starting OBI first and running the
-scenario unheld measures nothing.
+Keep the workload behind the gate so even a short-lived scenario waits for
+instrumentation readiness before making its first request.
 
 `run` exits with `COMMAND`'s status. It fails instead when the scenario exits
 before or never reaches the gate, when OBI exits before it is stopped, or when
