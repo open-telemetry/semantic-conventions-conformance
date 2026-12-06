@@ -26,8 +26,9 @@ The OpenAI scenario uses SDK 6 because the pinned
 `@opentelemetry/instrumentation-openai` does not support SDK 7.
 The Vercel AI SDK's native integration captures inputs and outputs by default.
 
-Check formatting from the repository root with:
+Install the workspace and check formatting from the repository root:
 
 ```sh
+npm --prefix scenarios/gen-ai/js ci
 npm --prefix scenarios/gen-ai/js run format:check
 ```
