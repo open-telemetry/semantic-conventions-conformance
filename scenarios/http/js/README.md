@@ -62,6 +62,10 @@ otel-conformance scenarios/http/js/undici/opentelemetry-undici/client
 otel-conformance scenarios/http/js/xml-http-request/opentelemetry-xml-http-request/client
 ```
 
+The Express server run registers both `@opentelemetry/instrumentation-express`
+and `@opentelemetry/instrumentation-http`. The HTTP instrumentation creates the
+server span, which the report includes under Express.
+
 Each package's `setup:` is `otel-conformance-js install`, which installs this
 whole workspace from the lockfile. Because the shared packages are installed as
 copies rather than links, editing one under `tools/` takes effect on the next
