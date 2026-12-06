@@ -10,7 +10,6 @@ declaration is what the instrumentation reports `http.route` from:
 app.MapGet("/users/{userId}", AnswerAsync);
 ```
 
-`/users/123` arrives, `GET /users/{userId}` is recorded. Answering is a lookup
-of the concrete request in the shared
-[contract](../../../../tools/http/test-client/contract.yaml), identical for
-every framework, so a route here says only what its template is.
+A request to `/users/123` therefore records `/users/{userId}` as `http.route`.
+The response still comes from a lookup of the concrete request in the shared
+[contract](../../../../tools/http/test-client/contract.yaml).

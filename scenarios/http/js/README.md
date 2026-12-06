@@ -44,18 +44,19 @@ See [Express](express/README.md) for routes and instrumentation dependencies,
 Fetch and XMLHttpRequest use the
 [shared browser runner](../../../tools/js/README.md#browser-scenarios).
 
-The runner first launches an installed Google Chrome and falls back to
-Playwright's Chromium. Install that fallback once in the build root when
-Chrome is unavailable:
+Use an installed Google Chrome, or run these commands in this directory
+with Node 22.19.0 or newer to install the Chromium fallback from the locked
+workspace:
 
 ```sh
+npm ci
 npm exec playwright-core install chromium
 ```
 
 ## Running one
 
-Use Node 22.19.0 or newer. The lockfile pins `undici@8.10.0`, which requires
-that version.
+Use Node 22.19.0 or newer for any of these runs: setup installs the whole
+workspace, and the locked `undici` dependency requires it.
 
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \

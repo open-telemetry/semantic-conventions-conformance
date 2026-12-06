@@ -32,8 +32,8 @@ The `main` classes are per instrumentation because attaching library
 instrumentation is code rather than a command-line flag; everything they do
 beyond that is in `scenarios/`.
 
-See the [Armeria package notes](java/armeria/README.md) to select its
-instrumentation and launch project.
+See the [Armeria package notes](java/armeria/README.md) to choose a package for
+its client or server workload.
 
 A Python instrumentation has nothing to build. Its workload is a module in
 `python/<library>/scenarios/`, and each `<side>/` directory holds the
@@ -134,10 +134,6 @@ otel-conformance scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/ser
 otel-conformance scenarios/http/php/slim/opentelemetry-slim/server
 otel-conformance scenarios/http/php/guzzle/opentelemetry-guzzle/client
 ```
-
-Go's build root is [`go/`](go), and [`otel-conformance-go`](../../tools/go)
-holds how a Go package is built and started: `setup:` compiles the scenario and
-`run:` is the resulting binary, so the toolchain is not the measured process.
 
 A finding weaver or a policy raises is a result, not a build break: CI runs
 with `--report-only`. What must not change silently is `data.json`, which every

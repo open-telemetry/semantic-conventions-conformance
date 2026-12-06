@@ -1,6 +1,7 @@
 # Ruby HTTP conformance scenarios
 
-Ruby scenarios use MRI 3.4 and keep each side in its own locked Bundler package:
+The scenario Gemfiles require Ruby 4.0 (`>= 4.0`, `< 4.1`). Each side is a
+separate locked Bundler package:
 
 ```text
 net_http/scenarios/client.rb
@@ -34,5 +35,4 @@ otlp_protocol: http/protobuf
 
 The runner gives the package a generic HTTP endpoint. The Ruby exporters append
 the signal-specific `/v1/traces`, `/v1/metrics`, and `/v1/logs` paths and
-export to Weaver's OTLP/HTTP endpoint. Packages that use the default `grpc`
-protocol export to Weaver over gRPC.
+export to Weaver's OTLP/HTTP endpoint.

@@ -12,7 +12,9 @@ content capture defaults.
 
 ## Running
 
-From the repository root:
+Install the shared runner and GenAI tools using the
+[repository setup](../../../README.md). Then, from the repository root in
+the same Python environment:
 
 ```sh
 pip install -e tools/js

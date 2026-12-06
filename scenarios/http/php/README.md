@@ -6,35 +6,32 @@ auto-instrumentation packages.
 | Scenario | Side | Instrumentation |
 | --- | --- | --- |
 | CakePHP | server | `open-telemetry/opentelemetry-auto-cakephp` |
-| CodeIgniter | server | `open-telemetry/opentelemetry-auto-codeigniter` |
+| [CodeIgniter](codeigniter/README.md) | server | `open-telemetry/opentelemetry-auto-codeigniter` |
 | curl | client | `open-telemetry/opentelemetry-auto-curl` |
 | Guzzle | client | `open-telemetry/opentelemetry-auto-guzzle` |
-| Laravel | server | `open-telemetry/opentelemetry-auto-laravel` |
+| [Laravel](laravel/README.md) | server | `open-telemetry/opentelemetry-auto-laravel` |
 | PSR-15 | server | `open-telemetry/opentelemetry-auto-psr15` |
 | PSR-18 | client | `open-telemetry/opentelemetry-auto-psr18` |
 | ReactPHP | client | `open-telemetry/opentelemetry-auto-reactphp` |
 | Slim | server | `open-telemetry/opentelemetry-auto-slim` |
 | Symfony | server | `open-telemetry/opentelemetry-auto-symfony` |
 | Symfony HTTP Client | client | `open-telemetry/opentelemetry-auto-symfony` |
-| WordPress | server | `open-telemetry/opentelemetry-auto-wordpress` |
+| [WordPress](wordpress/README.md) | server | `open-telemetry/opentelemetry-auto-wordpress` |
 | Yii | server | `open-telemetry/opentelemetry-auto-yii` |
 
-Each instrumentation side is its own Composer package with its own committed
-`composer.lock`. This keeps the measured dependency graph exact without
-creating a PHP-wide build root. All packages use the path dependency from
-[`tools/http/test-client/php`](../../../tools/http/test-client/php). Client
-packages also use [`tools/php/scenario`](../../../tools/php/scenario) to read
-the mock server's URL.
-
-`otel-conformance-php install` installs each package's own committed lockfile.
+Each instrumentation side is its own Composer package with a committed
+`composer.lock`. `otel-conformance-php install` installs the dependencies
+from that lockfile without requiring a PHP-wide build root. All packages use
+the path dependency from [`tools/http/test-client/php`](../../../tools/http/test-client/php).
+Client packages also use [`tools/php/scenario`](../../../tools/php/scenario)
+to read the mock server's URL.
 
 PHP auto-instrumentation needs the `opentelemetry` extension and
 `OTEL_PHP_AUTOLOAD_ENABLED=true`. OTLP uses gRPC because Weaver live-check
 receives OTLP gRPC, so the runtime also needs the `grpc` and `protobuf`
-extensions. The curl, PSR-18, and Symfony HTTP Client scenarios need `curl`.
-See [CodeIgniter](codeigniter/README.md) and [WordPress](wordpress/README.md)
-for their fixture and extension requirements, and [Laravel](laravel/README.md)
-for its Composer plugin configuration.
+extensions. CakePHP also needs `intl` and `mbstring`; the curl, PSR-18, and
+Symfony HTTP Client scenarios need `curl`. For other prerequisites, see the
+linked scenario notes and the selected package's Composer requirements.
 
 The measured releases emit stable HTTP attributes by default. Runs therefore
 need no `OTEL_SEMCONV_STABILITY_OPT_IN`.
@@ -54,8 +51,9 @@ framework or PSR code.
 
 ## Running
 
-Install PHP 8.4.1 or later, Composer, and the extensions listed above. Then
-install the Python runner commands and run any package:
+Install PHP 8.4.1 or later, Composer, and the extensions required by the
+scenario you chose. Then install the Python runner commands and run the
+package from the repository root:
 
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \

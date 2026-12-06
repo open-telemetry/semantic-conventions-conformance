@@ -11,12 +11,10 @@ The built-in Go HTTP client and server workloads are measured separately with
 mux.Handle("GET /users/{userId}", http.HandlerFunc(httpserver.Answer))
 ```
 
-Nothing is attached per route. `ServeMux` records the pattern it matched on the
-request. After the handler returns, `otelhttp` v0.70.0 uses that pattern for the
-server span name and the metrics' `http.route`. It does not add `http.route` to
-the server span: it records the span's request attributes before the mux
-matches, and what it adds to the span afterwards is the status and the body
-sizes.
+`ServeMux` records the matched pattern on the request. In the
+[recorded `otelhttp` run](otelhttp/server/data.json), that pattern appears in
+server span names and the metrics' `http.route`, but not as `http.route` on
+server spans.
 
 ## OBI client names
 

@@ -21,10 +21,9 @@ code, including the `/users/*` and `/status/*` mappings in Tomcat and Grizzly.
 See the [shared OBI configuration](../../../tools/obi/README.md#configuration)
 for what spans and metrics report when OBI doesn't know the route.
 
-See the [Servlet package notes](servlet/README.md) when selecting its
-instrumentation; it has no `obi` package.
-
 ## Running one
+
+[Servlet](servlet/README.md) has no `obi` package.
 
 Run a package from the repository root:
 

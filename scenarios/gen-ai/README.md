@@ -155,14 +155,8 @@ files, with these implementations:
 | `openai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-openai` |
 | `vercel-ai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@ai-sdk/otel`, the AI SDK's first-party telemetry integration) |
 
-See the [JavaScript workspace instructions](js/README.md) to install and run
-these implementations.
-
-```sh
-pip install -e tools/js
-otel-conformance scenarios/gen-ai/js/openai/opentelemetry-openai --report-only
-otel-conformance scenarios/gen-ai/js/vercel-ai/native --report-only
-```
+See the [JavaScript workspace instructions](js/README.md#running) to install
+and run these implementations.
 
 ## Third-party and native instrumentations
 

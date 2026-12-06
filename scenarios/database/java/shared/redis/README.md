@@ -21,10 +21,10 @@ Launchers use `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`,
 logical database index; an empty password disables authentication. The runner
 provides database zero and the `default` user without authentication.
 
-See the [Jedis scenario notes](../../redis/jedis/README.md) when interpreting
-its connection-startup telemetry.
-
 ## Telemetry differences
+
+Jedis omits `HELLO` and `CLIENT SETINFO`, so neither command appears in its
+startup telemetry.
 
 Lettuce's explicit pipelining and Rediscala's implicit pipelining emit one span
 per queued command; Jedis and Redisson expose a pipeline batch span. Rediscala

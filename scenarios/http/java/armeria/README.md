@@ -1,21 +1,14 @@
 # Armeria HTTP conformance scenarios
 
-Armeria has four isolated OpenTelemetry packages: client and server coverage
-for both the Java agent and explicit library instrumentation. Client and
-server stay separate because coverage reduces everything a package emitted,
-so combining them could hide a client span in a server run.
+The Java agent and explicit library instrumentation each measure the same
+Armeria workloads in separate client and server packages. OBI measures only
+the server. The `conformance.yaml` for each package selects its Gradle launch
+project, such as `armeria:opentelemetry-javaagent` for the agent packages.
 
-The Gradle project paths follow the directories, so a `conformance.yaml` names
-`armeria:opentelemetry-javaagent` and a second library's own projects cannot be
-confused with it. See the [Java build and run instructions](../README.md).
+See the [Java build and run instructions](../README.md#running-one) for setup
+and the [HTTP run examples](../../README.md#running-one) for package paths.
 
-The traffic is shared because both mechanisms measure the same Armeria
-behavior. Bootstrap and runtime classpaths are not: the agent launchers use
-plain Armeria and attach the agent, while the library launchers use the shared
-[`scenario-sdk`](../../../../tools/java/scenario-sdk) project for SDK lifecycle
-and install their framework-specific decorators. The `obi` launchers use
-neither: they wait at
-[`otel-conformance-obi`](../../../../tools/obi)'s gate and are instrumented from
-outside. The version-pinned Gradle build is rooted at `java/`, which also pulls
-in the projects under [`tools/java`](../../../../tools/java) that any domain's
-scenarios share.
+When troubleshooting telemetry, check which package was run. The agent
+packages attach the Java agent, the library packages install Armeria's
+OpenTelemetry decorators, and the `obi` package waits for
+[`otel-conformance-obi`](../../../../tools/obi) to instrument it externally.
