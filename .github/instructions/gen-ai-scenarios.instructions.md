@@ -4,16 +4,12 @@ applyTo: "scenarios/gen-ai/**"
 
 # GenAI scenarios
 
-These rules cover workloads and measurements under `scenarios/gen-ai`. See the
-[scenario contract](../../scenarios/gen-ai/README.md#the-scenario-contract) for
-the exchanges and [implementation layout](../../scenarios/gen-ai/AGENTS.md) for
-language-specific rules.
-
 ## Workloads
 
-- Each workload performs the exchange defined for its scenario class, using
-  the client SDK's equivalents for the request settings and message roles it
-  supports.
+- Each workload performs the exchange the
+  [scenario contract](../../scenarios/gen-ai/README.md#the-scenario-contract)
+  defines for its class. Use the client SDK's equivalents for the request
+  settings and message roles it supports.
 
 - Each GenAI scenario class has its own workload file.
 
@@ -22,14 +18,8 @@ language-specific rules.
 - The [GenAI README](../../scenarios/gen-ai/README.md) lists every implemented
   scenario class.
 
-- GenAI workloads do not import OpenTelemetry or name an instrumentation.
-
-- GenAI workloads do not read their own configuration. A workload reads and
-  passes the injected mock URL only if no native setting takes effect.
-
 - A workload does not work around missing or incorrect mock responses. The
-  provider blueprint in `tools/gen-ai/mock-server` supplies the response fields
-  and behavior the workload needs. See the
+  response fields and behavior it needs come from `tools/gen-ai/mock-server`. See the
   [mock server rules](gen-ai-mock-server.instructions.md) for changes there.
 
 - `inference` and `streaming` requests include every sampling option that has a
@@ -37,17 +27,17 @@ language-specific rules.
 
 ## Implementation configuration
 
-- A Python implementation has its own environment with no other instrumentation
-  installed, including instrumenters the environment discovers automatically.
+- Each GenAI implementation measures only its own instrumentation.
 
-- A JavaScript implementation package declares only its shared workload package,
-  the scenario SDK, and the packages it uses to register its own instrumentation.
-  For example, `vercel-ai/native` uses `ai` to register `@ai-sdk/otel`. Other
-  implementation packages in the workspace may declare their own instrumentation.
+- A Python implementation environment contains no other auto-discoverable
+  instrumenter.
 
-- `conformance.yaml` maps `${MOCK_SERVER_URL}` to the SDK's or wrapper's native
-  base-URL environment variable when available. The setting must take effect
-  without a URL argument.
+- A JavaScript implementation package declares no other instrumenter, even if
+  other packages in the shared npm workspace declare their own instrumentation.
+
+- `conformance.yaml` maps `${MOCK_SERVER_URL}` to a native base-URL environment
+  variable that the SDK or wrapper reads without a URL argument. The workload
+  reads and passes an injected URL only if no native setting works.
 
 - An implementation measuring a separate instrumentation disables OpenTelemetry
   emitted by the client SDK. For example, set `ANTHROPIC_OPEN_TELEMETRY: "false"`
@@ -71,8 +61,3 @@ language-specific rules.
 
 - A classification-only span `match` has a nearby YAML comment explaining why
   reduction cannot classify the span without it.
-
-- A missing attribute in `data.json` is evidence of an instrumentation gap
-  only when the workload exercises the corresponding behavior. Compare the
-  report with the pinned registry and add any missing stimulus the SDK
-  supports.
