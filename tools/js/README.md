@@ -93,6 +93,9 @@ to stderr.
 `browser-runner/tracing` exports `runWithTracing`, which registers the supplied
 instrumentations and runs a workload with a provider and OTLP exporter. It
 waits up to 20 seconds for the expected span count and flushes the provider.
+Browser instrumentations can end spans after the workload returns, once
+resource timing arrives. If the wait times out, the run fails with the expected
+and exported span counts.
 Fetch and XMLHttpRequest use this setup. Their decoded-span integration tests
 share `assertSelectedHttpClientSpan` from `browser-runner/testing`, including
 the mock server, export receiver, and protobuf decoder.
