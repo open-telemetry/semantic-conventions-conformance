@@ -26,16 +26,15 @@ creating a PHP-wide build root. All packages use the path dependency from
 packages also use [`tools/php/scenario`](../../../tools/php/scenario) to read
 the mock server's URL.
 
+`otel-conformance-php install` installs each package's own committed lockfile.
+
 PHP auto-instrumentation needs the `opentelemetry` extension and
 `OTEL_PHP_AUTOLOAD_ENABLED=true`. OTLP uses gRPC because Weaver live-check
 receives OTLP gRPC, so the runtime also needs the `grpc` and `protobuf`
-extensions. CodeIgniter needs `intl`, and the curl, PSR-18, and Symfony HTTP
-Client scenarios need `curl`. The self-contained WordPress fixture uses
-`pdo_sqlite`.
-
-Laravel's SPI-based hooks require the optional `tbachert/spi` Composer plugin.
-Its package enables the plugin in `config.allow-plugins` so Composer builds
-the SDK's provider registry.
+extensions. The curl, PSR-18, and Symfony HTTP Client scenarios need `curl`.
+See [CodeIgniter](codeigniter/README.md) and [WordPress](wordpress/README.md)
+for their fixture and extension requirements, and [Laravel](laravel/README.md)
+for its Composer plugin configuration.
 
 The measured releases emit stable HTTP attributes by default. Runs therefore
 need no `OTEL_SEMCONV_STABILITY_OPT_IN`.
@@ -52,13 +51,6 @@ server on the port chosen by `otel-http-drive`, lets `php -S` inherit the
 launcher's standard output and standard error, and stops it when the driver
 closes standard input. The workload itself stays ordinary
 framework or PSR code.
-
-CodeIgniter copies its pinned framework app skeleton into an ignored runtime
-directory during Composer install, then overlays the committed routes and
-controller. WordPress installs its pinned core and SQLite drop-in through
-Composer, creates its local database once, and loads a must-use plugin that
-answers the shared contract after `WP::main()` runs. Neither fixture needs an
-external service.
 
 ## Running
 

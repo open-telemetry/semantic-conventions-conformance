@@ -21,8 +21,8 @@ Launchers use `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`,
 logical database index; an empty password disables authentication. The runner
 provides database zero and the `default` user without authentication.
 
-Jedis disables protocol negotiation and `CLIENT SETINFO`, so its workload
-telemetry excludes connection-startup commands.
+See the [Jedis scenario notes](../../redis/jedis/README.md) when interpreting
+its connection-startup telemetry.
 
 ## Telemetry differences
 

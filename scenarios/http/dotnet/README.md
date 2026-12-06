@@ -48,17 +48,8 @@ anyway, because that is what keeps the instrumentation packages out of the
 workload and lets a second instrumentation of the same library measure the same
 program.
 
-The server declares its routes as ASP.NET Core minimal APIs, because that
-declaration is what the instrumentation reports `http.route` from:
-
-```csharp
-app.MapGet("/users/{userId}", AnswerAsync);
-```
-
-`/users/123` arrives, `GET /users/{userId}` is recorded. Answering is a lookup
-of the concrete request in the shared
-[contract](../../../tools/http/test-client/contract.yaml), identical for every
-framework, so a route here says only what its template is.
+See the [ASP.NET Core route notes](aspnetcore/README.md) to interpret the
+server's recorded route templates.
 
 ## Versions
 
@@ -85,3 +76,8 @@ A package's `setup:` is `otel-conformance-dotnet build` and its `run:` is
 scenario directory belongs to and then starts what it published. The measured
 process is the scenario and not a toolchain wrapper that would restore and
 compile on the clock. See [`tools/dotnet`](../../../tools/dotnet).
+
+The launcher needs no arguments: `build` publishes the enclosing project and
+`run` starts what it published from `artifacts/scenario-runtime/` under this
+build root. A `conformance.yaml` therefore names neither a configuration nor
+an assembly path.

@@ -119,12 +119,10 @@ under test.
 - [`python/`](python) — `otel_http_test_client`: the `otel-http-drive` command
   every language's server scenarios are driven by, `respond()` for answering
   concrete requests, and `serve()` for a Python server scenario.
-- [`java/`](java) — `HttpContract` reads the file, `HttpServerWorkload.respond`
+- [`java/`](java/README.md) — `HttpContract` reads the file, `HttpServerWorkload.respond`
   looks up answers for any JVM framework, and `HttpClientWorkload.drive` sends
-  the one selected request. The build copies `contract.yaml` onto the classpath,
-  and its unit tests drive both halves against each other. Client processes
-  wait 100 milliseconds for asynchronous instrumentation callbacks before
-  exiting.
+  the one selected request. See its README for classpath setup and callback
+  timing.
 - [`js/`](js) — three Node modules: `contract` reads the file, `respond` looks
   up answers for any Node framework, and `drive` sends one runner-selected
   request through a caller-supplied sender. Its unit tests drive both halves
@@ -143,7 +141,6 @@ under test.
   answers, and `ClientWorkload::drive` sends one runner-selected request
   through a caller-supplied function. Its unit tests drive both halves against
   each other.
-- [`go/`](go) — `httpcontract`: `Respond` looks up answers for any Go
+- [`go/`](go/README.md) — `httpcontract`: `Respond` looks up answers for any Go
   framework and `Drive` sends one runner-selected request, with unit tests over
-  both halves. It finds `contract.yaml` in the checkout at run time, because
-  `//go:embed` cannot reach outside its own package directory.
+  both halves.

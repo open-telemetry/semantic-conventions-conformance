@@ -39,28 +39,13 @@ directory rather than a name inside a build file.
 ## Routes
 
 Every workload declares the contract's routes in its framework's native model.
-For example, `net/http`'s `ServeMux` takes the method and path template in the
-pattern itself:
-
-```go
-mux.Handle("GET /users/{userId}", http.HandlerFunc(httpserver.Answer))
-```
-
-Nothing is attached per route. `ServeMux` records the pattern it matched on the
-request. After the handler returns, `otelhttp` v0.70.0 uses that pattern for the
-server span name and the metrics' `http.route`. It does not add `http.route` to
-the server span: it records the span's request attributes before the mux
-matches, and what it adds to the span afterwards is the status and the body
-sizes.
+See the [net/http scenario notes](net-http/README.md) to interpret its route
+attributes and OBI client span names.
 
 OBI gets the route from outside the process. For `net/http`, gin and
 gorilla/mux it reads the template the framework matched, so `http.route` and the
 span name carry the declared route (`/users/{userId}`, `/users/:userId`). It has
 no route support for echo or go-restful.
-
-With the [shared OBI configuration](../../../tools/obi/README.md#configuration),
-the `net/http` client spans omit `url.template` and use method-only names
-(`GET` and `POST`).
 
 ## Running one
 
