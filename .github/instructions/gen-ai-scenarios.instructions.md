@@ -14,17 +14,11 @@ applyTo: "scenarios/gen-ai/**"
 
 - Every implemented GenAI scenario class is listed in `scenarios/gen-ai/README.md`.
 
-- GenAI workloads get the response fields and behavior they depend on from
-  `tools/gen-ai/mock-server`, without working around missing or incorrect mock responses.
+- GenAI workloads get the response fields and behavior they depend on from `tools/gen-ai/mock-server`, without working around missing or incorrect mock responses.
 
-- `inference` and `streaming` requests include each sampling option with a GenAI semantic
-  convention attribute if the client API accepts it, and omit it otherwise. Use the SDK's
-  parameter names.
+- `inference` and `streaming` requests include each sampling option with a GenAI semantic convention attribute if the client API accepts it, and omit it otherwise. Use the SDK's parameter names.
 
-- GenAI configurations map `${MOCK_SERVER_URL}` to a native base-URL environment variable
-  that takes effect when the workload omits the URL argument, whether the SDK or a wrapper
-  reads it. The workload reads and passes an injected URL itself only if no native setting
-  works.
+- GenAI configurations map `${MOCK_SERVER_URL}` to a native base-URL environment variable that takes effect when the workload omits the URL argument, whether the SDK or a wrapper reads it. The workload reads and passes an injected URL itself only if no native setting works.
 
 ## Instrumentation environments
 
@@ -40,8 +34,6 @@ applyTo: "scenarios/gen-ai/**"
 
 - GenAI configurations do not declare `expected_violations`.
 
-- GenAI configurations do not declare span, metric, or event expectations. A span `match` with
-  `type` and no `expect` is allowed only when reduction cannot classify the span otherwise.
+- GenAI configurations do not declare span, metric, or event expectations. A span `match` with `type` and no `expect` is allowed only when reduction cannot classify the span otherwise.
 
-- A span `match` used only for classification has a nearby YAML comment explaining why
-  reduction cannot classify the span without it.
+- A span `match` used only for classification has a nearby YAML comment explaining why reduction cannot classify the span without it.
