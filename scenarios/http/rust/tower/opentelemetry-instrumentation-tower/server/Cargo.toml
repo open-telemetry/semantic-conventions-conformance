@@ -1,0 +1,26 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "tower-opentelemetry-instrumentation-tower-server"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hyper.workspace = true
+hyper-util.workspace = true
+opentelemetry-instrumentation-tower.workspace = true
+otel-conformance-http.workspace = true
+otel-conformance-scenario.workspace = true
+otel-conformance-scenario-sdk.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-scenarios = { path = "../../scenarios" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "time"] }
+
+[lints]
+workspace = true

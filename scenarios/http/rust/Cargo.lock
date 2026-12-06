@@ -805,6 +805,7 @@ dependencies = [
  "http 1.5.0",
  "http-body",
  "httparse",
+ "httpdate",
  "itoa",
  "pin-project-lite",
  "smallvec",
@@ -1118,6 +1119,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "opentelemetry-http"
+version = "0.32.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5683015d09e2df236ef005b17f6f196f0d5f6313c4fa43a7b6a53b52776e4331"
+dependencies = [
+ "async-trait",
+ "bytes",
+ "http 1.5.0",
+ "opentelemetry",
+]
+
+[[package]]
 name = "opentelemetry-instrumentation-actix-web"
 version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1131,6 +1144,22 @@ dependencies = [
  "opentelemetry-semantic-conventions",
  "serde",
  "time",
+]
+
+[[package]]
+name = "opentelemetry-instrumentation-tower"
+version = "0.18.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6adb1e2a903b37ab350b2d211eeb9179d276dd921ee75e829cbfd801998a12b5"
+dependencies = [
+ "http 1.5.0",
+ "http-body",
+ "opentelemetry",
+ "opentelemetry-http",
+ "opentelemetry-semantic-conventions",
+ "pin-project-lite",
+ "tower-layer",
+ "tower-service",
 ]
 
 [[package]]
@@ -1839,6 +1868,33 @@ name = "tower-layer"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e"
+
+[[package]]
+name = "tower-opentelemetry-instrumentation-tower-server"
+version = "0.1.0"
+dependencies = [
+ "hyper",
+ "hyper-util",
+ "opentelemetry-instrumentation-tower",
+ "otel-conformance-http",
+ "otel-conformance-scenario",
+ "otel-conformance-scenario-sdk",
+ "tokio",
+ "tower",
+ "tower-scenarios",
+]
+
+[[package]]
+name = "tower-scenarios"
+version = "0.1.0"
+dependencies = [
+ "http 1.5.0",
+ "http-body-util",
+ "hyper",
+ "otel-conformance-http",
+ "tokio",
+ "tower",
+]
 
 [[package]]
 name = "tower-service"
