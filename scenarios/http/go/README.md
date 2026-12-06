@@ -39,8 +39,6 @@ directory rather than a name inside a build file.
 ## Routes
 
 Every workload declares the contract's routes in its framework's native model.
-See the [net/http scenario notes](net-http/README.md) to interpret its route
-attributes and OBI client span names.
 
 OBI gets the route from outside the process. For `net/http`, gin and
 gorilla/mux it reads the template the framework matched, so `http.route` and the

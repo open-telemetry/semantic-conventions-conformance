@@ -6,17 +6,17 @@ auto-instrumentation packages.
 | Scenario | Side | Instrumentation |
 | --- | --- | --- |
 | CakePHP | server | `open-telemetry/opentelemetry-auto-cakephp` |
-| [CodeIgniter](codeigniter/README.md) | server | `open-telemetry/opentelemetry-auto-codeigniter` |
+| CodeIgniter | server | `open-telemetry/opentelemetry-auto-codeigniter` |
 | curl | client | `open-telemetry/opentelemetry-auto-curl` |
 | Guzzle | client | `open-telemetry/opentelemetry-auto-guzzle` |
-| [Laravel](laravel/README.md) | server | `open-telemetry/opentelemetry-auto-laravel` |
+| Laravel | server | `open-telemetry/opentelemetry-auto-laravel` |
 | PSR-15 | server | `open-telemetry/opentelemetry-auto-psr15` |
 | PSR-18 | client | `open-telemetry/opentelemetry-auto-psr18` |
 | ReactPHP | client | `open-telemetry/opentelemetry-auto-reactphp` |
 | Slim | server | `open-telemetry/opentelemetry-auto-slim` |
 | Symfony | server | `open-telemetry/opentelemetry-auto-symfony` |
 | Symfony HTTP Client | client | `open-telemetry/opentelemetry-auto-symfony` |
-| [WordPress](wordpress/README.md) | server | `open-telemetry/opentelemetry-auto-wordpress` |
+| WordPress | server | `open-telemetry/opentelemetry-auto-wordpress` |
 | Yii | server | `open-telemetry/opentelemetry-auto-yii` |
 
 Each instrumentation side is its own Composer package with a committed
@@ -29,9 +29,9 @@ to read the mock server's URL.
 PHP auto-instrumentation needs the `opentelemetry` extension and
 `OTEL_PHP_AUTOLOAD_ENABLED=true`. OTLP uses gRPC because Weaver live-check
 receives OTLP gRPC, so the runtime also needs the `grpc` and `protobuf`
-extensions. CakePHP also needs `intl` and `mbstring`; the curl, PSR-18, and
-Symfony HTTP Client scenarios need `curl`. For other prerequisites, see the
-linked scenario notes and the selected package's Composer requirements.
+extensions. CakePHP and CodeIgniter also need `intl` and `mbstring`; the
+curl, PSR-18, and Symfony HTTP Client scenarios need `curl`. WordPress needs
+`pdo_sqlite` and uses a local SQLite database instead of an external service.
 
 The measured releases emit stable HTTP attributes by default. Runs therefore
 need no `OTEL_SEMCONV_STABILITY_OPT_IN`.

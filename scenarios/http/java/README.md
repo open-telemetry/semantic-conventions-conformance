@@ -23,8 +23,6 @@ for what spans and metrics report when OBI doesn't know the route.
 
 ## Running one
 
-[Servlet](servlet/README.md) has no `obi` package.
-
 Run a package from the repository root:
 
 ```sh
@@ -37,8 +35,18 @@ otel-conformance scenarios/http/java/servlet/opentelemetry-library/server
 otel-conformance scenarios/http/java/tomcat/obi/server
 ```
 
+For Armeria, choose the package and append the side you want to run:
+
+| Package under `scenarios/http/java/` | Sides |
+| --- | --- |
+| `armeria/opentelemetry-javaagent` | `client`, `server` |
+| `armeria/opentelemetry-library` | `client`, `server` |
+| `armeria/obi` | `server` |
+
 An `obi` package runs only on Linux with BTF, as root or with passwordless
 `sudo`; see [`otel-conformance-obi`](../../../tools/obi).
+Servlet has no `obi` package because OBI's Java agent injection can deadlock
+at startup ([open-telemetry/opentelemetry-ebpf-instrumentation#4244](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/issues/4244)).
 
 Every Java package is built and started the same way, so
 [`otel-conformance-java`](../../../tools/java) holds the toolchain and a

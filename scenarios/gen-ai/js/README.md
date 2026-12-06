@@ -5,10 +5,7 @@ This directory is one npm workspace with a committed lockfile, using the
 [Node launcher and SDK bootstrap](../../../tools/js/README.md).
 
 Workloads stay in `<library>/scenarios/`; each implementation registers its
-telemetry before loading a workload and flushes it before exiting. See the
-[OpenAI implementation notes](openai/opentelemetry-openai/README.md) for SDK
-compatibility and the [Vercel native notes](vercel-ai/native/README.md) for
-content capture defaults.
+telemetry before loading a workload and flushes it before exiting.
 
 ## Running
 
@@ -21,6 +18,10 @@ pip install -e tools/js
 otel-conformance scenarios/gen-ai/js/openai/opentelemetry-openai --report-only
 otel-conformance scenarios/gen-ai/js/vercel-ai/native --report-only
 ```
+
+The OpenAI scenario uses SDK 6 because the pinned
+`@opentelemetry/instrumentation-openai` does not support SDK 7.
+The Vercel AI SDK's native integration captures inputs and outputs by default.
 
 The launcher installs the workspace from its lockfile before running a
 scenario. Check formatting from the repository root with:

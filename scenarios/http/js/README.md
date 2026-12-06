@@ -32,13 +32,6 @@ Client and server are separate packages even where one library has both, since
 coverage reduces everything a package emits and combining them could hide a
 client span in a server run.
 
-## Scenario notes
-
-See [Express](express/README.md) for routes and instrumentation dependencies,
-[undici](undici/README.md) for request and status behavior,
-[Fetch](fetch/README.md) for proxying and export timing, and
-[XMLHttpRequest](xml-http-request/README.md) for browser telemetry setup.
-
 ## Browser setup
 
 Fetch and XMLHttpRequest use the

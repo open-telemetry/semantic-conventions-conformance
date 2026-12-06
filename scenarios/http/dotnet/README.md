@@ -48,9 +48,6 @@ anyway, because that is what keeps the instrumentation packages out of the
 workload and lets a second instrumentation of the same library measure the same
 program.
 
-See the [ASP.NET Core route notes](aspnetcore/README.md) to interpret the
-server's recorded route templates.
-
 ## Versions
 
 [`Directory.Packages.props`](Directory.Packages.props) pins the instrumentation
