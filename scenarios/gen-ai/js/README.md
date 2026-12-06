@@ -9,6 +9,9 @@ telemetry before loading a workload and flushes it before exiting.
 
 ## Running
 
+Use Node 22.15.0 or newer with npm for either implementation. The launcher
+installs the entire workspace from its lockfile before each run.
+
 Install the shared runner and GenAI tools using the
 [repository setup](../../../README.md). Then, from the repository root in
 the same Python environment:
@@ -23,8 +26,7 @@ The OpenAI scenario uses SDK 6 because the pinned
 `@opentelemetry/instrumentation-openai` does not support SDK 7.
 The Vercel AI SDK's native integration captures inputs and outputs by default.
 
-The launcher installs the workspace from its lockfile before running a
-scenario. Check formatting from the repository root with:
+Check formatting from the repository root with:
 
 ```sh
 npm --prefix scenarios/gen-ai/js run format:check
