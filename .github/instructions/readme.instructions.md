@@ -18,8 +18,6 @@ applyTo: "**/README.md"
 
 - A backend or shared workload that several scenarios use, such as a database backend, may have its own README. Put details that apply only to it there, not in a shared parent README.
 
-- A parent README links to a more specific README only when its readers need that detail for a task the parent README covers.
-
 - Do not restate recorded coverage or findings from `data.json` in READMEs.
 
 - If an implementation choice needs an explanation, put it in a comment beside the relevant code or configuration.
