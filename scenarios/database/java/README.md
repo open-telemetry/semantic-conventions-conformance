@@ -1,26 +1,12 @@
 # Database conformance scenarios in Java
 
-Java scenarios share workloads and launchers under `shared/`. The Gradle
-settings discover projects from build files in this scenario tree; tools shared
-with other domains remain explicitly mapped in
-[`settings.gradle.kts`](settings.gradle.kts). Build all Java database projects
-from the repository root with:
+Java scenarios share workloads and launchers under `shared/`. When adding a new
+Gradle project, list it in [`settings.gradle.kts`](settings.gradle.kts).
+Scenarios that reuse an existing project do not need their own entry.
+Build all Java database projects from the repository root with:
 
 ```sh
 scenarios/database/java/gradlew --project-dir scenarios/database/java build
-```
-
-Discovery prunes nested builds with their own settings files, dot-prefixed
-directories, and `bin`, `build`, `buildSrc`, `node_modules`, `out`, `src`, and
-`target` trees. Build files inside source fixtures or generated output do not
-become subprojects.
-
-Project-discovery integration tests require a JDK and run separately from the
-Python unit suite. CI runs them on Linux after setting up Java and Gradle.
-To run them locally from the repository root:
-
-```sh
-OTEL_CONFORMANCE_TEST_JAVA_DISCOVERY=1 python -m pytest tools/database/runner/tests/test_java_project_discovery.py
 ```
 
 JDBC packages use the shared SQL workload and its
