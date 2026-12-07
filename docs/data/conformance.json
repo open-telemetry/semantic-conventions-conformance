@@ -1345,6 +1345,15 @@
           "message": "Event 'browser.console' does not exist in the registry.",
           "signal_name": "browser.console",
           "signal_type": "log"
+        },
+        {
+          "context": {
+            "attribute_key": "browser.web_vital.navigation_id"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'browser.web_vital.navigation_id' does not exist in the registry.",
+          "signal_name": "browser.web_vital",
+          "signal_type": "log"
         }
       ],
       "id": "browser/js/chrome/opentelemetry-browser-instrumentation",
@@ -1408,7 +1417,7 @@
         }
       ],
       "summary": {
-        "findings": 5,
+        "findings": 6,
         "recommended": {
           "declared": 4,
           "emitted": 3
@@ -60102,6 +60111,155 @@
         "required": {
           "declared": 5,
           "emitted": 5
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "http",
+      "entities": {
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [
+        {
+          "context": {
+            "actual": null,
+            "expected": {
+              "present": true
+            }
+          },
+          "id": "instrumentation_scope_schema_url_missing",
+          "message": "Instrumentation scope '@opentelemetry/browser-instrumentation/fetch' does not have schema_url.",
+          "signal_name": "@opentelemetry/browser-instrumentation/fetch",
+          "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute_key": "network.protocol.version",
+            "kind": "client"
+          },
+          "id": "recommended_attribute_not_present",
+          "message": "Span 'GET' is missing recommended attribute 'network.protocol.version'",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "network.protocol.version",
+            "kind": "client"
+          },
+          "id": "recommended_attribute_not_present",
+          "message": "Span 'POST' is missing recommended attribute 'network.protocol.version'",
+          "signal_name": "POST",
+          "signal_type": "span"
+        }
+      ],
+      "id": "http/js/fetch/opentelemetry-browser-instrumentation/client",
+      "instrumentation_library": "@opentelemetry/browser-instrumentation",
+      "instrumented_library": "fetch",
+      "label": "opentelemetry-browser-instrumentation",
+      "language": "js",
+      "path": "scenarios/http/js/fetch/opentelemetry-browser-instrumentation/client",
+      "runner": "http-conformance",
+      "scenario_classes": [
+        "0000",
+        "0001",
+        "0002",
+        "0003",
+        "0004"
+      ],
+      "side": "client",
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 2
+            },
+            "opt_in": {
+              "declared": 13,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended_conditional": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 4,
+              "emitted": 4
+            }
+          },
+          "emitted": [
+            "error.type",
+            "http.request.method",
+            "http.response.status_code",
+            "server.address",
+            "server.port",
+            "url.full"
+          ],
+          "identity": {
+            "attributes": [
+              "error.type",
+              "http.request.method",
+              "http.response.status_code",
+              "server.address",
+              "server.port",
+              "url.full"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "http.request.body.content",
+            "http.request.body.size",
+            "http.request.header",
+            "http.request.method_original",
+            "http.request.resend_count",
+            "http.request.size",
+            "http.response.body.content",
+            "http.response.body.size",
+            "http.response.header",
+            "http.response.size",
+            "network.peer.address",
+            "network.peer.port",
+            "network.protocol.name",
+            "network.protocol.version",
+            "network.transport",
+            "url.scheme",
+            "url.template",
+            "user_agent.original",
+            "user_agent.synthetic.type"
+          ],
+          "name": "http.client",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 3,
+        "recommended": {
+          "declared": 2,
+          "emitted": 0
+        },
+        "required": {
+          "declared": 4,
+          "emitted": 4
         }
       }
     },

@@ -16,6 +16,7 @@ undici/scenarios/                     what the client does, no OTel
 undici/opentelemetry-undici/          client.js, client/
 xml-http-request/scenarios/           what the browser XMLHttpRequest client does, no OTel
 xml-http-request/opentelemetry-xml-http-request/ browser.js, client/
+xml-http-request/opentelemetry-browser-instrumentation/ browser.js, client/
 ```
 
 This directory is the build root: one npm workspace, whose `package.json` and
@@ -33,67 +34,24 @@ Client and server are separate packages even where one library has both, since
 coverage reduces everything a package emits and combining them could hide a
 client span in a server run.
 
-## Express
+## Browser setup
 
-The server declares its routes in Express's own routing API, because that
-declaration is what an instrumentation reads `http.route` from:
+Fetch and XMLHttpRequest use the
+[shared browser runner](../../../tools/js/README.md#browser-scenarios).
 
-```js
-app.get("/health", answer);
-app.get("/users/:userId", answer);
-app.post("/items", answer);
-app.get("/status/:code", answer);
-```
-
-Answering is a shared lookup by concrete method and path, so no scenario
-restates a status or a response body.
-
-Two instrumentations are registered rather than one:
-`@opentelemetry/instrumentation-express` produces `http.route` and a span per
-middleware and route handler, but not the server span they hang from — that is
-`@opentelemetry/instrumentation-http`'s. The package is named for the one being
-measured, and the other is an ordinary dependency of it.
-
-## undici
-
-undici does not go through Node's `http` module, so its client spans come from
-`@opentelemetry/instrumentation-undici` alone. The requests go through
-`undici.request`, which reports every status rather than throwing on 4xx and
-5xx: the contract's failing statuses are traffic to be measured like any other.
-
-## Fetch
-
-Fetch is a browser API, so its scenario opens a headless browser through the
-[shared browser runner](../../../tools/js/README.md#browser-scenarios). The page
-sends the contract request to its own origin, which proxies it to the mock
-server unchanged, so a span keeps the contract's exact path and query string.
-Spans export over OTLP/HTTP to the same origin and on to the runner's bridge,
-and Fetch instrumentation ignores those exports.
-
-Fetch ends a span only after the response and its resource timing arrive, so
-the page waits up to 20 seconds for the span to be exported and reports how
-many were if it times out.
-
-The runner first launches an installed Google Chrome and falls back to
-Playwright's Chromium. Install that fallback once in the build root when
-Chrome is unavailable:
+Use an installed Google Chrome, or run these commands in this directory
+with Node 22.19.0 or newer to install the Chromium fallback from the locked
+workspace:
 
 ```sh
+npm ci
 npm exec playwright-core install chromium
 ```
 
-## XMLHttpRequest
-
-The XMLHttpRequest scenario uses the same browser runner and shared HTTP
-contract as Fetch, but drives it with the browser's `XMLHttpRequest` API. Its
-workload contains only request and response handling; telemetry configuration
-belongs to the instrumentation package. The exporter endpoint is excluded from
-instrumentation so the resulting signal contains only contract client spans.
-
 ## Running one
 
-Use Node 22.19.0 or newer. The lockfile pins `undici@8.10.0`, which requires
-that version.
+Use Node 22.19.0 or newer for any of these runs: setup installs the whole
+workspace, and the locked `undici` dependency requires it.
 
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
@@ -105,7 +63,12 @@ otel-conformance scenarios/http/js/http/opentelemetry-http/client
 otel-conformance scenarios/http/js/http/opentelemetry-http/server
 otel-conformance scenarios/http/js/undici/opentelemetry-undici/client
 otel-conformance scenarios/http/js/xml-http-request/opentelemetry-xml-http-request/client
+otel-conformance scenarios/http/js/xml-http-request/opentelemetry-browser-instrumentation/client
 ```
+
+The Express server run registers both `@opentelemetry/instrumentation-express`
+and `@opentelemetry/instrumentation-http`. The HTTP instrumentation creates the
+server span, which the report includes under Express.
 
 Each package's `setup:` is `otel-conformance-js install`, which installs this
 whole workspace from the lockfile. Because the shared packages are installed as
