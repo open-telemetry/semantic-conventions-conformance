@@ -48,18 +48,6 @@ anyway, because that is what keeps the instrumentation packages out of the
 workload and lets a second instrumentation of the same library measure the same
 program.
 
-The server declares its routes as ASP.NET Core minimal APIs, because that
-declaration is what the instrumentation reports `http.route` from:
-
-```csharp
-app.MapGet("/users/{userId}", AnswerAsync);
-```
-
-`/users/123` arrives, `GET /users/{userId}` is recorded. Answering is a lookup
-of the concrete request in the shared
-[contract](../../../tools/http/test-client/contract.yaml), identical for every
-framework, so a route here says only what its template is.
-
 ## Versions
 
 [`Directory.Packages.props`](Directory.Packages.props) pins the instrumentation
@@ -80,8 +68,8 @@ otel-conformance scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/serve
 otel-conformance scenarios/http/dotnet/httpclient/opentelemetry-http/client
 ```
 
-A package's `setup:` is `otel-conformance-dotnet build` and its `run:` is
-`otel-conformance-dotnet run`, so the launcher publishes the project the
-scenario directory belongs to and then starts what it published. The measured
-process is the scenario and not a toolchain wrapper that would restore and
-compile on the clock. See [`tools/dotnet`](../../../tools/dotnet).
+`otel-conformance-dotnet build` publishes the enclosing project under
+`artifacts/scenario-runtime/`. `otel-conformance-dotnet run` starts the
+published scenario directly, without restoring or compiling it during
+measurement. Neither launcher command needs a project, build configuration,
+or assembly path in `conformance.yaml`. See [`tools/dotnet`](../../../tools/dotnet).
