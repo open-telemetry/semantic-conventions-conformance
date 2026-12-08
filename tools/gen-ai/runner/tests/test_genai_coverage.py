@@ -48,6 +48,21 @@ def _mcp_classify_span():
     )
 
 
+@pytest.fixture(name="a2a_classify_span", scope="module")
+def _a2a_classify_span():
+    """Classify without requiring the externally resolved registry model."""
+    return DOMAIN.classifier(
+        {
+            "spans": {
+                "gen_ai.client.invoke_agent": {"kind": "client"},
+                "gen_ai.invoke_agent.internal": {"kind": "internal"},
+                "a2a.client": {"kind": "client"},
+                "a2a.server": {"kind": "server"},
+            }
+        }
+    )
+
+
 @pytest.fixture(name="reduce_for")
 def _reduce_for(model):
     """Reduce a run that emitted the given signals carrying every attribute."""
@@ -134,6 +149,29 @@ def test_mcp_method_falls_back_when_registry_has_no_mcp_span_type() -> None:
             "gen_ai.operation.name": "execute_tool",
         },
     ) == {"gen_ai.execute_tool.internal"}
+
+
+@pytest.mark.parametrize(
+    ("span_kind", "span_type"),
+    [("client", "a2a.client"), ("server", "a2a.server")],
+)
+def test_a2a_method_takes_precedence_over_agent_attributes(
+    a2a_classify_span, span_kind, span_type
+) -> None:
+    assert a2a_classify_span(
+        "SendMessage",
+        span_kind,
+        {
+            "a2a.method.name": "SendMessage",
+            "gen_ai.agent.name": "echo-agent",
+            "gen_ai.conversation.id": "context-1",
+        },
+    ) == {span_type}
+
+
+def test_the_registry_declares_the_a2a_span_types(model) -> None:
+    assert model["spans"]["a2a.client"]["kind"] == "client"
+    assert model["spans"]["a2a.server"]["kind"] == "server"
 
 
 def test_a_span_without_an_operation_name_is_identified_by_its_attributes(
