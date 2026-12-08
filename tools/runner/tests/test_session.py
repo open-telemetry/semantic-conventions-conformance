@@ -184,13 +184,24 @@ def test_scope_expectation_is_rendered_beside_declared_policies(
         scope_policy = (
             Path(rendered[-1]) / "instrumentation_scope_validation.rego"
         ).read_text()
-        assert (
-            '"global": {"name": {"present": true}, '
-            '"schema_url": {"present": true}}' in scope_policy
+        expectation, _ = json.JSONDecoder().raw_decode(
+            scope_policy.split("_otel_scope_expectation := ", 1)[1]
         )
-        assert '"schema_url": {"present": true}' in scope_policy
-        assert '"operation": "chat"' in scope_policy
-        assert '"kind": "client"' in scope_policy
+        assert expectation == {
+            "global": {
+                "name": {"present": True},
+                "schema_url": {"present": True},
+            },
+            "spans": [
+                {
+                    "match": {
+                        "attributes": {"operation": "chat"},
+                        "kind": "client",
+                    },
+                    "scope": {"schema_url": {"present": True}},
+                }
+            ],
+        }
 
 
 def test_generated_scope_policy_does_not_replace_a_declared_policy(
