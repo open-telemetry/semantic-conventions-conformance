@@ -89,10 +89,11 @@
       "groupName": "docker-minor"
     },
     {
-      // Major upgrades get individual PRs outside the weekly update window.
       "matchUpdateTypes": ["major"],
       "groupName": null,
-      "schedule": []
+      // Use the weekly window for both new and open PRs to limit CI runs and
+      // notifications while an upgrade is waiting for instrumentation support.
+      "updateNotScheduled": false
     },
     {
       // Everything under this Maven group ships only `-alpha` versions, so
