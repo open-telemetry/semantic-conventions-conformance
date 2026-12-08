@@ -26,9 +26,9 @@ from opentelemetry.conformance._spec import (
 def test_scope_findings_are_in_weaver_report(tmp_path: Path) -> None:
     try:
         check_weaver()
-        registry = DOMAIN.registry
-    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+    except WeaverNotInstalledError as error:
         pytest.skip(f"scope policy test unavailable: {error}")
+    registry = DOMAIN.registry
 
     policies = tmp_path / "policies"
     policies.mkdir()
@@ -137,9 +137,9 @@ def test_scope_findings_are_in_weaver_report(tmp_path: Path) -> None:
 def test_signal_scope_expectation_uses_owning_scope(tmp_path: Path) -> None:
     try:
         check_weaver()
-        registry = DOMAIN.registry
-    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+    except WeaverNotInstalledError as error:
         pytest.skip(f"scope policy test unavailable: {error}")
+    registry = DOMAIN.registry
     import opentelemetry.exporter.otlp.proto.grpc.trace_exporter as trace_exporter  # noqa: PLC0415
     import opentelemetry.sdk.trace as sdk_trace  # noqa: PLC0415
     import opentelemetry.sdk.trace.export as sdk_trace_export  # noqa: PLC0415
@@ -222,9 +222,9 @@ def test_absent_scope_field_overrides_default_for_matching_span(
 ) -> None:
     try:
         check_weaver()
-        registry = DOMAIN.registry
-    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+    except WeaverNotInstalledError as error:
         pytest.skip(f"scope policy test unavailable: {error}")
+    registry = DOMAIN.registry
 
     import grpc  # noqa: PLC0415
 

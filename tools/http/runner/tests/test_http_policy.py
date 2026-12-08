@@ -69,9 +69,9 @@ def policy_advice(
 ) -> dict[tuple[str, str], dict[str, dict[str, Any]]]:
     try:
         check_weaver()
-        registry = DOMAIN.registry
-    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
+    except WeaverNotInstalledError as error:
         pytest.skip(f"HTTP policy test unavailable: {error}")
+    registry = DOMAIN.registry
 
     root = tmp_path_factory.mktemp("http-policy")
     input_path = root / "input.json"

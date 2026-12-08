@@ -358,15 +358,6 @@ jobs:
             -e tools/browser/runner \
             -e tools/http/runner
 
-      # Separate step: the tests below skip when a model won't resolve, which
-      # would leave this job green having checked nothing.
-      - name: Resolve the coverage models
-        run: |
-          python -c 'from database_conformance import DOMAIN; DOMAIN.coverage_model'
-          python -c 'from genai_conformance import DOMAIN; DOMAIN.coverage_model'
-          python -c 'from browser_conformance import DOMAIN; DOMAIN.coverage_model'
-          python -c 'from http_conformance import DOMAIN; DOMAIN.coverage_model'
-
       - name: Test the coverage models and Weaver lifecycle
         run: |
           python -m pytest \

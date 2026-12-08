@@ -17,10 +17,7 @@ def _model():
         check_weaver()
     except WeaverNotInstalledError as error:
         pytest.skip(str(error))
-    try:
-        return DOMAIN.coverage_model
-    except (OSError, RuntimeError) as error:
-        pytest.skip(f"coverage model not available: {error}")
+    return DOMAIN.coverage_model
 
 
 @pytest.mark.parametrize(
