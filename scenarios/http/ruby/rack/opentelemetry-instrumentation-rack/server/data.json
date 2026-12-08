@@ -1,6 +1,7 @@
 {
   "spans": {
     "http.server": [
+      "client.address",
       "http.request.method",
       "http.response.status_code",
       "server.address",
@@ -62,31 +63,11 @@
     },
     {
       "id": "recommended_attribute_not_present",
-      "message": "Span 'GET' is missing recommended attribute 'client.address'",
-      "signal_type": "span",
-      "signal_name": "GET",
-      "context": {
-        "attribute_key": "client.address",
-        "kind": "server"
-      }
-    },
-    {
-      "id": "recommended_attribute_not_present",
       "message": "Span 'GET' is missing recommended attribute 'network.protocol.version'",
       "signal_type": "span",
       "signal_name": "GET",
       "context": {
         "attribute_key": "network.protocol.version",
-        "kind": "server"
-      }
-    },
-    {
-      "id": "recommended_attribute_not_present",
-      "message": "Span 'POST' is missing recommended attribute 'client.address'",
-      "signal_type": "span",
-      "signal_name": "POST",
-      "context": {
-        "attribute_key": "client.address",
         "kind": "server"
       }
     },
