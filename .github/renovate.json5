@@ -89,9 +89,10 @@
       "groupName": "docker-minor"
     },
     {
-      // Major upgrades get individual PRs and stay within the weekly update window.
       "matchUpdateTypes": ["major"],
       "groupName": null,
+      // Use the weekly window for both new and open PRs to limit CI runs and
+      // notifications while an upgrade is waiting for instrumentation support.
       "updateNotScheduled": false
     },
     {
