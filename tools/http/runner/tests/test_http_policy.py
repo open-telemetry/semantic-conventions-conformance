@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from http_conformance import DOMAIN
-from opentelemetry.conformance import WeaverNotInstalledError, check_weaver
+from opentelemetry.conformance import check_weaver
 
 _POLICIES = Path(__file__).parents[1] / "src/http_conformance/policies"
 _HTTP_POLICY_IDS = {"http_route_not_present", "http_span_name_format"}
@@ -67,10 +67,7 @@ def _span(
 def policy_advice(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> dict[tuple[str, str], dict[str, dict[str, Any]]]:
-    try:
-        check_weaver()
-    except WeaverNotInstalledError as error:
-        pytest.skip(f"HTTP policy test unavailable: {error}")
+    check_weaver()
     registry = DOMAIN.registry
 
     root = tmp_path_factory.mktemp("http-policy")

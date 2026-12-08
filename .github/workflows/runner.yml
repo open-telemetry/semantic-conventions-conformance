@@ -38,6 +38,36 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Install weaver on Linux
+        if: runner.os == 'Linux'
+        run: |
+          . tools/runner/src/opentelemetry/conformance/versions.env
+          url="https://github.com/open-telemetry/weaver/releases/download"
+          curl -fsSL \
+            "$url/$WEAVER_VERSION/weaver-x86_64-unknown-linux-gnu.tar.xz" \
+            | sudo tar -xJ -C /usr/local/bin --strip-components=1 \
+              --wildcards '*/weaver'
+          weaver --version
+
+      - name: Install weaver on Windows
+        if: runner.os == 'Windows'
+        run: |
+          $version = (Get-Content tools\runner\src\opentelemetry\conformance\versions.env | Select-String '^WEAVER_VERSION=').Line.Split('=', 2)[1]
+          $url = "https://github.com/open-telemetry/weaver/releases/download"
+          $destination = "$env:RUNNER_TEMP\weaver"
+          Invoke-WebRequest "$url/$version/weaver-x86_64-pc-windows-msvc.zip" -OutFile "$env:RUNNER_TEMP\weaver.zip"
+          Expand-Archive "$env:RUNNER_TEMP\weaver.zip" -DestinationPath $destination
+          $destination | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$destination\weaver.exe" --version
+
+      # Only the pins: a resolved coverage model names the template that
+      # produced it, so editing one asks for a fresh model by itself.
+      - name: Cache the semconv registries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/otel-conformance/semconv
+          key: semconv-${{ runner.os }}-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}
+
       # Install the test dependencies once for all editable tool packages.
       - name: Install
         run: |
@@ -67,10 +97,8 @@ jobs:
             :shared:redis:rediscala:opentelemetry-javaagent:prepareRuntime \
             :shared:redis:redisson:opentelemetry-javaagent:prepareRuntime
 
-      # The report tests run here, not with the nightly rebuild: they never
-      # resolve a coverage model, so they do not need weaver.
       - name: Test
-        run: python -m pytest --junitxml=runner-tests.xml tools/runner/tests tools/database/runner/tests tools/gen-ai/mock-server/tests tools/browser/runner/tests tools/http/runner/tests tools/http/test-client/python/tests tools/java/tests tools/js/tests tools/ruby/tests tools/dotnet/tests tools/php/tests tools/go/tests tools/obi/tests tools/python/tests tools/report/tests
+        run: python -m pytest --junitxml=runner-tests.xml tools/runner/tests tools/database/runner/tests tools/gen-ai/mock-server/tests tools/gen-ai/runner/tests tools/browser/runner/tests tools/http/runner/tests tools/http/test-client/python/tests tools/java/tests tools/js/tests tools/ruby/tests tools/dotnet/tests tools/php/tests tools/go/tests tools/obi/tests tools/python/tests tools/report/tests
 
       - name: Require Redis connection coverage
         if: runner.os == 'Linux'
@@ -307,66 +335,6 @@ jobs:
 
       - name: Run pyright
         run: python -m pyright
-
-  # Separate from `test` because it needs weaver and the fetched registry.
-  coverage-model:
-    name: Coverage model
-    runs-on: ubuntu-latest
-    concurrency:
-      group: ${{ github.workflow }}-coverage-model-${{ github.event.pull_request.number || github.ref }}
-      cancel-in-progress: true
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.15"
-
-      - name: Install weaver
-        run: |
-          . tools/runner/src/opentelemetry/conformance/versions.env
-          url="https://github.com/open-telemetry/weaver/releases/download"
-          curl -fsSL \
-            "$url/$WEAVER_VERSION/weaver-x86_64-unknown-linux-gnu.tar.xz" \
-            | sudo tar -xJ -C /usr/local/bin --strip-components=1 \
-              --wildcards '*/weaver'
-          weaver --version
-
-      # Only the pins: a resolved coverage model names the template that
-      # produced it, so editing one asks for a fresh model by itself.
-      - name: Cache the semconv registries
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/otel-conformance/semconv
-          key: semconv-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}
-
-      - name: Install
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install pytest opentelemetry-exporter-otlp-proto-grpc \
-            -e tools/runner \
-            -e tools/database/runner \
-            -e tools/java \
-            -e tools/gen-ai/mock-server \
-            -e tools/gen-ai/runner \
-            -e tools/http/test-client/python \
-            -e tools/http/mock-server \
-            -e tools/browser/runner \
-            -e tools/http/runner
-
-      - name: Test the coverage models and Weaver lifecycle
-        run: |
-          python -m pytest \
-            tools/runner/tests/test_model.py \
-            tools/runner/tests/test_session.py \
-            tools/database/runner/tests \
-            tools/gen-ai/runner/tests \
-            tools/browser/runner/tests \
-            tools/http/runner/tests
 
   discover-scenarios:
     name: Discover scenarios
@@ -799,7 +767,6 @@ jobs:
       - test
       - lint
       - types
-      - coverage-model
       - discover-scenarios
       - scenarios
     runs-on: ubuntu-slim
@@ -809,7 +776,6 @@ jobs:
           needs.test.result != 'success' ||
           needs.lint.result != 'success' ||
           needs.types.result != 'success' ||
-          needs.coverage-model.result != 'success' ||
           needs.discover-scenarios.result != 'success' ||
           needs.scenarios.result != 'success'
         run: exit 1

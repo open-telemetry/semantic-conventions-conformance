@@ -17,17 +17,14 @@ from __future__ import annotations
 import pytest
 
 from genai_conformance import DOMAIN
-from opentelemetry.conformance import WeaverNotInstalledError, check_weaver
+from opentelemetry.conformance import check_weaver
 from opentelemetry.conformance._report import Observed
 from opentelemetry.conformance._semconv import _reduce
 
 
 @pytest.fixture(name="model", scope="module")
 def _model():
-    try:
-        check_weaver()
-    except WeaverNotInstalledError as error:
-        pytest.skip(str(error))
+    check_weaver()
     return DOMAIN.coverage_model
 
 

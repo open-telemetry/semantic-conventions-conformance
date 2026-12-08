@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from http_conformance import DOMAIN
-from opentelemetry.conformance import WeaverNotInstalledError, check_weaver
+from opentelemetry.conformance import check_weaver
 from opentelemetry.conformance._scope_policy import render
 from opentelemetry.conformance._spec import (
     AttributeMatcher,
@@ -24,10 +24,7 @@ from opentelemetry.conformance._spec import (
 
 
 def test_scope_findings_are_in_weaver_report(tmp_path: Path) -> None:
-    try:
-        check_weaver()
-    except WeaverNotInstalledError as error:
-        pytest.skip(f"scope policy test unavailable: {error}")
+    check_weaver()
     registry = DOMAIN.registry
 
     policies = tmp_path / "policies"
@@ -135,10 +132,7 @@ def test_scope_findings_are_in_weaver_report(tmp_path: Path) -> None:
 
 
 def test_signal_scope_expectation_uses_owning_scope(tmp_path: Path) -> None:
-    try:
-        check_weaver()
-    except WeaverNotInstalledError as error:
-        pytest.skip(f"scope policy test unavailable: {error}")
+    check_weaver()
     registry = DOMAIN.registry
     import opentelemetry.exporter.otlp.proto.grpc.trace_exporter as trace_exporter  # noqa: PLC0415
     import opentelemetry.sdk.trace as sdk_trace  # noqa: PLC0415
@@ -220,10 +214,7 @@ def test_signal_scope_expectation_uses_owning_scope(tmp_path: Path) -> None:
 def test_absent_scope_field_overrides_default_for_matching_span(
     tmp_path: Path, field: str, attached_scope: bool
 ) -> None:
-    try:
-        check_weaver()
-    except WeaverNotInstalledError as error:
-        pytest.skip(f"scope policy test unavailable: {error}")
+    check_weaver()
     registry = DOMAIN.registry
 
     import grpc  # noqa: PLC0415

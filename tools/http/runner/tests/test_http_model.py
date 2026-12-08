@@ -15,17 +15,12 @@ from __future__ import annotations
 import pytest
 
 from http_conformance import DOMAIN
-from opentelemetry.conformance import WeaverNotInstalledError, check_weaver
+from opentelemetry.conformance import check_weaver
 
 
 @pytest.fixture(name="model", scope="module")
 def _model():
-    # Checked before touching the model, because reaching for it fetches the
-    # registry first — a download this test would then skip without using.
-    try:
-        check_weaver()
-    except WeaverNotInstalledError as error:
-        pytest.skip(str(error))
+    check_weaver()
     return DOMAIN.coverage_model
 
 
