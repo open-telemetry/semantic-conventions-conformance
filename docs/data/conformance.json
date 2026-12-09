@@ -68487,32 +68487,12 @@
         },
         {
           "context": {
-            "attribute_key": "client.address",
-            "kind": "server"
-          },
-          "id": "recommended_attribute_not_present",
-          "message": "Span 'GET' is missing recommended attribute 'client.address'",
-          "signal_name": "GET",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "attribute_key": "network.protocol.version",
             "kind": "server"
           },
           "id": "recommended_attribute_not_present",
           "message": "Span 'GET' is missing recommended attribute 'network.protocol.version'",
           "signal_name": "GET",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "client.address",
-            "kind": "server"
-          },
-          "id": "recommended_attribute_not_present",
-          "message": "Span 'POST' is missing recommended attribute 'client.address'",
-          "signal_name": "POST",
           "signal_type": "span"
         },
         {
@@ -68550,7 +68530,7 @@
             },
             "recommended": {
               "declared": 5,
-              "emitted": 2
+              "emitted": 3
             },
             "recommended_conditional": {
               "declared": 1,
@@ -68562,6 +68542,7 @@
             }
           },
           "emitted": [
+            "client.address",
             "http.request.method",
             "http.response.status_code",
             "server.address",
@@ -68572,6 +68553,7 @@
           ],
           "identity": {
             "attributes": [
+              "client.address",
               "http.request.method",
               "http.response.status_code",
               "server.address",
@@ -68583,7 +68565,6 @@
             "span_kind": "server"
           },
           "missing": [
-            "client.address",
             "client.port",
             "error.type",
             "http.request.body.content",
@@ -68611,10 +68592,10 @@
         }
       ],
       "summary": {
-        "findings": 6,
+        "findings": 4,
         "recommended": {
           "declared": 5,
-          "emitted": 2
+          "emitted": 3
         },
         "required": {
           "declared": 3,
