@@ -24,10 +24,7 @@ conventions. Sensitive data enables SQL text, which can include unredacted
 literals; use only the fixture's test data. The JDBC URL selects
 `observability-trace-event-listener-provider`.
 
-The provider traces database roundtrips, including authentication and logoff;
-the batch issues two query roundtrips. It does not emit the JDBC duration metric
-in this workload. Run the package with `--report-only` to collect the observed
-semantic findings:
+Run the package with `--report-only` to collect semantic findings:
 
 ```sh
 otel-conformance scenarios/database/java/oracle/jdbc/oracle-observability --report-only
@@ -37,15 +34,12 @@ The [Oracle contract](../../../../tools/database/sql-test-client/contracts/oracl
 defines direct and prepared queries, a two-insert batch, and a stored-procedure
 call. The direct query uses `CASE` to return a number rather than a SQL boolean,
 and the procedure uses native SQL, `CALL conformance.noop()`.
-Expected telemetry uses `db.system.name=oracle.db`.
 
 The [pinned Oracle semantic conventions][oracle-semconv] define `db.namespace`
 as `DB_UNIQUE_NAME`, which is `FREE` in this fixture, not the PDB or service name
 `FREEPDB1`. Instrumentation may omit it if obtaining it requires an additional
-network call. The Java agent and JDBC library emit the lowercase service name
-`freepdb1`, which does not satisfy this definition. The Oracle provider does
-not emit `db.namespace` in this workload. Both the shared contract and the
-provider's expectations use `{if_present: FREE}` so an incorrect value is
-recorded as a semantic finding without requiring an extra lookup.
+network call. Both the shared contract and the provider's expectations use
+`{if_present: FREE}` so an incorrect value is recorded as a semantic finding
+without requiring an extra lookup.
 
 [oracle-semconv]: https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/oracledb.md
