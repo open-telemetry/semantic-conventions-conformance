@@ -182,8 +182,8 @@ jobs:
         run: |
           set -euo pipefail
           git config user.name "otelbot-semconv-conformance[bot]"
-          # Renovate treats commits by unlisted authors as manual edits.
-          # Keep this email in gitIgnoredAuthors in .github/renovate.json5.
+          # Keep this email in gitIgnoredAuthors in .github/renovate.json5 so
+          # autofix commits don't block Renovate from updating the PR branch.
           git config user.email "332156698+otelbot-semconv-conformance[bot]@users.noreply.github.com"
           parent="$HEAD_SHA"
           if [[ -n "$LOCK_TREE" ]]; then
