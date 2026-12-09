@@ -31,8 +31,8 @@ otel-conformance scenarios/database/java/postgresql/vertx-sql/opentelemetry-java
 Redis clients reuse a common workload and can be run with Java-agent or supported
 library instrumentation. The
 [Redis workload guide](shared/redis/README.md) documents its commands,
-connection settings, and client-specific telemetry. SQL Server's container and
-JDBC prerequisites are documented in its
+connection settings, connection tests, and client-specific telemetry.
+SQL Server's container and JDBC prerequisites are documented in its
 [scenario notes](sql_server/README.md).
 Cassandra's workload and supported instrumentation modes are
 documented in its [scenario notes](cassandra/README.md).
@@ -70,6 +70,3 @@ pip install -e tools/runner -e tools/database/runner -e tools/java
 otel-conformance scenarios/database/java/postgresql/jdbc/opentelemetry-javaagent
 otel-conformance scenarios/database/java/mongodb/sync/opentelemetry-javaagent --report-only
 ```
-
-See the [Redis workload guide](shared/redis/README.md#connection-tests) for
-connection test prerequisites and the test command.

@@ -16,7 +16,7 @@ applyTo: "**/README.md"
 
 - Put any scenario-specific prerequisite or package choice beside the relevant command or comparison.
 
-- A backend or shared workload that several scenarios use, such as a database backend, may have its own README. Put details that apply only to it there, not in a shared parent README.
+- A backend or shared workload that several scenarios use, such as a database backend, may have its own README. Put details that apply only to it there, not in a shared README.
 
 - Do not restate recorded coverage or findings from `data.json` in READMEs.
 
