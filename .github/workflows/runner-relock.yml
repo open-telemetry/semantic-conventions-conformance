@@ -75,7 +75,8 @@ jobs:
           # Pinned by hand -- Renovate does not bump this. Composer stamps
           # its plugin API version (2.9.0) into composer.lock, so this must
           # stay on 2.9.x, and a floating Composer would make every relock
-          # look like a change.
+          # look like a change. Keep in sync with runner-checks.yml and
+          # runner-scenarios.yml.
           tools: composer:2.9.8
 
       - name: Regenerate the lock files
