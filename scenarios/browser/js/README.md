@@ -28,19 +28,24 @@ are recorded rather than its attributes.
 
 ## Running
 
-Install Python 3.10 or later, Node.js with npm, and Chrome. For the required
-Weaver release, see the [shared runner README](../../../tools/runner/README.md).
-From the repository root, install the runners and JavaScript launcher, then run
-the conformance directory:
+Use Python 3.10 or later and Node.js 22.15.0 or later with npm. The locked
+workspace dependencies set the Node.js minimum. Install the
+[pinned Weaver release](../../../tools/runner/README.md) and make sure
+`weaver` is on `PATH`.
+
+Use an installed Chrome, or set `OTEL_CONFORMANCE_BROWSER_CHANNEL=msedge` to
+use an installed Edge. CI uses the Chrome provided by `ubuntu-latest`, so the
+browser version is not pinned.
+
+From the repository root, in an activated Python virtual environment, install
+the runners and `otel-conformance-js`, then run the scenarios:
 
 ```sh
-pip install -e tools/runner -e tools/browser/runner -e tools/js
-otel-conformance scenarios/browser/js/chrome/opentelemetry-browser-instrumentation
+python -m pip install -e tools/runner -e tools/browser/runner -e tools/js
+otel-conformance scenarios/browser/js/chrome/opentelemetry-browser-instrumentation --report-only
 ```
 
-The setup step runs `otel-conformance-js install` to install the workspace's
-locked npm dependencies before running the scenarios.
-
-The scenarios use the Chrome already installed on the machine, on CI the one in
-the `ubuntu-latest` image, so the browser version is not pinned. Set
-`OTEL_CONFORMANCE_BROWSER_CHANNEL=msedge` to use Edge instead.
+The runner calls `otel-conformance-js install` to install the workspace's
+locked npm dependencies, so you do not need to run `npm ci` separately. As in
+CI, `--report-only` treats semantic convention violations as warnings; scenario
+crashes and missing expected telemetry still fail the run.
