@@ -24,8 +24,9 @@ Expected telemetry uses `db.system.name=oracle.db`.
 The [pinned Oracle semantic conventions][oracle-semconv] define `db.namespace`
 as `DB_UNIQUE_NAME`, which is `FREE` in this fixture, not the PDB or service name
 `FREEPDB1`. Instrumentation may omit it if obtaining it requires an additional
-network call. The contract's `{if_present: FREE}` matcher preserves the permitted
-omission.
+network call. The contract's `{if_present: FREE}` semantic expectation allows
+omission. A different value produces a warning with `--report-only` and fails a
+strict run.
 
 See the recorded coverage and findings for the
 [Java agent](jdbc/opentelemetry-javaagent/data.json) and

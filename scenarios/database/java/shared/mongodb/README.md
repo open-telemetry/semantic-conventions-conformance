@@ -25,7 +25,11 @@ The error workload requires a `MongoQueryException` with server code `2`
 and the unknown-operator message. Unexpected success or unrelated failures fail
 the scenario. This command reaches `commandFailed`; duplicate-key writes can
 instead reach `commandSucceeded` with `writeErrors` and no instrumentation error.
-The contract requires `error.type: "2"`.
+The contract requires `error.type: "2"` and uses the same server code as a
+semantic expectation for `db.response.status_code`.
+
+Java-agent runs also capture the driver's startup warning under
+`org.mongodb.driver`.
 
 See the recorded coverage and findings for the synchronous driver's
 [Java agent](../../mongodb/sync/opentelemetry-javaagent/data.json) and

@@ -22,7 +22,11 @@ full URL, and server connection attributes on that span.
 The contract does not require `http.response.status_code` or forbid extra HTTP
 attributes.
 
-See the recorded [coverage and findings](elasticsearch-java/native-instrumentation/data.json).
+The native search span omits `db.response.status_code` (expected `"200"`) and
+`db.collection.name` (expected `conformance`). Current validation does not flag
+either omission. The emitted `http.response.status_code=200` is not a substitute
+for the database status code. See the recorded
+[coverage](elasticsearch-java/native-instrumentation/data.json).
 
 The runner starts a digest-pinned Elasticsearch 9.5.5 node with security
 disabled, waits for yellow cluster health, and creates the `conformance` index

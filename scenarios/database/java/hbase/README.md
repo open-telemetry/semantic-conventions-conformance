@@ -21,9 +21,10 @@ pip install -e tools/runner -e tools/database/runner -e tools/java
 otel-conformance scenarios/database/java/hbase/hbase-client/native
 ```
 
-For the repository's CI reporting mode, add `--report-only`. Semantic violations
-remain visible as warnings, while workload crashes and telemetry expectation
-mismatches still fail the run.
+Strict runs fail on semantic findings. Add `--report-only` to report them as
+warnings, as CI does. Workload crashes and hard contract mismatches (such as
+missing spans, incorrect required attributes, or unexpected events) fail in
+both modes.
 
 ## Native SDK integration
 
@@ -96,8 +97,11 @@ Each scenario requires exactly one native CLIENT span for GET, PUT, SCAN, or
 BATCH on `conformance:items`, or a failed GET on `conformance:missing`. It checks
 the native `db.name=conformance` and
 `db.connection_string=127.0.0.1:16000`, plus scope `org.apache.hbase` with a
-version. The BATCH span must identify PUT operations. The workload itself writes
-two rows and rejects per-row errors.
+version. The BATCH span must identify PUT operations. The batch contract also
+checks the stable operation name and batch size from the
+[HBase semantic conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/hbase.md)
+as semantic expectations. The missing-table contract does not require
+`db.response.status_code`.
 
 Metadata-table scans, native RPC CLIENT spans, and INTERNAL connection and
 region-lookup spans are recognized without fixed counts because initialization
@@ -113,8 +117,3 @@ Java Weaver configuration for SDK infrastructure findings only.
 See the committed [coverage and findings](hbase-client/native/data.json).
 Raw per-workload reports are written under
 `hbase-client/native/output/weaver-reports/` when running the command above.
-
-Strict runs exit nonzero for findings.
-CI's `--report-only` mode reports the same violations
-as warnings and exits zero. Missing native workload spans, incorrect attributes,
-unexpected events, or workload crashes still fail in both modes.
