@@ -1,0 +1,24 @@
+[project]
+name = "a2a-sdk-native-conformance"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "a2a-sdk[http-server,telemetry]==1.4.1",
+    # What the scenarios serve and call the agent with, imported directly.
+    "httpx==0.29.0",
+    "starlette==1.10.0",
+    "uvicorn==0.56.0",
+    "opentelemetry-api==1.45.2",
+    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-exporter-otlp-proto-grpc==1.45.2",
+    # `otel-conformance-python` installs the SDK providers and loads no
+    # instrumentation, which is what leaves the library's own telemetry the
+    # only thing measured.
+    "otel-conformance-python",
+]
+
+[tool.uv.sources]
+otel-conformance-python = { path = "../../../../../tools/python", editable = true }
+
+[tool.uv]
+package = false

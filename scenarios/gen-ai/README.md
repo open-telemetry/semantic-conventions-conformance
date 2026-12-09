@@ -94,12 +94,25 @@ exchange, and the sampling attributes are already covered.
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
 | `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
+| `send_message` | agent protocol | one blocking message send, which the agent answers by completing a task | client and server spans, with the task, message and agent attributes |
+| `send_streaming_message` | agent protocol | the same send, streamed, consumed to the end | what an instrumentation can only report from the stream's events |
+| `get_task` | agent protocol | one read of a task the agent already holds | the task attributes without a message exchange |
+| `task_not_found` | agent protocol | one read of a task ID the agent does not hold, failing | `error.type` on both sides |
 
 *llm client* means an LLM client SDK such as `openai` or `anthropic`.
 *agentic* means a framework that drives a run, such as `langchain` or
-`openai-agents`. Keep the groups in separate directories: a directory covers
-one group. `automatic_tool_calling` is the one class both groups have, so it
-is the one that compares across them.
+`openai-agents`. *agent protocol* means an SDK for an agent-to-agent
+protocol, such as `a2a-sdk`. Keep the groups in separate directories: a
+directory covers one group. `automatic_tool_calling` is the one class the
+llm client and agentic groups share, so it is the one that compares across
+them.
+
+An agent protocol program serves a stub agent and calls it in the same
+process, so one run records both the client and the server side. No model
+is involved, so it needs no mock server, and its message is one user turn
+with no system instruction or sampling options. Every request is scoped to a
+tenant and the message references an earlier task, because the conventions
+have an attribute for each.
 
 A library gets a scenario for every class its API supports. Anthropic has no
 embeddings API, so `anthropic/` has no embeddings scenario. The OpenAI Python
@@ -117,6 +130,7 @@ classes than the row, the row says so.
 
 | Library | Classes | Implementations |
 | --- | --- | --- |
+| `a2a-sdk` | send_message, send_streaming_message, get_task, task_not_found, over JSON-RPC | `native` (`a2a.plugins.otel`, the SDK's OpenTelemetry plugin) |
 | `agent-framework` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `agno` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
 | `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`<br>no automatic_tool_calling in `opentelemetry-langchain-anthropic`: langchain binds tools but does not run them outside an agent |
@@ -182,6 +196,9 @@ and the `gen_ai.client.inference.operation.details` event. The OpenTelemetry
 instrumentations read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`;
 third-party and native ones come with their own configuration options, or
 record content unconditionally.
+
+`a2a-sdk/native` is the exception: the A2A plugin records no message
+content, so there is nothing to turn on.
 
 Set it per directory, never per scenario. `data.json` is a union across the
 directory's scenarios, so a directory mixing capture modes records the union
