@@ -1,0 +1,51 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+backend: postgresql
+description: Vert.x SQL direct and prepared PostgreSQL queries.
+
+scenarios:
+  - description: Runs a direct query.
+    action:
+      kind: query
+      sql: SELECT count(*) >= 0 FROM conformance.items
+    expect:
+      spans:
+        - match:
+            attributes:
+              db.system.name: postgresql
+          expect:
+            count: 1
+            semantic_conventions:
+              db.namespace: conformance|conformance
+              db.query.summary: SELECT conformance.items
+              db.query.text: SELECT count(*) >= ? FROM conformance.items
+              server.address: 127.0.0.1
+              server.port: {present: true}
+      metrics:
+        - db.client.operation.duration
+      events: []
+
+  - description: Binds an integer to a prepared query.
+    action:
+      kind: prepared_query
+      sql: SELECT ${1}::integer
+      parameters:
+        - type: integer
+          value: -1
+    expect:
+      spans:
+        - match:
+            attributes:
+              db.system.name: postgresql
+          expect:
+            count: 1
+            semantic_conventions:
+              db.namespace: conformance|conformance
+              db.query.summary: SELECT
+              db.query.text: SELECT $1::integer
+              server.address: 127.0.0.1
+              server.port: {present: true}
+      metrics:
+        - db.client.operation.duration
+      events: []

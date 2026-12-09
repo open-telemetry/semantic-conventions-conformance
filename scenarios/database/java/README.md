@@ -20,6 +20,14 @@ R2DBC packages share a reactive workload with Java-agent and standalone library
 launchers. Its [workload guide](shared/r2dbc/README.md) documents the named
 operations and separate PostgreSQL telemetry contract.
 
+Vert.x SQL uses a shared asynchronous workload and Java-agent launcher. The
+PostgreSQL package uses the latest Vert.x PostgreSQL client and exercises a
+direct query and a prepared query against the PostgreSQL fixture:
+
+```sh
+otel-conformance scenarios/database/java/postgresql/vertx-sql/opentelemetry-javaagent
+```
+
 Redis clients reuse a common workload and can be run with Java-agent or supported
 library instrumentation. The
 [Redis workload guide](shared/redis/README.md) documents its commands,
