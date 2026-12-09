@@ -85,9 +85,5 @@ the way MSBuild itself resolves it.
 root's `artifacts/scenario-runtime/<project>`, so a scenario file names neither a
 configuration nor an output path and a change to either is the build's to make.
 
-`run` executes `dotnet <assembly>` rather than the published launcher
-executable, whose name is `.exe` on Windows and extensionless everywhere else,
-so one `conformance.yaml` runs on either. That is the only reason: .NET has no
-build daemon whose older environment a measured run could inherit. Everything
-after `run` reaches the scenario verbatim, including arguments that begin with
-`-`.
+Everything after `run` reaches the scenario verbatim, including arguments that
+begin with `-`.

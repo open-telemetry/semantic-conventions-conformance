@@ -41,12 +41,8 @@ using var sdk = ScenarioSdk.Initialize(
     metrics => metrics.AddHttpClientInstrumentation());
 ```
 
-So unlike a framework instrumented by decoration, the workload projects here
-have nothing to hand their launcher — they are plain, and the launcher's whole
-job is to build the SDK before the workload starts. They stay separate projects
-anyway, because that is what keeps the instrumentation packages out of the
-workload and lets a second instrumentation of the same library measure the same
-program.
+Initialize the SDK in the launcher before starting the workload. Keep
+instrumentation packages out of the shared workload projects.
 
 ## Versions
 
