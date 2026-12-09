@@ -4,8 +4,7 @@
 scenarios:
   set_get:
     spans:
-      - &hello
-        match:
+      - match:
           type: db.redis.client
           attributes:
             db.operation.name: HELLO
@@ -18,8 +17,7 @@ scenarios:
             db.query.text: HELLO 3
             server.address: 127.0.0.1
             server.port: {present: true}
-      - &client
-        match:
+      - match:
           type: db.redis.client
           attributes:
             db.operation.name: CLIENT
@@ -31,8 +29,7 @@ scenarios:
             db.namespace: "0"
             server.address: 127.0.0.1
             server.port: {present: true}
-      - &select
-        match:
+      - match:
           type: db.redis.client
           attributes:
             db.operation.name: SELECT
@@ -77,9 +74,44 @@ scenarios:
 
   pipeline:
     spans:
-      - *hello
-      - *client
-      - *select
+      - match:
+          type: db.redis.client
+          attributes:
+            db.operation.name: HELLO
+        expect:
+          count: 1
+          instrumentation_scope:
+            name: io.opentelemetry.vertx-redis-client-4.0
+          attributes:
+            db.namespace: "0"
+            db.query.text: HELLO 3
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          type: db.redis.client
+          attributes:
+            db.operation.name: CLIENT
+        expect:
+          count: 2
+          instrumentation_scope:
+            name: io.opentelemetry.vertx-redis-client-4.0
+          attributes:
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          type: db.redis.client
+          attributes:
+            db.operation.name: SELECT
+        expect:
+          count: 1
+          instrumentation_scope:
+            name: io.opentelemetry.vertx-redis-client-4.0
+          attributes:
+            db.namespace: "0"
+            db.query.text: SELECT 0
+            server.address: 127.0.0.1
+            server.port: {present: true}
       - match:
           type: db.redis.client
           attributes:
@@ -126,9 +158,44 @@ scenarios:
 
   error:
     spans:
-      - *hello
-      - *client
-      - *select
+      - match:
+          type: db.redis.client
+          attributes:
+            db.operation.name: HELLO
+        expect:
+          count: 1
+          instrumentation_scope:
+            name: io.opentelemetry.vertx-redis-client-4.0
+          attributes:
+            db.namespace: "0"
+            db.query.text: HELLO 3
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          type: db.redis.client
+          attributes:
+            db.operation.name: CLIENT
+        expect:
+          count: 2
+          instrumentation_scope:
+            name: io.opentelemetry.vertx-redis-client-4.0
+          attributes:
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          type: db.redis.client
+          attributes:
+            db.operation.name: SELECT
+        expect:
+          count: 1
+          instrumentation_scope:
+            name: io.opentelemetry.vertx-redis-client-4.0
+          attributes:
+            db.namespace: "0"
+            db.query.text: SELECT 0
+            server.address: 127.0.0.1
+            server.port: {present: true}
       - match:
           type: db.redis.client
           attributes:
