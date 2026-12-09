@@ -20,6 +20,14 @@ applyTo: "**/README.md"
 
 - Do not restate recorded coverage or findings from `data.json` in READMEs.
 
+- When explaining the dashboard's data flow, distinguish `tools/report`, which
+  aggregates scenario results into `docs/data/conformance.json`, from the static
+  site in `docs/`, which reads that file. Committing a scenario's `data.json` alone
+  does not refresh the dashboard; the rebuilt aggregate must be served. For a
+  local preview, rebuild it with `otel-conformance-report build`. For a nightly
+  or manually dispatched `Report` update, the change appears on the published
+  dashboard after the report PR merges and Pages deploys the aggregate.
+
 - If an implementation choice needs an explanation, put it in a comment beside the relevant code or configuration.
 
 - A README describes current behavior. Why a fix replaced an earlier approach, and what used to go wrong, belong in the pull request description.
