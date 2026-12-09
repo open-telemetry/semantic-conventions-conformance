@@ -712,7 +712,10 @@ def _list_contract_scenarios(
     if not entries:
         raise SpecError(f"{path}: declares no scenarios")
 
-    if any(not isinstance(name, str) for name in overrides):
+    if any(
+        not isinstance(name, str)
+        for name in cast("Mapping[object, object]", overrides)
+    ):
         raise SpecError(
             f"{directory / SPEC_FILE}.scenarios: indexed keys must be quoted strings"
         )
