@@ -30,20 +30,14 @@ Elasticsearch's latest Java API Client uses its native instrumentation and a
 search workload, described in the
 [Elasticsearch scenario notes](java/elasticsearch/README.md).
 
+Java-agent and library scenarios opt into stable database semantic conventions
+because those instrumentations otherwise emit legacy database attributes during
+the migration period. Native HBase telemetry is measured as emitted, including
+its legacy attributes.
+
 ## Running a package
 
-Install the runner and Java support from the repository root, then run a
-representative [JDBC Java-agent package](java/postgresql/jdbc/opentelemetry-javaagent):
-
-```sh
-pip install -e tools/runner -e tools/database/runner -e tools/java
-otel-conformance scenarios/database/java/postgresql/jdbc/opentelemetry-javaagent
-```
-
-Docker must be installed and running. A package run uses one backend container,
-which is removed when the run ends. Stable database semantic conventions are
-opted into by Java-agent and library scenarios because those instrumentations
-otherwise emit legacy database attributes during the migration period. Native
-HBase telemetry is measured as emitted, including its legacy attributes.
+See the [Java run instructions](java/README.md#running-a-package) for setup and
+package commands.
 
 [database]: https://opentelemetry.io/docs/specs/semconv/db/

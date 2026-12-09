@@ -56,7 +56,14 @@ with both Java-agent and published standalone library instrumentation. Its
 [backend notes](mongodb/README.md) describe commands, connection settings, and
 bootstrap.
 
-Run one package from the repository root:
+## Running a package
+
+Set `JAVA_HOME` to a JDK 25 installation, install the
+[pinned Weaver release](../../../tools/runner/README.md), and make sure Docker
+is running. The runner starts and removes the backend container for you.
+
+Install the runner and Java support, then run one package from the repository
+root:
 
 ```sh
 pip install -e tools/runner -e tools/database/runner -e tools/java
@@ -64,8 +71,7 @@ otel-conformance scenarios/database/java/postgresql/jdbc/opentelemetry-javaagent
 otel-conformance scenarios/database/java/mongodb/sync/opentelemetry-javaagent --report-only
 ```
 
-Docker must be installed and running. Redis connection tests also use Docker and
-prepared scenario runtimes:
+Redis connection tests also use Docker and prepared scenario runtimes:
 
 ```sh
 python -m pytest tools/database/runner/tests/test_redis_clients.py
