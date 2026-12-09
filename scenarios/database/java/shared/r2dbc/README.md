@@ -42,9 +42,10 @@ Packages construct `R2DBC_URL`, `R2DBC_USER`, and `R2DBC_PASSWORD` from the runn
   [PostgreSQL semantic conventions](https://opentelemetry.io/docs/specs/semconv/db/postgresql/)
   allow a database-only namespace when the schema is unavailable, so this
   difference alone is not a semantic-convention violation.
-- The handled `error` span records SQLSTATE `42P01` in `error.type` but omits
-  `db.response.status_code: 42P01`, which PostgreSQL semantic conventions
-  require on errors. The contract records this omission as a semantic finding.
+
+See the recorded coverage and findings for the
+[Java agent](../../postgresql/r2dbc/opentelemetry-javaagent/data.json) and
+[library instrumentation](../../postgresql/r2dbc/opentelemetry-library/data.json).
 
 ## Running the packages
 

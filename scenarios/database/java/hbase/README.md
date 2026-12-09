@@ -106,40 +106,15 @@ SDK self-metrics such as `queueSize` are not workload telemetry and are not
 required. Matching native attributes does not waive their semantic
 violations or classify them as stable database coverage.
 
-## Observed native gaps
-
-All five scenarios complete and emit their corresponding native
-CLIENT span under `org.apache.hbase` version `3.0.0`. Strict conformance fails:
-
-- The native table spans use legacy `db.system`, `db.name`, `db.operation`,
-  `db.connection_string`, and `db.user`, not stable `db.system.name`,
-  `db.namespace`, `db.collection.name`, `db.operation.name`, and server attributes.
-  They do not qualify for stable database client coverage.
-- HBase emits no `db.client.operation.duration`. The captured metrics describe
-  SDK/exporter health, not database operations.
-- The native scope has no schema URL. Weaver also reports deprecated RPC/network
-  attributes, unregistered `db.hbase.table`, `db.hbase.regions`, and
-  `db.hbase.container_operations`, and instrumentation setting status OK on
-  successful spans.
-- The two-Put batch emits `db.operation=BATCH` with
-  `db.hbase.container_operations=[PUT]`. The
-  [HBase conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/hbase.md)
-  recommend `db.operation.name=BATCH PUT` and `db.operation.batch.size=2` for
-  this workload.
-- The missing-table GET has ERROR status and a `TableNotFoundException`
-  exception span event, but lacks `error.type`. Weaver records
-  `error_type_missing_on_error`. No `db.response.status_code` is emitted, and
-  the native contract does not invent one.
+## Results
 
 No native findings are waived or filtered out. The package reuses the shared
 Java Weaver configuration for SDK infrastructure findings only.
-The committed [coverage](hbase-client/native/data.json) comes from fresh native-only runs.
-Stable database span and metric coverage is empty; entity coverage and the real
-findings remain recorded. Raw per-workload reports are written under
+See the committed [coverage and findings](hbase-client/native/data.json).
+Raw per-workload reports are written under
 `hbase-client/native/output/weaver-reports/` when running the command above.
 
-The batch contract also records the missing stable operation and batch size
-as semantic findings. Strict runs exit nonzero for findings.
+Strict runs exit nonzero for findings.
 CI's `--report-only` mode reports the same violations
 as warnings and exits zero. Missing native workload spans, incorrect attributes,
 unexpected events, or workload crashes still fail in both modes.

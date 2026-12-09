@@ -37,11 +37,9 @@ The missing-table fixture requires `error.type` without pinning a
 language-specific value. Semantic conventions permit a protocol status code or
 the canonical exception name.
 
-Both instrumentations omit `db.response.status_code` on this failure.
-Cassandra's Invalid protocol error is `0x2200`, so the expected attribute value
-is `"8704"`. The contract records this omission as a semantic finding.
-Capturing the protocol code is tracked in
-[open-telemetry/opentelemetry-java-instrumentation#21188](https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/21188).
+See the recorded coverage and findings for the
+[Java agent](java-driver/opentelemetry-javaagent/data.json) and
+[library instrumentation](java-driver/opentelemetry-library/data.json).
 
 ## Container and connection
 

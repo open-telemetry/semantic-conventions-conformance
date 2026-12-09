@@ -21,18 +21,18 @@ accounts for the driver's `endSessions` command when the client closes.
 MongoDB semantic conventions do not define `db.query.text` or `db.query.summary`
 on spans. The contract does not require them or reject extra attributes.
 
-Java-agent packages export the MongoDB driver's startup warning. Its
-`org.mongodb.driver` instrumentation scope has no schema URL, which appears in
-`data.json` as `instrumentation_scope_schema_url_missing`. Report-only runs keep
-this finding; strict runs fail on it.
-
 The error workload requires a `MongoQueryException` with server code `2`
 and the unknown-operator message. Unexpected success or unrelated failures fail
 the scenario. This command reaches `commandFailed`; duplicate-key writes can
 instead reach `commandSucceeded` with `writeErrors` and no instrumentation error.
-The contract requires `error.type: "2"`. Instrumentation 2.33.1 does not emit
-`db.response.status_code`, which is a conformance gap. The contract records
-this omission as a semantic finding.
+The contract requires `error.type: "2"`.
+
+See the recorded coverage and findings for the synchronous driver's
+[Java agent](../../mongodb/sync/opentelemetry-javaagent/data.json) and
+[library instrumentation](../../mongodb/sync/opentelemetry-library/data.json),
+and the Reactive Streams driver's
+[Java agent](../../mongodb/reactive/opentelemetry-javaagent/data.json) and
+[library instrumentation](../../mongodb/reactive/opentelemetry-library/data.json).
 
 Standalone library launchers pass the driver's configured seed addresses to
 `MongoTelemetry.createCommandListener` so `server.address` and `server.port`
