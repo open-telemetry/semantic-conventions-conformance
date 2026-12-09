@@ -41,7 +41,7 @@ scenarios:
           expect:
             count: 1
             semantic_conventions:
-              db.namespace: conformance|conformance
+              db.namespace: conformance
               db.query.summary: SELECT
               db.query.text: SELECT $1::integer
               server.address: 127.0.0.1
