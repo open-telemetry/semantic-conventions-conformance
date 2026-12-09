@@ -14,7 +14,7 @@ applyTo: "**/README.md"
 
 - Use the language or workspace README to explain how to run the workloads.
 
-- Put any scenario-specific prerequisite or package choice beside the relevant command or comparison.
+- State scenario-specific prerequisites and package choices beside the relevant command or comparison, without repeating them in background prose.
 
 - A backend or shared workload that several scenarios use, such as a database backend, may have its own README. Put details that apply only to it there, not in a shared parent README.
 
