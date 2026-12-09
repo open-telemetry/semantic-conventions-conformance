@@ -10,6 +10,10 @@ Fixture versions and Apache SHA-512 checksums in the
 [backend](../../../../tools/database/runner/src/database_conformance/_hbase.py)
 are updated together with the client.
 
+Make sure Docker is running and the fixture's fixed loopback ports are free:
+16000 (master) and 16020 (region server). Run only one HBase conformance
+package per host at a time.
+
 Run the package from the repository root:
 
 ```sh
@@ -51,8 +55,8 @@ Java 21 toolchain used by the conformance package.
 
 ## Fixtures and workload
 
-Docker must be running. Each session builds a local image from a SHA-512-verified
-Apache HBase binary distribution and a digest-pinned Eclipse Temurin Java 25 base.
+Each session builds a local image from a SHA-512-verified Apache HBase binary
+distribution and a digest-pinned Eclipse Temurin Java 25 base.
 It starts the matching server, waits until listing namespaces succeeds on the
 initialized master, then applies the
 [initialization script](../../../../tools/database/runner/src/database_conformance/hbase.rb).
@@ -60,12 +64,10 @@ The script creates namespace `conformance`, table `items`, column family `data`,
 and one row with key `seed` and `data:name=seed`. The session removes both its
 container and local image on close. Startup failures include container logs.
 
-The fixture publishes fixed loopback ports 16000 for the master and 16020 for
-the region server. ZooKeeper uses port 2181 only inside the container.
-Only one HBase conformance package can run on a host at a time.
-The runner supplies `DATABASE_HOST` and `DATABASE_PORT` as
-`HBASE_BOOTSTRAP_SERVERS` for the client's RPC connection registry on port 16000.
-These fixtures use no client authentication.
+ZooKeeper uses port 2181 only inside the container. The runner supplies
+`DATABASE_HOST` and `DATABASE_PORT` as `HBASE_BOOTSTRAP_SERVERS` for the client's
+RPC connection registry on the master port. These fixtures use no client
+authentication.
 
 The [shared workload](../shared/hbase/hbase-client/scenarios) imports no OpenTelemetry code.
 Each operation runs in a separate process:
