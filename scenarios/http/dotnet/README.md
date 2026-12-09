@@ -3,11 +3,11 @@
 Two packages: an ASP.NET Core server and a `System.Net.Http.HttpClient` client,
 each measured with the OpenTelemetry instrumentation written for it.
 
-On .NET 10 those instrumentations are mostly subscriptions rather than
-implementations. `System.Net.Http` and ASP.NET Core emit the spans and metrics
-themselves, and a package here turns that on and exports it. So a divergence a
-scenario records is usually the platform's to close rather than the package's,
-and its `conformance.yaml` says which.
+These instrumentations are mostly subscriptions rather than implementations.
+`System.Net.Http` and ASP.NET Core emit the spans and metrics themselves, and a
+package here turns that on and exports it. So a divergence a scenario records
+is usually the platform's to close rather than the package's, and its
+`conformance.yaml` says which.
 
 ```text
 aspnetcore/scenarios/                    what the server does, no OTel
@@ -59,7 +59,9 @@ from outside this directory does not see it.
 
 ## Running one
 
-Install the runner and .NET support, then run a package from the repository root:
+Install the [.NET SDK pinned in `global.json`](global.json) and the
+[pinned Weaver release](../../../tools/runner/README.md). From the repository
+root, install the runner and .NET support, then run a package:
 
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \

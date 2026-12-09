@@ -37,13 +37,6 @@ otel-conformance scenarios/http/java/tomcat/obi/server
 
 For Armeria, choose the package and append the side you want to run:
 
-```sh
-otel-conformance scenarios/http/java/armeria/opentelemetry-javaagent/client
-otel-conformance scenarios/http/java/armeria/opentelemetry-javaagent/server
-otel-conformance scenarios/http/java/armeria/opentelemetry-library/client
-otel-conformance scenarios/http/java/armeria/opentelemetry-library/server
-```
-
 | Package under `scenarios/http/java/` | Sides |
 | --- | --- |
 | `armeria/opentelemetry-javaagent` | `client`, `server` |

@@ -6,16 +6,14 @@ and `uv.lock`, so its environment contains only the instrumentation under test.
 
 ## Running
 
-Install uv and the [pinned Weaver release](../../../tools/runner/README.md),
-then install the shared runner and GenAI tools from the repository root:
+Install uv and the [pinned Weaver release](../../../tools/runner/README.md)
+and make sure both are on `PATH`. From the repository root:
 
 ```sh
-pip install -e tools/runner -e tools/gen-ai/mock-server -e tools/gen-ai/runner
-otel-conformance scenarios/gen-ai/python/openai/opentelemetry-openai --report-only
+uv run --locked --project tools/gen-ai/runner \
+  otel-conformance scenarios/gen-ai/python/openai/opentelemetry-openai --report-only
 ```
 
-The runner starts the mock LLM server declared in `conformance.yaml`. Each
-workload command uses uv to run in its implementation's locked environment.
-See the [runner guide](../../../tools/runner/README.md) for command options and
-the [GenAI runner guide](../../../tools/gen-ai/runner/README.md) for running
-with the runner's locked dependencies.
+The locked runner environment includes the mock LLM server. The runner starts
+it for the workload, so no provider API key is needed. Each implementation
+runs in its own locked uv environment.

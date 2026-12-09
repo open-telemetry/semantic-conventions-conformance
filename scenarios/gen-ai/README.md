@@ -153,9 +153,6 @@ files, with these implementations:
 | `openai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-openai` |
 | `vercel-ai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@ai-sdk/otel`, the AI SDK's first-party telemetry integration) |
 
-See the [JavaScript workspace instructions](js/README.md#running) to install
-and run these implementations.
-
 ## Third-party and native instrumentations
 
 An implementation directory is named after whatever produced the telemetry:

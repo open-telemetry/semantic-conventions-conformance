@@ -58,9 +58,12 @@ bootstrap.
 
 ## Running a package
 
-Docker must be installed and running. A package run uses one backend container,
-which is removed when the run ends. Install the runner and Java support, then
-run one package from the repository root:
+Set `JAVA_HOME` to a JDK 25 installation, install the
+[pinned Weaver release](../../../tools/runner/README.md), and make sure Docker
+is running. The runner starts and removes the backend container for you.
+
+Install the runner and Java support, then run one package from the repository
+root:
 
 ```sh
 pip install -e tools/runner -e tools/database/runner -e tools/java

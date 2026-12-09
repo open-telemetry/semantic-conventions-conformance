@@ -7,13 +7,14 @@ Workloads live in `<library>/scenarios/`; each instrumentation side has its own
 
 ## Running
 
-Install uv and the [pinned Weaver release](../../../tools/runner/README.md),
-then install the runner and Python support from the repository root.
-Each package uses uv to run in its own locked environment.
+Install uv and the [pinned Weaver release](../../../tools/runner/README.md)
+and make sure both are on `PATH`. From the repository root, install the runner
+and run one of the packages below. uv installs the workload's launcher and
+dependencies from that package's lockfile.
 
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
-  -e tools/http/test-client/python -e tools/python
+  -e tools/http/test-client/python
 otel-conformance scenarios/http/python/aiohttp/opentelemetry-aiohttp-client/client
 otel-conformance scenarios/http/python/aiohttp/opentelemetry-aiohttp-server/server
 otel-conformance scenarios/http/python/asgi/opentelemetry-asgi/server

@@ -1,7 +1,6 @@
 # Ruby HTTP conformance scenarios
 
-The scenario Gemfiles require Ruby 4.0 (`>= 4.0`, `< 4.1`). Each side is a
-separate locked Bundler package:
+Each side is a separate locked Bundler package:
 
 ```text
 net_http/scenarios/client.rb
@@ -26,7 +25,9 @@ installation.
 
 ## Running
 
-Install the runner and Ruby support, then run a package from the repository root:
+Use Ruby 4.0 (`>= 4.0`, `< 4.1`) and Bundler, and install the
+[pinned Weaver release](../../../tools/runner/README.md). From the repository
+root, install the runner and Ruby support, then run a package:
 
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \

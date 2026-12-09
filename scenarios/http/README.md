@@ -91,7 +91,7 @@ both sides could hide an unexpected client span in a server run or the reverse.
 
 ## Running one
 
-Installation prerequisites and workload commands are in the language guides:
+For workload setup and commands, see the language guides:
 [Java](java/README.md#running-one), [Go](go/README.md#running-one),
 [JavaScript](js/README.md#running-one), [.NET](dotnet/README.md#running-one),
 [Python](python/README.md#running), [Ruby](ruby/README.md#running), and
@@ -101,7 +101,7 @@ A finding weaver or a policy raises is a result, not a build break: CI runs
 with `--report-only`. What must not change silently is `data.json`, which every
 complete run rewrites and CI diffs. A divergence someone has looked at goes in
 `expected_violations` with a reason.
-See [`tools/runner/README.md`](../../tools/runner/README.md)
-for the file format.
+See the [runner guide](../../tools/runner/README.md) for Weaver setup and the
+`conformance.yaml` format.
 
 [http]: https://opentelemetry.io/docs/specs/semconv/http/
