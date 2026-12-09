@@ -33,8 +33,8 @@ CASSANDRA = BackendSpec(
         "cqlsh",
         "127.0.0.1",
         str(CASSANDRA_PORT),
-        "--file",
-        "/tmp/otel-conformance-cassandra.cql",
+        "--execute",
+        "SELECT release_version FROM system.local",
     ),
     schema_copy=("cassandra.cql", "/tmp/otel-conformance-cassandra.cql"),
     initialize_command=(
