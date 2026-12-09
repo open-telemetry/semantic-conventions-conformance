@@ -407,11 +407,12 @@ scenario_contract: ../../contracts/http-client.yaml
 scenario_run: node client.js
 ```
 
-The runner creates one scenario per indexed entry and rejects local `scenarios`
-overrides for this contract form. When an implementation needs different
-telemetry expectations, `scenario_overrides` maps zero-padded ordinals to
-replacement `expect` mappings. Actions and descriptions still come from the
-shared contract; unspecified entries retain their original expectations.
+The runner creates one scenario per indexed entry. A package can override its
+`spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
+quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
+override fields are rejected; the action and command remain shared.
+Set a field to `null` to leave that signal unchecked instead of inheriting the
+shared expectation.
 Semantic-only span expectations may omit `count`, so they check every matching
 span without requiring a particular number of spans.
 

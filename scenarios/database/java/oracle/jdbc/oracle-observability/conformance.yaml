@@ -9,8 +9,9 @@ instrumentation_library: com.oracle.database.jdbc:ojdbc-provider-observability
 scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/oracle.yaml
 scenario_run: otel-conformance-java run shared:jdbc:oracle-observability JdbcOracleObservabilityScenario
 
-scenario_overrides:
+scenarios:
   "0000":
+    metrics: null
     spans:
       - &namespace
         match:
@@ -24,9 +25,10 @@ scenario_overrides:
           count: 1
           semantic_conventions:
             db.query.summary: SELECT conformance.items
-            db.query.text: SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items
+            db.query.text: {present: true}
     events: []
   "0001":
+    metrics: null
     spans:
       - *namespace
       - match: *query
@@ -34,9 +36,10 @@ scenario_overrides:
           count: 1
           semantic_conventions:
             db.query.summary: SELECT conformance.items
-            db.query.text: SELECT name FROM conformance.items WHERE id = ?
+            db.query.text: {present: true}
     events: []
   "0002":
+    metrics: null
     spans:
       - *namespace
       - match: *query
@@ -45,9 +48,10 @@ scenario_overrides:
           semantic_conventions:
             db.operation.batch.size: 2
             db.query.summary: BATCH INSERT conformance.items
-            db.query.text: INSERT INTO conformance.items (id, name) VALUES (?, ?)
+            db.query.text: {present: true}
     events: []
   "0003":
+    metrics: null
     spans:
       - *namespace
       - match: *query

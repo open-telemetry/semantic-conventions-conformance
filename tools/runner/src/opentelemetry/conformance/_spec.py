@@ -485,10 +485,15 @@ def _parse_span(value: object, where: str) -> SpanExpectation:
         ),
         f"{where}.expect",
     )
-    count = expect.get("count")
-    if ("count" in expect or not expect.get("semantic_conventions")) and (
-        not isinstance(count, int) or isinstance(count, bool)
-    ):
+    count: int | None = None
+    if "count" in expect:
+        value = expect["count"]
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise SpecError(
+                f"{where}.expect: count is required and must be an integer"
+            )
+        count = value
+    elif not expect.get("semantic_conventions"):
         raise SpecError(
             f"{where}.expect: count is required and must be an integer"
         )
@@ -718,6 +723,22 @@ def _list_contract_scenarios(
     if not entries:
         raise SpecError(f"{path}: declares no scenarios")
 
+    if any(
+        not isinstance(name, str)
+        for name in cast("Mapping[object, object]", overrides)
+    ):
+        raise SpecError(
+            f"{directory / SPEC_FILE}.scenarios: indexed keys must be quoted strings"
+        )
+    unknown = set(overrides) - {
+        f"{index:04d}" for index in range(len(entries))
+    }
+    if unknown:
+        raise SpecError(
+            f"{directory / SPEC_FILE}: scenarios cannot be combined with an "
+            f"indexed contract except by index; unknown: {sorted(unknown)}"
+        )
+
     parsed: dict[str, ScenarioSpec] = {}
     for index, value in enumerate(entries):
         where = f"{path}.scenarios[{index}]"
@@ -730,29 +751,28 @@ def _list_contract_scenarios(
         expect = _require_mapping(entry["expect"], f"{where}.expect")
         _check_keys(expect, _SCENARIO_CONTRACT_KEYS, f"{where}.expect")
         name = f"{index:04d}"
-        if name in overrides:
-            expect = _require_mapping(
-                overrides[name], f"{directory}.scenario_overrides.{name}"
-            )
-            _check_keys(
-                expect,
-                _SCENARIO_CONTRACT_KEYS,
-                f"{directory}.scenario_overrides.{name}",
-            )
+        override = _require_mapping(
+            overrides.get(name, {}),
+            f"{directory / SPEC_FILE}.scenarios.{name}",
+        )
+        _check_keys(
+            override,
+            _SCENARIO_CONTRACT_KEYS,
+            f"{directory / SPEC_FILE}.scenarios.{name}",
+        )
+        merged = {**expect, **override}
+        for key, value in override.items():
+            if value is None:
+                del merged[key]
         parsed[name] = _parse_scenario(
             name,
-            {**expect, "run": list(run)},
+            {**merged, "run": list(run)},
             directory,
             where,
             inherited=inherited,
             description=description,
             index=index,
             action=action,
-        )
-    unknown = set(overrides) - set(parsed)
-    if unknown:
-        raise SpecError(
-            f"{directory}.scenario_overrides: unknown scenarios {sorted(unknown)}"
         )
     return parsed
 
@@ -787,7 +807,6 @@ def load_spec(directory: Path) -> PackageSpec:
             "runner_config",
             "scenario_contract",
             "scenario_run",
-            "scenario_overrides",
             "instrumented_library",
             "instrumentation_library",
             "otlp_protocol",
@@ -838,11 +857,6 @@ def load_spec(directory: Path) -> PackageSpec:
         else None
     )
     if isinstance(contract_scenario_declarations, list):
-        if local_scenarios:
-            raise SpecError(
-                f"{path}: scenarios cannot be combined with an indexed "
-                "contract; use scenario_run"
-            )
         if "scenario_run" not in document:
             raise SpecError(
                 f"{path}: scenario_run is required for an indexed contract"
@@ -854,16 +868,9 @@ def load_spec(directory: Path) -> PackageSpec:
             _parse_command(document["scenario_run"], f"{path}.scenario_run"),
             directory,
             inherited,
-            _require_mapping(
-                document.get("scenario_overrides", {}),
-                f"{path}.scenario_overrides",
-            ),
+            local_scenarios,
         )
     else:
-        if "scenario_overrides" in document:
-            raise SpecError(
-                f"{path}: scenario_overrides requires an indexed contract"
-            )
         if "scenario_run" in document:
             raise SpecError(
                 f"{path}: scenario_run requires an indexed contract"
