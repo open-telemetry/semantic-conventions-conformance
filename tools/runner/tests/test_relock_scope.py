@@ -22,9 +22,12 @@ from opentelemetry.conformance._relock_scope import (
 @pytest.mark.parametrize(
     ("paths", "expected"),
     [
-        # The workflow that pins every toolchain: every lock may move.
-        ([".github/workflows/runner.yml"], list(ECOSYSTEMS)),
-        # Other workflows set up no toolchain.
+        # These workflows pin the toolchains used to regenerate or verify locks.
+        ([".github/workflows/runner-relock.yml"], list(ECOSYSTEMS)),
+        ([".github/workflows/runner-scenarios.yml"], list(ECOSYSTEMS)),
+        # Other workflows don't control the pins used by these jobs.
+        ([".github/workflows/runner.yml"], []),
+        ([".github/workflows/runner-checks.yml"], []),
         ([".github/workflows/codeql.yml"], []),
         # The #186 breakage started in a tools/ manifest.
         (["tools/js/scenario-sdk/package.json"], ["js"]),
