@@ -15,7 +15,30 @@ pins the upstream registry independently of the HTTP domain. It checks
 
 [`tools/js/browser-runner`](../../tools/js/browser-runner), which the HTTP
 Fetch scenario also uses, serves each page and relays its OTLP exports to the
-runner. See [`js/`](js/README.md) for the build root and what is measured.
+runner. See [`js/`](js/README.md) for the build root and how to run the workloads.
+
+## Workloads
+
+Each scenario opens one page in headless Chrome, and each page registers one
+module of `@opentelemetry/browser-instrumentation`, so a scenario's report holds
+one instrumentation scope:
+
+| Scenario     | Module                    | Event               |
+| ------------ | ------------------------- | ------------------- |
+| `errors`     | `experimental/errors`     | `exception`         |
+| `console`    | `experimental/console`    | `browser.console`   |
+| `web_vitals` | `experimental/web-vitals` | `browser.web_vital` |
+
+The errors page throws an asynchronous `TypeError` and rejects an unhandled
+promise with an `Error`, then waits for one exception event of each type.
+The console page calls `console.log`, `console.warn` and `console.error`, then
+waits for three `browser.console` events without checking which console methods
+emitted them. The web-vitals page appends a heading to trigger paint and waits for
+one `browser.web_vital` event, so it does not establish coverage of every
+web vital, including interaction and page-lifecycle measurements.
+
+`browser.console` is not in the registry at the pinned version, so its findings
+are recorded rather than its attributes.
 
 ## Not covered yet
 

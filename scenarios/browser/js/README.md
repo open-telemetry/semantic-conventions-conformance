@@ -7,24 +7,8 @@ chrome/opentelemetry-browser-instrumentation/   run.js, pages/, conformance.yaml
 
 This directory is the build root: one npm workspace with a committed lockfile.
 
-Each scenario opens one page in headless Chrome, and each page registers one
-module of `@opentelemetry/browser-instrumentation`, so a scenario's report holds
-one instrumentation scope:
-
-| Scenario     | Module                    | Event               |
-| ------------ | ------------------------- | ------------------- |
-| `errors`     | `experimental/errors`     | `exception`         |
-| `console`    | `experimental/console`    | `browser.console`   |
-| `web_vitals` | `experimental/web-vitals` | `browser.web_vital` |
-
-The errors page waits for one `TypeError` and one `Error` exception event.
-The console page waits for three `browser.console` events without checking
-which console methods emitted them. The web-vitals page waits for
-one `browser.web_vital` event, so it does not establish coverage of every
-web vital, including interaction and page-lifecycle measurements.
-
-`browser.console` is not in the registry at the pinned version, so its findings
-are recorded rather than its attributes.
+See the [browser domain README](../README.md#workloads) for what the workloads
+exercise.
 
 ## Running
 
