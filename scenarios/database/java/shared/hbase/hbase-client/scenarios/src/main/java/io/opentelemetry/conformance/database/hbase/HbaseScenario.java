@@ -30,10 +30,6 @@ public final class HbaseScenario {
   private HbaseScenario() {}
 
   public static void main(String[] args) throws IOException, InterruptedException {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one HBase operation");
-    }
-
     Configuration configuration = HBaseConfiguration.create();
     configuration.set(
         "hbase.client.bootstrap.servers", ScenarioEnvironment.require("HBASE_BOOTSTRAP_SERVERS"));

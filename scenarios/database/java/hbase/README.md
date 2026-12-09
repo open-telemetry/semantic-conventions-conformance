@@ -37,8 +37,7 @@ To check the prepared native classpath, inspect `lib/` under
 It contains HBase 3.0.0, the OpenTelemetry SDK, and the OTLP exporter, but no
 agent or external HBase instrumentation. The sibling
 `agent/otel-conformance-agent-control.jar` is not on the classpath and is
-unused by the native run. If invoking `otel-conformance-java run` directly,
-omit `--agent`.
+unused by the native run.
 
 ## Java toolchains
 
