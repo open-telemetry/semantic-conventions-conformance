@@ -10,6 +10,9 @@ Fixture versions and Apache SHA-512 checksums in the
 [backend](../../../../tools/database/runner/src/database_conformance/_hbase.py)
 are updated together with the client.
 
+Docker must be running, and fixed loopback ports 16000 and 16020 must be
+available. Run only one HBase conformance package on a host at a time.
+
 Run the package from the repository root:
 
 ```sh
