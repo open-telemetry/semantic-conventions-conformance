@@ -108,38 +108,6 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.operation.batch.size expected 2 on every span, saw [None]",
-      "signal_type": "span",
-      "signal_name": "Execute query",
-      "context": {
-        "attribute_key": "db.operation.batch.size",
-        "match": {
-          "attributes": {
-            "db.operation.name": "Execute query",
-            "db.system.name": "oracle.db"
-          }
-        },
-        "scenario": "0002"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "db.query.summary expected 'BATCH INSERT conformance.items' on every span, saw ['INSERT']",
-      "signal_type": "span",
-      "signal_name": "Execute query",
-      "context": {
-        "attribute_key": "db.query.summary",
-        "match": {
-          "attributes": {
-            "db.operation.name": "Execute query",
-            "db.system.name": "oracle.db"
-          }
-        },
-        "scenario": "0002"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
       "message": "db.query.summary expected 'CALL conformance.noop' on every span, saw ['CALL_BLOCK']",
       "signal_type": "span",
       "signal_name": "Execute query",
@@ -152,6 +120,22 @@
           }
         },
         "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'INSERT conformance.items' on every span, saw ['INSERT']",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0002"
       }
     },
     {

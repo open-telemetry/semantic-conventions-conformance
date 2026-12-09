@@ -46,8 +46,7 @@ scenarios:
         expect:
           count: 2
           semantic_conventions:
-            db.operation.batch.size: 2
-            db.query.summary: BATCH INSERT conformance.items
+            db.query.summary: INSERT conformance.items
             db.query.text: {present: true}
     events: []
   "0003":

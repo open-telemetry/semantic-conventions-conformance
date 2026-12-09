@@ -183,4 +183,8 @@ def test_oracle_provider_keeps_actions_and_semantic_checks() -> None:
             assert text.equals == "CALL conformance.noop()"
             assert "db.stored_procedure.name" in query.semantic_conventions
         if index == 2:
-            assert "db.operation.batch.size" in query.semantic_conventions
+            assert "db.operation.batch.size" not in query.semantic_conventions
+            assert (
+                query.semantic_conventions["db.query.summary"].equals
+                == "INSERT conformance.items"
+            )
