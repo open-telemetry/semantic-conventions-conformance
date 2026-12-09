@@ -71,8 +71,5 @@ otel-conformance scenarios/database/java/postgresql/jdbc/opentelemetry-javaagent
 otel-conformance scenarios/database/java/mongodb/sync/opentelemetry-javaagent --report-only
 ```
 
-Redis connection tests also use Docker and prepared scenario runtimes:
-
-```sh
-python -m pytest tools/database/runner/tests/test_redis_clients.py
-```
+See the [Redis workload guide](shared/redis/README.md#connection-tests) for
+connection test prerequisites and the test command.

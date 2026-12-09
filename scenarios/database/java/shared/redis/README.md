@@ -32,3 +32,9 @@ Connection tests require Docker and prepared scenario runtimes. Clients whose
 runtimes have not been prepared are skipped locally. Linux CI prepares the
 runtimes and requires all 15 database-selection and authentication cases to run
 without skips.
+
+Run the connection tests from the repository root:
+
+```sh
+python -m pytest tools/database/runner/tests/test_redis_clients.py
+```
