@@ -32,17 +32,11 @@ search workload, described in the
 
 ## Running a package
 
-Install the runner and Java support from the repository root, then run a
-representative [JDBC Java-agent package](java/postgresql/jdbc/opentelemetry-javaagent):
+See the [Java run instructions](java/README.md#running-a-package) for runner
+installation, Docker prerequisites, and package commands.
 
-```sh
-pip install -e tools/runner -e tools/database/runner -e tools/java
-otel-conformance scenarios/database/java/postgresql/jdbc/opentelemetry-javaagent
-```
-
-Docker must be installed and running. A package run uses one backend container,
-which is removed when the run ends. Stable database semantic conventions are
-opted into by Java-agent and library scenarios because those instrumentations
+Stable database semantic conventions are opted into by Java-agent and library
+scenarios because those instrumentations
 otherwise emit legacy database attributes during the migration period. Native
 HBase telemetry is measured as emitted, including its legacy attributes.
 

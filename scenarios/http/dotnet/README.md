@@ -59,7 +59,11 @@ from outside this directory does not see it.
 
 ## Running one
 
+Install the runner and .NET support, then run a package from the repository root:
+
 ```sh
+pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
+  -e tools/http/test-client/python -e tools/dotnet
 otel-conformance scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/server
 otel-conformance scenarios/http/dotnet/httpclient/opentelemetry-http/client
 ```

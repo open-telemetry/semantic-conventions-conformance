@@ -3,17 +3,15 @@
 Scenario programs checked against the
 [GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai).
 
-How to run a directory, and what its `conformance.yaml` may declare, is in the
+For installation and workload commands, see the
+[Python](python/README.md#running) and [JavaScript](js/README.md#running)
+language guides. What a `conformance.yaml` may declare is in the
 [runner's README](../../tools/runner/README.md). What makes a run a *GenAI*
 run (the registry pin, the advice policies, the reduction `data.json` is keyed
 on) is in [`tools/gen-ai/runner`](../../tools/gen-ai/runner/README.md), and
 the responses come from the
 [mock LLM server](../../tools/gen-ai/mock-server/README.md). This file is only
 about the scenarios themselves.
-
-```sh
-otel-conformance scenarios/gen-ai/python/openai/opentelemetry-openai --report-only
-```
 
 ## The scenario tree
 

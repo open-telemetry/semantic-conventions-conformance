@@ -22,7 +22,18 @@ rack/opentelemetry-instrumentation-rack/server/
 `Gemfile.lock`, installs the frozen bundle under that package's `vendor/bundle`,
 and starts its entry point with `bundle exec ruby`. Repository helpers resolve
 through path dependencies, and neither package writes to the user-wide gem
-installation. See the [HTTP run instructions](../README.md#running-one).
+installation.
+
+## Running
+
+Install the runner and Ruby support, then run a package from the repository root:
+
+```sh
+pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
+  -e tools/http/test-client/python -e tools/ruby
+otel-conformance scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client
+otel-conformance scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/server
+```
 
 ## Exporter configuration
 
