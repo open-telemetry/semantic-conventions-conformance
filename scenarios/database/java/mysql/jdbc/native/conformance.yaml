@@ -23,7 +23,7 @@ setup: otel-conformance-java prepare shared:jdbc:mysql-native
 scenarios:
   "0000":
     spans:
-      - match: &mysql_spans
+      - match:
           attributes: {db.system: mysql}
           kind: CLIENT
           type: db.mysql.client
@@ -32,7 +32,7 @@ scenarios:
         expect:
           count: 2
           instrumentation_scope: {name: MySQL Connector/J}
-          semantic_conventions: &select_conventions
+          semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
             db.query.summary: {present: true}
@@ -42,17 +42,29 @@ scenarios:
     metrics: null
   "0001":
     spans:
-      - match: *mysql_spans
+      - match:
+          attributes: {db.system: mysql}
+          kind: CLIENT
+          type: db.mysql.client
       - match:
           attributes: {db.system: mysql, db.operation: SELECT}
         expect:
           count: 3
           instrumentation_scope: {name: MySQL Connector/J}
-          semantic_conventions: *select_conventions
+          semantic_conventions:
+            db.system.name: mysql
+            db.namespace: conformance
+            db.query.summary: {present: true}
+            db.query.text: {present: true}
+            server.address: 127.0.0.1
+            server.port: {present: true}
     metrics: null
   "0002":
     spans:
-      - match: *mysql_spans
+      - match:
+          attributes: {db.system: mysql}
+          kind: CLIENT
+          type: db.mysql.client
       - match:
           attributes: {db.system: mysql, db.operation: "(SQL batch)"}
         expect:
@@ -68,7 +80,10 @@ scenarios:
     metrics: null
   "0003":
     spans:
-      - match: *mysql_spans
+      - match:
+          attributes: {db.system: mysql}
+          kind: CLIENT
+          type: db.mysql.client
       - match:
           attributes: {db.system: mysql, db.operation: CALL}
         expect:
