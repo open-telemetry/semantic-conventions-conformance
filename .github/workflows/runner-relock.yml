@@ -1,0 +1,126 @@
+name: Runner relock
+
+on:
+  workflow_call:
+    inputs:
+      matrix:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  relock:
+    name: Relock (${{ matrix.ecosystem }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: ${{ github.workflow }}-relock-${{ matrix.ecosystem }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(inputs.matrix) }}
+    env:
+      ECOSYSTEM: ${{ matrix.ecosystem }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Every leg: the relock commands are Python CLIs.
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+
+      # Toolchains pinned exactly as in the scenarios job, since the tool
+      # version can change what a lock file says. Every setup step below
+      # must match its counterpart in runner-scenarios.yml so scenario setup
+      # does not rewrite locks regenerated here.
+      - name: Set up Node
+        if: matrix.ecosystem == 'js'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.0"
+
+      - name: Set up Go
+        if: matrix.ecosystem == 'go'
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: scenarios/http/go/go.mod
+
+      - name: Set up uv
+        if: matrix.ecosystem == 'python'
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      # No bundler-cache: it runs a frozen `bundle install`, which fails on
+      # exactly the stale lock this job is here to fix.
+      - name: Set up Ruby
+        if: matrix.ecosystem == 'ruby'
+        uses: ruby/setup-ruby@de492cf36cbab201753d720ce4f4e336cd688c94 # v1.336.0
+        with:
+          ruby-version: "4.0.9"
+
+      - name: Set up PHP
+        if: matrix.ecosystem == 'php'
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: curl, intl, opentelemetry, grpc, protobuf, pdo_sqlite
+          coverage: none
+          # Pinned by hand -- Renovate does not bump this. Composer stamps
+          # its plugin API version (2.9.0) into composer.lock, so this must
+          # stay on 2.9.x, and a floating Composer would make every relock
+          # look like a change. Keep in sync with runner-checks.yml and
+          # runner-scenarios.yml.
+          tools: composer:2.9.8
+
+      - name: Regenerate the lock files
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -e "tools/$ECOSYSTEM"
+          if [[ "$ECOSYSTEM" == python ]]; then
+            otel-conformance-python-relock
+          else
+            "otel-conformance-$ECOSYSTEM" relock
+          fi
+
+      # Only after every project relocked: a partial patch could leave the
+      # locks inconsistent with each other.
+      - name: Create the lock file patch
+        id: lock-patch
+        env:
+          LOCK_PATCH: ${{ runner.temp }}/lock.patch
+        run: |
+          set -euo pipefail
+          case "$ECOSYSTEM" in
+            js) names=(package-lock.json) ;;
+            go) names=(go.mod go.sum) ;;
+            python) names=(uv.lock) ;;
+            ruby) names=(Gemfile.lock) ;;
+            php) names=(composer.lock) ;;
+            *) echo "::error::unknown ecosystem $ECOSYSTEM"; exit 1 ;;
+          esac
+          pathspecs=()
+          for name in "${names[@]}"; do
+            pathspecs+=(":(glob)scenarios/**/$name" ":(glob)tools/**/$name")
+          done
+          git diff --binary -- "${pathspecs[@]}" > "$LOCK_PATCH"
+          if [[ -s "$LOCK_PATCH" ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- "${pathspecs[@]}"
+          fi
+
+      - name: Upload the lock file patch
+        if: steps.lock-patch.outputs.exists == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: renovate-lock-${{ matrix.ecosystem }}
+          path: ${{ runner.temp }}/lock.patch
+          if-no-files-found: error
+          retention-days: 1
