@@ -1,0 +1,84 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: mysql
+instrumented_library: jdbc
+instrumentation_library: com.mysql:mysql-connector-j
+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/mysql.yaml
+scenario_run: otel-conformance-java run shared:jdbc:mysql-native MysqlNativeScenario
+
+env:
+  JDBC_URL: jdbc:mysql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}?openTelemetry=REQUIRED
+  JDBC_USER: ${DATABASE_USER}
+  JDBC_PASSWORD: ${DATABASE_PASSWORD}
+  OTEL_LOGS_EXPORTER: none
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:jdbc:mysql-native
+
+scenarios:
+  "0000":
+    spans:
+      - match: &mysql_spans
+          attributes: {db.system: mysql}
+          kind: CLIENT
+          type: db.mysql.client
+      - match:
+          attributes: {db.system: mysql, db.operation: SELECT}
+        expect:
+          count: 2
+          instrumentation_scope: {name: MySQL Connector/J}
+          semantic_conventions: &select_conventions
+            db.system.name: mysql
+            db.namespace: conformance
+            db.query.summary: {present: true}
+            db.query.text: {present: true}
+            server.address: 127.0.0.1
+            server.port: {present: true}
+    metrics: null
+  "0001":
+    spans:
+      - match: *mysql_spans
+      - match:
+          attributes: {db.system: mysql, db.operation: SELECT}
+        expect:
+          count: 3
+          instrumentation_scope: {name: MySQL Connector/J}
+          semantic_conventions: *select_conventions
+    metrics: null
+  "0002":
+    spans:
+      - match: *mysql_spans
+      - match:
+          attributes: {db.system: mysql, db.operation: "(SQL batch)"}
+        expect:
+          count: 1
+          instrumentation_scope: {name: MySQL Connector/J}
+          semantic_conventions:
+            db.system.name: mysql
+            db.namespace: conformance
+            db.operation.batch.size: 2
+            db.query.text: INSERT INTO conformance.items (id, name) VALUES (?, ?)
+            server.address: 127.0.0.1
+            server.port: {present: true}
+    metrics: null
+  "0003":
+    spans:
+      - match: *mysql_spans
+      - match:
+          attributes: {db.system: mysql, db.operation: CALL}
+        expect:
+          count: 3
+          instrumentation_scope: {name: MySQL Connector/J}
+          semantic_conventions:
+            db.system.name: mysql
+            db.namespace: conformance
+            db.query.summary: {present: true}
+            db.query.text: {present: true}
+            server.address: 127.0.0.1
+            server.port: {present: true}
+    metrics: null

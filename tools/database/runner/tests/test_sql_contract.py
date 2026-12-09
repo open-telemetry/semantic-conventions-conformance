@@ -73,7 +73,6 @@ def test_every_jdbc_package_uses_its_backend_contract() -> None:
 
         scenario_contract = path.parent / package["scenario_contract"]
         assert scenario_contract.resolve() == contract_path.resolve(), path
-        assert "scenarios" not in package, path
 
         spec = load_spec(path.parent)
         loaded_scenarios = sorted(
@@ -88,6 +87,30 @@ def test_every_jdbc_package_uses_its_backend_contract() -> None:
         assert [
             scenario.action for scenario in loaded_scenarios
         ] == [scenario["action"] for scenario in scenarios], path
+
+
+def test_mysql_native_reuses_actions_with_separate_expectations() -> None:
+    mysql = _SCENARIO_PACKAGES / "java" / "mysql" / "jdbc"
+    native = load_spec(mysql / "native")
+    agent = load_spec(mysql / "opentelemetry-javaagent")
+    library = load_spec(mysql / "opentelemetry-library")
+
+    assert "openTelemetry=REQUIRED" in native.env["JDBC_URL"]
+    assert all(
+        "openTelemetry=DISABLED" in spec.env["JDBC_URL"]
+        for spec in (agent, library)
+    )
+    assert (
+        [scenario.action for scenario in native.scenarios.values()]
+        == [scenario.action for scenario in agent.scenarios.values()]
+        == [scenario.action for scenario in library.scenarios.values()]
+    )
+    assert all(
+        scenario.spans is not None
+        and scenario.spans[0].match.type == "db.mysql.client"
+        and scenario.metrics is None
+        for scenario in native.scenarios.values()
+    )
 
 
 def test_sql_server_contract_keeps_its_dialect_specific_actions() -> None:

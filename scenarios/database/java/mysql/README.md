@@ -7,16 +7,19 @@ before measured processes start. The schema creates the workload's empty table
 and stored procedure without seeding rows. MySQL has a 120-second startup
 timeout; `OTEL_CONFORMANCE_DATABASE_STARTUP_TIMEOUT` overrides it.
 
-Both JDBC instrumentation modes use Connector/J with `openTelemetry=DISABLED`
-so each package measures only its declared OpenTelemetry instrumentation.
-MySQL client spans use `db.mysql.client`. Each SQL operation's action and
+The Java-agent and JDBC-library modes use Connector/J with
+`openTelemetry=DISABLED`, while the native package uses
+`openTelemetry=REQUIRED` and initializes the scenario SDK without either of
+those instrumentations. Each SQL operation's action and
 expected telemetry live together in the
-[MySQL contract](../../../../tools/database/sql-test-client/contracts/mysql.yaml).
+[MySQL contract](../../../../tools/database/sql-test-client/contracts/mysql.yaml);
+native telemetry expectations are overridden in the native package.
 
-Run either package from the repository root after installing the
+Run the packages from the repository root after installing the
 [runner and Java support](../README.md):
 
 ```sh
 otel-conformance scenarios/database/java/mysql/jdbc/opentelemetry-javaagent
 otel-conformance scenarios/database/java/mysql/jdbc/opentelemetry-library
+otel-conformance scenarios/database/java/mysql/jdbc/native --report-only
 ```

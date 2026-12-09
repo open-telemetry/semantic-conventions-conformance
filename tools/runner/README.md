@@ -407,8 +407,13 @@ scenario_contract: ../../contracts/http-client.yaml
 scenario_run: node client.js
 ```
 
-The runner creates one scenario per indexed entry and rejects local `scenarios`
-overrides for this contract form. Each runs under a fresh weaver report with
+The runner creates one scenario per indexed entry. A package can override its
+`spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
+quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
+override fields are rejected; the action and command remain shared.
+Set a field to `null` to leave that signal unchecked instead of inheriting the
+shared expectation.
+Each runs under a fresh weaver report with
 `OTEL_CONFORMANCE_SCENARIO_ACTION` set to the selected `action` as JSON and
 `OTEL_CONFORMANCE_SCENARIO_INDEX` set to its zero-based list index. The command
 reads the action directly, or uses the index when its language helper owns a

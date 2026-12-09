@@ -277,6 +277,39 @@ scenario_run: python client.py
     assert second.events == ()
 
 
+def test_indexed_contract_overrides_only_expectations(tmp_path: Path) -> None:
+    (tmp_path / "client.yaml").write_text(
+        """
+scenarios:
+  - description: First
+    action: {kind: query, sql: SELECT 1}
+    expect: {metrics: [duration], events: []}
+  - description: Second
+    action: {kind: query, sql: SELECT 2}
+    expect: {metrics: [duration]}
+"""
+    )
+    spec = load_spec(
+        write(
+            tmp_path,
+            """
+instrumented_library: demo
+instrumentation_library: demo-instrumentation
+scenario_contract: client.yaml
+scenario_run: run
+scenarios:
+  "0000": {metrics: null}
+""",
+        )
+    )
+    first, second = spec.scenarios.values()
+    assert first.action == {"kind": "query", "sql": "SELECT 1"}
+    assert first.metrics is None
+    assert first.events == ()
+    assert second.action == {"kind": "query", "sql": "SELECT 2"}
+    assert second.metrics == ("duration",)
+
+
 @pytest.mark.parametrize(
     ("contract", "package", "message"),
     [
@@ -301,6 +334,16 @@ scenario_run: python client.py
             "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
             "scenario_run: run\nscenarios: {local: {run: local}}",
             "cannot be combined",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            'scenario_run: run\nscenarios: {"0000": {run: other}}',
+            "unknown key",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            "scenario_run: run\nscenarios: {0000: {}, bad: {}}",
+            "indexed keys must be quoted strings",
         ),
         (
             "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
