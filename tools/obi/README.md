@@ -5,11 +5,10 @@ instruments a process from outside it, so an OBI directory runs the same
 uninstrumented workload as every other implementation of its library, with
 no SDK and no agent in the process, and wraps the run command instead.
 
-OBI needs root and a Linux kernel with BTF. The launcher runs it with
-`sudo -n` when it is not root, which the GitHub-hosted runners allow. `install`
-fails on any other platform, and without root or passwordless `sudo -n`, so
-the runner stops at `setup:` instead of recording an empty run over the
-committed `data.json`.
+Run OBI scenarios on Linux, either as root or with passwordless `sudo -n`
+(available on GitHub-hosted Linux runners). `install` checks those
+requirements at `setup:`. OBI also needs kernel BTF at runtime; `install`
+does not check for it.
 
 For example:
 
