@@ -65,7 +65,8 @@ jobs:
             :shared:redis:lettuce:opentelemetry-javaagent:prepareRuntime \
             :shared:redis:lettuce:opentelemetry-library:prepareRuntime \
             :shared:redis:rediscala:opentelemetry-javaagent:prepareRuntime \
-            :shared:redis:redisson:opentelemetry-javaagent:prepareRuntime
+            :shared:redis:redisson:opentelemetry-javaagent:prepareRuntime \
+            :shared:redis:vertx:opentelemetry-javaagent:prepareRuntime
 
       # The report tests run here, not with the nightly rebuild: they never
       # resolve a coverage model, so they do not need weaver.
@@ -83,7 +84,7 @@ jobs:
               case for case in report.findall(".//testcase")
               if case.get("classname", "").endswith("test_redis_clients")
           ]
-          assert len(cases) == 15, f"expected 15 Redis connection cases, found {len(cases)}"
+          assert len(cases) == 18, f"expected 18 Redis connection cases, found {len(cases)}"
           skipped = [case.get("name") for case in cases if case.find("skipped") is not None]
           assert not skipped, f"Redis connection cases skipped: {skipped}"
 
