@@ -13,13 +13,12 @@ scenarios:
   "0000":
     metrics: null
     spans:
-      - &namespace
-        match:
+      - match:
           attributes: {db.system.name: oracle.db}
         expect:
           semantic_conventions:
             db.namespace: {if_present: FREE}
-      - match: &query
+      - match:
           attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
         expect:
           count: 1
@@ -30,8 +29,13 @@ scenarios:
   "0001":
     metrics: null
     spans:
-      - *namespace
-      - match: *query
+      - match:
+          attributes: {db.system.name: oracle.db}
+        expect:
+          semantic_conventions:
+            db.namespace: {if_present: FREE}
+      - match:
+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
         expect:
           count: 1
           semantic_conventions:
@@ -41,8 +45,13 @@ scenarios:
   "0002":
     metrics: null
     spans:
-      - *namespace
-      - match: *query
+      - match:
+          attributes: {db.system.name: oracle.db}
+        expect:
+          semantic_conventions:
+            db.namespace: {if_present: FREE}
+      - match:
+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
         expect:
           count: 2
           semantic_conventions:
@@ -52,8 +61,13 @@ scenarios:
   "0003":
     metrics: null
     spans:
-      - *namespace
-      - match: *query
+      - match:
+          attributes: {db.system.name: oracle.db}
+        expect:
+          semantic_conventions:
+            db.namespace: {if_present: FREE}
+      - match:
+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
         expect:
           count: 1
           semantic_conventions:
