@@ -26,6 +26,21 @@ web vital, including interaction and page-lifecycle measurements.
 `browser.console` is not in the registry at the pinned version, so its findings
 are recorded rather than its attributes.
 
+## Running
+
+Install Python 3.10 or later, Node.js with npm, and Chrome. For the required
+Weaver release, see the [shared runner README](../../../tools/runner/README.md).
+From the repository root, install the runners and JavaScript launcher, then run
+the conformance directory:
+
+```sh
+pip install -e tools/runner -e tools/browser/runner -e tools/js
+otel-conformance scenarios/browser/js/chrome/opentelemetry-browser-instrumentation
+```
+
+The setup step runs `otel-conformance-js install` to install the workspace's
+locked npm dependencies before running the scenarios.
+
 The scenarios use the Chrome already installed on the machine, on CI the one in
 the `ubuntu-latest` image, so the browser version is not pinned. Set
 `OTEL_CONFORMANCE_BROWSER_CHANNEL=msedge` to use Edge instead.
