@@ -1,14 +1,11 @@
 # .NET HTTP test client
 
-The [contract](../contract.yaml), as .NET reads it, enough for a scenario to
-answer a concrete request or send one runner-selected request.
+The .NET helper for the shared HTTP [contract](../contract.yaml).
+`HttpContract` reads the version embedded at build time. After changing the
+contract, rebuild before testing with `--no-build`, or republish before
+reusing a scenario runtime.
 
-`HttpContract` reads the file, `HttpServerWorkload.Respond` looks up the answer
-for any .NET framework, and `HttpClientWorkload.DriveAsync` sends one
-runner-selected request through whatever the scenario hands it. Both halves are
-exercised against each other by this project's unit tests, so a change to either
-is caught here rather than by a scenario failing a run.
-
-`HttpClientWorkload.Sender` returns a `Task`, because the .NET HTTP libraries a
-scenario measures are asynchronous and forcing a synchronous shape onto them
-would measure a blocking call the library was never meant to make.
+`HttpServerWorkload.Respond` looks up answers for server scenarios. To send the
+runner-selected request, pass an asynchronous `HttpClientWorkload.Sender`
+returning `Task<HttpContract.Response>` to `HttpClientWorkload.DriveAsync`.
+This project's unit tests exercise both helpers together.

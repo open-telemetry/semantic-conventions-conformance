@@ -114,8 +114,8 @@ The project is a Gradle path, so everything belonging to one instrumented
 library can be grouped under it and two libraries can each have a `javaagent`
 project without colliding.
 
-Keep scenario entry points in the default package and pass an unqualified main
-class name. Keep reusable classes in packages.
+Pass the main class's fully qualified name. Launcher entry points sit in the
+default package, so their names are unqualified.
 
 `prepare` invokes the committed Gradle wrapper's `prepareRuntime`, which syncs
 the resolved classpath and the Java agent into the build root's
