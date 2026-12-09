@@ -408,7 +408,14 @@ scenario_run: node client.js
 ```
 
 The runner creates one scenario per indexed entry and rejects local `scenarios`
-overrides for this contract form. Each runs under a fresh weaver report with
+overrides for this contract form. When an implementation needs different
+telemetry expectations, `scenario_overrides` maps zero-padded ordinals to
+replacement `expect` mappings. Actions and descriptions still come from the
+shared contract; unspecified entries retain their original expectations.
+Semantic-only span expectations may omit `count`, so they check every matching
+span without requiring a particular number of spans.
+
+Each entry runs under a fresh weaver report with
 `OTEL_CONFORMANCE_SCENARIO_ACTION` set to the selected `action` as JSON and
 `OTEL_CONFORMANCE_SCENARIO_INDEX` set to its zero-based list index. The command
 reads the action directly, or uses the index when its language helper owns a

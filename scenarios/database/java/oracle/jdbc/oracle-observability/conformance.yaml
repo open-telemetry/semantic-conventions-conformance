@@ -9,6 +9,56 @@ instrumentation_library: com.oracle.database.jdbc:ojdbc-provider-observability
 scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/oracle.yaml
 scenario_run: otel-conformance-java run shared:jdbc:oracle-observability JdbcOracleObservabilityScenario
 
+scenario_overrides:
+  "0000":
+    spans:
+      - &namespace
+        match:
+          attributes: {db.system.name: oracle.db}
+        expect:
+          semantic_conventions:
+            db.namespace: {if_present: FREE}
+      - match: &query
+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
+        expect:
+          count: 1
+          semantic_conventions:
+            db.query.summary: SELECT conformance.items
+            db.query.text: SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items
+    events: []
+  "0001":
+    spans:
+      - *namespace
+      - match: *query
+        expect:
+          count: 1
+          semantic_conventions:
+            db.query.summary: SELECT conformance.items
+            db.query.text: SELECT name FROM conformance.items WHERE id = ?
+    events: []
+  "0002":
+    spans:
+      - *namespace
+      - match: *query
+        expect:
+          count: 2
+          semantic_conventions:
+            db.operation.batch.size: 2
+            db.query.summary: BATCH INSERT conformance.items
+            db.query.text: INSERT INTO conformance.items (id, name) VALUES (?, ?)
+    events: []
+  "0003":
+    spans:
+      - *namespace
+      - match: *query
+        expect:
+          count: 1
+          semantic_conventions:
+            db.query.summary: CALL conformance.noop
+            db.query.text: CALL conformance.noop()
+            db.stored_procedure.name: conformance.noop
+    events: []
+
 env:
   JDBC_URL: jdbc:oracle:thin:@//${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}?oracle.jdbc.provider.traceEventListener=observability-trace-event-listener-provider
   JDBC_USER: ${DATABASE_USER}

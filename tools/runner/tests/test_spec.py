@@ -277,6 +277,47 @@ scenario_run: python client.py
     assert second.events == ()
 
 
+def test_indexed_scenario_overrides_replace_expectations_not_actions(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "client.yaml").write_text(
+        """
+scenarios:
+  - description: Query.
+    action: {kind: query}
+    expect: {metrics: [original]}
+  - description: Batch.
+    action: {kind: batch}
+    expect: {events: []}
+"""
+    )
+    spec = load_spec(
+        write(
+            tmp_path,
+            """
+instrumented_library: demo
+instrumentation_library: demo-instrumentation
+scenario_contract: client.yaml
+scenario_run: python client.py
+scenario_overrides:
+  "0000":
+    spans:
+      - match: {attributes: {db.system.name: oracle.db}}
+        expect:
+          semantic_conventions: {db.namespace: {if_present: FREE}}
+""",
+        )
+    )
+    first, second = spec.scenarios.values()
+    assert first.action == {"kind": "query"}
+    assert first.metrics is None
+    assert first.spans is not None
+    assert first.spans[0].count is None
+    assert first.spans[0].semantic_conventions["db.namespace"].optional
+    assert second.action == {"kind": "batch"}
+    assert second.events == ()
+
+
 @pytest.mark.parametrize(
     ("contract", "package", "message"),
     [
@@ -316,6 +357,52 @@ scenario_run: python client.py
             "scenarios: {client: {events: []}}",
             "scenario_run: run",
             "requires an indexed contract",
+        ),
+        (
+            "scenarios: {client: {events: []}}",
+            'scenario_overrides: {"0000": {}}',
+            "requires an indexed contract",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            'scenario_run: run\nscenario_overrides: {"0001": {}}',
+            "unknown scenarios",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            'scenario_run: run\nscenario_overrides: {"0000": {run: other}}',
+            "unknown key",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            "scenario_run: run\nscenario_overrides: []",
+            "expected a mapping",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            """scenario_run: run
+scenario_overrides:
+  "0000":
+    spans:
+      - match: {kind: CLIENT}
+        expect:
+          attributes: {db.query.text: {present: true}}
+          semantic_conventions: {db.namespace: {if_present: FREE}}
+""",
+            "count is required for hard assertions",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            """scenario_run: run
+scenario_overrides:
+  "0000":
+    spans:
+      - match: {kind: CLIENT}
+        expect:
+          count: null
+          semantic_conventions: {db.namespace: {if_present: FREE}}
+""",
+            "count is required and must be an integer",
         ),
         (
             "- description: test\n  action: {kind: request}\n  expect: {}",

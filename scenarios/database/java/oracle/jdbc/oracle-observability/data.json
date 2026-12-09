@@ -1,0 +1,357 @@
+{
+  "spans": {
+    "db.oracledb.client": [
+      "db.operation.name",
+      "db.query.summary",
+      "db.query.text",
+      "db.system.name",
+      "oracle.db.instance.name",
+      "oracle.db.pdb",
+      "oracle.db.service",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'oracle.jdbc.provider.observability.tracers.otel.OTelTracer' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "oracle.jdbc.provider.observability.tracers.otel.OTelTracer",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'oracle.db.query.sql.id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "oracle.db.query.sql.id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'oracle.db.server.pid' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "oracle.db.server.pid"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'oracle.db.session.id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "oracle.db.session.id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'oracle.db.shard.name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "oracle.db.shard.name"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'Execute query' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.batch.size expected 2 on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.operation.batch.size",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'BATCH INSERT conformance.items' on every span, saw ['INSERT']",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'CALL conformance.noop' on every span, saw ['CALL_BLOCK']",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw ['SELECT']",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw ['SELECT']",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'INSERT INTO conformance.items (id, name) VALUES (?, ?)' on every span, saw [\"INSERT INTO conformance.items (id, name) VALUES (1, 'first')\"]",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'INSERT INTO conformance.items (id, name) VALUES (?, ?)' on every span, saw [\"INSERT INTO conformance.items (id, name) VALUES (2, 'second')\"]",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items' on every span, saw ['SELECT CASE WHEN count(*) >= 0 THEN 1 ELSE 0 END FROM conformance.items']",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'SELECT name FROM conformance.items WHERE id = ?' on every span, saw ['SELECT name FROM conformance.items WHERE id = :1 ']",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "db.stored_procedure.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "Execute query",
+            "db.system.name": "oracle.db"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Generic authentication call",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'Generic authentication call' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "Generic authentication call",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Get the session key",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'Get the session key' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "Get the session key",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Logoff of ORACLE",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'oracle.db.server.pid' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Logoff of ORACLE",
+      "context": {
+        "attribute_key": "oracle.db.server.pid"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'oracle.db.session.id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Logoff of ORACLE",
+      "context": {
+        "attribute_key": "oracle.db.session.id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'oracle.db.shard.name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Logoff of ORACLE",
+      "context": {
+        "attribute_key": "oracle.db.shard.name"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'Logoff of ORACLE' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "Logoff of ORACLE",
+      "context": {
+        "status_code": "ok"
+      }
+    }
+  ]
+}
