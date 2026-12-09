@@ -14,9 +14,6 @@ public final class VertxSqlJavaagentScenario {
   private VertxSqlJavaagentScenario() {}
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 0) {
-      throw new IllegalArgumentException("expected no Vert.x SQL operation arguments");
-    }
     SqlConnectOptions options =
         SqlConnectOptions.fromUri(ScenarioEnvironment.require("VERTX_SQL_URL"))
             .setUser(ScenarioEnvironment.require("VERTX_SQL_USER"))
