@@ -32,6 +32,10 @@ normally create or verify their own data. See the
 [MongoDB](../../../scenarios/database/java/mongodb/README.md) notes for their
 fixture requirements.
 
+PostgreSQL, MySQL, Cassandra, and HBase readiness checks apply their fixtures
+under the startup timeout, retrying partial initialization failures. If startup
+times out, check the container logs for schema creation or seed-write errors.
+
 Backend readiness timeouts default to 60 seconds unless the backend specifies
 a different value. Set `OTEL_CONFORMANCE_DATABASE_STARTUP_TIMEOUT` in the
 runner's environment to override any backend's default:

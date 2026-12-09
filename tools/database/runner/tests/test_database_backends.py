@@ -536,14 +536,33 @@ def test_mongodb_readiness_requires_authorization() -> None:
     )
 
 
-def test_mysql_readiness_requires_an_authenticated_query() -> None:
+def test_mysql_readiness_initializes_the_fixture() -> None:
     assert _mysql.MYSQL.ready_command == (
-        "mysql",
+        "sh",
+        "-c",
+        'exec mysql "$@" < /tmp/otel-conformance-mysql.sql',
+        "sh",
         "--host=127.0.0.1",
         f"--user={_mysql.MYSQL_USER}",
         f"--password={_mysql.MYSQL_PASSWORD}",
         f"--database={_mysql.MYSQL_DATABASE}",
-        "--execute=SELECT 1",
+    )
+
+
+def test_postgres_readiness_initializes_the_fixture() -> None:
+    assert _postgres.POSTGRES.ready_command == (
+        "sh",
+        "-c",
+        'export PGPASSWORD="$POSTGRES_PASSWORD"; exec "$@"',
+        "sh",
+        *(_postgres.POSTGRES.initialize_command or ()),
+    )
+
+
+def test_cassandra_readiness_initializes_the_fixture() -> None:
+    assert (
+        _cassandra.CASSANDRA.ready_command
+        == _cassandra.CASSANDRA.initialize_command
     )
 
 
@@ -596,14 +615,15 @@ class StubImage:
         self.removed = True
 
 
-def test_hbase_readiness_requires_an_initialized_master(
+def test_hbase_readiness_initializes_the_fixture(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(_hbase, "DockerImage", lambda **_: StubImage())
     assert HBase()._spec.ready_command == (
-        "bash",
-        "-c",
-        "echo 'list_namespace' | hbase shell -n",
+        "hbase",
+        "shell",
+        "-n",
+        "/tmp/otel-conformance-hbase.rb",
     )
 
 
@@ -1139,6 +1159,8 @@ def test_the_schema_is_packaged_with_the_runner() -> None:
         .read_text(encoding="utf-8")
     )
     assert "create 'conformance:items', 'data'" in schema
+    assert "unless list_namespace.include?('conformance')" in schema
+    assert "unless exists 'conformance:items'" in schema
     assert "put 'conformance:items', 'seed', 'data:name', 'seed'" in schema
 
     schema = (

@@ -54,9 +54,10 @@ class HBase(DatabaseContainer):
                 password="",
                 environment=(),
                 ready_command=(
-                    "bash",
-                    "-c",
-                    "echo 'list_namespace' | hbase shell -n",
+                    "hbase",
+                    "shell",
+                    "-n",
+                    "/tmp/otel-conformance-hbase.rb",
                 ),
                 schema_copy=("hbase.rb", "/tmp/otel-conformance-hbase.rb"),
                 initialize_command=(

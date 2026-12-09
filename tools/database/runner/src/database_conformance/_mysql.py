@@ -30,12 +30,14 @@ MYSQL = BackendSpec(
         ("MYSQL_RANDOM_ROOT_PASSWORD", "yes"),
     ),
     ready_command=(
-        "mysql",
+        "sh",
+        "-c",
+        'exec mysql "$@" < /tmp/otel-conformance-mysql.sql',
+        "sh",
         "--host=127.0.0.1",
         f"--user={MYSQL_USER}",
         f"--password={MYSQL_PASSWORD}",
         f"--database={MYSQL_DATABASE}",
-        "--execute=SELECT 1",
     ),
     schema_copy=("mysql.sql", "/tmp/otel-conformance-mysql.sql"),
     initialize_command=(
