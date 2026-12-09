@@ -380,6 +380,22 @@
     },
     {
       "id": "contract_attribute_mismatch",
+      "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.stored_procedure.name",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
       "message": "db.system.name expected 'mysql' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "Execute prepared statement",
@@ -719,6 +735,22 @@
       "signal_name": "Execute stored routine",
       "context": {
         "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.stored_procedure.name",
         "match": {
           "attributes": {
             "db.operation": "CALL",
@@ -1323,6 +1355,22 @@
       "signal_name": "Prepare stored routine",
       "context": {
         "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.stored_procedure.name",
         "match": {
           "attributes": {
             "db.operation": "CALL",

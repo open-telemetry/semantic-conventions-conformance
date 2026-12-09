@@ -111,6 +111,17 @@ def test_mysql_native_reuses_actions_with_separate_expectations() -> None:
         and scenario.metrics is None
         for scenario in native.scenarios.values()
     )
+    call_spans = native.scenarios["0003"].spans
+    assert call_spans is not None
+    assert "db.stored_procedure.name" not in call_spans[0].semantic_conventions
+    call = call_spans[1]
+    assert call.match.attributes == {"db.system": "mysql", "db.operation": "CALL"}
+    assert call.count == 3
+    assert "db.stored_procedure.name" not in call.attributes
+    assert (
+        call.semantic_conventions["db.stored_procedure.name"].equals
+        == "conformance.noop"
+    )
 
 
 def test_sql_server_contract_keeps_its_dialect_specific_actions() -> None:

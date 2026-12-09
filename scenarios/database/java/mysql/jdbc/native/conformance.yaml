@@ -92,6 +92,7 @@ scenarios:
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
+            db.stored_procedure.name: conformance.noop
             db.query.summary: {present: true}
             db.query.text: {present: true}
             server.address: 127.0.0.1
