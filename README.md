@@ -32,6 +32,11 @@ against expectations declared in YAML.
 A conformance directory names the wrapper it wants under `runner:`, so one
 command runs any of them:
 
+For HTTP scenarios, also run
+`pip install -e tools/http/test-client/python -e tools/http/mock-server -e tools/http/runner`;
+for browser scenarios, also run `pip install -e tools/browser/runner`.
+Install these domain packages before invoking `otel-conformance` below.
+
 ```sh
 pip install -e tools/runner -e tools/database/runner \
   -e tools/gen-ai/mock-server -e tools/gen-ai/runner
