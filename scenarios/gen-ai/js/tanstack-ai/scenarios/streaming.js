@@ -18,7 +18,9 @@ module.exports = async (middleware) => {
     stream: true,
     ...(middleware ? { middleware: [middleware] } : {}),
   });
-  for await (const _chunk of stream) {
-    // Consume the entire stream so final usage and finish reasons are emitted.
+  for await (const chunk of stream) {
+    if (chunk.type === "RUN_ERROR") {
+      throw new Error(chunk.message || "Stream run failed");
+    }
   }
 };
