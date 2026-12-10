@@ -6,21 +6,15 @@
 module.exports = {
   chatCompletionsAdapter: async (model = "gpt-4o-mini") => {
     const { openaiChatCompletions } = await import("@tanstack/ai-openai");
-    return openaiChatCompletions(model, {
-      baseURL: process.env.OPENAI_BASE_URL,
-    });
+    return openaiChatCompletions(model);
   },
   responsesAdapter: async (model = "gpt-4o-mini") => {
     const { openaiText } = await import("@tanstack/ai-openai");
-    return openaiText(model, {
-      baseURL: process.env.OPENAI_BASE_URL,
-    });
+    return openaiText(model);
   },
   embeddingAdapter: async (model = "text-embedding-3-small") => {
     const { openaiEmbedding } = await import("@tanstack/ai-openai");
-    return openaiEmbedding(model, {
-      baseURL: process.env.OPENAI_BASE_URL,
-    });
+    return openaiEmbedding(model);
   },
   request: () => ({
     threadId: "thread-1",

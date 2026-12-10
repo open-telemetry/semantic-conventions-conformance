@@ -151,7 +151,7 @@ files, with these implementations:
 | Library | Classes | Implementations |
 | --- | --- | --- |
 | `openai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-openai` |
-| `tanstack-ai` | inference, streaming, tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@tanstack/ai/middlewares/otel`) |
+| `tanstack-ai` | inference, streaming, tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@tanstack/ai/middlewares/otel`)<br>no server_tool_calling: `@tanstack/ai-openai` always sets `stream: true`, which `genai-mock-server` rejects with 400 for `web_search` |
 | `vercel-ai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@ai-sdk/otel`, the AI SDK's first-party telemetry integration) |
 
 ## Third-party and native instrumentations
