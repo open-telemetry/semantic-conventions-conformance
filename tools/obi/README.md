@@ -96,9 +96,9 @@ share the scenario's executable name and release the gate early.
 
 | Variable | |
 | --- | --- |
-| `OTEL_CONFORMANCE_OBI_BINARY` | an OBI binary to use instead of the pinned release |
+| `OTEL_CONFORMANCE_OBI_BINARY` | a local OBI executable to use instead of the pinned release; the installer does not verify it, so use only a binary you trust to run as root |
 | `OTEL_CONFORMANCE_OBI_CONFIG` | another config template, for example one adding `daemon.logging.debug_trace_output: text` |
-| `OTEL_CONFORMANCE_OBI_READY_TIMEOUT` | seconds for the scenario to reach the gate and OBI to attach to it, together (45) |
+| `OTEL_CONFORMANCE_OBI_READY_TIMEOUT` | seconds for the scenario to reach the gate and OBI to attach to it, together (45); for HTTP server runs, leave enough of the driver's startup budget for the server to answer readiness after the gate opens |
 | `OTEL_CONFORMANCE_OBI_SETTLE` | seconds OBI keeps running after `COMMAND` exits (3) |
 
 OBI logs to the launcher's standard error, so the runner shows it next to the

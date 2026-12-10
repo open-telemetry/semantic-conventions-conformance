@@ -41,6 +41,10 @@ The projects under `tools/java` are shared the same way: a build root includes
 them by directory, so both a `scenario-support` and a domain's own framework
 projects sit in one project list.
 
+The HTTP and SQL test clients are also shared subprojects, not build roots.
+Run their tasks with the including domain's wrapper and settings, even if a
+wrapper is present in the helper directory.
+
 Java 25 is the Gradle build, compiler, application bytecode, test and default
 scenario-runtime baseline. Set `JAVA_HOME` to a JDK 25 installation for
 `prepare`. To use a different Java version for a scenario, configure its
@@ -74,6 +78,10 @@ Its `ScenarioLauncher` is the scenario side of
 [`otel-conformance-obi`](../obi)'s gate: when `OTEL_CONFORMANCE_GATE` is set,
 it waits at the gate before it calls the scenario's `main`, so an OBI package
 runs the shared workload class directly.
+
+Use `ScenarioEnvironment.require` for required runner variables, or
+`requirePresent` if an empty value is valid. Validate the value's meaning in
+the caller.
 
 [`scenario-sdk/`](scenario-sdk) is the other half: SDK autoconfiguration, the
 OTLP exporter, and shutdown, for scenarios measuring explicit library

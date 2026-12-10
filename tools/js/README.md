@@ -33,7 +33,9 @@ outside the build, where nothing is installed. Copies put a shared package and
 its dependencies in one tree. The cost is that editing a file here has no
 effect on a scenario until the build root is installed again — which a run
 always does, since every package's `setup:` installs before it runs, so a
-scenario cannot measure a stale copy of what is here.
+scenario cannot measure a stale copy of what is here. Run a helper's own
+tests from its source directory; tests that resolve the helper from the
+workspace's `node_modules` use the installed copy.
 
 ## What a scenario shares
 

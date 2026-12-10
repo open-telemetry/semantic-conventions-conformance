@@ -489,6 +489,10 @@ A domain adds its own; the two sets are loaded together, each as its own
 a list, and `--policies` can be repeated. Every file lands in one rego package,
 so prefix your helpers: weaver fails when two sources define the same one.
 
+For new advice about a single attribute, put its name in
+`context.attribute_key` so the dashboard can group repeated findings for that
+attribute even when their messages differ.
+
 ## The coverage model
 
 A complete run reduces to one committed `data.json`. The built-in reduction
