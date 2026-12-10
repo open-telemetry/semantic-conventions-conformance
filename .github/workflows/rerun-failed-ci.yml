@@ -1,0 +1,15 @@
+name: Rerun failed CI
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] The shared workflow only runs code from its pinned revision.
+    workflows: [Runner]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    permissions:
+      actions: write
+      contents: read
+    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@89ea087110383d4b1e002273954b84ee52724b54
