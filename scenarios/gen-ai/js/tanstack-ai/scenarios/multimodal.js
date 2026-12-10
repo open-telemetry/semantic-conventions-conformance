@@ -37,6 +37,10 @@ module.exports = async (middleware) => {
   await chat({
     ...req,
     adapter: await responsesAdapter("gpt-4o-audio-preview"),
+    modelOptions: {
+      max_output_tokens: req.modelOptions.max_tokens,
+      temperature: req.modelOptions.temperature,
+    },
     messages: [
       {
         role: "user",
