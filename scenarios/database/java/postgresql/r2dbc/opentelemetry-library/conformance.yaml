@@ -18,20 +18,20 @@ env:
 weaver:
   config: ../../../../../../tools/java/weaver.toml
 
-setup: otel-conformance-java prepare shared:r2dbc:opentelemetry-library
+setup: otel-conformance-java prepare shared:postgresql:r2dbc:opentelemetry-library
 
 scenarios:
   statement:
-    run: otel-conformance-java run shared:r2dbc:opentelemetry-library R2dbcLibraryScenario statement
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-library R2dbcLibraryScenario statement
 
   bind:
-    run: otel-conformance-java run shared:r2dbc:opentelemetry-library R2dbcLibraryScenario bind
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-library R2dbcLibraryScenario bind
 
   batch:
-    run: otel-conformance-java run shared:r2dbc:opentelemetry-library R2dbcLibraryScenario batch
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-library R2dbcLibraryScenario batch
 
   stored_procedure:
-    run: otel-conformance-java run shared:r2dbc:opentelemetry-library R2dbcLibraryScenario stored_procedure
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-library R2dbcLibraryScenario stored_procedure
 
   error:
-    run: otel-conformance-java run shared:r2dbc:opentelemetry-library R2dbcLibraryScenario error
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-library R2dbcLibraryScenario error

@@ -17,7 +17,7 @@ configuration, so another client can reuse the workload without duplicating
 JDBC code.
 
 R2DBC packages share a reactive workload with Java-agent and standalone library
-launchers. Its [workload guide](shared/r2dbc/README.md) documents the named
+launchers. Its [workload guide](shared/postgresql/r2dbc/README.md) documents the named
 operations and separate PostgreSQL telemetry contract.
 
 Vert.x SQL uses a shared asynchronous workload and Java-agent launcher. The
