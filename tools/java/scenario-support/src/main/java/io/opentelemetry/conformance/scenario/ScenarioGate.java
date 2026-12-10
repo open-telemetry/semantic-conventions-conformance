@@ -45,7 +45,7 @@ final class ScenarioGate {
       throw new IllegalStateException("reaching the gate: " + error.getMessage(), error);
     }
     // Use a plain read loop: on JDK 21, readAllBytes() can try to seek a FIFO
-    // and fail with "Illegal seek". The database build uses JDK 21 for this class.
+    // and fail with "Illegal seek".
     ByteArrayOutputStream received = new ByteArrayOutputStream();
     try (pipe) {
       byte[] buffer = new byte[8];
