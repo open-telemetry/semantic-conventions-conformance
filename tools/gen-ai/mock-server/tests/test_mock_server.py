@@ -3093,3 +3093,36 @@ def test_agentcore_evaluate_result_matches_the_evaluator_rating_scale(client):
     assert result["context"] == {
         "spanContext": {"sessionId": "session-001", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"}
     }
+
+
+def test_openai_streaming_json_schema_returns_schema_json(client):
+    schema = {
+        "type": "object",
+        "properties": {
+            "location": {"type": "string"},
+            "temperature": {"type": "integer"},
+        },
+        "required": ["location", "temperature"],
+    }
+    response = client.post(
+        "/v1/chat/completions",
+        json={
+            "model": "gpt-4o-mini",
+            "messages": [{"role": "user", "content": "hi"}],
+            "stream": True,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "forecast", "schema": schema},
+            },
+        },
+    )
+
+    content = "".join(
+        json.loads(line[len("data: ") :])["choices"][0]["delta"].get("content", "")
+        for line in response.get_data(as_text=True).splitlines()
+        if line.startswith("data: ") and line != "data: [DONE]"
+    )
+    parsed = json.loads(content)
+    assert isinstance(parsed["location"], str)
+    assert isinstance(parsed["temperature"], int)
+

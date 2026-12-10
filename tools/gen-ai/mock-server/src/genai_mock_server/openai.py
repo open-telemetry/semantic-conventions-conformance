@@ -582,6 +582,12 @@ def _stream_chat(body):
         return
 
     content = None if empty else _text_protocol_tool_call(body, message_text)
+    if (
+        content is None
+        and not empty
+        and (body.get("response_format") or {}).get("type") == "json_schema"
+    ):
+        content = _mock_chat_content(body, message_text)
     words = (
         []
         if empty
