@@ -9,7 +9,7 @@
     "index.js"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test/index.test.js"
   },
   "dependencies": {
     "@otel-conformance/scenario-support": "file:../scenario-support",
