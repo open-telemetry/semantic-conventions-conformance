@@ -41,6 +41,9 @@ The projects under `tools/java` are shared the same way: a build root includes
 them by directory, so both a `scenario-support` and a domain's own framework
 projects sit in one project list.
 
+The HTTP and SQL test clients are shared Gradle subprojects. Run their tasks
+with the wrapper from the domain build that includes them.
+
 Java 25 is the Gradle build, compiler, application bytecode, test and default
 scenario-runtime baseline. Set `JAVA_HOME` to a JDK 25 installation for
 `prepare`. To use a different Java version for a scenario, configure its
