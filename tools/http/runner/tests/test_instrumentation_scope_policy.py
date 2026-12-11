@@ -29,8 +29,33 @@ def test_scope_findings_are_in_weaver_report(tmp_path: Path) -> None:
 
     policies = tmp_path / "policies"
     policies.mkdir()
+    # Together these expectations exceed Weaver's line limit on one line.
     (policies / "instrumentation_scope_validation.rego").write_text(
-        render(None),
+        render(
+            tuple(
+                SpanExpectation(
+                    match=SpanMatch(
+                        attributes={
+                            "gen_ai.operation.name": operation,
+                            "gen_ai.request.model": "test-model",
+                        },
+                        kind="CLIENT",
+                    ),
+                    instrumentation_scope=InstrumentationScopeExpectation(
+                        version=AttributeMatcher(equals="1.0.0")
+                    ),
+                )
+                for operation in (
+                    "create_agent",
+                    "invoke_agent",
+                    "execute_tool",
+                    "generate_content",
+                    "text_completion",
+                    "speech",
+                    "chat",
+                )
+            )
+        ),
         encoding="utf-8",
     )
     input_path = tmp_path / "input.json"

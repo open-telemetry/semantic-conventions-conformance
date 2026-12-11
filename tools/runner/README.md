@@ -588,8 +588,10 @@ otel-conformance path/to/directory \
 ```
 
 `--server` is told its port through `${PORT}` and its base URL reaches the
-scenarios as `${MOCK_SERVER_URL}`. Prefer declaring it in `conformance.yaml`:
-a scenario that talks to a mock should say which one.
+scenarios as `MOCK_SERVER_URL`. To use another name, map it from
+`${MOCK_SERVER_URL}` in `env`, as with `MOCK_LLM_URL` above. Prefer declaring
+the server in `conformance.yaml`: a scenario that talks to a mock should say
+which one.
 
 `semconv_coverage(classify, model)` builds the reduction most wrappers want —
 per registry span type, metric and event, which of its declared attributes the

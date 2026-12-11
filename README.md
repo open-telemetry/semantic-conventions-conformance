@@ -29,17 +29,8 @@ against expectations declared in YAML.
 | [`scenarios/browser/`](scenarios/browser) | the browser scenarios and the coverage they produce |
 | [`docs/`](docs) | the static site over that report, published to GitHub Pages |
 
-A conformance directory names the wrapper it wants under `runner:`, so one
-command runs any of them:
-
-```sh
-pip install -e tools/runner -e tools/database/runner \
-  -e tools/gen-ai/mock-server -e tools/gen-ai/runner
-otel-conformance path/to/directory --report-only
-```
-
-See the [runner's README](tools/runner/README.md) for what a scenario and its
-`conformance.yaml` look like.
+To run a scenario, open its domain README above and follow the linked run
+instructions.
 
 What every scenario currently emits is published at
 [open-telemetry.github.io/semantic-conventions-conformance](https://open-telemetry.github.io/semantic-conventions-conformance/).

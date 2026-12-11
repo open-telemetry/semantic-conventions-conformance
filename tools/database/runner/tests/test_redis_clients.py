@@ -112,7 +112,6 @@ def test_redis_clients_use_runner_connection_fields(
                 _JAVA_ROOT,
                 project,
                 main_class,
-                agent=False,
                 arguments=["set_get"],
             ),
             env=env,
