@@ -13,7 +13,7 @@ CASSANDRA_DATABASE = "conformance"
 CASSANDRA_DATACENTER = "datacenter1"
 CASSANDRA_PORT = 9042
 # renovate: datasource=docker depName=cassandra versioning=docker
-CASSANDRA_IMAGE = "cassandra:5.0.9@sha256:7ec032283c56c9ea7c022007b2fecdf5ca69c7a9871e0634f41ae05833dc1638"
+CASSANDRA_IMAGE = "cassandra:5.0.9@sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31"
 
 CASSANDRA = BackendSpec(
     name="Cassandra",

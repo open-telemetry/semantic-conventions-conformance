@@ -12,6 +12,7 @@ results/
 # Gradle: its caches, and everything a scenario's `setup` builds into them.
 # `build/` is also where a Go scenario's `setup` compiles its binary.
 .gradle/
+.kotlin/
 build/
 
 # npm: the dependency tree a scenario's `setup` installs. The lockfile is committed.

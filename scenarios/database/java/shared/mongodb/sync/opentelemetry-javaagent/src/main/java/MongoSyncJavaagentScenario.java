@@ -8,9 +8,6 @@ public final class MongoSyncJavaagentScenario {
   private MongoSyncJavaagentScenario() {}
 
   public static void main(String[] args) {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one MongoDB operation argument");
-    }
     MongoSyncScenario.run(args[0]);
   }
 }
