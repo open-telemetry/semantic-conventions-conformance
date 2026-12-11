@@ -22,7 +22,7 @@ pub const SCENARIO_INDEX_VARIABLE: &str = "OTEL_CONFORMANCE_SCENARIO_INDEX";
 const CONTRACT: &str = include_str!("../../contract.yaml");
 const REQUEST_BODY_PLACEHOLDER: &str = "${requestBody}";
 
-/// One concrete request and the answer the contract requires.
+/// An HTTP request and its expected response.
 #[derive(Clone, Debug)]
 pub struct Exchange {
     pub description: String,
