@@ -174,14 +174,6 @@ jobs:
             -e tools/go \
             -e tools/obi
 
-      # Keyed by domain too: a matrix job fetches only the registry its own
-      # domain pins, so one key per domain keeps every cache complete.
-      - name: Cache the semconv registries
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/otel-conformance/semconv
-          key: semconv-${{ matrix.domain }}-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}
-
       - name: Run scenarios
         id: run-scenarios
         env:

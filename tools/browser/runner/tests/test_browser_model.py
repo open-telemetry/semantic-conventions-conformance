@@ -6,7 +6,7 @@
 import pytest
 
 from browser_conformance import DOMAIN
-from opentelemetry.conformance import WeaverNotInstalledError, check_weaver
+from opentelemetry.conformance import check_weaver
 from opentelemetry.conformance._runners import domain, load
 
 
@@ -23,14 +23,8 @@ def test_browser_events_do_not_credit_http_spans() -> None:
 
 @pytest.fixture(name="model", scope="module")
 def _model():
-    try:
-        check_weaver()
-    except WeaverNotInstalledError as error:
-        pytest.skip(str(error))
-    try:
-        return DOMAIN.coverage_model
-    except (OSError, RuntimeError) as error:
-        pytest.skip(f"coverage model not available: {error}")
+    check_weaver()
+    return DOMAIN.coverage_model
 
 
 @pytest.mark.parametrize("event", ["exception", "browser.web_vital"])

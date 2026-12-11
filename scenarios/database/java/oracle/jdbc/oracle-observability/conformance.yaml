@@ -1,0 +1,89 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: oracle
+instrumented_library: jdbc
+instrumentation_library: com.oracle.database.jdbc:ojdbc-provider-observability
+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/oracle.yaml
+scenario_run: otel-conformance-java run shared:jdbc:oracle-observability JdbcOracleObservabilityScenario
+
+scenarios:
+  "0000":
+    metrics: null
+    spans:
+      - match:
+          attributes: {db.system.name: oracle.db}
+        expect:
+          semantic_conventions:
+            db.namespace: {if_present: FREE}
+      - match:
+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
+        expect:
+          count: 1
+          semantic_conventions:
+            db.query.summary: SELECT conformance.items
+            db.query.text: {present: true}
+    events: []
+  "0001":
+    metrics: null
+    spans:
+      - match:
+          attributes: {db.system.name: oracle.db}
+        expect:
+          semantic_conventions:
+            db.namespace: {if_present: FREE}
+      - match:
+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
+        expect:
+          count: 1
+          semantic_conventions:
+            db.query.summary: SELECT conformance.items
+            db.query.text: {present: true}
+    events: []
+  "0002":
+    metrics: null
+    spans:
+      - match:
+          attributes: {db.system.name: oracle.db}
+        expect:
+          semantic_conventions:
+            db.namespace: {if_present: FREE}
+      - match:
+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
+        expect:
+          count: 2
+          semantic_conventions:
+            db.query.summary: INSERT conformance.items
+            db.query.text: {present: true}
+    events: []
+  "0003":
+    metrics: null
+    spans:
+      - match:
+          attributes: {db.system.name: oracle.db}
+        expect:
+          semantic_conventions:
+            db.namespace: {if_present: FREE}
+      - match:
+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}
+        expect:
+          count: 1
+          semantic_conventions:
+            db.query.summary: CALL conformance.noop
+            db.query.text: CALL conformance.noop()
+            db.stored_procedure.name: conformance.noop
+    events: []
+
+env:
+  JDBC_URL: jdbc:oracle:thin:@//${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}?oracle.jdbc.provider.traceEventListener=observability-trace-event-listener-provider
+  JDBC_USER: ${DATABASE_USER}
+  JDBC_PASSWORD: ${DATABASE_PASSWORD}
+  OTEL_SEMCONV_STABILITY_OPT_IN: database
+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:jdbc:oracle-observability

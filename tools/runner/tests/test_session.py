@@ -15,6 +15,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Mapping
+from contextlib import nullcontext
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,6 +26,7 @@ import pytest
 from opentelemetry.conformance import (
     AttributeMatcher,
     InstrumentationScopeExpectation,
+    ServerSpec,
     SpanExpectation,
     SpanMatch,
     SpecError,
@@ -184,13 +186,24 @@ def test_scope_expectation_is_rendered_beside_declared_policies(
         scope_policy = (
             Path(rendered[-1]) / "instrumentation_scope_validation.rego"
         ).read_text()
-        assert (
-            '"global": {"name": {"present": true}, '
-            '"schema_url": {"present": true}}' in scope_policy
+        expectation, _ = json.JSONDecoder().raw_decode(
+            scope_policy.split("_otel_scope_expectation := ", 1)[1]
         )
-        assert '"schema_url": {"present": true}' in scope_policy
-        assert '"operation": "chat"' in scope_policy
-        assert '"kind": "client"' in scope_policy
+        assert expectation == {
+            "global": {
+                "name": {"present": True},
+                "schema_url": {"present": True},
+            },
+            "spans": [
+                {
+                    "match": {
+                        "attributes": {"operation": "chat"},
+                        "kind": "client",
+                    },
+                    "scope": {"schema_url": {"present": True}},
+                }
+            ],
+        }
 
 
 def test_generated_scope_policy_does_not_replace_a_declared_policy(
@@ -585,6 +598,53 @@ def test_a_preloaded_spec_is_not_read_again(
         spec=spec,
     ) as opened:
         assert opened.spec is spec
+
+
+def test_started_server_url_reaches_scenario_and_declared_env(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    captured: dict[str, str] = {}
+
+    def run(
+        command: tuple[str, ...], *, cwd: Path, env: Mapping[str, str]
+    ) -> subprocess.CompletedProcess[str]:
+        del command, cwd
+        captured.update(env)
+        return subprocess.CompletedProcess([], 0, "", "")
+
+    monkeypatch.setattr(_session, "check_weaver", lambda: None)
+    monkeypatch.setattr(
+        _session,
+        "Server",
+        lambda *args, **kwargs: nullcontext(
+            SimpleNamespace(url="http://mock-server:1234")
+        ),
+    )
+    monkeypatch.setattr(_session, "_run_command", run)
+    monkeypatch.setenv("MOCK_SERVER_URL", "http://ambient")
+    monkeypatch.delenv("CUSTOM_BASE_URL", raising=False)
+    spec = load_spec(directory)
+    spec = replace(
+        spec,
+        server=ServerSpec(health="/"),
+        env={"CUSTOM_BASE_URL": "${MOCK_SERVER_URL}/v1"},
+    )
+
+    with conformance_session(
+        directory,
+        data_file=tmp_path / "data.json",
+        variables={"MOCK_SERVER_URL": "http://variable"},
+        weaver=WeaverSpec(registry="model"),
+        server=ServerSpec(run=("serve",)),
+        spec=spec,
+    ) as opened:
+        completed = opened._execute(
+            spec.scenarios["inference"], "http://collector"
+        )
+
+    assert completed.returncode == 0
+    assert captured["MOCK_SERVER_URL"] == "http://mock-server:1234"
+    assert captured["CUSTOM_BASE_URL"] == "http://mock-server:1234/v1"
 
 
 def test_a_scenario_replaces_only_its_own_report(

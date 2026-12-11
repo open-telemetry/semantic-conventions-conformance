@@ -25,7 +25,7 @@ MongoDB's [workload guide](java/shared/mongodb/README.md) describes the shared
 commands and telemetry expectations across its synchronous and Reactive Streams
 driver APIs.
 R2DBC also uses named workloads, with a separate PostgreSQL telemetry contract.
-See its [reactive workload guide](java/shared/r2dbc/README.md).
+See its [reactive workload guide](java/shared/postgresql/r2dbc/README.md).
 Elasticsearch's latest Java API Client uses its native instrumentation and a
 search workload, described in the
 [Elasticsearch scenario notes](java/elasticsearch/README.md).

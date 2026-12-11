@@ -1,0 +1,87 @@
+{
+  "spans": {
+    "db.redis.client": [
+      "db.namespace",
+      "db.operation.batch.size",
+      "db.operation.name",
+      "db.query.text",
+      "db.system.name",
+      "error.type",
+      "network.peer.address",
+      "network.peer.port",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "events": {},
+  "metrics": {
+    "db.client.operation.duration": [
+      "db.namespace",
+      "db.operation.name",
+      "db.system.name",
+      "error.type",
+      "network.peer.address",
+      "network.peer.port",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "entities": {
+    "process.runtime": {
+      "identity": [
+        "process.runtime.name",
+        "process.runtime.version"
+      ],
+      "description": [
+        "process.runtime.description"
+      ]
+    },
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.distro": {
+      "identity": [
+        "telemetry.distro.name"
+      ],
+      "description": [
+        "telemetry.distro.version"
+      ]
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.response.status_code expected 'WRONGTYPE' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "LPUSH 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "attribute_key": "db.response.status_code",
+        "match": {
+          "attributes": {
+            "db.operation.name": "LPUSH"
+          },
+          "type": "db.redis.client"
+        },
+        "scenario": "error"
+      }
+    }
+  ]
+}
