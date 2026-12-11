@@ -141,7 +141,7 @@ def test_a_span_without_an_operation_name_is_identified_by_its_attributes(
 ) -> None:
     assert classify_span(
         "tool", "internal", {"gen_ai.tool.name": "get_weather"}
-    ) == {"gen_ai.execute_tool.internal"}
+    ) == {"gen_ai.execute_tool"}
 
 
 def test_the_operation_name_wins_over_identifying_attributes(
@@ -163,7 +163,7 @@ def test_span_kind_tells_the_two_invoke_agent_types_apart(
     attributes = {"gen_ai.operation.name": "invoke_agent"}
 
     assert classify_span("", "client", attributes) == {
-        "gen_ai.invoke_agent.client"
+        "gen_ai.client.invoke_agent"
     }
     assert classify_span("", "internal", attributes) == {
         "gen_ai.invoke_agent.internal"
@@ -280,3 +280,77 @@ def test_renamed_client_agent_type_still_separates_from_internal() -> None:
 
     assert classify("", "client", attributes) == {"gen_ai.client.invoke_agent"}
     assert classify("", "internal", attributes) == {"gen_ai.invoke_agent.internal"}
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [
+        ("gen_ai.invoke_workflow.internal", "gen_ai.invoke_workflow.internal"),
+        ("gen_ai.invoke_agent.internal", "gen_ai.invoke_agent.internal"),
+    ],
+)
+def test_a_workflow_is_an_agent_invocation_when_the_registry_has_no_workflow_type(
+    declared, expected
+) -> None:
+    model = {
+        "spans": {
+            declared: {"kind": "internal"},
+            "gen_ai.invoke_agent.internal": {"kind": "internal"},
+        }
+    }
+
+    assert DOMAIN.classifier(model)(
+        "", "internal", {"gen_ai.operation.name": "invoke_workflow"}
+    ) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "expected"),
+    [("client", "gen_ai.retrieval.client"), ("internal", "gen_ai.retrieval")],
+)
+def test_span_kind_tells_the_two_retrieval_types_apart(kind, expected) -> None:
+    model = {
+        "spans": {
+            "gen_ai.retrieval.client": {"kind": "client"},
+            "gen_ai.retrieval": {"kind": "internal"},
+        }
+    }
+
+    assert DOMAIN.classifier(model)(
+        "", kind, {"gen_ai.operation.name": "retrieval"}
+    ) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "attributes", "expected"),
+    [
+        ("internal", {"gen_ai.retrieval.top_k": 5}, "gen_ai.retrieval"),
+        ("client", {"gen_ai.retrieval.top_k": 5}, "gen_ai.retrieval.client"),
+        ("client", {"gen_ai.data_source.id": "docs"}, "gen_ai.retrieval.client"),
+    ],
+)
+def test_retrieval_without_an_operation_name_uses_retrieval_attributes(
+    classify_span, kind, attributes, expected
+) -> None:
+    assert classify_span("", kind, attributes) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "span_type"),
+    [
+        ("internal", "gen_ai.invoke_agent.internal"),
+        ("client", "gen_ai.client.invoke_agent"),
+    ],
+)
+def test_agent_with_data_source_is_not_retrieval(
+    classify_span, kind, span_type
+) -> None:
+    assert classify_span(
+        "invoke_agent docs",
+        kind,
+        {
+            "gen_ai.agent.name": "docs",
+            "gen_ai.data_source.id": "index",
+            "error.type": "TimeoutError",
+        },
+    ) == {span_type}

@@ -12,14 +12,13 @@ directly.
 from __future__ import annotations
 
 import json
-import socket
 import subprocess
 import sys
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Literal
+from typing import Literal, cast
 
 import pytest
 
@@ -179,13 +178,11 @@ def test_scope_expectation_is_rendered_beside_declared_policies(
     )
 
     with opened._scenario_policies(
-        scenario, WeaverSpec(policies="policies")
+        scenario, WeaverSpec(policies=("policies",))
     ) as rendered:
-        assert rendered is not None
-        rendered_path = Path(rendered)
-        assert (rendered_path / "declared.rego").is_file()
+        assert rendered == [str(directory / "policies"), rendered[-1]]
         scope_policy = (
-            rendered_path / "instrumentation_scope_validation.rego"
+            Path(rendered[-1]) / "instrumentation_scope_validation.rego"
         ).read_text()
         assert (
             '"global": {"name": {"present": true}, '
@@ -209,7 +206,46 @@ def test_generated_scope_policy_does_not_replace_a_declared_policy(
 
     with pytest.raises(SpecError, match="conflicts with generated policy"):
         with opened._scenario_policies(
-            scenario, WeaverSpec(policies="policies")
+            scenario, WeaverSpec(policies=("policies",))
+        ):
+            pass
+
+
+def test_declared_policy_files_with_the_same_name_are_all_kept(
+    directory: Path, tmp_path: Path
+) -> None:
+    for name in ("shared", "scenario"):
+        (directory / name).mkdir()
+        (directory / name / "checks.rego").write_text(f"# {name}\n")
+    opened = session(directory, tmp_path / "data.json")
+    scenario = opened.spec.scenarios["inference"]
+
+    with opened._scenario_policies(
+        scenario,
+        WeaverSpec(policies=("shared/checks.rego", "scenario/checks.rego")),
+    ) as rendered:
+        assert len(rendered) == 1
+        contents = sorted(
+            p.read_text()
+            for p in Path(rendered[0]).iterdir()
+            if p.name != "instrumentation_scope_validation.rego"
+        )
+        assert contents == ["# scenario\n", "# shared\n"]
+
+
+def test_generated_scope_policy_does_not_replace_a_declared_policy_file(
+    directory: Path, tmp_path: Path
+) -> None:
+    (directory / "instrumentation_scope_validation.rego").write_text(
+        "package live_check_advice\n"
+    )
+    opened = session(directory, tmp_path / "data.json")
+    scenario = opened.spec.scenarios["inference"]
+
+    with pytest.raises(SpecError, match="conflicts with generated policy"):
+        with opened._scenario_policies(
+            scenario,
+            WeaverSpec(policies=("instrumentation_scope_validation.rego",)),
         ):
             pass
 
@@ -245,37 +281,63 @@ def session(
     )
 
 
-def test_weaver_reserves_distinct_ports(
+def test_weaver_gets_distinct_ports(
     directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("opentelemetry.test.weaver_live_check")
 
-    ports: list[int] = []
+    received: dict[str, object] = {}
 
-    def construct(
-        *, otlp_port: int, admin_port: int, **kwargs: object
-    ) -> None:
-        ports.extend([otlp_port, admin_port])
-        assert 0 < otlp_port <= 65535
-        assert 0 < admin_port <= 65535
-        assert otlp_port != admin_port
-        for port in ports:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as other:
-                with pytest.raises(OSError):
-                    other.bind(("127.0.0.1", port))
+    def construct(**kwargs: object) -> None:
+        received.update(kwargs)
         raise RuntimeError("weaver configured")
 
     monkeypatch.setattr(
-        "opentelemetry.conformance._weaver.WeaverLiveCheck", construct
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", construct
     )
 
     with pytest.raises(RuntimeError, match="weaver configured"):
         session(directory, tmp_path / "data.json").run("inference")
 
-    assert len(ports) == 2
-    for port in ports:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as other:
-            other.bind(("127.0.0.1", port))
+    extra_args = cast("list[str]", received["extra_args"])
+    http_args = [a for a in extra_args if a.startswith("--otlp-http-port=")]
+    assert len(http_args) == 1
+    ports = {
+        received["otlp_port"],
+        received["admin_port"],
+        int(http_args[0].partition("=")[2]),
+    }
+    assert len(ports) == 3
+
+
+def test_weaver_gets_startup_timeout_and_config(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("opentelemetry.test.weaver_live_check")
+    monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", "2.5")
+    received: dict[str, object] = {}
+
+    def construct(**kwargs: object) -> None:
+        received.update(kwargs)
+        raise RuntimeError("weaver configured")
+
+    monkeypatch.setattr(
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", construct
+    )
+
+    opened = session(directory, tmp_path / "data.json")
+    opened._weaver = WeaverSpec(  # noqa: SLF001
+        registry="model", config="weaver.toml", advice_data="advice.json"
+    )
+    with pytest.raises(RuntimeError, match="weaver configured"):
+        opened.run("inference")
+
+    assert received["startup_timeout"] == 2.5
+    assert received["config"] == str(directory / "weaver.toml")
+    assert received["advice_data"] == str(directory / "advice.json")
+    extra_args = cast("list[str]", received["extra_args"])
+    assert "--config" not in extra_args
+    assert "--advice-data" not in extra_args
 
 
 @pytest.mark.parametrize("index", [None, 3])
@@ -315,6 +377,7 @@ def test_scenario_uses_only_generic_otlp_configuration(
             f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL",
             "ambient",
         )
+        monkeypatch.setenv(f"OTEL_EXPORTER_OTLP_{signal}_COMPRESSION", "gzip")
     opened = session(
         directory,
         tmp_path / "data.json",
@@ -333,6 +396,9 @@ def test_scenario_uses_only_generic_otlp_configuration(
     for signal in ("TRACES", "METRICS", "LOGS"):
         assert f"OTEL_EXPORTER_OTLP_{signal}_ENDPOINT" not in captured
         assert f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL" not in captured
+        assert f"OTEL_EXPORTER_OTLP_{signal}_COMPRESSION" not in captured
+    if otlp_protocol == "http/protobuf":
+        assert captured["OTEL_EXPORTER_OTLP_COMPRESSION"] == "none"
 
 
 def test_a_complete_run_writes_the_data_file(
@@ -531,7 +597,9 @@ def test_a_scenario_replaces_only_its_own_report(
     (reports / "tool_calling.json").write_text('{"run": "first"}')
 
     opened = session(directory, tmp_path / "data.json", report_dir=reports)
-    opened._dump("inference", SimpleNamespace(_report={"run": "second"}))
+    opened._dump(
+        "inference", SimpleNamespace(to_dict=lambda: {"run": "second"})
+    )
 
     assert json.loads((reports / "inference.json").read_text()) == {
         "run": "second"

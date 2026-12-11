@@ -8,9 +8,6 @@ public final class JdbcJavaagentScenario {
   private JdbcJavaagentScenario() {}
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 0) {
-      throw new IllegalArgumentException("expected no JDBC operation arguments");
-    }
     JdbcScenario.run();
   }
 }

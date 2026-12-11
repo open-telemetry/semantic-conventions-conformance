@@ -1,5 +1,12 @@
 {
   "spans": {
+    "gen_ai.client.embeddings": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.usage.input_tokens"
+    ],
     "gen_ai.client.inference": [
       "gen_ai.input.messages",
       "gen_ai.operation.name",
@@ -17,16 +24,7 @@
       "gen_ai.tool.definitions",
       "gen_ai.usage.cache_read.input_tokens",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens",
-      "openai.request.service_tier",
-      "openai.response.service_tier"
-    ],
-    "gen_ai.embeddings.client": [
-      "gen_ai.operation.name",
-      "gen_ai.provider.name",
-      "gen_ai.request.model",
-      "gen_ai.response.model",
-      "gen_ai.usage.input_tokens"
+      "gen_ai.usage.output_tokens"
     ]
   },
   "events": {},
@@ -200,6 +198,24 @@
       }
     },
     {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.request.service_tier' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute_key": "openai.request.service_tier"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute_key": "openai.response.service_tier"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'openai.chat' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
@@ -333,6 +349,15 @@
       "signal_name": "openai.response",
       "context": {
         "attribute_key": "gen_ai.usage.total_tokens"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "attribute_key": "openai.response.service_tier"
       }
     },
     {

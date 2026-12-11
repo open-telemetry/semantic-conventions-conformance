@@ -9,10 +9,15 @@ plain-string encoding in logical database zero:
 | `pipeline` | Queue `SET conformance:pipeline:1 first` and `SET conformance:pipeline:2 second`, then get and verify both values. |
 | `error`    | Set `conformance:error` to `not-a-list`, then run `LPUSH conformance:error value` and verify `WRONGTYPE`.          |
 
+Rediscala also runs a `transaction` scenario that sets and gets a key inside
+one `MULTI` transaction.
+
 The named scenario contracts live in
 [`scenarios/database/contracts`](../../../contracts). They include telemetry
-from connection-startup commands. Unlike the SQL workloads, Redis launchers
-select a named workload rather than consume an `action` object.
+from connection-startup commands, except for Jedis: its scenario turns off
+protocol negotiation and `CLIENT SETINFO`, so it sends neither `HELLO` nor
+`CLIENT SETINFO`. Unlike the SQL workloads, Redis launchers select a named
+workload rather than consume an `action` object.
 
 ## Connection settings
 
@@ -21,22 +26,18 @@ Launchers use `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`,
 logical database index; an empty password disables authentication. The runner
 provides database zero and the `default` user without authentication.
 
-Jedis disables protocol negotiation and `CLIENT SETINFO`, so its workload
-telemetry excludes connection-startup commands.
+## Connection tests
 
-## Telemetry differences
+With Docker running, install `pytest` and the
+[runner and Java support](../../README.md#running-a-package). From the repository
+root, run the `prepareRuntime` tasks under "Prepare Redis connection tests" in
+the [runner checks workflow](../../../../../.github/workflows/runner-checks.yml),
+then run:
 
-Lettuce's explicit pipelining and Rediscala's implicit pipelining emit one span
-per queued command; Jedis and Redisson expose a pipeline batch span. Rediscala
-also has a separate `transaction` scenario that records a `MULTI` batch.
+```sh
+python -m pytest tools/database/runner/tests/test_redis_clients.py
+```
 
-Expectations record client differences: Rediscala does not emit query text,
-while Jedis does not currently mark the rejected command as an error. Lettuce
-records the Redis server's `WRONGTYPE` code in `error.type` rather than the Java
-exception class. No client emits `db.response.status_code: WRONGTYPE` on the
-rejected `LPUSH` span. The contracts record this omission as a semantic finding.
-
-Connection tests require Docker and prepared scenario runtimes. Clients whose
-runtimes have not been prepared are skipped locally. Linux CI prepares the
-runtimes and requires all 15 database-selection and authentication cases to run
-without skips.
+Tests for clients without prepared runtimes are skipped locally. Linux CI
+prepares the runtimes and requires all 15 database-selection and authentication
+cases to run without skips.

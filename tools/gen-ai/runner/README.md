@@ -14,9 +14,11 @@ and four files:
 | [`weaver.toml`](src/genai_conformance/weaver.toml) | which findings a GenAI run doesn't own, appended to the runner's weaver defaults |
 | [`_coverage.py`](src/genai_conformance/_coverage.py) | how to recognise a GenAI span type |
 
+Run with the locked Python dependencies from the repository root:
+
 ```sh
-pip install -e tools/runner -e tools/gen-ai/mock-server -e tools/gen-ai/runner
-otel-conformance path/to/directory --report-only
+uv run --locked --project tools/gen-ai/runner \
+    otel-conformance path/to/directory --report-only
 ```
 
 A directory declaring `runner: genai-conformance` gets the registry and the
@@ -34,7 +36,8 @@ The [mock LLM server](../mock-server) is *not* one of those defaults — a
 directory declares it under `server:`, so a file that references
 `${MOCK_SERVER_URL}` says where it comes from.
 
-Nothing here is on PyPI, so install it from a checkout.
+After changing dependencies in this package, the shared runner, or the mock
+server, refresh the lockfile with `uv lock --project tools/gen-ai/runner`.
 
 ## What a run reduces to
 
@@ -69,19 +72,18 @@ on first use. Its `model/manifest.yaml` names the upstream
 `semantic-conventions` registry as a git URL, so weaver fetches and resolves
 that itself.
 
-One thing is still patched: the draft-07 `$ref` in
-`gen-ai-tool-definitions.json` is rewritten to a plain object, because weaver's
-rego engine won't fetch it at eval time.
-
-A repo checking its own working tree overrides just the registry:
+A repo checking its own working tree overrides just the registry. Run from
+that repo and point `--project` at the runner in the conformance checkout:
 
 ```sh
-otel-conformance path/to/directory --registry ./model
+uv run --locked --project path/to/conformance/tools/gen-ai/runner \
+    otel-conformance path/to/directory --registry ./model
 ```
 
 `--registry` also takes a git URL:
 
 ```sh
-otel-conformance path/to/directory \
+uv run --locked --project path/to/conformance/tools/gen-ai/runner \
+    otel-conformance path/to/directory \
     --registry 'https://github.com/open-telemetry/semantic-conventions-genai.git@67dff024[model]'
 ```

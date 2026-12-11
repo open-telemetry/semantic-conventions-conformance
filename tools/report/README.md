@@ -14,6 +14,7 @@ package has to be installed alongside this one. From the repo root, once:
 python -m pip install \
   -e tools/runner -e tools/database/runner \
   -e tools/gen-ai/runner -e tools/gen-ai/mock-server \
+  -e tools/browser/runner \
   -e tools/http/runner -e tools/http/mock-server \
   -e tools/http/test-client/python -e tools/report
 ```
@@ -95,15 +96,16 @@ against.
 
 ## Findings
 
-A finding is one thing weaver flagged: an `id`, a message, the signal it was
-reported on, and its context. Weaver's
+A finding records an `id`, a message, the signal it was reported on, and its
+context. Weaver's
 [finding reference](https://github.com/open-telemetry/weaver/blob/main/crates/weaver_live_check/docs/finding.md)
-defines those fields, its three severity levels and every built-in `id`. The
-IDs it does not list come from the runner's and each domain's
-[advice policies](../runner/README.md#advice-policies).
+defines those fields, its three severity levels and every built-in `id`.
+Weaver also produces findings from the runner's and each domain's
+[advice policies](../runner/README.md#advice-policies). Separately, the runner
+records `contract_attribute_mismatch` findings for failures under
+[`expect.semantic_conventions`](../runner/README.md#expectations).
 
-Only `violation` findings — telemetry weaver reads as breaking the conventions
-— reach the data files (`_RECORDED_LEVEL` in
+Only `violation` findings reach the data files (`_RECORDED_LEVEL` in
 [`_report.py`](../runner/src/opentelemetry/conformance/_report.py)).
 `improvement` and `information` are dropped today and may be included later.
 

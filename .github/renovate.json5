@@ -8,6 +8,9 @@
     "332156698+otelbot-semconv-conformance[bot]@users.noreply.github.com"
   ],
   "schedule": ["before 8am on Tuesday"],
+  // Use the weekly window for both new and open PRs to limit CI runs and
+  // notifications while an upgrade is waiting for instrumentation support.
+  "updateNotScheduled": false,
   "packageRules": [
     {
       // Fallback for patch updates not assigned to a group by a later rule.
@@ -89,10 +92,8 @@
       "groupName": "docker-minor"
     },
     {
-      // Major upgrades get individual PRs outside the weekly update window.
       "matchUpdateTypes": ["major"],
-      "groupName": null,
-      "schedule": []
+      "groupName": null
     },
     {
       // Everything under this Maven group ships only `-alpha` versions, so
@@ -152,18 +153,6 @@
         "opentelemetry-sdk",
         "opentelemetry-exporter-otlp-proto-grpc",
         "opentelemetry-distro"
-      ],
-      "enabled": false
-    },
-    {
-      // browser-instrumentation 0.8.1 requires the 0.222 SDK line. Delete
-      // this rule once it moves to 0.300, and bump these four packages with it.
-      "matchFileNames": ["scenarios/browser/js/**"],
-      "matchPackageNames": [
-        "@opentelemetry/api",
-        "@opentelemetry/exporter-logs-otlp-proto",
-        "@opentelemetry/instrumentation",
-        "@opentelemetry/sdk-logs"
       ],
       "enabled": false
     }

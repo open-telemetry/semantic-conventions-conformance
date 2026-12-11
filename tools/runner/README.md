@@ -99,9 +99,9 @@ The only accepted values are `grpc` and `http/protobuf`. The runner sets
 `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_PROTOCOL`, and removes
 their traces, metrics, and logs counterparts from the scenario process
 environment. For HTTP, SDK exporters append their standard `/v1/traces`,
-`/v1/metrics`, and `/v1/logs` paths to the local bridge endpoint.
-The bridge is temporary while
-[Weaver does not accept OTLP/HTTP directly](https://github.com/open-telemetry/weaver/issues/1563).
+`/v1/metrics`, and `/v1/logs` paths to Weaver's OTLP/HTTP endpoint. Weaver
+does not accept gzip, so the runner also sets
+`OTEL_EXPORTER_OTLP_COMPRESSION=none`.
 
 Installing into whatever environment happened to be active instead — the
 runner's own, say — puts every implementation in one environment, which is
@@ -364,6 +364,10 @@ finding. Ordinary `attributes` do not accept this matcher.
 key you write is checked exactly: nothing missing, nothing extra, including
 when empty — `events: []` means "emits no events".
 
+Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
+only in dedicated SDK scenarios that deliberately exercise the behavior those
+metrics describe.
+
 Several implementations can share telemetry expectations while keeping their
 commands and configuration local. A named contract's only top-level key is
 `scenarios`; each scenario may declare `spans`, `metrics` and `events`, but not
@@ -484,8 +488,14 @@ ships the ones that hold for every domain, in
 not set span status to `OK`, and `error.type` must be set on a failed span and
 only on a failed span.
 
-A domain adds its own; the two sets are loaded together. Every file lands in
-one rego package, so prefix your helpers.
+A domain adds its own; the two sets are loaded together, each as its own
+`--advice-policies`. `weaver.policies` in a `conformance.yaml` takes one path or
+a list, and `--policies` can be repeated. Every file lands in one rego package,
+so prefix your helpers: weaver fails when two sources define the same one.
+
+For new advice about a single attribute, put its name in
+`context.attribute_key` so the dashboard can group repeated findings for that
+attribute even when their messages differ.
 
 ## The coverage model
 
@@ -496,32 +506,32 @@ registry span type, metric and event declares, and which of those attributes
 the run carried.
 
 That view is `weaver registry generate --v2` over the
-[coverage-model template](src/opentelemetry/conformance/weaver-templates/coverage-model),
-resolved once into the cache, under the pin it came from and the template that
-produced it. Starting a session resolves it if the pin hasn't got one, so the weaver run
-happens up front rather than after the scenarios have. A registry passed with
-`--registry` uses a digest of the YAML files weaver reads in the registry and
-its local dependencies. This catches edits, deletions and renames. Registries
-with URL or archive dependencies resolve on every call, since their transitive
-dependencies may change. So do registries that are, or depend on, a published
-registry, since its resolved registry can be anywhere. Weaver is called with its
-defaults for `follow_symlinks` and `include_unreferenced`, so those two settings
-in a `.weaver.toml` above the working directory don't change the model. While
-that file sets `[resolve.schema_url_overrides]`, every model, pinned or not,
-resolves on every call. A model whose files change while weaver reads them goes
-only to the caller, not the cache.
+[coverage-model template](src/opentelemetry/conformance/weaver-templates/coverage-model).
+A session reuses a cached model for its registry pin and template when
+available, or resolves one before running scenarios. With `--registry`, editing,
+deleting, or renaming YAML files that Weaver reads in the registry or its local
+dependencies invalidates the cached model. Finish registry edits before starting
+the session; if files change during resolution, the runner can return a model
+without caching it.
+
+Registries with URL or archive dependencies resolve on every call, as do
+published registries and registries that depend on them. The runner disables
+`follow_symlinks` and `include_unreferenced`, so changing those settings in a
+`.weaver.toml` above the working directory doesn't affect the model. While that
+file sets `[resolve.schema_url_overrides]`, every model, pinned or not, resolves
+on every call.
 
 `coverage-models/working-trees` and `coverage-models/pinned` each keep the 8 most
-recently used models. Callers receive process-private copies, removed on normal
-exit. Files locked by Windows wait for a later cleanup. Models stored directly
-in `coverage-models/` come from older runners. Nothing prunes them, so they can
-be deleted. `SEMCONV_CACHE` must not be a folder weaver reads as part of the
-registry or a local dependency. A hidden folder such as `.cache` inside it is
-fine. A repo that needs the same model for its own reports can call
-`coverage_model_for(registry)` for it. The path it returns lasts until that
-process exits, so copy the file if a later step needs it. To see what was
-resolved, list the cached models and choose the file whose name contains the
-pin and fingerprint you need:
+recently used models. On Windows, an open model that cannot be removed stays
+until a later prune. Models stored directly in `coverage-models/` come from
+older runners and can be deleted; they are not pruned. Set `SEMCONV_CACHE` to
+a directory Weaver doesn't read as part of the registry or a local dependency,
+such as a hidden `.cache` directory inside the registry.
+
+To use the resolved model in your own reports, call `coverage_model_for(registry)`.
+The returned path stays valid until the calling process exits, even if another run
+prunes the cache. Copy the file if it needs to outlive that process. Cached
+filenames include the pin or registry name and a fingerprint. List them with:
 
 ```console
 python -c "from opentelemetry.conformance import cache_dir; print(*sorted((cache_dir() / 'coverage-models').glob('*/*.json')), sep='\n')"
