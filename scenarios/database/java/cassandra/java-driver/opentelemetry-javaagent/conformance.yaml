@@ -22,13 +22,13 @@ setup: otel-conformance-java prepare shared:cassandra:java-driver:opentelemetry-
 
 scenarios:
   query:
-    run: otel-conformance-java run --agent shared:cassandra:java-driver:opentelemetry-javaagent CassandraJavaagentScenario query
+    run: otel-conformance-java run shared:cassandra:java-driver:opentelemetry-javaagent CassandraJavaagentScenario query
 
   prepared:
-    run: otel-conformance-java run --agent shared:cassandra:java-driver:opentelemetry-javaagent CassandraJavaagentScenario prepared
+    run: otel-conformance-java run shared:cassandra:java-driver:opentelemetry-javaagent CassandraJavaagentScenario prepared
 
   batch:
-    run: otel-conformance-java run --agent shared:cassandra:java-driver:opentelemetry-javaagent CassandraJavaagentScenario batch
+    run: otel-conformance-java run shared:cassandra:java-driver:opentelemetry-javaagent CassandraJavaagentScenario batch
 
   error:
-    run: otel-conformance-java run --agent shared:cassandra:java-driver:opentelemetry-javaagent CassandraJavaagentScenario error
+    run: otel-conformance-java run shared:cassandra:java-driver:opentelemetry-javaagent CassandraJavaagentScenario error

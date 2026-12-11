@@ -613,9 +613,9 @@ def test_span_keys_survive_separators_in_a_value() -> None:
             id="events-not-a-list",
         ),
         pytest.param(
-            "instrumented_library: demo\ninstrumentation_library: demo-instrumentation\nserver:\n  port: 8080\nscenarios:\n"
+            "instrumented_library: demo\ninstrumentation_library: demo-instrumentation\nserver:\n  url_var: BASE_URL\nscenarios:\n"
             "  a:\n    run: x",
-            "unknown key",
+            r"server.*unknown key.*url_var",
             id="unknown-server-key",
         ),
         pytest.param(
@@ -676,7 +676,7 @@ class TestOver:
         assert merged.config == "theirs"
 
     def test_server_without_run_takes_every_default(self) -> None:
-        defaults = ServerSpec(run=("serve",), health="/ready", url_var="URL")
+        defaults = ServerSpec(run=("serve",), health="/ready")
 
         assert ServerSpec().over(defaults) == defaults
 
@@ -686,7 +686,6 @@ class TestOver:
 
         assert merged.run == ("theirs",)
         assert merged.health_path == "/ready"
-        assert merged.url_variable == "MOCK_SERVER_URL"
 
     def test_undeclared_fields_fall_back_to_the_built_in_defaults(
         self,
@@ -694,7 +693,6 @@ class TestOver:
         spec = ServerSpec(run=("serve",))
 
         assert spec.health_path == "/health"
-        assert spec.url_variable == "MOCK_SERVER_URL"
 
 
 def test_server_block_may_declare_only_a_health_path(tmp_path: Path) -> None:
