@@ -277,6 +277,74 @@ scenario_run: python client.py
     assert second.events == ()
 
 
+def test_indexed_contract_overrides_only_expectations(tmp_path: Path) -> None:
+    (tmp_path / "client.yaml").write_text(
+        """
+scenarios:
+  - description: First
+    action: {kind: query, sql: SELECT 1}
+    expect: {metrics: [duration], events: []}
+  - description: Second
+    action: {kind: query, sql: SELECT 2}
+    expect: {metrics: [duration]}
+"""
+    )
+    spec = load_spec(
+        write(
+            tmp_path,
+            """
+instrumented_library: demo
+instrumentation_library: demo-instrumentation
+scenario_contract: client.yaml
+scenario_run: run
+scenarios:
+  "0000": {metrics: null}
+""",
+        )
+    )
+    first, second = spec.scenarios.values()
+    assert first.action == {"kind": "query", "sql": "SELECT 1"}
+    assert first.metrics is None
+    assert first.events == ()
+    assert second.action == {"kind": "query", "sql": "SELECT 2"}
+    assert second.metrics == ("duration",)
+
+
+@pytest.mark.parametrize(
+    ("expect", "valid", "message"),
+    [
+        ("semantic_conventions: {db.namespace: {if_present: FREE}}", True, ""),
+        ("count: 1\nsemantic_conventions: {db.namespace: FREE}", True, ""),
+        ("count: null\nsemantic_conventions: {db.namespace: FREE}", False, "integer"),
+        ("count: true\nsemantic_conventions: {db.namespace: FREE}", False, "integer"),
+        ("count: false\nsemantic_conventions: {db.namespace: FREE}", False, "integer"),
+        ("attributes: {db.query.text: {present: true}}\nsemantic_conventions: {db.namespace: FREE}", False, "hard assertions"),
+        ("instrumentation_scope: {name: demo}\nsemantic_conventions: {db.namespace: FREE}", False, "hard assertions"),
+        ("attributes: {db.query.text: {present: true}}", False, "integer"),
+    ],
+)
+def test_semantic_only_span_optional_count(
+    tmp_path: Path, expect: str, valid: bool, message: str
+) -> None:
+    document = """
+instrumented_library: demo
+instrumentation_library: demo-instrumentation
+scenarios:
+  client:
+    run: run
+    spans:
+      - match: {kind: CLIENT}
+        expect:
+""" + indent(expect, "          ")
+    if not valid:
+        with pytest.raises(SpecError, match=message):
+            load_spec(write(tmp_path, document))
+        return
+    span = load_spec(write(tmp_path, document)).scenarios["client"].spans
+    assert span is not None
+    assert span[0].count == (1 if expect.startswith("count: 1") else None)
+
+
 @pytest.mark.parametrize(
     ("contract", "package", "message"),
     [
@@ -301,6 +369,16 @@ scenario_run: python client.py
             "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
             "scenario_run: run\nscenarios: {local: {run: local}}",
             "cannot be combined",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            'scenario_run: run\nscenarios: {"0000": {run: other}}',
+            "unknown key",
+        ),
+        (
+            "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
+            "scenario_run: run\nscenarios: {0000: {}, bad: {}}",
+            "indexed keys must be quoted strings",
         ),
         (
             "scenarios:\n  - description: test\n    action: {kind: request}\n    expect: {}",
@@ -613,9 +691,9 @@ def test_span_keys_survive_separators_in_a_value() -> None:
             id="events-not-a-list",
         ),
         pytest.param(
-            "instrumented_library: demo\ninstrumentation_library: demo-instrumentation\nserver:\n  port: 8080\nscenarios:\n"
+            "instrumented_library: demo\ninstrumentation_library: demo-instrumentation\nserver:\n  url_var: BASE_URL\nscenarios:\n"
             "  a:\n    run: x",
-            "unknown key",
+            r"server.*unknown key.*url_var",
             id="unknown-server-key",
         ),
         pytest.param(
@@ -676,7 +754,7 @@ class TestOver:
         assert merged.config == "theirs"
 
     def test_server_without_run_takes_every_default(self) -> None:
-        defaults = ServerSpec(run=("serve",), health="/ready", url_var="URL")
+        defaults = ServerSpec(run=("serve",), health="/ready")
 
         assert ServerSpec().over(defaults) == defaults
 
@@ -686,7 +764,6 @@ class TestOver:
 
         assert merged.run == ("theirs",)
         assert merged.health_path == "/ready"
-        assert merged.url_variable == "MOCK_SERVER_URL"
 
     def test_undeclared_fields_fall_back_to_the_built_in_defaults(
         self,
@@ -694,7 +771,6 @@ class TestOver:
         spec = ServerSpec(run=("serve",))
 
         assert spec.health_path == "/health"
-        assert spec.url_variable == "MOCK_SERVER_URL"
 
 
 def test_server_block_may_declare_only_a_health_path(tmp_path: Path) -> None:

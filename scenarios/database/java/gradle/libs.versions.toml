@@ -21,6 +21,7 @@ opentelemetry = "1.68.0"
 opentelemetry-instrumentation = "2.34.0"
 opentelemetry-instrumentation-alpha = "2.34.0-alpha"
 oracle = "23.26.4.0.0"
+oracle-observability = "1.1.0"
 postgresql = "42.7.15"
 r2dbc-postgresql = "1.1.3.RELEASE"
 r2dbc-spi = "1.0.0.RELEASE"
@@ -55,6 +56,7 @@ opentelemetry-instrumentation-r2dbc = { module = "io.opentelemetry.instrumentati
 opentelemetry-javaagent = { module = "io.opentelemetry.javaagent:opentelemetry-javaagent", version.ref = "opentelemetry-instrumentation" }
 opentelemetry-sdk-extension-autoconfigure = { module = "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure" }
 oracle = { module = "com.oracle.database.jdbc:ojdbc11", version.ref = "oracle" }
+oracle-observability = { module = "com.oracle.database.jdbc:ojdbc-provider-observability", version.ref = "oracle-observability" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 r2dbc-postgresql = { module = "org.postgresql:r2dbc-postgresql", version.ref = "r2dbc-postgresql" }
 r2dbc-spi = { module = "io.r2dbc:r2dbc-spi", version.ref = "r2dbc-spi" }

@@ -22,16 +22,16 @@ setup: otel-conformance-java prepare shared:postgresql:r2dbc:opentelemetry-javaa
 
 scenarios:
   statement:
-    run: otel-conformance-java run --agent shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario statement
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario statement
 
   bind:
-    run: otel-conformance-java run --agent shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario bind
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario bind
 
   batch:
-    run: otel-conformance-java run --agent shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario batch
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario batch
 
   stored_procedure:
-    run: otel-conformance-java run --agent shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario stored_procedure
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario stored_procedure
 
   error:
-    run: otel-conformance-java run --agent shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario error
+    run: otel-conformance-java run shared:postgresql:r2dbc:opentelemetry-javaagent R2dbcJavaagentScenario error

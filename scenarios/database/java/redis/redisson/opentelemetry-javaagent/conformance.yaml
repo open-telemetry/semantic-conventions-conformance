@@ -19,8 +19,8 @@ setup: otel-conformance-java prepare shared:redis:redisson:opentelemetry-javaage
 
 scenarios:
   set_get:
-    run: otel-conformance-java run --agent shared:redis:redisson:opentelemetry-javaagent RedissonJavaagentScenario set_get
+    run: otel-conformance-java run shared:redis:redisson:opentelemetry-javaagent RedissonJavaagentScenario set_get
   pipeline:
-    run: otel-conformance-java run --agent shared:redis:redisson:opentelemetry-javaagent RedissonJavaagentScenario pipeline
+    run: otel-conformance-java run shared:redis:redisson:opentelemetry-javaagent RedissonJavaagentScenario pipeline
   error:
-    run: otel-conformance-java run --agent shared:redis:redisson:opentelemetry-javaagent RedissonJavaagentScenario error
+    run: otel-conformance-java run shared:redis:redisson:opentelemetry-javaagent RedissonJavaagentScenario error

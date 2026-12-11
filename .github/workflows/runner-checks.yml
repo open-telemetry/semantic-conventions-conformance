@@ -333,14 +333,6 @@ jobs:
               --wildcards '*/weaver'
           weaver --version
 
-      # Only the pins: a resolved coverage model names the template that
-      # produced it, so editing one asks for a fresh model by itself.
-      - name: Cache the semconv registries
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/otel-conformance/semconv
-          key: semconv-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}
-
       - name: Install
         run: |
           python -m pip install --upgrade pip
