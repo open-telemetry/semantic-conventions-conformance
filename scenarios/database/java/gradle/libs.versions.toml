@@ -3,16 +3,16 @@
 
 [versions]
 cassandra-driver = "4.19.4"
-elasticsearch-java = "9.5.7"
+elasticsearch-java = "9.6.0"
 hbase = "3.0.0"
 jackson = "2.23.0"
 mariadb = "4.0.0"
-jedis = "8.0.2"
+jedis = "8.1.0"
 lettuce = "7.9.0.RELEASE"
-mssql = "13.6.2.jre11"
+mssql = "13.6.3.jre11"
 # The modern MongoDB sync and Reactive Streams drivers are released
 # together from the same source tree, so one version covers both.
-mongodb-driver = "5.15.0"
+mongodb-driver = "5.16.0"
 mysql = "26.10.0"
 opentelemetry = "1.68.0"
 # The agent and the instrumentation BOM are one release, published under two
@@ -29,6 +29,7 @@ reactor = "3.9.0"
 rediscala = "3.0.0"
 redisson = "4.8.0"
 scala = "3.10.1"
+vertx = "5.2.3"
 
 [libraries]
 elasticsearch-java = { module = "co.elastic.clients:elasticsearch-java", version.ref = "elasticsearch-java" }
@@ -62,3 +63,5 @@ reactor-core = { module = "io.projectreactor:reactor-core", version.ref = "react
 rediscala = { module = "io.github.rediscala:rediscala_3", version.ref = "rediscala" }
 redisson = { module = "org.redisson:redisson", version.ref = "redisson" }
 scala-library = { module = "org.scala-lang:scala3-library_3", version.ref = "scala" }
+vertx-pg-client = { module = "io.vertx:vertx-pg-client", version.ref = "vertx" }
+vertx-sql-client = { module = "io.vertx:vertx-sql-client", version.ref = "vertx" }

@@ -13,6 +13,6 @@
     "test": "node --test chrome/opentelemetry-browser-instrumentation/test/*.test.js"
   },
   "devDependencies": {
-    "prettier": "3.9.10"
+    "prettier": "3.10.2"
   }
 }

@@ -12,12 +12,41 @@
       "server.address",
       "server.port",
       "url.path",
+      "url.query",
       "url.scheme",
       "user_agent.original"
     ]
   },
   "events": {},
-  "metrics": {},
+  "metrics": {
+    "http.server.request.body.size": [
+      "error.type",
+      "http.request.method",
+      "http.response.status_code",
+      "http.route",
+      "network.protocol.name",
+      "network.protocol.version",
+      "url.scheme"
+    ],
+    "http.server.request.duration": [
+      "error.type",
+      "http.request.method",
+      "http.response.status_code",
+      "http.route",
+      "network.protocol.name",
+      "network.protocol.version",
+      "url.scheme"
+    ],
+    "http.server.response.body.size": [
+      "error.type",
+      "http.request.method",
+      "http.response.status_code",
+      "http.route",
+      "network.protocol.name",
+      "network.protocol.version",
+      "url.scheme"
+    ]
+  },
   "entities": {
     "service": {
       "identity": [
@@ -46,56 +75,6 @@
         "expected": {
           "present": true
         }
-      }
-    },
-    {
-      "id": "http_span_name_format",
-      "message": "Span '/health' should use HTTP method name 'GET', either alone or followed by a non-empty target.",
-      "signal_type": "span",
-      "signal_name": "/health",
-      "context": {
-        "expected_method": "GET",
-        "kind": "server"
-      }
-    },
-    {
-      "id": "http_span_name_format",
-      "message": "Span '/items' should use HTTP method name 'POST', either alone or followed by a non-empty target.",
-      "signal_type": "span",
-      "signal_name": "/items",
-      "context": {
-        "expected_method": "POST",
-        "kind": "server"
-      }
-    },
-    {
-      "id": "http_span_name_format",
-      "message": "Span '/status/{code}' should use HTTP method name 'GET', either alone or followed by a non-empty target.",
-      "signal_type": "span",
-      "signal_name": "/status/{code}",
-      "context": {
-        "expected_method": "GET",
-        "kind": "server"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Span '/users/{userId}' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
-      "signal_type": "span",
-      "signal_name": "/users/{userId}",
-      "context": {
-        "attribute_key": "url.query",
-        "kind": "server"
-      }
-    },
-    {
-      "id": "http_span_name_format",
-      "message": "Span '/users/{userId}' should use HTTP method name 'GET', either alone or followed by a non-empty target.",
-      "signal_type": "span",
-      "signal_name": "/users/{userId}",
-      "context": {
-        "expected_method": "GET",
-        "kind": "server"
       }
     }
   ]

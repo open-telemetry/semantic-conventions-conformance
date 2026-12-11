@@ -78,9 +78,6 @@ external driver checks every answer and fails the run if it disagrees.
 Statuses are compared exactly; bodies are compared as parsed JSON, since
 whitespace and key order are each language's JSON writer's business.
 
-The mock server also answers 400 when the contract's POST body does not arrive,
-so a client cannot pass by sending an empty body.
-
 ## The two scenario shapes
 
 A **server** scenario is a plain server process, in any language:
@@ -123,31 +120,25 @@ under test.
 - [`python/`](python) — `otel_http_test_client`: the `otel-http-drive` command
   every language's server scenarios are driven by, `respond()` for answering
   concrete requests, and `serve()` for a Python server scenario.
-- [`java/`](java) — `HttpContract` reads the file, `HttpServerWorkload.respond`
+- [`java/`](java/README.md) — `HttpContract` reads the file, `HttpServerWorkload.respond`
   looks up answers for any JVM framework, and `HttpClientWorkload.drive` sends
-  the one selected request. The build copies `contract.yaml` onto the classpath,
-  and its unit tests drive both halves against each other. Client processes
-  wait 100 milliseconds for asynchronous instrumentation callbacks before
-  exiting.
+  the one selected request. See its README for classpath setup and callback
+  timing.
 - [`js/`](js) — three Node modules: `contract` reads the file, `respond` looks
   up answers for any Node framework, and `drive` sends one runner-selected
   request through a caller-supplied sender. Its unit tests drive both halves
   against each other.
-- [`dotnet/`](dotnet) — `HttpContract` reads the file,
+- [`dotnet/`](dotnet/README.md) — `HttpContract` reads the file,
   `HttpServerWorkload.Respond` looks up answers for any .NET framework, and
   `HttpClientWorkload.DriveAsync` sends one runner-selected request through a
-  caller-supplied sender. The build embeds `contract.yaml` as a manifest
-  resource, and its unit tests drive both halves against each other.
-- [`ruby/`](ruby) — `OpenTelemetry::Conformance::HTTP` reads the file,
+  caller-supplied sender.
+- [`ruby/`](ruby/README.md) — `OpenTelemetry::Conformance::HTTP` reads the file,
   `respond` looks up answers for any Ruby framework, and `drive` sends the
   measured requests together in one run through a caller-supplied sender.
-  A scenario depends on it by path, so it reads `contract.yaml` where it sits,
-  and its unit tests drive both halves against each other.
 - [`php/`](php) — `Contract` reads the file, `ServerWorkload::respond` looks up
   answers, and `ClientWorkload::drive` sends one runner-selected request
   through a caller-supplied function. Its unit tests drive both halves against
   each other.
-- [`go/`](go) — `httpcontract`: `Respond` looks up answers for any Go
+- [`go/`](go/README.md) — `httpcontract`: `Respond` looks up answers for any Go
   framework and `Drive` sends one runner-selected request, with unit tests over
-  both halves. It finds `contract.yaml` in the checkout at run time, because
-  `//go:embed` cannot reach outside its own package directory.
+  both halves.

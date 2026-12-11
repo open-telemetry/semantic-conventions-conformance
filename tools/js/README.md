@@ -37,12 +37,8 @@ scenario cannot measure a stale copy of what is here.
 
 ## What a scenario shares
 
-[`scenario-support/`](scenario-support) carries no OpenTelemetry dependency at
-all, which is the point: a scenario measuring an auto-instrumentation runtime
-must load only what that runtime brings, so what every scenario needs — the
-runner's environment, and the driver's shutdown protocol — cannot live beside
-the SDK. Node has such a runtime in `@opentelemetry/auto-instrumentations-node`,
-so the split earns itself here even though nothing measures that runtime yet.
+Use [`scenario-support/`](scenario-support) for the runner's environment and
+the driver's shutdown protocol without adding OpenTelemetry dependencies.
 
 [`scenario-sdk/`](scenario-sdk) is the other half: the SDK, the OTLP exporter
 and the flush on shutdown, for scenarios measuring explicit library
@@ -93,6 +89,9 @@ to stderr.
 `browser-runner/tracing` exports `runWithTracing`, which registers the supplied
 instrumentations and runs a workload with a provider and OTLP exporter. It
 waits up to 20 seconds for the expected span count and flushes the provider.
+Browser instrumentations can end spans after the workload returns, once
+resource timing arrives. If the wait times out, the run fails with the expected
+and exported span counts.
 Fetch and XMLHttpRequest use this setup. Their decoded-span integration tests
 share `assertSelectedHttpClientSpan` from `browser-runner/testing`, including
 the mock server, export receiver, and protobuf decoder.
@@ -125,18 +124,19 @@ a shell, so a bare `npm ci` in `setup:` fails there.
 committed lockfile pins rather than whatever resolves today, and every package
 in the build is installed once however deep its own directory sits.
 
-`relock` works the other way round: from anywhere in the repository, it
-regenerates every committed `package-lock.json` under `scenarios/` and `tools/`
-with `npm install --package-lock-only --ignore-scripts`, which installs nothing,
-runs no scripts, and changes only what the manifests require. Before invoking
-npm, it removes the cached snapshots of copied `file:` packages and their
-nested dependency entries from the lockfile so npm reads their current
-manifests and resolves their dependencies. Registry package pins outside
-those subtrees remain in place. If regeneration fails, the project's
-original lockfile is restored byte for byte. CI runs `relock` on Renovate
-PRs and commits the result. Run it by hand when `npm ci` reports that the
-lockfile is out of sync:
+Run `relock` after changing dependencies in a shared `file:` package or when
+`npm ci` reports that the lockfile is out of sync:
 
 ```sh
 otel-conformance-js relock
 ```
+
+From anywhere in the repository, `relock` regenerates every tracked
+`package-lock.json` under `scenarios/` and `tools/` using
+`npm install --package-lock-only --ignore-scripts`. It installs nothing and runs
+no scripts. It refreshes copied `file:` packages and their dependencies from the
+current manifests while preserving unrelated registry pins.
+
+If regeneration fails, `relock` stops and restores that project's lockfile
+byte for byte. Earlier successful updates remain; fix the reported error and
+rerun. CI runs `relock` on Renovate PRs and commits the result.

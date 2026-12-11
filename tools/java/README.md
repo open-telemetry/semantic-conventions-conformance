@@ -41,6 +41,9 @@ The projects under `tools/java` are shared the same way: a build root includes
 them by directory, so both a `scenario-support` and a domain's own framework
 projects sit in one project list.
 
+The HTTP and SQL test clients are shared Gradle subprojects. Run their tasks
+with the wrapper from the domain build that includes them.
+
 Java 25 is the Gradle build, compiler, application bytecode, test and default
 scenario-runtime baseline. Set `JAVA_HOME` to a JDK 25 installation for
 `prepare`. To use a different Java version for a scenario, configure its
@@ -86,11 +89,15 @@ await both, flush metrics, then let normal SDK and process shutdown continue.
 The 15-second budget is shared across the flush phases. A timeout or failed
 flush fails the scenario.
 
-For `--agent`, `prepare` packages a Java-agent extension that captures the
-agent's processors and metric readers through
-`AutoConfigurationCustomizerProvider`. The shared scenario launcher invokes
-that extension through an in-process JMX control after the scenario main
-returns. Scenario code does not know about the control or call a flush helper.
+With `--agent`, return from the scenario's `main` so the shared launcher can
+flush the agent's telemetry. If background threads would keep the JVM alive,
+call `ScenarioLifecycle.exitAfterFlush()` and return rather than calling
+`System.exit`.
+
+If a run reports `the Java agent did not register its flush control`, check
+the agent's startup logs and the prepared runtime's
+`agent/otel-conformance-agent-control.jar`. If the runtime is incomplete or
+stale, rerun `otel-conformance-java prepare <project>` before retrying.
 
 ## `otel-conformance-java`
 
@@ -110,10 +117,8 @@ The project is a Gradle path, so everything belonging to one instrumented
 library can be grouped under it and two libraries can each have a `javaagent`
 project without colliding.
 
-The main class is unqualified because a scenario entry point sits in the
-default package. Nothing imports one — it is reached only by name from the
-command line — so a package would buy it no isolation and only lengthen the
-line above. Everything reusable stays packaged.
+Pass the main class's fully qualified name. Launcher entry points sit in the
+default package, so their names are unqualified.
 
 `prepare` invokes the committed Gradle wrapper's `prepareRuntime`, which syncs
 the resolved classpath and the Java agent into the build root's

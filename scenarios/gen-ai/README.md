@@ -3,17 +3,15 @@
 Scenario programs checked against the
 [GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai).
 
-How to run a directory, and what its `conformance.yaml` may declare, is in the
+For installation and workload commands, see the
+[Python](python/README.md#running) and [JavaScript](js/README.md#running)
+language guides. What a `conformance.yaml` may declare is in the
 [runner's README](../../tools/runner/README.md). What makes a run a *GenAI*
 run (the registry pin, the advice policies, the reduction `data.json` is keyed
 on) is in [`tools/gen-ai/runner`](../../tools/gen-ai/runner/README.md), and
 the responses come from the
 [mock LLM server](../../tools/gen-ai/mock-server/README.md). This file is only
 about the scenarios themselves.
-
-```sh
-otel-conformance scenarios/gen-ai/python/openai/opentelemetry-openai --report-only
-```
 
 ## The scenario tree
 
@@ -154,20 +152,6 @@ files, with these implementations:
 | --- | --- | --- |
 | `openai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-openai` |
 | `vercel-ai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@ai-sdk/otel`, the AI SDK's first-party telemetry integration) |
-
-The JavaScript domain is one npm workspace with a committed lockfile, using
-the [Node launcher and SDK bootstrap](../../tools/js/README.md). Workloads
-stay in `<library>/scenarios/`; each implementation registers its telemetry
-before loading a workload and flushes it before exiting. OpenAI uses SDK 6
-because `@opentelemetry/instrumentation-openai` currently supports versions
-below 7. Vercel uses AI SDK 7 and its first-party OpenTelemetry integration,
-which records inputs and outputs by default when registered.
-
-```sh
-pip install -e tools/js
-otel-conformance scenarios/gen-ai/js/openai/opentelemetry-openai --report-only
-otel-conformance scenarios/gen-ai/js/vercel-ai/native --report-only
-```
 
 ## Third-party and native instrumentations
 

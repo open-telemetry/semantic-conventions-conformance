@@ -14,7 +14,7 @@ MYSQL_USER = "conformance"
 MYSQL_PASSWORD = "conformance"
 MYSQL_PORT = 3306
 # renovate: datasource=docker depName=mysql versioning=docker
-MYSQL_IMAGE = "mysql:26.10.0-oraclelinux9@sha256:9092489f49fb59c4ba6c1425c6a59f71f864f24bf4339a5a26b718adc7a8b343"
+MYSQL_IMAGE = "mysql:26.10.0-oraclelinux9@sha256:93c94e990e630c23f5ad4858b2c0484db7679c931b5cde924783c0cdc312223e"
 
 MYSQL = BackendSpec(
     name="MySQL",
