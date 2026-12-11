@@ -31,7 +31,7 @@ impl std::error::Error for EnvironmentError {}
 /// # Errors
 ///
 /// Returns [`EnvironmentError`] when the variable is absent or blank.
-pub fn require(name: &str) -> Result<String, EnvironmentError> {
+pub fn require_env(name: &str) -> Result<String, EnvironmentError> {
     env::var_os(name)
         .map(|value| value.to_string_lossy().into_owned())
         .filter(|value| !value.trim().is_empty())
@@ -55,7 +55,7 @@ pub fn wait_for_eof() -> io::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::require;
+    use super::require_env;
 
     #[cfg(unix)]
     #[test]
@@ -66,7 +66,7 @@ mod tests {
         const NAME: &str = "OTEL_CONFORMANCE_RUST_TEST_NON_UNICODE";
         std::env::set_var(NAME, OsString::from_vec(b"value-\xff".to_vec()));
 
-        let value = require(NAME).expect("the variable should be present");
+        let value = require_env(NAME).expect("the variable should be present");
 
         std::env::remove_var(NAME);
         assert_eq!(value, "value-\u{fffd}");
@@ -77,7 +77,7 @@ mod tests {
         const NAME: &str = "OTEL_CONFORMANCE_RUST_TEST_MISSING";
         std::env::remove_var(NAME);
 
-        let error = require(NAME).expect_err("the variable should be absent");
+        let error = require_env(NAME).expect_err("the variable should be absent");
 
         assert!(error.to_string().contains(NAME));
     }

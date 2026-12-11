@@ -19,7 +19,7 @@ async fn main() -> Result<(), BoxError> {
 }
 
 async fn run() -> Result<(), BoxError> {
-    let base_url = otel_conformance_scenario::require("MOCK_SERVER_URL")?;
+    let base_url = otel_conformance_scenario::require_env("MOCK_SERVER_URL")?;
     let client = awc::Client::new();
     awc_scenarios::run(&client, &base_url, |request, body| async move {
         let mut response = if let Some(body) = body {

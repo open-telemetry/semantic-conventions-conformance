@@ -10,7 +10,7 @@ use opentelemetry::global;
 use opentelemetry_sdk::metrics::{PeriodicReader, SdkMeterProvider};
 use opentelemetry_sdk::propagation::TraceContextPropagator;
 use opentelemetry_sdk::trace::SdkTracerProvider;
-use otel_conformance_scenario::require;
+use otel_conformance_scenario::require_env;
 
 const ENDPOINT_VARIABLE: &str = "OTEL_EXPORTER_OTLP_ENDPOINT";
 
@@ -46,7 +46,7 @@ impl ScenarioSdk {
     /// Returns an error when the runner supplied no collector endpoint or an
     /// exporter cannot be constructed.
     pub fn initialize() -> Result<Self, Box<dyn Error>> {
-        require(ENDPOINT_VARIABLE)?;
+        require_env(ENDPOINT_VARIABLE)?;
 
         let span_exporter = opentelemetry_otlp::SpanExporter::builder()
             .with_tonic()

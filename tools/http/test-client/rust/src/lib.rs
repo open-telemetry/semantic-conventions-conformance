@@ -165,7 +165,7 @@ pub fn requests() -> Result<impl Iterator<Item = &'static Exchange>, ContractErr
 /// Returns an error when the scenario index is absent, malformed, or outside
 /// the contract.
 pub fn scenario_request() -> Result<&'static Exchange, ContractError> {
-    let index = otel_conformance_scenario::require(SCENARIO_INDEX_VARIABLE)
+    let index = otel_conformance_scenario::require_env(SCENARIO_INDEX_VARIABLE)
         .map_err(|error| ContractError::new(error.to_string()))?;
     scenario_request_for(&index)
 }
@@ -276,7 +276,7 @@ pub fn verify(exchange: &Exchange, response: &Response) -> Result<(), ContractEr
 /// Returns an error when the environment variable is absent or not a valid
 /// port.
 pub fn scenario_port() -> Result<u16, ContractError> {
-    let value = otel_conformance_scenario::require(PORT_VARIABLE)
+    let value = otel_conformance_scenario::require_env(PORT_VARIABLE)
         .map_err(|error| ContractError::new(error.to_string()))?;
     value.parse().map_err(|error| {
         ContractError::new(format!("{PORT_VARIABLE} is not a port number: {error}"))
