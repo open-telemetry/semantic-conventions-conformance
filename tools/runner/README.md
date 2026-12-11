@@ -368,6 +368,10 @@ finding. Ordinary `attributes` do not accept this matcher.
 key you write is checked exactly: nothing missing, nothing extra, including
 when empty — `events: []` means "emits no events".
 
+Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
+only in dedicated SDK scenarios that deliberately exercise the behavior those
+metrics describe.
+
 Several implementations can share telemetry expectations while keeping their
 commands and configuration local. A named contract's only top-level key is
 `scenarios`; each scenario may declare `spans`, `metrics` and `events`, but not
@@ -492,6 +496,10 @@ A domain adds its own; the two sets are loaded together, each as its own
 `--advice-policies`. `weaver.policies` in a `conformance.yaml` takes one path or
 a list, and `--policies` can be repeated. Every file lands in one rego package,
 so prefix your helpers: weaver fails when two sources define the same one.
+
+For new advice about a single attribute, put its name in
+`context.attribute_key` so the dashboard can group repeated findings for that
+attribute even when their messages differ.
 
 ## The coverage model
 

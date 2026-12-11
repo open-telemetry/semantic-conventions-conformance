@@ -1,0 +1,334 @@
+name: Runner checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    concurrency:
+      group: ${{ github.workflow }}-test-${{ matrix.os }}-${{ matrix.python-version }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Test the runner on each supported operating system.
+          - os: ubuntu-latest
+            python-version: "3.15"
+          # A native PowerShell run for the supported Windows path.
+          - os: windows-latest
+            python-version: "3.15"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install weaver on Linux
+        if: runner.os == 'Linux'
+        run: |
+          . tools/runner/src/opentelemetry/conformance/versions.env
+          url="https://github.com/open-telemetry/weaver/releases/download"
+          curl -fsSL \
+            "$url/$WEAVER_VERSION/weaver-x86_64-unknown-linux-gnu.tar.xz" \
+            | sudo tar -xJ -C /usr/local/bin --strip-components=1 \
+              --wildcards '*/weaver'
+          weaver --version
+
+      - name: Install weaver on Windows
+        if: runner.os == 'Windows'
+        run: |
+          $version = (Get-Content tools\runner\src\opentelemetry\conformance\versions.env | Select-String '^WEAVER_VERSION=').Line.Split('=', 2)[1]
+          $url = "https://github.com/open-telemetry/weaver/releases/download"
+          $destination = "$env:RUNNER_TEMP\weaver"
+          Invoke-WebRequest "$url/$version/weaver-x86_64-pc-windows-msvc.zip" -OutFile "$env:RUNNER_TEMP\weaver.zip"
+          Expand-Archive "$env:RUNNER_TEMP\weaver.zip" -DestinationPath $destination
+          $destination | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$destination\weaver.exe" --version
+
+      # Only the pins: a resolved coverage model names the template that
+      # produced it, so editing one asks for a fresh model by itself.
+      - name: Cache the semconv registries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/otel-conformance/semconv
+          key: semconv-${{ runner.os }}-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}
+
+      # Install the test dependencies once for all editable tool packages.
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest pyyaml flask grpcio opentelemetry-proto testcontainers opentelemetry-sdk "opentelemetry-test-utils>=0.67b1,<1" "opentelemetry-exporter-otlp-proto-grpc>=1.27,<2"
+          python -m pip install --no-deps -e tools/runner -e tools/database/runner -e tools/gen-ai/mock-server -e tools/gen-ai/runner -e tools/browser/runner -e tools/http/runner -e tools/http/mock-server -e tools/http/test-client/python -e tools/python -e tools/java -e tools/js -e tools/ruby -e tools/dotnet -e tools/php -e tools/go -e tools/obi -e tools/report
+
+      - name: Set up Java for Redis connection tests
+        if: runner.os == 'Linux'
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle for Redis connection tests
+        if: runner.os == 'Linux'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Prepare Redis connection tests
+        if: runner.os == 'Linux'
+        run: |
+          docker info > /dev/null
+          scenarios/database/java/gradlew --project-dir scenarios/database/java \
+            :shared:redis:jedis:opentelemetry-javaagent:prepareRuntime \
+            :shared:redis:lettuce:opentelemetry-javaagent:prepareRuntime \
+            :shared:redis:lettuce:opentelemetry-library:prepareRuntime \
+            :shared:redis:rediscala:opentelemetry-javaagent:prepareRuntime \
+            :shared:redis:redisson:opentelemetry-javaagent:prepareRuntime
+
+      - name: Test
+        run: python -m pytest --junitxml=runner-tests.xml tools/runner/tests tools/database/runner/tests tools/gen-ai/mock-server/tests tools/gen-ai/runner/tests tools/browser/runner/tests tools/http/runner/tests tools/http/test-client/python/tests tools/java/tests tools/js/tests tools/ruby/tests tools/dotnet/tests tools/php/tests tools/go/tests tools/obi/tests tools/python/tests tools/report/tests
+
+      - name: Require Redis connection coverage
+        if: runner.os == 'Linux'
+        shell: python
+        run: |
+          from xml.etree import ElementTree
+
+          report = ElementTree.parse("runner-tests.xml")
+          cases = [
+              case for case in report.findall(".//testcase")
+              if case.get("classname", "").endswith("test_redis_clients")
+          ]
+          assert len(cases) == 15, f"expected 15 Redis connection cases, found {len(cases)}"
+          skipped = [case.get("name") for case in cases if case.find("skipped") is not None]
+          assert not skipped, f"Redis connection cases skipped: {skipped}"
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-lint-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Check the GenAI runner lockfile
+        working-directory: tools/gen-ai/runner
+        run: uv lock --check
+
+      - name: Run ruff
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          args: check .
+
+      - name: Set up Java
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # Compiles, formats and unit-tests every Java scenario build.
+      - name: Build Java
+        run: |
+          scenarios/database/java/gradlew --project-dir scenarios/database/java build
+          scenarios/http/java/gradlew --project-dir scenarios/http/java build
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13.0"
+
+      # Installs and formats the Node builds, and tests their shared support.
+      - name: Build JavaScript
+        run: |
+          npm --prefix scenarios/http/js ci
+          npm --prefix scenarios/http/js run format:check
+          npm --prefix scenarios/http/js test
+          npm --prefix scenarios/gen-ai/js ci
+          npm --prefix scenarios/gen-ai/js run format:check
+          npm --prefix scenarios/browser/js ci
+          npm --prefix scenarios/browser/js run format:check
+          npm --prefix scenarios/browser/js test
+
+      - name: Check the site
+        run: |
+          npm --prefix docs ci --ignore-scripts
+          npm --prefix docs run format:check
+          npm --prefix docs test
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@de492cf36cbab201753d720ce4f4e336cd688c94 # v1.336.0
+        with:
+          ruby-version: "4.0.9"
+          bundler-cache: true
+          working-directory: tools/http/test-client/ruby
+
+      - name: Test Ruby
+        working-directory: tools/http/test-client/ruby
+        run: |
+          bundle exec rake
+          bundle exec ruby -I../../../ruby/scenario-support/lib ../../../ruby/scenario-support/test/scenario_support_test.rb
+
+      - name: Test Ruby Net::HTTP scenario
+        working-directory: scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client
+        run: |
+          bundle install
+          bundle exec rake
+          bundle exec ruby -I../../../../../../tools/ruby/scenario-support/lib -I../../../../../../tools/ruby/scenario-sdk/lib ../../../../../../tools/ruby/scenario-sdk/test/scenario_sdk_test.rb
+          bundle exec ruby -I../../../../../../tools/ruby/scenario-sdk/lib ../../../../../../tools/ruby/scenario-sdk/test/scenario_sdk_integration_test.rb
+
+      - name: Test Ruby Rack scenario
+        working-directory: scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/server
+        run: |
+          bundle install
+          bundle exec rake
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: scenarios/http/dotnet/global.json
+
+      # Compiles and unit-tests every .NET project the HTTP scenarios use,
+      # including the ones shared with other domains. `dotnet test` alone would
+      # compile only the test projects, leaving a broken scenario undetected.
+      # Run from the build root, which is where `global.json` pins the SDK: the
+      # version a project builds against follows the working directory.
+      - name: Build .NET
+        working-directory: scenarios/http/dotnet
+        run: |
+          dotnet build http-dotnet-conformance.slnx
+          dotnet test --solution http-dotnet-conformance.slnx --no-build
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: curl, intl, opentelemetry, grpc, protobuf, pdo_sqlite
+          coverage: none
+          # Pinned by hand -- Renovate does not bump this. Composer stamps
+          # its plugin API version (2.9.0) into composer.lock, so this must
+          # stay on 2.9.x, and a floating Composer would make every relock
+          # look like a change. Keep in sync with runner-relock.yml and
+          # runner-scenarios.yml.
+          tools: composer:2.9.8
+
+      - name: Build PHP
+        run: |
+          composer --working-dir tools/http/test-client/php validate --strict
+          composer --working-dir tools/http/test-client/php install --no-interaction --no-progress
+          composer --working-dir tools/http/test-client/php test
+          composer --working-dir tools/php/scenario validate --strict
+          composer --working-dir tools/php/scenario install --no-interaction --no-progress
+          composer --working-dir tools/php/scenario test
+          composer --working-dir scenarios/http/php/slim/opentelemetry-slim validate --strict
+          composer --working-dir scenarios/http/php/slim/opentelemetry-slim install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/guzzle/opentelemetry-guzzle validate --strict
+          composer --working-dir scenarios/http/php/guzzle/opentelemetry-guzzle install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/cakephp/opentelemetry-cakephp validate --strict
+          composer --working-dir scenarios/http/php/cakephp/opentelemetry-cakephp install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/codeigniter/opentelemetry-codeigniter validate --strict
+          composer --working-dir scenarios/http/php/codeigniter/opentelemetry-codeigniter install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/curl/opentelemetry-curl validate --strict
+          composer --working-dir scenarios/http/php/curl/opentelemetry-curl install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/laravel/opentelemetry-laravel validate --strict
+          composer --working-dir scenarios/http/php/laravel/opentelemetry-laravel install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/psr15/opentelemetry-psr15 validate --strict
+          composer --working-dir scenarios/http/php/psr15/opentelemetry-psr15 install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/psr18/opentelemetry-psr18 validate --strict
+          composer --working-dir scenarios/http/php/psr18/opentelemetry-psr18 install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/reactphp/opentelemetry-reactphp validate --strict
+          composer --working-dir scenarios/http/php/reactphp/opentelemetry-reactphp install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/symfony/opentelemetry-symfony validate --strict
+          composer --working-dir scenarios/http/php/symfony/opentelemetry-symfony install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/symfony-http-client/opentelemetry-symfony validate --strict
+          composer --working-dir scenarios/http/php/symfony-http-client/opentelemetry-symfony install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/wordpress/opentelemetry-wordpress validate --strict
+          composer --working-dir scenarios/http/php/wordpress/opentelemetry-wordpress install --no-interaction --no-progress
+          composer --working-dir scenarios/http/php/yii/opentelemetry-yii validate --strict
+          composer --working-dir scenarios/http/php/yii/opentelemetry-yii install --no-interaction --no-progress
+          find tools/http/test-client/php tools/php/scenario scenarios/http/php \
+            -path '*/vendor' -prune -o -name '*.php' -print0 \
+            | xargs -0 -n1 php -l
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: scenarios/http/go/go.mod
+
+      # Each directory is a separate Go module, so check and test them
+      # independently.
+      - name: Build Go
+        run: |
+          unformatted="$(find tools/go tools/http/test-client/go scenarios/http/go \
+            -type f -name '*.go' -exec gofmt -l {} +)"
+          if [ -n "$unformatted" ]; then
+            echo "The following Go files need gofmt:"
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+          for module in tools/go tools/http/test-client/go scenarios/http/go; do
+            (cd "$module" && go vet ./... && go test ./...)
+          done
+
+  types:
+    name: Types
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-types-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+
+      # Real dependencies here, unlike the test job: pyright needs every import
+      # to resolve. `semconv_genai` is the exception — it ships with the
+      # registry, so it exists only after a run has fetched the pin.
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyright pytest \
+            -e tools/runner \
+            -e tools/database/runner \
+            -e tools/gen-ai/mock-server \
+            -e tools/gen-ai/runner \
+            -e tools/browser/runner \
+            -e tools/http/runner \
+            -e tools/http/mock-server \
+            -e tools/http/test-client/python \
+            -e tools/python \
+            -e tools/java \
+            -e tools/js \
+            -e tools/ruby \
+            -e tools/dotnet \
+            -e tools/php \
+            -e tools/go \
+            -e tools/report
+
+      - name: Run pyright
+        run: python -m pyright

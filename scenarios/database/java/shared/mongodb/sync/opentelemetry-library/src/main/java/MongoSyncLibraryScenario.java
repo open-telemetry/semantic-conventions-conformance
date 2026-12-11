@@ -10,9 +10,6 @@ public final class MongoSyncLibraryScenario {
   private MongoSyncLibraryScenario() {}
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one MongoDB operation argument");
-    }
     try (ScenarioSdk sdk = ScenarioSdk.initialize()) {
       MongoSyncScenario.run(
           args[0], MongoTelemetry.create(sdk.openTelemetry())::createCommandListener);

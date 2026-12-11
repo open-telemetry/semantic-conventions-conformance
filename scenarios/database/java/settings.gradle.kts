@@ -36,6 +36,8 @@ include("shared:redis:lettuce:opentelemetry-library")
 include("shared:redis:lettuce:scenarios")
 include("shared:redis:rediscala:opentelemetry-javaagent")
 include("shared:redis:redisson:opentelemetry-javaagent")
+include("shared:vertx-sql:opentelemetry-javaagent")
+include("shared:vertx-sql:scenarios")
 
 fun shared(name: String, directory: String) {
     include(name)
