@@ -45,12 +45,13 @@ See [`ruby/`](ruby/README.md) for its runtime, locked package setup, and
 exporter configuration, and [`php/`](php/README.md) for Composer installation
 and the request-scoped server lifecycle.
 
-In Rust the split is between crates. Its plain workload crates hold Actix
-Web's native routes and the awc request sequence without importing
-OpenTelemetry. The instrumentation-specific binary crates install
-`opentelemetry-instrumentation-actix-web` around those workloads. One Cargo
-workspace at `rust/` includes the shared crates under `tools/` and commits one
-lockfile for all of them.
+In Rust the split is between crates. Its plain workload crates hold native
+Actix Web routes, a Tower HTTP service, and the awc request sequence without
+importing OpenTelemetry. The instrumentation-specific binary crates install
+their middleware around those workloads. One Cargo workspace at `rust/`
+includes the shared crates under `tools/` and commits one lockfile for all of
+them. The Tower service uses Hyper for HTTP transport without a router, so it
+does not provide `http.route` or route-template span names.
 
 ## The scenario contract
 
