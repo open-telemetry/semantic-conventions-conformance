@@ -3093,3 +3093,50 @@ def test_agentcore_evaluate_result_matches_the_evaluator_rating_scale(client):
     assert result["context"] == {
         "spanContext": {"sessionId": "session-001", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"}
     }
+
+
+@pytest.mark.parametrize(
+    ("prompt", "finish_reason"),
+    [
+        ("hi", "stop"),
+        ("[MOCK_INCOMPLETE] hi", "length"),
+        ("[MOCK_CONTENT_FILTER] hi", "content_filter"),
+        ("[MOCK_EMPTY_COMPLETION] hi", "stop"),
+    ],
+)
+def test_openai_streaming_json_schema_respects_completion_triggers(client, prompt, finish_reason):
+    schema = {
+        "type": "object",
+        "properties": {
+            "location": {"type": "string"},
+            "temperature": {"type": "integer"},
+        },
+        "required": ["location", "temperature"],
+    }
+    response = client.post(
+        "/v1/chat/completions",
+        json={
+            "model": "gpt-4o-mini",
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": True,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "forecast", "schema": schema},
+            },
+        },
+    )
+
+    choices = [
+        json.loads(line[len("data: ") :])["choices"][0]
+        for line in response.get_data(as_text=True).splitlines()
+        if line.startswith("data: ") and line != "data: [DONE]"
+    ]
+    assert choices[-1]["finish_reason"] == finish_reason
+    content = "".join(choice["delta"].get("content", "") for choice in choices)
+    if prompt == "hi":
+        parsed = json.loads(content)
+        assert isinstance(parsed["location"], str)
+        assert isinstance(parsed["temperature"], int)
+    else:
+        assert content == ("" if finish_reason == "stop" else "This is a mock streamed response.")
+
