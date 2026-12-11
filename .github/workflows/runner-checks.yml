@@ -11,8 +11,8 @@ jobs:
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     concurrency:
-      group: ${{ github.workflow }}-test-${{ matrix.os }}-${{ matrix.python-version }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
-      cancel-in-progress: ${{ github.event_name != 'push' }}
+      group: ${{ github.workflow }}-test-${{ matrix.os }}-${{ matrix.python-version }}-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -87,8 +87,8 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-lint-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
-      cancel-in-progress: ${{ github.event_name != 'push' }}
+      group: ${{ github.workflow }}-lint-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -265,8 +265,8 @@ jobs:
     name: Types
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-types-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
-      cancel-in-progress: ${{ github.event_name != 'push' }}
+      group: ${{ github.workflow }}-types-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -310,8 +310,8 @@ jobs:
     name: Coverage model
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-coverage-model-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
-      cancel-in-progress: ${{ github.event_name != 'push' }}
+      group: ${{ github.workflow }}-coverage-model-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

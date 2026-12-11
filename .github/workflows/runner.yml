@@ -18,8 +18,8 @@ jobs:
     name: Discover scenarios
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-discover-scenarios-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
-      cancel-in-progress: ${{ github.event_name != 'push' }}
+      group: ${{ github.workflow }}-discover-scenarios-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
       relock_matrix: ${{ steps.relock-scope.outputs.matrix }}

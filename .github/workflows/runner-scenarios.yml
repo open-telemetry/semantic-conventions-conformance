@@ -21,8 +21,8 @@ jobs:
     env:
       SCENARIO_ROOTS: ${{ matrix.scenario_roots }}
     concurrency:
-      group: ${{ github.workflow }}-scenarios-${{ matrix.matrix_id }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
-      cancel-in-progress: ${{ github.event_name != 'push' }}
+      group: ${{ github.workflow }}-scenarios-${{ matrix.matrix_id }}-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(inputs.matrix) }}
