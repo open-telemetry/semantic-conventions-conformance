@@ -294,6 +294,12 @@ under one scenario when that scenario must produce the finding.
 The default checks apply to every emitted scope, including scopes from SDK and
 dependency instrumentations.
 
+`expected_violations` can accept a known gap in a strict run, but the finding
+remains in `data.json`. For findings on an unrelated infrastructure scope,
+use a Weaver filter that matches the exact `instrumentation_scope` sample.
+The [shared Java configuration](../java/weaver.toml) has an example for the
+OTLP exporter scope.
+
 Exact checks belong to a matched signal because one package can emit telemetry
 from several scopes:
 
