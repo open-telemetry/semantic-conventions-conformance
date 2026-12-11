@@ -20,14 +20,7 @@ public final class VertxRedisJavaagentScenario {
   private VertxRedisJavaagentScenario() {}
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one Vert.x Redis operation argument");
-    }
     int database = Integer.parseInt(ScenarioEnvironment.require("DATABASE_NAME"));
-    if (database < 0) {
-      throw new IllegalArgumentException(
-          "DATABASE_NAME must be a non-negative Redis database index");
-    }
     String host = ScenarioEnvironment.require("DATABASE_HOST");
     int port = Integer.parseInt(ScenarioEnvironment.require("DATABASE_PORT"));
     String user = ScenarioEnvironment.require("DATABASE_USER");
