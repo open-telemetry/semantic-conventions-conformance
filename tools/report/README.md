@@ -2,7 +2,8 @@
 
 Every conformance directory commits a `data.json` recording what its
 instrumentation emitted. This tool calculates coverage from those observations
-using each domain's registry pin at report build time and writes the report the
+against each domain's pinned semantic conventions at report build time and
+writes the report the
 [site](../../docs) reads.
 
 Those conventions — the *registry* — are not committed here. Each domain pins
