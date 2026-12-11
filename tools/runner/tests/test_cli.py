@@ -297,7 +297,9 @@ def test_removed_server_url_var_option_is_rejected(
         )
 
     assert exc.value.code == 2
-    assert "unrecognized arguments: --server-url-var" in capsys.readouterr().err
+    assert (
+        "unrecognized arguments: --server-url-var" in capsys.readouterr().err
+    )
 
 
 def test_the_session_factory_chooses_the_reduction(directory: Path) -> None:

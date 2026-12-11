@@ -717,7 +717,9 @@ scenarios:
 
 def test_server_rejects_removed_url_var(tmp_path: Path) -> None:
     with pytest.raises(SpecError, match=r"server.*unknown key.*url_var"):
-        load_spec(write(tmp_path, MINIMAL + "\nserver:\n  url_var: BASE_URL\n"))
+        load_spec(
+            write(tmp_path, MINIMAL + "\nserver:\n  url_var: BASE_URL\n")
+        )
 
 
 def test_a_violation_context_is_optional_and_distinct_from_an_empty_one(
