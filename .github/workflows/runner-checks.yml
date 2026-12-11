@@ -11,7 +11,7 @@ jobs:
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     concurrency:
-      group: ${{ github.workflow }}-test-${{ matrix.os }}-${{ matrix.python-version }}-${{ github.event.pull_request.number || github.ref }}
+      group: ${{ github.workflow }}-test-${{ matrix.os }}-${{ matrix.python-version }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
@@ -118,7 +118,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-lint-${{ github.event.pull_request.number || github.ref }}
+      group: ${{ github.workflow }}-lint-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
       cancel-in-progress: true
     steps:
       - name: Checkout repository
@@ -310,7 +310,7 @@ jobs:
     name: Types
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-types-${{ github.event.pull_request.number || github.ref }}
+      group: ${{ github.workflow }}-types-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
       cancel-in-progress: true
     steps:
       - name: Checkout repository
