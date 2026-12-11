@@ -25,9 +25,11 @@ val runtimeMetadata =
     tasks.register("writeJavaRuntimeMetadata") {
         val executable = javaLauncher.map { it.executablePath.asFile.absolutePath }
         val languageVersion = javaLauncher.map { it.metadata.languageVersion.asInt() }
+        val agentRequired = provider { javaAgent.allDependencies.isNotEmpty() }
         val output = layout.buildDirectory.file("generated/scenario-runtime/java-runtime.json")
         inputs.property("executable", executable)
         inputs.property("languageVersion", languageVersion)
+        inputs.property("agentRequired", agentRequired)
         outputs.file(output)
 
         doLast {
@@ -38,6 +40,7 @@ val runtimeMetadata =
                     mapOf(
                         "executable" to executable.get(),
                         "languageVersion" to languageVersion.get(),
+                        "agentRequired" to agentRequired.get(),
                     ),
                 ) + "\n",
             )

@@ -89,7 +89,7 @@ await both, flush metrics, then let normal SDK and process shutdown continue.
 The 15-second budget is shared across the flush phases. A timeout or failed
 flush fails the scenario.
 
-With `--agent`, return from the scenario's `main` so the shared launcher can
+For agent scenarios, return from the scenario's `main` so the shared launcher can
 flush the agent's telemetry. If background threads would keep the JVM alive,
 call `ScenarioLifecycle.exitAfterFlush()` and return rather than calling
 `System.exit`.
@@ -102,15 +102,15 @@ stale, rerun `otel-conformance-java prepare <project>` before retrying.
 ## `otel-conformance-java`
 
 Builds and runs a JVM conformance scenario, so no `conformance.yaml` restates
-how Java is built. A scenario names its Gradle project and main class, and opts
-into agent attachment when needed; nothing else about Java appears in the file.
+how Java is built. A scenario names its Gradle project and main class; the
+prepared runtime determines whether to attach an agent.
 
 ```yaml
 setup: otel-conformance-java prepare armeria:opentelemetry-javaagent
 
 scenarios:
   server:
-    run: otel-conformance-java run --agent armeria:opentelemetry-javaagent ArmeriaJavaagentServerScenario
+    run: otel-conformance-java run armeria:opentelemetry-javaagent ArmeriaJavaagentServerScenario
 ```
 
 The project is a Gradle path, so everything belonging to one instrumented
@@ -129,9 +129,11 @@ launcher has to know.
 
 `prepareRuntime` also writes `java-runtime.json` beside `lib` and `agent`. It
 records the absolute Java executable path and language version selected by
-the project's Gradle toolchain. `run` uses that executable, independent of
-the current `JAVA_HOME` or `PATH`. Missing or invalid metadata, or an
-unavailable executable, fails with guidance to prepare again. These are local
+the project's Gradle toolchain, and whether its `javaAgent` configuration
+requires an agent. `run` uses that executable, independent of the current
+`JAVA_HOME` or `PATH`, and attaches the agent and flush control when required.
+Missing or invalid metadata, an unavailable executable, or missing required
+agent JARs fails with guidance to prepare again. These are local
 prepared runtimes, not portable distributions: prepare again after moving the
 checkout or moving or removing a JDK.
 
@@ -139,7 +141,5 @@ checkout or moving or removing a JDK.
 inherits the fresh OTLP endpoint the runner injected instead of whatever a
 long-lived Gradle daemon started with.
 
-`--agent` attaches the Java agent from the prepared runtime. It is a JVM launch
-option, not an application mode, and is not passed to the scenario, so it goes
-before the main class. Everything after the main class reaches the scenario
-verbatim, including arguments that begin with `-`.
+Everything after the main class reaches the scenario verbatim, including
+arguments that begin with `-`.

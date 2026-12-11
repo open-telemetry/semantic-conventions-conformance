@@ -14,6 +14,10 @@ Other versions produce a warning because findings can differ. The runner
 handles both the legacy report returned by `/stop` and the separate
 `/report` and `/shutdown` endpoints introduced in Weaver 0.27.
 
+The full test suite requires Weaver on `PATH`. Registry fetch and
+model-resolution failures fail the tests. A cached registry pin can be reused
+offline; an uncached pin needs network access.
+
 A *wrapper* supplies those for one set of conventions;
 [`gen-ai/runner`](../gen-ai/runner) is one. A directory names the wrapper it
 wants and everything else follows from that.
@@ -411,8 +415,16 @@ scenario_contract: ../../contracts/http-client.yaml
 scenario_run: node client.js
 ```
 
-The runner creates one scenario per indexed entry and rejects local `scenarios`
-overrides for this contract form. Each runs under a fresh weaver report with
+The runner creates one scenario per indexed entry. A package can override its
+`spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
+quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
+override fields are rejected; the action and command remain shared.
+Set a field to `null` to leave that signal unchecked instead of inheriting the
+shared expectation.
+Semantic-only span expectations may omit `count`, so they check every matching
+span without requiring a particular number of spans.
+
+Each entry runs under a fresh weaver report with
 `OTEL_CONFORMANCE_SCENARIO_ACTION` set to the selected `action` as JSON and
 `OTEL_CONFORMANCE_SCENARIO_INDEX` set to its zero-based list index. The command
 reads the action directly, or uses the index when its language helper owns a
@@ -584,8 +596,10 @@ otel-conformance path/to/directory \
 ```
 
 `--server` is told its port through `${PORT}` and its base URL reaches the
-scenarios as `${MOCK_SERVER_URL}`. Prefer declaring it in `conformance.yaml`:
-a scenario that talks to a mock should say which one.
+scenarios as `MOCK_SERVER_URL`. To use another name, map it from
+`${MOCK_SERVER_URL}` in `env`, as with `MOCK_LLM_URL` above. Prefer declaring
+the server in `conformance.yaml`: a scenario that talks to a mock should say
+which one.
 
 `semconv_coverage(classify, model)` builds the reduction most wrappers want —
 per registry span type, metric and event, which of its declared attributes the
