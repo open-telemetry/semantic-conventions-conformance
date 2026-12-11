@@ -143,6 +143,13 @@ jobs:
         with:
           go-version-file: scenarios/${{ matrix.domain }}/${{ matrix.language }}/go.mod
 
+      # A Rust scenario compiles itself in its `setup:` before it runs.
+      - name: Set up Rust
+        if: matrix.language == 'rust'
+        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          rust-src-dir: ${{ matrix.scenario_roots }}
+
       - name: Install weaver
         run: |
           . tools/runner/src/opentelemetry/conformance/versions.env
@@ -172,7 +179,8 @@ jobs:
             -e tools/dotnet \
             -e tools/php \
             -e tools/go \
-            -e tools/obi
+            -e tools/obi \
+            -e tools/rust
 
       - name: Run scenarios
         id: run-scenarios

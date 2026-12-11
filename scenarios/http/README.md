@@ -7,6 +7,10 @@ What HTTP instrumentations emit, checked against the
 <language>/<library>/<instrumentation>/<side>/
     conformance.yaml    how to run it
     data.json           the coverage it produced, committed
+rust/<library>/<instrumentation>/<side>/
+    Cargo.toml          the measured binary package
+    conformance.yaml    how to run it
+    data.json           the coverage it produced, committed
 ```
 
 A language that needs a build of its own has a build root directly under this
@@ -40,6 +44,13 @@ A Python instrumentation has nothing to build. Its workload is a module in
 See [`ruby/`](ruby/README.md) for its runtime, locked package setup, and
 exporter configuration, and [`php/`](php/README.md) for Composer installation
 and the request-scoped server lifecycle.
+
+In Rust the split is between crates. Its plain workload crates hold Actix
+Web's native routes and the awc request sequence without importing
+OpenTelemetry. The instrumentation-specific binary crates install
+`opentelemetry-instrumentation-actix-web` around those workloads. One Cargo
+workspace at `rust/` includes the shared crates under `tools/` and commits one
+lockfile for all of them.
 
 ## The scenario contract
 
@@ -94,8 +105,8 @@ both sides could hide an unexpected client span in a server run or the reverse.
 For workload setup and commands, see the language guides:
 [Java](java/README.md#running-one), [Go](go/README.md#running-one),
 [JavaScript](js/README.md#running-one), [.NET](dotnet/README.md#running-one),
-[Python](python/README.md#running), [Ruby](ruby/README.md#running), and
-[PHP](php/README.md#running).
+[Python](python/README.md#running), [Ruby](ruby/README.md#running),
+[PHP](php/README.md#running), and [Rust](rust/README.md#running-one).
 
 A finding weaver or a policy raises is a result, not a build break: CI runs
 with `--report-only`. What must not change silently is `data.json`, which every
