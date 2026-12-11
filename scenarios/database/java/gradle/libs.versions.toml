@@ -66,4 +66,5 @@ rediscala = { module = "io.github.rediscala:rediscala_3", version.ref = "redisca
 redisson = { module = "org.redisson:redisson", version.ref = "redisson" }
 scala-library = { module = "org.scala-lang:scala3-library_3", version.ref = "scala" }
 vertx-pg-client = { module = "io.vertx:vertx-pg-client", version.ref = "vertx" }
+vertx-redis = { module = "io.vertx:vertx-redis-client", version.ref = "vertx" }
 vertx-sql-client = { module = "io.vertx:vertx-sql-client", version.ref = "vertx" }
