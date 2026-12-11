@@ -8,10 +8,6 @@ module.exports = {
     const { openaiChatCompletions } = await import("@tanstack/ai-openai");
     return openaiChatCompletions(model);
   },
-  responsesAdapter: async (model = "gpt-4o-mini") => {
-    const { openaiText } = await import("@tanstack/ai-openai");
-    return openaiText(model);
-  },
   embeddingAdapter: async (model = "text-embedding-3-small") => {
     const { openaiEmbedding } = await import("@tanstack/ai-openai");
     return openaiEmbedding(model);
@@ -32,6 +28,7 @@ module.exports = {
     presence_penalty: 0.2,
     stop: ["\n\n"],
     seed: 42,
+    service_tier: "default",
   },
   schema: {
     type: "object",

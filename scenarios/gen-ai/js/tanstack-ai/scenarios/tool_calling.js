@@ -31,7 +31,7 @@ module.exports = async (middleware) => {
     if (chunk.type === "TOOL_CALL_START") {
       callsById.set(chunk.toolCallId, {
         id: chunk.toolCallId,
-        name: chunk.toolCallName ?? chunk.toolName ?? "get_current_weather",
+        name: chunk.toolCallName ?? chunk.toolName,
         args: "",
         input: undefined,
       });
@@ -45,28 +45,43 @@ module.exports = async (middleware) => {
   }
 
   const calls = Array.from(callsById.values());
-  messages.push({
-    role: "assistant",
-    content: "",
-    toolCalls: calls.map((call) => ({
+  if (calls.length === 0) {
+    throw new Error("Expected at least one tool call in the first turn");
+  }
+
+  const toolCalls = calls.map((call) => {
+    if (!call.name) {
+      throw new Error(`Missing tool name for call ${call.id}`);
+    }
+    const serializedArgs =
+      call.args || (call.input !== undefined ? JSON.stringify(call.input) : "");
+    if (!serializedArgs) {
+      throw new Error(`Missing arguments for tool call ${call.name}`);
+    }
+    return {
       id: call.id,
       type: "function",
       function: {
         name: call.name,
-        arguments:
-          call.args ||
-          (call.input !== undefined ? JSON.stringify(call.input) : "{}"),
+        arguments: serializedArgs,
       },
-    })),
+    };
+  });
+
+  messages.push({
+    role: "assistant",
+    content: "",
+    toolCalls,
   });
   for (const call of calls) {
-    const parsed =
-      call.input ??
-      (call.args ? JSON.parse(call.args) : { location: "Seattle" });
+    const parsed = call.input ?? JSON.parse(call.args);
+    if (!parsed?.location) {
+      throw new Error(`Missing location argument for tool call ${call.name}`);
+    }
     messages.push({
       role: "tool",
       toolCallId: call.id,
-      content: `70 degrees and sunny in ${parsed.location || "Seattle"}`,
+      content: `70 degrees and sunny in ${parsed.location}`,
     });
   }
 
