@@ -18,9 +18,6 @@ public final class RedissonJavaagentScenario {
   private RedissonJavaagentScenario() {}
 
   public static void main(String[] args) {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one Redisson operation argument");
-    }
     Config config = new Config();
     config.setCodec(StringCodec.INSTANCE);
     SingleServerConfig server =

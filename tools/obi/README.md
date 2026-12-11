@@ -3,7 +3,14 @@
 [OpenTelemetry eBPF Instrumentation (OBI)](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation)
 instruments a process from outside it, so an OBI directory runs the same
 uninstrumented workload as every other implementation of its library, with
-no SDK and no agent in the process, and wraps the run command instead:
+no SDK and no agent in the process, and wraps the run command instead.
+
+Run OBI scenarios on Linux, either as root or with passwordless `sudo -n`
+(available on GitHub-hosted Linux runners). `install` checks those
+requirements at `setup:`. OBI also needs kernel BTF at runtime; `install`
+does not check for it.
+
+For example:
 
 ```yaml
 instrumentation_library: go.opentelemetry.io/obi
@@ -60,12 +67,6 @@ still waiting at the gate does not start its workload.
 `run` exits with `COMMAND`'s status. It fails instead if startup times out,
 the scenario exits before reaching the gate or before OBI attaches, or OBI
 exits before the launcher stops it.
-
-OBI needs root and a Linux kernel with BTF. The launcher runs it with
-`sudo -n` when it is not root, which the GitHub-hosted runners allow. `install`
-fails on any other platform, and without root or passwordless `sudo -n`, so
-the runner stops at `setup:` instead of recording an empty run over the
-committed `data.json`.
 
 ## Configuration
 

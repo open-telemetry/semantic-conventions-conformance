@@ -14,9 +14,6 @@ public final class JedisJavaagentScenario {
   private JedisJavaagentScenario() {}
 
   public static void main(String[] args) {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one Jedis operation argument");
-    }
     int database = Integer.parseInt(ScenarioEnvironment.require("DATABASE_NAME"));
     if (database < 0) {
       throw new IllegalArgumentException(
