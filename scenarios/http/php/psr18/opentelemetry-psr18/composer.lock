@@ -711,38 +711,48 @@
         },
         {
             "name": "open-telemetry/opentelemetry-auto-psr18",
-            "version": "1.4.0",
+            "version": "1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opentelemetry-php/contrib-auto-psr18.git",
-                "reference": "fc739a69e69dadc39cb92bf73b603180772da834"
+                "reference": "76913b4c2dfc13ba6d68866dd6ec13677c58affb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opentelemetry-php/contrib-auto-psr18/zipball/fc739a69e69dadc39cb92bf73b603180772da834",
-                "reference": "fc739a69e69dadc39cb92bf73b603180772da834",
+                "url": "https://api.github.com/repos/opentelemetry-php/contrib-auto-psr18/zipball/76913b4c2dfc13ba6d68866dd6ec13677c58affb",
+                "reference": "76913b4c2dfc13ba6d68866dd6ec13677c58affb",
                 "shasum": ""
             },
             "require": {
-                "ext-opentelemetry": "*",
-                "open-telemetry/api": "^1.0",
+                "open-telemetry/api": "^1.10",
                 "open-telemetry/sem-conv": "^1.38",
-                "php": "^8.1",
-                "psr/http-client": "^1"
+                "php": "^8.2",
+                "psr/http-client": "^1.0",
+                "tbachert/spi": "^1.0.5"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3",
                 "nyholm/psr7": "*",
                 "open-telemetry/sdk": "^1.0",
+                "open-telemetry/sdk-configuration": "^0.10",
+                "open-telemetry/test-utils": "^0.3",
                 "phan/phan": "^6.0",
                 "php-http/mock-client": "*",
-                "phpstan/phpstan": "^1.1",
-                "phpstan/phpstan-phpunit": "^1.0",
-                "phpunit/phpunit": "^9.5",
+                "phpstan/phpstan": "^2.2",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpunit/phpunit": "^10.5 || ^11 || ^12 || ^13",
                 "psalm/plugin-phpunit": "^0.19.2",
                 "vimeo/psalm": "^6.10.0"
             },
+            "suggest": {
+                "ext-opentelemetry": "Required to provide auto-instrumentation hooks."
+            },
             "type": "library",
+            "extra": {
+                "spi-config": {
+                    "autoload-files": true
+                }
+            },
             "autoload": {
                 "files": [
                     "_register.php"
@@ -766,9 +776,9 @@
                 "tracing"
             ],
             "support": {
-                "source": "https://github.com/opentelemetry-php/contrib-auto-psr18/tree/1.4.0"
+                "source": "https://github.com/opentelemetry-php/contrib-auto-psr18/tree/1.5.0"
             },
-            "time": "2026-09-02T12:13:51+00:00"
+            "time": "2026-11-28T09:04:03+00:00"
         },
         {
             "name": "open-telemetry/sdk",

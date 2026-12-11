@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ea23143ebf7c1f98540e62571377b655",
+    "content-hash": "6b8fbb6bbaf12f49402887d09114410b",
     "packages": [
         {
             "name": "aaemnnosttv/wp-sqlite-db",
@@ -429,20 +429,20 @@
         },
         {
             "name": "johnpbloch/wordpress",
-            "version": "7.1.5",
+            "version": "7.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/johnpbloch/wordpress.git",
-                "reference": "d732c0a26efaf0d99f9e2cff633113c35fb535f5"
+                "reference": "9a6410a9e5762f97cfcd8d0f4f2f76f6c41e089e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/johnpbloch/wordpress/zipball/d732c0a26efaf0d99f9e2cff633113c35fb535f5",
-                "reference": "d732c0a26efaf0d99f9e2cff633113c35fb535f5",
+                "url": "https://api.github.com/repos/johnpbloch/wordpress/zipball/9a6410a9e5762f97cfcd8d0f4f2f76f6c41e089e",
+                "reference": "9a6410a9e5762f97cfcd8d0f4f2f76f6c41e089e",
                 "shasum": ""
             },
             "require": {
-                "johnpbloch/wordpress-core": "7.1.5",
+                "johnpbloch/wordpress-core": "7.2.0",
                 "johnpbloch/wordpress-core-installer": "^1.0 || ^2.0",
                 "php": ">=7.0.0"
             },
@@ -471,20 +471,20 @@
                 "issues": "https://core.trac.wordpress.org/",
                 "source": "https://core.trac.wordpress.org/browser"
             },
-            "time": "2026-11-18T18:01:50+00:00"
+            "time": "2026-12-08T23:41:52+00:00"
         },
         {
             "name": "johnpbloch/wordpress-core",
-            "version": "7.1.5",
+            "version": "7.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/johnpbloch/wordpress-core.git",
-                "reference": "153623a271706b442dfc66e2159820e834737c0d"
+                "reference": "83338cbb5e64ddc692824805ae2099bf5ed19314"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/johnpbloch/wordpress-core/zipball/153623a271706b442dfc66e2159820e834737c0d",
-                "reference": "153623a271706b442dfc66e2159820e834737c0d",
+                "url": "https://api.github.com/repos/johnpbloch/wordpress-core/zipball/83338cbb5e64ddc692824805ae2099bf5ed19314",
+                "reference": "83338cbb5e64ddc692824805ae2099bf5ed19314",
                 "shasum": ""
             },
             "require": {
@@ -492,7 +492,7 @@
                 "php": ">=7.4"
             },
             "provide": {
-                "wordpress/core-implementation": "7.1.5"
+                "wordpress/core-implementation": "7.2.0"
             },
             "type": "wordpress-core",
             "notification-url": "https://packagist.org/downloads/",
@@ -519,7 +519,7 @@
                 "source": "https://core.trac.wordpress.org/browser",
                 "wiki": "https://codex.wordpress.org/"
             },
-            "time": "2026-11-18T18:01:43+00:00"
+            "time": "2026-12-08T23:41:45+00:00"
         },
         {
             "name": "johnpbloch/wordpress-core-installer",
@@ -1024,16 +1024,16 @@
         },
         {
             "name": "open-telemetry/opentelemetry-auto-wordpress",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opentelemetry-php/contrib-auto-wordpress.git",
-                "reference": "5ce3a9a7d8a1ded0eb35e4bdcceb97d8b48369f6"
+                "reference": "8b6b797cc5a14b8b4744c2313aedcf92420dc08a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opentelemetry-php/contrib-auto-wordpress/zipball/5ce3a9a7d8a1ded0eb35e4bdcceb97d8b48369f6",
-                "reference": "5ce3a9a7d8a1ded0eb35e4bdcceb97d8b48369f6",
+                "url": "https://api.github.com/repos/opentelemetry-php/contrib-auto-wordpress/zipball/8b6b797cc5a14b8b4744c2313aedcf92420dc08a",
+                "reference": "8b6b797cc5a14b8b4744c2313aedcf92420dc08a",
                 "shasum": ""
             },
             "require": {
@@ -1041,13 +1041,13 @@
                 "nyholm/psr7": "^1",
                 "nyholm/psr7-server": "^1",
                 "open-telemetry/api": "^1.0",
-                "open-telemetry/sem-conv": "^1.32",
+                "open-telemetry/sem-conv": "^1.38",
                 "php": "^8.1",
                 "psr/http-message": "2.0"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3",
-                "phan/phan": "^5.0",
+                "phan/phan": "^6.0",
                 "php-http/mock-client": "*",
                 "phpstan/phpstan": "^1.1",
                 "phpstan/phpstan-phpunit": "^1.0",
@@ -1079,9 +1079,9 @@
                 "wordpress"
             ],
             "support": {
-                "source": "https://github.com/opentelemetry-php/contrib-auto-wordpress/tree/0.2.0"
+                "source": "https://github.com/opentelemetry-php/contrib-auto-wordpress/tree/0.3.0"
             },
-            "time": "2026-03-24T16:33:16+00:00"
+            "time": "2026-09-02T12:13:51+00:00"
         },
         {
             "name": "open-telemetry/sdk",
