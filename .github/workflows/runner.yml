@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   checks:
-    uses: ./.github/workflows/runner-checks.yml
+    uses: $/.github/workflows/runner-checks.yml
 
   discover-scenarios:
     name: Discover scenarios
@@ -67,7 +67,7 @@ jobs:
   relock:
     needs: discover-scenarios
     if: needs.discover-scenarios.outputs.relock_matrix != ''
-    uses: ./.github/workflows/runner-relock.yml
+    uses: $/.github/workflows/runner-relock.yml
     with:
       matrix: ${{ needs.discover-scenarios.outputs.relock_matrix }}
 
@@ -76,7 +76,7 @@ jobs:
     # A skipped relock (every non-Renovate PR) or a failed one must not skip
     # the scenarios: without a patch they run against the committed locks.
     if: ${{ !cancelled() && needs.discover-scenarios.result == 'success' }}
-    uses: ./.github/workflows/runner-scenarios.yml
+    uses: $/.github/workflows/runner-scenarios.yml
     with:
       matrix: ${{ needs.discover-scenarios.outputs.matrix }}
       relock_result: ${{ needs.relock.result }}
