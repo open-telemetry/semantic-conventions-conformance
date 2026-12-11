@@ -1035,6 +1035,7 @@ def _unfinished(response, status):
     unfinished["status"] = status
     unfinished["output"] = []
     unfinished["usage"] = None
+    unfinished.pop("incomplete_details", None)
     return unfinished
 
 

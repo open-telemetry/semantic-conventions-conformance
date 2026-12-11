@@ -71,9 +71,33 @@ def test_responses_incomplete_sentinel_streaming(client: FlaskClient, endpoint: 
     assert first.status_code == 200
     assert client.post(endpoint, json=body).data == first.data
     events = _sse_events(first.get_data(as_text=True))
+    assert "incomplete_details" not in events[0]["response"]
+    assert "incomplete_details" not in events[1]["response"]
     assert events[-1]["type"] == "response.incomplete"
     assert events[-1]["response"]["status"] == "incomplete"
     assert events[-1]["response"]["incomplete_details"] == {"reason": "max_output_tokens"}
+
+
+def test_responses_incomplete_background_omits_incomplete_details_until_terminal(
+    client: FlaskClient,
+) -> None:
+    queued = client.post(
+        "/v1/responses",
+        json={"model": "gpt-4o-mini", "input": "[MOCK_INCOMPLETE] bg", "background": True},
+    )
+    assert queued.status_code == 200
+    assert queued.json["status"] == "queued"
+    assert "incomplete_details" not in queued.json
+
+    in_progress = client.get(f"/v1/responses/{queued.json['id']}")
+    assert in_progress.status_code == 200
+    assert in_progress.json["status"] == "in_progress"
+    assert "incomplete_details" not in in_progress.json
+
+    terminal = client.get(f"/v1/responses/{queued.json['id']}")
+    assert terminal.status_code == 200
+    assert terminal.json["status"] == "incomplete"
+    assert terminal.json["incomplete_details"] == {"reason": "max_output_tokens"}
 
 
 @pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
