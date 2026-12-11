@@ -9,6 +9,10 @@ permissions: {}
 
 jobs:
   rerun:
+    if: >-
+      github.event.workflow_run.event != 'pull_request' ||
+      github.event.workflow_run.actor.login != 'renovate[bot]' ||
+      github.event.workflow_run.head_repository.full_name != github.repository
     permissions:
       actions: write
       contents: read
