@@ -613,9 +613,9 @@ def test_span_keys_survive_separators_in_a_value() -> None:
             id="events-not-a-list",
         ),
         pytest.param(
-            "instrumented_library: demo\ninstrumentation_library: demo-instrumentation\nserver:\n  port: 8080\nscenarios:\n"
+            "instrumented_library: demo\ninstrumentation_library: demo-instrumentation\nserver:\n  url_var: BASE_URL\nscenarios:\n"
             "  a:\n    run: x",
-            "unknown key",
+            r"server.*unknown key.*url_var",
             id="unknown-server-key",
         ),
         pytest.param(
@@ -713,13 +713,6 @@ scenarios:
 
     assert spec.server.run is None
     assert spec.server.health_path == "/ready"
-
-
-def test_server_rejects_removed_url_var(tmp_path: Path) -> None:
-    with pytest.raises(SpecError, match=r"server.*unknown key.*url_var"):
-        load_spec(
-            write(tmp_path, MINIMAL + "\nserver:\n  url_var: BASE_URL\n")
-        )
 
 
 def test_a_violation_context_is_optional_and_distinct_from_an_empty_one(
