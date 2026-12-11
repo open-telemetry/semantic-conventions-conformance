@@ -21,8 +21,8 @@ setup: otel-conformance-java prepare shared:redis:vertx:opentelemetry-javaagent
 
 scenarios:
   set_get:
-    run: otel-conformance-java run --agent shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario set_get
+    run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario set_get
   pipeline:
-    run: otel-conformance-java run --agent shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario pipeline
+    run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario pipeline
   error:
-    run: otel-conformance-java run --agent shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario error
+    run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario error
