@@ -13,9 +13,6 @@ public final class R2dbcLibraryScenario {
   private R2dbcLibraryScenario() {}
 
   public static void main(String[] args) {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one R2DBC operation argument");
-    }
     ConnectionFactoryOptions options = R2dbcScenario.connectionFactoryOptions();
     ConnectionFactory connectionFactory = ConnectionFactories.get(options);
     try (ScenarioSdk sdk = ScenarioSdk.initialize()) {

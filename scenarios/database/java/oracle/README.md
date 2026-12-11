@@ -39,7 +39,12 @@ The [pinned Oracle semantic conventions][oracle-semconv] define `db.namespace`
 as `DB_UNIQUE_NAME`, which is `FREE` in this fixture, not the PDB or service name
 `FREEPDB1`. Instrumentation may omit it if obtaining it requires an additional
 network call. Both the shared contract and the provider's expectations use
-`{if_present: FREE}` so an incorrect value is recorded as a semantic finding
-without requiring an extra lookup.
+`{if_present: FREE}` to allow omission without requiring an extra lookup. A
+different value produces a warning with `--report-only` and fails a strict run.
+
+See the recorded coverage and findings for the
+[Java agent](jdbc/opentelemetry-javaagent/data.json) and
+[library instrumentation](jdbc/opentelemetry-library/data.json), and the
+[Oracle observability provider](jdbc/oracle-observability/data.json).
 
 [oracle-semconv]: https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/oracledb.md

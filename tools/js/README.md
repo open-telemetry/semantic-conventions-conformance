@@ -37,12 +37,8 @@ scenario cannot measure a stale copy of what is here.
 
 ## What a scenario shares
 
-[`scenario-support/`](scenario-support) carries no OpenTelemetry dependency at
-all, which is the point: a scenario measuring an auto-instrumentation runtime
-must load only what that runtime brings, so what every scenario needs — the
-runner's environment, and the driver's shutdown protocol — cannot live beside
-the SDK. Node has such a runtime in `@opentelemetry/auto-instrumentations-node`,
-so the split earns itself here even though nothing measures that runtime yet.
+Use [`scenario-support/`](scenario-support) for the runner's environment and
+the driver's shutdown protocol without adding OpenTelemetry dependencies.
 
 [`scenario-sdk/`](scenario-sdk) is the other half: the SDK, the OTLP exporter
 and the flush on shutdown, for scenarios measuring explicit library

@@ -8,6 +8,9 @@
     "332156698+otelbot-semconv-conformance[bot]@users.noreply.github.com"
   ],
   "schedule": ["before 8am on Tuesday"],
+  // Use the weekly window for both new and open PRs to limit CI runs and
+  // notifications while an upgrade is waiting for instrumentation support.
+  "updateNotScheduled": false,
   "packageRules": [
     {
       // Fallback for patch updates not assigned to a group by a later rule.
@@ -90,10 +93,7 @@
     },
     {
       "matchUpdateTypes": ["major"],
-      "groupName": null,
-      // Use the weekly window for both new and open PRs to limit CI runs and
-      // notifications while an upgrade is waiting for instrumentation support.
-      "updateNotScheduled": false
+      "groupName": null
     },
     {
       // Everything under this Maven group ships only `-alpha` versions, so
