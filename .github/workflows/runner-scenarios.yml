@@ -176,7 +176,6 @@ jobs:
 
       # Keyed by domain too: a matrix job fetches only the registry its own
       # domain pins, so one key per domain keeps every cache complete.
-      # OBI's pins select its executable, not a registry for this cache.
       - name: Cache the semconv registries
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

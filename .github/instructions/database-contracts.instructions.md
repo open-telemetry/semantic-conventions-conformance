@@ -8,6 +8,4 @@ applyTo: "scenarios/database/contracts/**,tools/database/sql-test-client/contrac
 
 - Database attribute requirements meant to surface semantic-convention gaps belong under `expect.semantic_conventions`, not as hard `expect.attributes` assertions. This lets the contract record a stable-convention gap even if it separately checks the legacy telemetry the client actually emits.
 
-- Where a SQL workload checks query sanitization, assert the sanitized content of `db.query.text`, including for batches. A presence-only matcher also accepts the text with its original literal values.
-
-- Database contract metric expectations do not require SDK self-metrics such as `queueSize`. Those describe the telemetry pipeline, not the database instrumentation under test.
+- When a database contract checks sanitization of `db.query.text`, assert the expected sanitized content, including for batches. A presence-only check also accepts unsanitized text.

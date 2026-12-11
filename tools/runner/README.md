@@ -364,6 +364,10 @@ finding. Ordinary `attributes` do not accept this matcher.
 key you write is checked exactly: nothing missing, nothing extra, including
 when empty — `events: []` means "emits no events".
 
+Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
+only in dedicated SDK scenarios that deliberately exercise the behavior those
+metrics describe.
+
 Several implementations can share telemetry expectations while keeping their
 commands and configuration local. A named contract's only top-level key is
 `scenarios`; each scenario may declare `spans`, `metrics` and `events`, but not

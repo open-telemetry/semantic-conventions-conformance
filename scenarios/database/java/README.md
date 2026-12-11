@@ -1,9 +1,9 @@
 # Database conformance scenarios in Java
 
-Java scenarios share workloads and launchers under `shared/`. For a project
-tied to one backend and client, keep both path segments under
-`shared/<system>/<client>/`. Projects shared across backends, such as JDBC,
-use `shared/<client>/`. When adding a new Gradle project, list it in
+Java scenarios share workloads and launchers under `shared/`. For a new project
+tied to one backend and client, use `shared/<system>/<client>/`. For projects
+shared across backends, such as JDBC, use `shared/<client>/`.
+When adding a new Gradle project, list it in
 [`settings.gradle.kts`](settings.gradle.kts).
 Scenarios that reuse an existing project do not need their own entry.
 Build all Java database projects from the repository root with:

@@ -80,8 +80,6 @@ scenarios:
   - description: Calls the no-op stored procedure.
     action:
       kind: stored_procedure
-      # This call and the expected query text use JDBC escape syntax, not native
-      # T-SQL. Check both before reusing this entry with a non-JDBC driver.
       sql: "{call conformance.noop}"
     expect:
       spans:
