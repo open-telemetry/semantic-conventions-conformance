@@ -1070,9 +1070,18 @@ def test_anthropic_text_stream_events(client):
     assert block_stop == {"type": "content_block_stop", "index": 0}
     assert end == {
         "type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
-        "usage": {"output_tokens": 6},
+        "usage": {"output_tokens": 6, "output_tokens_details": {"thinking_tokens": 2}},
     }
     assert stop == {"type": "message_stop"}
+
+
+def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):
+    response = _post_deterministically(client, "/v1/messages", {
+        "model": "test-claude", "messages": [{"role": "user", "content": "hi"}],
+    })
+    usage = response.json["usage"]
+    assert usage["output_tokens"] == 12
+    assert usage["output_tokens_details"] == {"thinking_tokens": 4}
 
 
 def test_anthropic_compaction_response(client):
