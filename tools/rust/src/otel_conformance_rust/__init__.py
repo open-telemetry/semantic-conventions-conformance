@@ -65,7 +65,7 @@ def cargo_package(manifest: Path) -> CargoPackage:
         ],
         check=False,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         creationflags=CREATION_FLAGS,
     )
     output = "\n".join(

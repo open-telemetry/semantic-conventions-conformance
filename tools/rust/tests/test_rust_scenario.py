@@ -310,6 +310,33 @@ class TestRunning:
             package.manifest
         )
 
+    def test_cargo_metadata_preserves_utf8_manifest_paths(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        manifest = (tmp_path / "caf\u00e9" / MANIFEST).resolve()
+        expected = CargoPackage(manifest, "rust-server")
+        payload = json.dumps(metadata(expected), ensure_ascii=False).encode(
+            "utf-8"
+        )
+        script = f"import sys; sys.stdout.buffer.write({payload!r})"
+        run = subprocess.run
+
+        def cargo_metadata(
+            _command: list[str], *, encoding: str = "cp1252", **_: object
+        ) -> subprocess.CompletedProcess[str]:
+            return run(
+                [sys.executable, "-c", script],
+                check=True,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                encoding=encoding,
+                creationflags=otel_conformance_rust.CREATION_FLAGS,
+            )
+
+        monkeypatch.setattr(otel_conformance_rust.subprocess, "run", cargo_metadata)
+
+        assert cargo_package(manifest) == expected
+
     def test_the_binary_target_name_comes_from_cargo(
         self, package: CargoPackage, monkeypatch: pytest.MonkeyPatch
     ) -> None:
