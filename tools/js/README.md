@@ -15,22 +15,20 @@ tools/js/tests/             the launcher's tests
 
 ## Testing the shared helpers
 
-Run the commands below from the repository root. If Google Chrome is not
-installed, install the Chromium fallback with the browser runner's locked
-Playwright version:
-
-```sh
-npm ci --ignore-scripts --prefix tools/js/browser-runner
-npm --prefix tools/js/browser-runner exec playwright-core install chromium
-```
-
-Run the HTTP test client, scenario SDK, and browser runner suites:
+Run the HTTP test client, scenario SDK, and browser runner suites from the
+repository root:
 
 ```sh
 npm --prefix tools/js test
 ```
 
 The command installs the locked dependencies and tests the source packages.
+Use an installed Google Chrome, or install the browser runner's Chromium fallback:
+
+```sh
+npm ci --ignore-scripts --prefix tools/js/browser-runner
+npm --prefix tools/js/browser-runner exec playwright-core install chromium
+```
 
 ## A build root per domain
 
