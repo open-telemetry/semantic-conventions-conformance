@@ -183,7 +183,6 @@ jobs:
           set -euo pipefail
           # `gitIgnoredAuthors` in .github/renovate.json5 lists this email so
           # Renovate keeps rebasing and updating the PR after these commits.
-          # Change both together.
           git config user.name "otelbot-semconv-conformance[bot]"
           git config user.email "332156698+otelbot-semconv-conformance[bot]@users.noreply.github.com"
           parent="$HEAD_SHA"
