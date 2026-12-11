@@ -676,7 +676,7 @@ class TestOver:
         assert merged.config == "theirs"
 
     def test_server_without_run_takes_every_default(self) -> None:
-        defaults = ServerSpec(run=("serve",), health="/ready", url_var="URL")
+        defaults = ServerSpec(run=("serve",), health="/ready")
 
         assert ServerSpec().over(defaults) == defaults
 
@@ -686,7 +686,6 @@ class TestOver:
 
         assert merged.run == ("theirs",)
         assert merged.health_path == "/ready"
-        assert merged.url_variable == "MOCK_SERVER_URL"
 
     def test_undeclared_fields_fall_back_to_the_built_in_defaults(
         self,
@@ -694,7 +693,6 @@ class TestOver:
         spec = ServerSpec(run=("serve",))
 
         assert spec.health_path == "/health"
-        assert spec.url_variable == "MOCK_SERVER_URL"
 
 
 def test_server_block_may_declare_only_a_health_path(tmp_path: Path) -> None:
@@ -715,6 +713,11 @@ scenarios:
 
     assert spec.server.run is None
     assert spec.server.health_path == "/ready"
+
+
+def test_server_rejects_removed_url_var(tmp_path: Path) -> None:
+    with pytest.raises(SpecError, match=r"server.*unknown key.*url_var"):
+        load_spec(write(tmp_path, MINIMAL + "\nserver:\n  url_var: BASE_URL\n"))
 
 
 def test_a_violation_context_is_optional_and_distinct_from_an_empty_one(

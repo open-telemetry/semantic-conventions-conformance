@@ -25,6 +25,7 @@ import pytest
 from opentelemetry.conformance import (
     AttributeMatcher,
     InstrumentationScopeExpectation,
+    ServerSpec,
     SpanExpectation,
     SpanMatch,
     SpecError,
@@ -585,6 +586,53 @@ def test_a_preloaded_spec_is_not_read_again(
         spec=spec,
     ) as opened:
         assert opened.spec is spec
+
+
+def test_started_server_url_reaches_scenario_and_declared_env(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_session, "check_weaver", lambda: None)
+    monkeypatch.setenv("MOCK_SERVER_URL", "http://ambient")
+    monkeypatch.delenv("CUSTOM_BASE_URL", raising=False)
+    spec = load_spec(directory)
+    spec = replace(
+        spec,
+        server=ServerSpec(health="/"),
+        env={"CUSTOM_BASE_URL": "${MOCK_SERVER_URL}/v1"},
+    )
+    scenario = replace(
+        spec.scenarios["inference"],
+        run=(
+            sys.executable,
+            "-c",
+            "import json, os; print(json.dumps([os.environ['MOCK_SERVER_URL'], "
+            "os.environ['CUSTOM_BASE_URL']]))",
+        ),
+    )
+
+    with conformance_session(
+        directory,
+        data_file=tmp_path / "data.json",
+        variables={"MOCK_SERVER_URL": "http://variable"},
+        weaver=WeaverSpec(registry="model"),
+        server=ServerSpec(
+            run=(
+                sys.executable,
+                "-m",
+                "http.server",
+                "${PORT}",
+                "--bind",
+                "127.0.0.1",
+            ),
+        ),
+        spec=spec,
+    ) as opened:
+        completed = opened._execute(scenario, "http://collector")
+
+    assert completed.returncode == 0
+    url, custom_url = json.loads(completed.stdout)
+    assert url.startswith("http://127.0.0.1:")
+    assert custom_url == f"{url}/v1"
 
 
 def test_a_scenario_replaces_only_its_own_report(

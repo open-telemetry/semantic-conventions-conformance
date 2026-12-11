@@ -258,8 +258,8 @@ def test_options_reach_the_session(directory: Path, tmp_path: Path) -> None:
             "policies",
             "--server",
             "serve --port ${PORT}",
-            "--server-url-var",
-            "BASE_URL",
+            "--server-health",
+            "/ready",
             "--env",
             "OPENAI_API_KEY=placeholder",
             "--var",
@@ -280,11 +280,24 @@ def test_options_reach_the_session(directory: Path, tmp_path: Path) -> None:
     assert Path(weaver.registry).is_absolute()
     assert Path(weaver.registry).name == "model"
     assert server.run == ("serve", "--port", "${PORT}")
-    assert server.url_var == "BASE_URL"
+    assert server.health == "/ready"
     assert env == {"OPENAI_API_KEY": "placeholder"}
     assert call["variables"] == {"REGISTRY_ROOT": "/tmp/registry"}
     assert spec.directory == directory
     assert spec.runner_config == {"sample": "value"}
+
+
+def test_removed_server_url_var_option_is_rejected(
+    directory: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(
+            [str(directory), "--server-url-var", "BASE_URL"],
+            session=factory([], []),
+        )
+
+    assert exc.value.code == 2
+    assert "unrecognized arguments: --server-url-var" in capsys.readouterr().err
 
 
 def test_the_session_factory_chooses_the_reduction(directory: Path) -> None:
