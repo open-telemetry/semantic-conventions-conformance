@@ -35,6 +35,8 @@ The database runner supplies connection details for the container it started.
 Each conformance package selects its backend's contract using `scenario_contract`.
 The generic conformance runner supplies the selected scenario's `action` as
 compact JSON in `OTEL_CONFORMANCE_SCENARIO_ACTION`.
+When an implementation emits different telemetry, its package can override the
+indexed expectations without changing the shared actions.
 
 ## Operation kinds
 
