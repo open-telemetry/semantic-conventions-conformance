@@ -2640,6 +2640,23 @@ def test_google_stream_reports_response_id_and_model_on_every_chunk(client, path
         assert chunk["responseId"]
         assert chunk["modelVersion"] == "gemini-2.0-flash"
 
+    usage_chunks = [chunk["usageMetadata"] for chunk in chunks if "usageMetadata" in chunk]
+    assert len(usage_chunks) == 2
+    assert usage_chunks[0] == {
+        "promptTokenCount": 25,
+        "toolUsePromptTokenCount": 8,
+        "candidatesTokenCount": 2,
+        "thoughtsTokenCount": 3,
+        "totalTokenCount": 38,
+    }
+    assert usage_chunks[-1] == {
+        "promptTokenCount": 25,
+        "toolUsePromptTokenCount": 8,
+        "candidatesTokenCount": 12,
+        "thoughtsTokenCount": 3,
+        "totalTokenCount": 48,
+    }
+
 
 def test_ollama_chat_calls_an_offered_tool(client):
     """Ollama carries the arguments as an object, not as a JSON string."""
