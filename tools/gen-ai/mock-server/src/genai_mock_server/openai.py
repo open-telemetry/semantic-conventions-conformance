@@ -326,12 +326,23 @@ def _responses_current_turn(request_input):
     return request_input[last_user + 1 :]
 
 
+def _extract_text_content(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(
+            part.get("text", "")
+            for part in content
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+        )
+    return ""
+
+
 def _last_user_text(body):
-    """String content of the last user message, where the chat sentinels are read."""
+    """Text content of the last user message, where the chat sentinels are read."""
     for message in reversed(body.get("messages", [])):
         if message.get("role") == "user":
-            content = message.get("content")
-            return content if isinstance(content, str) else ""
+            return _extract_text_content(message.get("content"))
     return ""
 
 
@@ -352,16 +363,7 @@ def _responses_last_user_text(body):
         for item in reversed(raw_input):
             if not isinstance(item, dict) or item.get("role") != "user":
                 continue
-            content = item.get("content")
-            if isinstance(content, str):
-                return content
-            if isinstance(content, list):
-                return "".join(
-                    part.get("text", "")
-                    for part in content
-                    if isinstance(part, dict) and isinstance(part.get("text"), str)
-                )
-            return ""
+            return _extract_text_content(item.get("content"))
     return ""
 
 

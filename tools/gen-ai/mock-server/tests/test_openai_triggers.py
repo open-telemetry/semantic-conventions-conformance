@@ -137,6 +137,7 @@ def test_retrieve_canned_non_completed_responses(client: FlaskClient, endpoint: 
     assert failed.json["error"]["code"] == "server_error"
 
 
+@pytest.mark.parametrize("as_parts", [False, True], ids=["string", "text-parts"])
 @pytest.mark.parametrize(
     ("marker", "expected_reason"),
     [
@@ -145,11 +146,12 @@ def test_retrieve_canned_non_completed_responses(client: FlaskClient, endpoint: 
     ],
 )
 def test_chat_finish_reason_sentinels(
-    client: FlaskClient, marker: str, expected_reason: str
+    client: FlaskClient, marker: str, expected_reason: str, as_parts: bool
 ) -> None:
+    content = [{"type": "text", "text": f"{marker} hi"}] if as_parts else f"{marker} hi"
     body = {
         "model": "gpt-4.1-nano",
-        "messages": [{"role": "user", "content": f"{marker} hi"}],
+        "messages": [{"role": "user", "content": content}],
         "tools": [{"type": "function", "function": {"name": "get_weather", "parameters": {}}}],
     }
     first = client.post("/v1/chat/completions", json=body)
@@ -161,6 +163,7 @@ def test_chat_finish_reason_sentinels(
     assert first.json["usage"]["completion_tokens"] > 0
 
 
+@pytest.mark.parametrize("as_parts", [False, True], ids=["string", "text-parts"])
 @pytest.mark.parametrize(
     ("marker", "expected_reason"),
     [
@@ -169,12 +172,13 @@ def test_chat_finish_reason_sentinels(
     ],
 )
 def test_streaming_chat_finish_reason_sentinels(
-    client: FlaskClient, marker: str, expected_reason: str
+    client: FlaskClient, marker: str, expected_reason: str, as_parts: bool
 ) -> None:
+    content = [{"type": "text", "text": f"{marker} hi"}] if as_parts else f"{marker} hi"
     body = {
         "model": "gpt-4o-mini",
         "stream": True,
-        "messages": [{"role": "user", "content": f"{marker} hi"}],
+        "messages": [{"role": "user", "content": content}],
         "tools": [{"type": "function", "function": {"name": "get_weather", "parameters": {}}}],
     }
     first = client.post("/v1/chat/completions", json=body)
