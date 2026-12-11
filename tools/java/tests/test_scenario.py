@@ -170,24 +170,7 @@ class TestRunning:
         classpath = command[command.index("-classpath") + 1]
         assert classpath.endswith("*")
 
-    def test_arguments_reach_the_scenario(self, root: Path) -> None:
-        command = java_command(
-            root,
-            PROJECT,
-            MAIN,
-            arguments=["library", "--agent", "--option", "value with spaces"],
-        )
-
-        assert command[-6:] == [
-            SCENARIO_LAUNCHER,
-            MAIN,
-            "library",
-            "--agent",
-            "--option",
-            "value with spaces",
-        ]
-
-    def test_agent_attachment_is_not_an_application_argument(
+    def test_cli_attaches_agent_and_forwards_scenario_arguments(
         self, root: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         call = Mock(return_value=0)
@@ -195,14 +178,24 @@ class TestRunning:
         monkeypatch.setattr(otel_conformance_java.subprocess, "call", call)
 
         assert otel_conformance_java.main(
-            ["run", PROJECT, MAIN, "--agent", "value with spaces"]
+            [
+                "run",
+                PROJECT,
+                MAIN,
+                "library",
+                "--agent",
+                "--option",
+                "value with spaces",
+            ]
         ) == 0
         command = call.call_args.args[0]
         assert any(argument.startswith("-javaagent:") for argument in command)
-        assert command[-4:] == [
+        assert command[-6:] == [
             SCENARIO_LAUNCHER,
             MAIN,
+            "library",
             "--agent",
+            "--option",
             "value with spaces",
         ]
         assert call.call_args.kwargs["creationflags"] == (
