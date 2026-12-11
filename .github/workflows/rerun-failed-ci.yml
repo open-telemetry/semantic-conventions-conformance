@@ -1,0 +1,21 @@
+name: Rerun failed CI
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] The shared workflow only runs code from its pinned revision.
+    workflows: [Runner]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    if: >-
+      (github.event.workflow_run.event != 'pull_request' ||
+       github.event.workflow_run.actor.login != 'renovate[bot]') &&
+      (github.event.workflow_run.event != 'merge_group' ||
+       github.event.workflow_run.run_attempt == 1)
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@e08215a06572ffdd2d30a22f3a8117f863698371 # v0.28.0

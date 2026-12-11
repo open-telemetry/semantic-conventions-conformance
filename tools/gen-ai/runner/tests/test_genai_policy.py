@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from genai_conformance import DOMAIN
-from opentelemetry.conformance import WeaverNotInstalledError, check_weaver
+from opentelemetry.conformance import check_weaver
 
 _POLICY = (
     Path(__file__).parents[1]
@@ -108,12 +108,9 @@ def _run_policy(
 def policy_advice(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> tuple[dict[tuple[str, str], set[str]], dict[tuple[str, str], set[str]]]:
-    try:
-        check_weaver()
-        registry = DOMAIN.registry
-        model = copy.deepcopy(DOMAIN.coverage_model)
-    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
-        pytest.skip(f"GenAI policy test unavailable: {error}")
+    check_weaver()
+    registry = DOMAIN.registry
+    model = copy.deepcopy(DOMAIN.coverage_model)
 
     with_mcp = _run_policy(
         tmp_path_factory.mktemp("genai-policy-mcp"),
@@ -203,12 +200,9 @@ def _operation_span(name: str, kind: str, operation: str) -> dict[str, Any]:
 
 
 def test_workflow_and_runner_require_internal_span_kind(tmp_path: Path) -> None:
-    try:
-        check_weaver()
-        registry = DOMAIN.registry
-        model = DOMAIN.coverage_model
-    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
-        pytest.skip(f"GenAI policy test unavailable: {error}")
+    check_weaver()
+    registry = DOMAIN.registry
+    model = DOMAIN.coverage_model
 
     operations = ("invoke_workflow", "invoke_runner")
     advice = _run_policy(
@@ -231,11 +225,8 @@ def test_workflow_and_runner_require_internal_span_kind(tmp_path: Path) -> None:
 def missing_attributes(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> dict[str, set[str]]:
-    try:
-        check_weaver()
-        registry = DOMAIN.registry
-    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
-        pytest.skip(f"GenAI policy test unavailable: {error}")
+    check_weaver()
+    registry = DOMAIN.registry
 
     model = {
         "spans": {
@@ -316,11 +307,8 @@ def _named_span(
 def name_advice(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> dict[tuple[str, str], set[str]]:
-    try:
-        check_weaver()
-        registry = DOMAIN.registry
-    except (WeaverNotInstalledError, OSError, RuntimeError) as error:
-        pytest.skip(f"GenAI policy test unavailable: {error}")
+    check_weaver()
+    registry = DOMAIN.registry
 
     data_source = {"gen_ai.data_source.id": "notes"}
     return _run_policy(

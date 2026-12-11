@@ -19,14 +19,14 @@ requires one `CLIENT` span from the `elasticsearch-api` instrumentation scope,
 with `db.system.name=elasticsearch`, `db.operation.name=search`, and
 `db.operation.parameter.index=conformance`. It also checks the HTTP method,
 full URL, and server connection attributes on that span.
-The native client emits no separate HTTP span or duration metrics.
+The contract does not require `http.response.status_code` or forbid extra HTTP
+attributes.
 
-For this successful search, the native telemetry lacks
-`db.response.status_code="200"` and `db.collection.name=conformance`.
-The emitted `http.response.status_code=200` is not a substitute for the database
-response status and is not required by the contract. Extra HTTP attributes are
-not forbidden. The coverage report records emitted attributes, but its current
-validation does not report these missing conditional attributes as findings.
+The native search span omits `db.response.status_code` (expected `"200"`) and
+`db.collection.name` (expected `conformance`). Current validation does not flag
+either omission. The emitted `http.response.status_code=200` is not a substitute
+for the database status code. See the recorded
+[coverage](elasticsearch-java/native-instrumentation/data.json).
 
 The runner starts a digest-pinned Elasticsearch 9.5.5 node with security
 disabled, waits for yellow cluster health, and creates the `conformance` index

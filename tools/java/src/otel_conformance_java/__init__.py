@@ -7,8 +7,7 @@ Every Java scenario is prepared and started the same way — sync the resolved
 classpath into the build's ``build/scenario-runtime``, then run a plain
 ``java`` process against it — so the toolchain lives here rather than being
 restated in each ``conformance.yaml``. A scenario directory names its Gradle
-project and main class, and opts into agent attachment when needed; nothing
-else about Java appears in the file.
+project and main class; the prepared runtime determines agent attachment.
 
 Two subcommands, matching the two phases a package has:
 
@@ -54,7 +53,7 @@ class LayoutError(RuntimeError):
 
 
 class RuntimePreparationError(RuntimeError):
-    """The prepared runtime does not identify an available Java executable."""
+    """The prepared runtime is invalid or incomplete."""
 
 
 def build_root(start: Path | None = None) -> Path:
@@ -93,18 +92,25 @@ def java_command(
     project: str,
     main_class: str,
     *,
-    agent: bool,
     arguments: Sequence[str] = (),
 ) -> list[str]:
     """The ``java`` invocation for one scenario."""
     # A path, not a name: two libraries can both have a `javaagent` project,
     # and `prepareRuntime` flattens the same way.
     runtime = root / RUNTIME / project.strip(":").replace(":", "-")
-    command = [_runtime_java(runtime, project)]
-    if agent:
+    executable, agent_required = _runtime_metadata(runtime, project)
+    command = [executable]
+    if agent_required:
         agent_jar = runtime / "agent" / AGENT_JAR
-        command.append(f"-javaagent:{agent_jar}")
         control_jar = runtime / "agent" / AGENT_CONTROL_JAR
+        for jar in (agent_jar, control_jar):
+            if not jar.is_file():
+                raise RuntimePreparationError(
+                    f"required Java agent runtime JAR is missing: {jar}; "
+                    f"run `otel-conformance-java prepare "
+                    f"{project.strip(':')}` again"
+                )
+        command.append(f"-javaagent:{agent_jar}")
         command += [
             f"-Dotel.javaagent.extensions={control_jar}",
             "-Dotel.conformance.agent.control.required=true",
@@ -121,8 +127,8 @@ def java_command(
     return command
 
 
-def _runtime_java(runtime: Path, project: str) -> str:
-    """The project's JVM recorded by Gradle's ``prepareRuntime``."""
+def _runtime_metadata(runtime: Path, project: str) -> tuple[str, bool]:
+    """The project's JVM and agent requirement recorded by Gradle."""
     metadata_file = runtime / JAVA_RUNTIME
     guidance = (
         f"run `otel-conformance-java prepare {project.strip(':')}` again"
@@ -143,6 +149,7 @@ def _runtime_java(runtime: Path, project: str) -> str:
         )
     executable = metadata.get("executable")
     version = metadata.get("languageVersion")
+    agent_required = metadata.get("agentRequired")
     if (
         not isinstance(executable, str)
         or not executable
@@ -150,6 +157,7 @@ def _runtime_java(runtime: Path, project: str) -> str:
         or not isinstance(version, int)
         or isinstance(version, bool)
         or version <= 0
+        or not isinstance(agent_required, bool)
     ):
         raise RuntimePreparationError(
             f"invalid Java runtime metadata {metadata_file}; {guidance}"
@@ -159,7 +167,7 @@ def _runtime_java(runtime: Path, project: str) -> str:
             f"prepared Java {version} executable is unavailable: "
             f"{executable}; {guidance}"
         )
-    return executable
+    return executable, agent_required
 
 
 def _java() -> str:
@@ -193,11 +201,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("project", help="the Gradle project that was prepared")
     run.add_argument("main_class", help="the scenario's main class")
     run.add_argument(
-        "--agent",
-        action="store_true",
-        help="attach the Java agent from the prepared runtime",
-    )
-    run.add_argument(
         "arguments",
         nargs=argparse.REMAINDER,
         help="arguments passed to the scenario, verbatim",
@@ -215,7 +218,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 root,
                 arguments.project,
                 arguments.main_class,
-                agent=arguments.agent,
                 arguments=arguments.arguments,
             )
         except RuntimePreparationError as error:

@@ -1,7 +1,10 @@
 # Database conformance scenarios in Java
 
-Java scenarios share workloads and launchers under `shared/`. When adding a new
-Gradle project, list it in [`settings.gradle.kts`](settings.gradle.kts).
+Java scenarios share workloads and launchers under `shared/`. For a new project
+tied to one backend and client, use `shared/<system>/<client>/`. For projects
+shared across backends, such as JDBC, use `shared/<client>/`.
+When adding a new Gradle project, list it in
+[`settings.gradle.kts`](settings.gradle.kts).
 Scenarios that reuse an existing project do not need their own entry.
 Build all Java database projects from the repository root with:
 
@@ -17,7 +20,7 @@ configuration, so another client can reuse the workload without duplicating
 JDBC code.
 
 R2DBC packages share a reactive workload with Java-agent and standalone library
-launchers. Its [workload guide](shared/r2dbc/README.md) documents the named
+launchers. Its [workload guide](shared/postgresql/r2dbc/README.md) documents the named
 operations and separate PostgreSQL telemetry contract.
 
 Vert.x SQL uses a shared asynchronous workload and Java-agent launcher. The
@@ -45,9 +48,9 @@ MySQL's container setup and Connector/J telemetry settings are documented in its
 [scenario notes](mysql/README.md).
 
 HBase's shared workload exercises the latest stable client's native telemetry,
-without the Java agent. Its [scenario notes](hbase/README.md) cover SDK integration,
-Java toolchains, fixture requirements, and observed conformance gaps. The package
-is `hbase/hbase-client/native`; its launcher and workload live under
+without the Java agent. Its [scenario notes](hbase/README.md) link to recorded
+results and cover SDK integration, Java toolchains, and fixture requirements.
+The package is `hbase/hbase-client/native`; its launcher and workload live under
 `shared/hbase/hbase-client/`.
 
 MongoDB covers the latest stable synchronous and Reactive Streams drivers
