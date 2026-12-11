@@ -10,7 +10,7 @@
       "gen_ai.usage.output_tokens",
       "server.address"
     ],
-    "gen_ai.execute_tool.internal": [
+    "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.id",
@@ -196,36 +196,6 @@
       "context": {
         "missing_attribute": "gen_ai.response.model",
         "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: \"parts\" is a required property",
-      "signal_type": "span",
-      "signal_name": "invoke_agent weather_assistant",
-      "context": {
-        "attribute": "gen_ai.input.messages",
-        "errors": "\"parts\" is a required property"
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: \"parts\" is a required property",
-      "signal_type": "span",
-      "signal_name": "invoke_agent weather_assistant",
-      "context": {
-        "attribute": "gen_ai.output.messages",
-        "errors": "\"parts\" is a required property"
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.tool.definitions' value does not conform to the GenAI schema: {\"function\":{\"description\":\"Get the current weather in a given location.\",\"name\":\"WeatherPlugin-get_current_weather\",\"parameters\":{\"properties\":{\"location\":{\"description\":\"The city name.\",\"type\":\"string\"}},\"required\":[\"location\"],\"type\":\"object\"}},\"type\":\"function\"} is not valid under any of the schemas listed in the 'anyOf' keyword",
-      "signal_type": "span",
-      "signal_name": "invoke_agent weather_assistant",
-      "context": {
-        "attribute": "gen_ai.tool.definitions",
-        "errors": "{\"function\":{\"description\":\"Get the current weather in a given location.\",\"name\":\"WeatherPlugin-get_current_weather\",\"parameters\":{\"properties\":{\"location\":{\"description\":\"The city name.\",\"type\":\"string\"}},\"required\":[\"location\"],\"type\":\"object\"}},\"type\":\"function\"} is not valid under any of the schemas listed in the 'anyOf' keyword"
       }
     },
     {
