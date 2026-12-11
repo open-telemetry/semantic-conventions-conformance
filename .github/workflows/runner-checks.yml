@@ -134,6 +134,7 @@ jobs:
         run: |
           npm --prefix scenarios/http/js ci
           npm --prefix scenarios/http/js run format:check
+          npm --prefix tools/js test
           npm --prefix scenarios/http/js test
           npm --prefix scenarios/gen-ai/js ci
           npm --prefix scenarios/gen-ai/js run format:check
