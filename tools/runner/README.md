@@ -14,6 +14,10 @@ Other versions produce a warning because findings can differ. The runner
 handles both the legacy report returned by `/stop` and the separate
 `/report` and `/shutdown` endpoints introduced in Weaver 0.27.
 
+The full test suite requires Weaver on `PATH`. Registry fetch and
+model-resolution failures fail the tests. A cached registry pin can be reused
+offline; an uncached pin needs network access.
+
 A *wrapper* supplies those for one set of conventions;
 [`gen-ai/runner`](../gen-ai/runner) is one. A directory names the wrapper it
 wants and everything else follows from that.
