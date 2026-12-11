@@ -191,7 +191,8 @@ fn scenario_request_for(index: &str) -> Result<&'static Exchange, ContractError>
     )))
 }
 
-/// Returns the contract answer for one concrete request.
+/// Looks up the response by method and path, ignoring the query string.
+/// Returns 404 if nothing matches.
 ///
 /// # Errors
 ///

@@ -1,7 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""The Rust toolchain that a scenario directory no longer has to restate."""
+"""Tests for locating, building, and launching Rust scenarios."""
 
 from __future__ import annotations
 

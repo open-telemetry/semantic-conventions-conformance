@@ -25,8 +25,7 @@ impl fmt::Display for EnvironmentError {
 
 impl std::error::Error for EnvironmentError {}
 
-/// Returns the value of `name`, replacing invalid Unicode, or an error that
-/// names what was missing.
+/// Reads an environment variable, replacing invalid Unicode with `U+FFFD`.
 ///
 /// # Errors
 ///

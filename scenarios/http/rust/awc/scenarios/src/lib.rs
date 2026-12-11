@@ -10,7 +10,7 @@ use awc::http::Method;
 use awc::{Client, ClientRequest};
 use otel_conformance_http::{drive, ContractError, Response, CONTENT_TYPE, USER_AGENT};
 
-/// Builds every measured request with awc and passes it to `send`.
+/// Builds the request selected by the runner and passes it to `send`.
 ///
 /// # Errors
 ///
