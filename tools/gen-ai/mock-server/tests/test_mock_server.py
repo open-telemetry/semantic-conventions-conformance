@@ -1189,12 +1189,13 @@ def test_anthropic_text_stream_events(client):
         "type": "content_block_start", "index": 0,
         "content_block": {"type": "text", "text": ""},
     }
-    assert len(deltas) > 1
     for event in deltas:
         assert event["type"] == "content_block_delta"
         assert event["index"] == 0
         assert event["delta"]["type"] == "text_delta"
-    assert "".join(event["delta"]["text"] for event in deltas) == "This is a mock streamed response."
+    pieces = [event["delta"]["text"] for event in deltas]
+    assert sum(bool(piece) for piece in pieces) > 1
+    assert "".join(pieces) == "This is a mock streamed response."
     assert block_stop == {"type": "content_block_stop", "index": 0}
     assert end == {
         "type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
@@ -1368,12 +1369,13 @@ def test_bedrock_converse_stream_events(client):
     })
     start, *deltas, block_stop, stop, metadata = aws_events(response)
     assert start == ("messageStart", {"role": "assistant"})
-    assert len(deltas) > 1
     assert all(
         name == "contentBlockDelta" and event["contentBlockIndex"] == 0
         for name, event in deltas
     )
-    assert "".join(event["delta"]["text"] for _, event in deltas) == "This is a mock streamed response."
+    pieces = [event["delta"]["text"] for _, event in deltas]
+    assert sum(bool(piece) for piece in pieces) > 1
+    assert "".join(pieces) == "This is a mock streamed response."
     assert block_stop == ("contentBlockStop", {"contentBlockIndex": 0})
     assert stop == ("messageStop", {"stopReason": "end_turn"})
     assert metadata == ("metadata", {
@@ -1483,8 +1485,9 @@ def test_bedrock_invoke_stream_frames_titan_chunks(client):
 
     chunks = _event_stream_chunks(response)
     *deltas, end = chunks
-    assert deltas
-    assert "".join(chunk["outputText"] for chunk in chunks) == "This is a test"
+    pieces = [chunk["outputText"] for chunk in chunks]
+    assert sum(bool(piece) for piece in pieces) > 1
+    assert "".join(pieces) == "This is a test"
     # Titan only fills the running token count on the last chunk.
     assert all(chunk["totalOutputTextTokenCount"] is None for chunk in deltas)
     assert end["totalOutputTextTokenCount"] == 10
@@ -2143,18 +2146,15 @@ def test_mistral_chat_streams_the_same_answer_it_would_return(client):
     }
     complete = client.post("/mistral/v1/chat/completions", json=body)
     streamed = client.post("/mistral/v1/chat/completions", json={**body, "stream": True})
-    chunks = [
-        json.loads(line[len("data: ") :])
-        for line in streamed.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-    ]
-    assert sum(bool(chunk["choices"][0]["delta"].get("content")) for chunk in chunks) > 1
-    content = "".join(
-        chunk["choices"][0]["delta"].get("content", "") for chunk in chunks
+    [choice] = complete.json["choices"]
+    deltas = _chat_deltas(
+        _chat_sse_chunks(streamed),
+        finish_reason=choice["finish_reason"],
+        usage=complete.json["usage"],
     )
-    assert content.strip() == complete.json["choices"][0]["message"]["content"]
-    assert chunks[-1]["usage"] == complete.json["usage"]
-    assert streamed.get_data(as_text=True).rstrip().endswith("data: [DONE]")
+    pieces = [delta.get("content") or "" for delta in deltas]
+    assert sum(bool(piece) for piece in pieces) > 1
+    assert "".join(pieces).strip() == choice["message"]["content"]
 
 
 @pytest.mark.parametrize("provider,path,model", [
