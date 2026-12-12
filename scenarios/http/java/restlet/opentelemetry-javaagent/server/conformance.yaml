@@ -10,6 +10,8 @@ env:
   OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
   # Restlet can run over connectors other than its built-in JDK HTTP server.
   OTEL_INSTRUMENTATION_JAVA_HTTP_SERVER_ENABLED: "false"
+  # Restlet 2.7 uses Jetty as its default HTTP connector.
+  OTEL_INSTRUMENTATION_JETTY_ENABLED: "false"
 
 weaver:
   config: ../../../../../../tools/java/weaver.toml

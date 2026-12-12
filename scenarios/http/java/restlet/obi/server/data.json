@@ -54,8 +54,7 @@
         "host.id"
       ],
       "description": [
-        "host.name",
-        "host.type"
+        "host.name"
       ]
     },
     "otel.scope": {
