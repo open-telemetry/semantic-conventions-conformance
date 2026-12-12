@@ -26,12 +26,11 @@ def client() -> FlaskClient:
 
 
 @pytest.fixture
-def assistant_with_tool(client: FlaskClient):
-    assistant = client.post(
-        "/v1/assistants", json={"model": "gpt-4o-mini", "tools": [_TOOL]}
-    ).json
-    yield assistant["id"]
-    client.delete(f"/v1/assistants/{assistant['id']}")
+def assistant_with_tool(monkeypatch: pytest.MonkeyPatch) -> str:
+    # The create route returns the same ID the run routes use as a fallback.
+    assistant_id = "asst_tool_test"
+    monkeypatch.setitem(assistants._assistants, assistant_id, {"tools": [_TOOL]})
+    return assistant_id
 
 
 def _events(response) -> list[tuple[str, object]]:
@@ -54,6 +53,8 @@ def test_streamed_run_stops_at_requires_action_when_tools_are_offered(
 ) -> None:
     body = {"assistant_id": assistant_with_tool}
     plain = client.post("/v1/threads/thread-mock-001/runs", json=body).json
+    assert plain["assistant_id"] == assistant_with_tool
+    assert plain["status"] == "requires_action"
 
     events = _events(
         client.post(
@@ -178,6 +179,7 @@ def test_streamed_create_thread_and_run_with_tools_requires_action(
 
     assert events[0][0] == "thread.created"
     assert events[-1][0] == "thread.run.requires_action"
+    assert events[-1][1]["assistant_id"] == assistant_with_tool
     run_id = events[-1][1]["id"]
 
     events = _events(
@@ -202,6 +204,7 @@ def test_create_thread_and_run_without_stream_requires_action_with_tools(
     ).json
 
     assert run["status"] == "requires_action"
+    assert run["assistant_id"] == assistant_with_tool
     [tool_call] = run["required_action"]["submit_tool_outputs"]["tool_calls"]
     assert tool_call["function"]["name"] == "get_weather"
 

@@ -5,10 +5,13 @@
 
 from pathlib import Path
 
+import pytest
 import yaml
 
 from database_conformance import _BACKEND_REGISTRY
 from opentelemetry.conformance import load_spec
+from opentelemetry.conformance._checks import check
+from opentelemetry.test.weaver_live_check import LiveCheckReport
 
 _REPOSITORY = Path(__file__).parents[4]
 _CONTRACTS = Path(__file__).parents[2] / "sql-test-client" / "contracts"
@@ -86,6 +89,122 @@ def test_every_jdbc_package_uses_its_backend_contract() -> None:
         assert [
             scenario.action for scenario in loaded_scenarios
         ] == [scenario["action"] for scenario in scenarios], path
+
+
+def test_mysql_native_reuses_actions_with_separate_expectations() -> None:
+    mysql = _SCENARIO_PACKAGES / "java" / "mysql" / "jdbc"
+    native = load_spec(mysql / "native")
+    agent = load_spec(mysql / "opentelemetry-javaagent")
+    library = load_spec(mysql / "opentelemetry-library")
+
+    assert "openTelemetry=REQUIRED" in native.env["JDBC_URL"]
+    assert all(
+        "openTelemetry=DISABLED" in spec.env["JDBC_URL"]
+        for spec in (agent, library)
+    )
+    assert (
+        [scenario.action for scenario in native.scenarios.values()]
+        == [scenario.action for scenario in agent.scenarios.values()]
+        == [scenario.action for scenario in library.scenarios.values()]
+    )
+    assert all(
+        scenario.spans is not None
+        and scenario.spans[0].match.type == "db.mysql.client"
+        and scenario.metrics is None
+        for scenario in native.scenarios.values()
+    )
+    call_spans = native.scenarios["0003"].spans
+    assert call_spans is not None
+    assert "db.stored_procedure.name" not in call_spans[0].semantic_conventions
+    call = call_spans[1]
+    assert call.match.attributes == {"db.system": "mysql", "db.operation": "CALL"}
+    assert call.count == 3
+    assert "db.stored_procedure.name" not in call.attributes
+    assert (
+        call.semantic_conventions["db.stored_procedure.name"].equals
+        == "conformance.noop"
+    )
+
+
+@pytest.mark.parametrize(
+    ("query_attributes", "mismatches"),
+    [
+        (
+            {
+                "db.query.summary": "SELECT conformance.items",
+                "db.query.text": "SELECT count(*) >= ? FROM conformance.items",
+            },
+            set(),
+        ),
+        (
+            {
+                "db.query.summary": "SELECT",
+                "db.query.text": "SELECT count(*) >= 0 FROM conformance.items",
+            },
+            {"db.query.summary", "db.query.text"},
+        ),
+        ({}, {"db.query.summary", "db.query.text"}),
+    ],
+)
+def test_mysql_native_checks_query_values_only_on_execution(
+    query_attributes: dict[str, str], mismatches: set[str]
+) -> None:
+    spec = load_spec(_SCENARIO_PACKAGES / "java/mysql/jdbc/native").scenarios[
+        "0000"
+    ]
+    common = {
+        "db.system": "mysql",
+        "db.operation": "SELECT",
+        "db.statement": "SELECT (...)",
+    }
+    report = LiveCheckReport(
+        {
+            "statistics": {},
+            "samples": [
+                {
+                    "span": {
+                        "name": name,
+                        "kind": "CLIENT",
+                        "attributes": [
+                            {"name": key, "value": value}
+                            for key, value in (common | attributes).items()
+                        ],
+                    }
+                }
+                for name, attributes in (
+                    ("Load server variables", {}),
+                    (
+                        "Execute statement",
+                        {
+                            "db.system.name": "mysql",
+                            "db.namespace": "conformance",
+                            "server.address": "127.0.0.1",
+                            "server.port": 3306,
+                            **query_attributes,
+                        },
+                    ),
+                )
+            ],
+        }
+    )
+
+    findings = check(spec, report)
+    assert findings.failures == []
+    assert [finding["context"] for finding in findings.contract_checks] == [
+        {
+            "attribute_key": attribute,
+            "scenario": "0000",
+            "match": {
+                "attributes": {"db.system": "mysql", "db.operation": "SELECT"},
+                "name": "Execute statement",
+            },
+        }
+        for attribute in sorted(mismatches)
+    ]
+    assert all(
+        finding["signal_name"] == "Execute statement"
+        for finding in findings.contract_checks
+    )
 
 
 def test_sql_server_contract_keeps_its_dialect_specific_actions() -> None:

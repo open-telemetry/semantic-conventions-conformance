@@ -15,7 +15,6 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Hashable, Iterator, Mapping, Sequence, cast
 
 from ._report import carried_attributes
-from ._spans import span_kind
 from ._spec import (
     AttributeMatcher,
     ExpectedViolation,
@@ -319,11 +318,7 @@ def _stable_name(
 
 
 def selects(expectation: SpanExpectation, span: ObservedSpan) -> bool:
-    match = expectation.match
-    return all(
-        span.attributes.get(attribute) == value
-        for attribute, value in match.attributes.items()
-    ) and (match.kind is None or span_kind(span.kind) == span_kind(match.kind))
+    return expectation.match.selects(span.name, span.kind, span.attributes)
 
 
 def _check_spans(
