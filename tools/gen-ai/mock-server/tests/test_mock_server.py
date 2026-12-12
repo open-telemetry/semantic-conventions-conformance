@@ -21,6 +21,7 @@ from uuid import UUID
 import pytest
 from aws_event_stream import aws_events
 from flask.testing import FlaskClient
+from tool_call_stream import streamed_tool_calls
 
 from genai_mock_server import (
     anthropic_agents,
@@ -1120,36 +1121,31 @@ def _chat_sse_chunks(response):
     return [json.loads(_sse_value(block, "data")) for block in blocks]
 
 
+def _chat_deltas(chunks, *, finish_reason, usage):
+    assert chunks[-1]["usage"] == usage
+    # OpenAI can report usage in a separate chunk with no choices.
+    choice_chunks = chunks if chunks[-1]["choices"] else chunks[:-1]
+    choices = []
+    for chunk in choice_chunks:
+        [choice] = chunk["choices"]
+        assert choice["index"] == 0
+        choices.append(choice)
+    assert choices[0]["delta"]["role"] == "assistant"
+    assert all(choice["finish_reason"] is None for choice in choices[:-1])
+    assert choices[-1]["finish_reason"] == finish_reason
+    return [choice["delta"] for choice in choices]
+
+
 def _assert_chat_streamed_answer(response):
-    chunks = _chat_sse_chunks(response)
-    assert chunks[0]["choices"][0]["delta"]["role"] == "assistant"
-    assert "".join(
-        chunk["choices"][0]["delta"].get("content", "") for chunk in chunks
-    ) == "This is a mock streamed response."
-    assert all(
-        "tool_calls" not in chunk["choices"][0]["delta"] for chunk in chunks
+    deltas = _chat_deltas(
+        _chat_sse_chunks(response),
+        finish_reason="stop",
+        usage={"prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31},
     )
-    assert all(chunk["choices"][0]["finish_reason"] is None for chunk in chunks[:-1])
-    assert chunks[-1]["choices"][0]["finish_reason"] == "stop"
-    assert chunks[-1]["usage"] == {
-        "prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31,
-    }
-
-
-def _streamed_tool_calls(deltas):
-    calls = {}
-    for delta in deltas:
-        for position, call in enumerate(delta.get("tool_calls", [])):
-            index = call.get("index", position)
-            accumulated = calls.setdefault(
-                index, {"function": {"name": "", "arguments": ""}}
-            )
-            for field in ("id", "type"):
-                if field in call:
-                    assert accumulated.setdefault(field, call[field]) == call[field]
-            for field in ("name", "arguments"):
-                accumulated["function"][field] += call.get("function", {}).get(field, "")
-    return calls
+    assert "".join(delta.get("content") or "" for delta in deltas) == (
+        "This is a mock streamed response."
+    )
+    assert not any(delta.get("tool_calls") for delta in deltas)
 
 
 def _named_sse_events(response):
@@ -1977,6 +1973,7 @@ def test_chat_streams_when_asked(client):
             "model": "gpt-4o-mini",
             "messages": [{"role": "user", "content": "hi"}],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
     _assert_chat_streamed_answer(response)
@@ -2001,23 +1998,23 @@ def test_streaming_chat_calls_an_offered_tool(client):
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
             "tools": [tool],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
-    chunks = _chat_sse_chunks(response)
-    assert chunks[0]["choices"][0]["delta"]["role"] == "assistant"
-    calls = _streamed_tool_calls(chunk["choices"][0]["delta"] for chunk in chunks)
+    deltas = _chat_deltas(
+        _chat_sse_chunks(response),
+        finish_reason="tool_calls",
+        usage={"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+    )
+    calls = streamed_tool_calls(
+        (delta.get("tool_calls") or [] for delta in deltas),
+        require_argument_continuation=True,
+    )
     assert set(calls) == {0}
     assert calls[0]["id"] == "call_mock_001"
     assert calls[0]["type"] == "function"
     assert calls[0]["function"]["name"] == "get_current_weather"
-    assert json.loads(calls[0]["function"]["arguments"]) == {
-        "location": "Seattle"
-    }
-    assert all(chunk["choices"][0]["finish_reason"] is None for chunk in chunks[:-1])
-    assert chunks[-1]["choices"][0]["finish_reason"] == "tool_calls"
-    assert chunks[-1]["usage"] == {
-        "prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70,
-    }
+    assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
 
 
 def test_streaming_chat_answers_once_the_tool_has_replied(client):
@@ -2028,11 +2025,22 @@ def test_streaming_chat_answers_once_the_tool_has_replied(client):
             "model": "gpt-4o-mini",
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
-                {"role": "assistant", "tool_calls": []},
+                {
+                    "role": "assistant",
+                    "tool_calls": [{
+                        "id": "call_mock_001",
+                        "type": "function",
+                        "function": {
+                            "name": "get_current_weather",
+                            "arguments": '{"location": "Seattle"}',
+                        },
+                    }],
+                },
                 {"role": "tool", "content": "70 degrees", "tool_call_id": "call_mock_001"},
             ],
-            "tools": [{"type": "function", "function": {"name": "get_current_weather"}}],
+            "tools": [_openai_tool("get_current_weather")],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
     _assert_chat_streamed_answer(response)
@@ -2148,20 +2156,25 @@ def test_tool_call_stream_matches_non_streaming_response(client, provider, path,
     if provider == "mistral":
         events = _chat_sse_chunks(streamed)
         assert all(event["model"] == model for event in events)
-        assert events[0]["choices"][0]["delta"] == {"role": "assistant", "content": ""}
-        calls = _streamed_tool_calls(event["choices"][0]["delta"] for event in events)
-        assert calls == dict(enumerate(complete["choices"][0]["message"]["tool_calls"]))
+        deltas = _chat_deltas(
+            events,
+            finish_reason="tool_calls",
+            usage={"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+        )
+        message = complete["choices"][0]["message"]
+        content = "".join(delta.get("content") or "" for delta in deltas)
+        assert content == message["content"]
+        calls = streamed_tool_calls(delta.get("tool_calls") or [] for delta in deltas)
+        indexed_calls = [{"index": index, **call} for index, call in calls.items()]
+        assert indexed_calls == message["tool_calls"]
         assert calls[0]["id"] == "callmock1"
         assert calls[0]["function"]["name"] == "get_weather"
         assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
-        assert all(event["choices"][0]["finish_reason"] is None for event in events[:-1])
-        assert events[-1]["choices"][0]["finish_reason"] == "tool_calls"
-        assert events[-1]["usage"] == {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70}
     else:
         assert streamed.mimetype == "application/x-ndjson"
-        text = streamed.get_data(as_text=True)
-        assert text.endswith("\n")
-        events = [json.loads(line) for line in text.splitlines()]
+        *lines, tail = streamed.get_data(as_text=True).split("\n")
+        assert not tail, "NDJSON records must end with a newline"
+        events = [json.loads(line) for line in lines]
         assert all(event["done"] is False for event in events[:-1])
         assert all(event["model"] == model for event in events)
         assert all(event["message"]["role"] == "assistant" for event in events)
