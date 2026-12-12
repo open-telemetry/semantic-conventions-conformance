@@ -29,6 +29,7 @@ public final class JettyServerScenario {
 
   public static void run() throws Exception {
     Server server = new Server();
+    server.setStopTimeout(5000);
     ServerConnector connector = new ServerConnector(server);
     connector.setHost("127.0.0.1");
     connector.setPort(HttpServerWorkload.scenarioPort());
