@@ -7,6 +7,7 @@
       "http.response.status_code",
       "http.route",
       "network.peer.address",
+      "network.peer.port",
       "network.protocol.version",
       "server.address",
       "server.port",
