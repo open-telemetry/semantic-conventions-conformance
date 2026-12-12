@@ -120,8 +120,11 @@ async def connect(
     )
     server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
     serving = asyncio.create_task(server.serve(sockets=[listener]))
-    while not server.started:
+    while not server.started and not serving.done():
         await asyncio.sleep(0.01)
+    if serving.done():
+        await serving
+        raise RuntimeError("stub agent exited before starting")
 
     try:
         async with httpx.AsyncClient() as http:
