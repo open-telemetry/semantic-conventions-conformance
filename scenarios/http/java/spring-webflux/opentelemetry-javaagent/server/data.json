@@ -71,9 +71,9 @@
   "findings": [
     {
       "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'SpringWebfluxJavaagentServerScenario' does not have schema_url.",
+      "message": "Instrumentation scope 'io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario' does not have schema_url.",
       "signal_type": "instrumentation_scope",
-      "signal_name": "SpringWebfluxJavaagentServerScenario",
+      "signal_name": "io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario",
       "context": {
         "actual": null,
         "expected": {
