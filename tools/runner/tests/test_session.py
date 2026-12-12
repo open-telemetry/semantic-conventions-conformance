@@ -171,6 +171,7 @@ def test_scope_expectation_is_rendered_beside_declared_policies(
                 match=SpanMatch(
                     attributes={"operation": "chat"},
                     kind="SPAN_KIND_CLIENT",
+                    name="chat demo",
                 ),
                 instrumentation_scope=InstrumentationScopeExpectation(
                     schema_url=AttributeMatcher(present=True)
@@ -199,6 +200,7 @@ def test_scope_expectation_is_rendered_beside_declared_policies(
                     "match": {
                         "attributes": {"operation": "chat"},
                         "kind": "client",
+                        "name": "chat demo",
                     },
                     "scope": {"schema_url": {"present": True}},
                 }

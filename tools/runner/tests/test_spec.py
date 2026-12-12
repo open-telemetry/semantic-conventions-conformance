@@ -9,7 +9,6 @@ where an invalid file must raise rather than be tolerated.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from textwrap import indent
 
@@ -618,7 +617,9 @@ def test_span_keys_survive_separators_in_a_value() -> None:
     two = SpanMatch(attributes={"a": "x", "b": "y"})
 
     assert one.key() != two.key()
-    assert json.loads(one.key()) == {"a": "x,b=y"}
+    assert SpanMatch(attributes={"name": "query"}).key() != (
+        SpanMatch(attributes={}, name="query").key()
+    )
     # Same facets, same bytes, whatever order they were declared in.
     assert SpanMatch(attributes={"b": "2", "a": "1"}).key() == (
         SpanMatch(attributes={"a": "1", "b": "2"}).key()
