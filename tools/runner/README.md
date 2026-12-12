@@ -318,8 +318,9 @@ Explicit field expectations override defaults only for matching spans. Other
 spans retain the defaults, even when they share the same scope.
 
 Each entry has two halves, declared separately so an attribute used to *find*
-a span never reads like one being *checked* on it. `match` selects — by
-attribute value or span `kind`. `expect` then asserts over what it selected:
+a span never reads like one being *checked* on it. `match` selects by
+attribute value, span `kind`, or exact span `name`, such as
+`match: {name: Execute statement}`. `expect` then asserts over what it selected:
 `count` is exact, and a span no entry selects fails as undeclared. Each entry
 under `expect.attributes` takes one of three forms:
 

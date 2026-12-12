@@ -556,14 +556,15 @@
           "attributes": {
             "db.operation": "SELECT",
             "db.system": "mysql"
-          }
+          },
+          "name": "Execute statement"
         },
         "scenario": "0000"
       }
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.query.summary expected on every span, set on 0/1",
+      "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "Execute statement",
       "context": {
@@ -572,14 +573,15 @@
           "attributes": {
             "db.operation": "SELECT",
             "db.system": "mysql"
-          }
+          },
+          "name": "Execute statement"
         },
         "scenario": "0000"
       }
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.query.text expected on every span, set on 0/1",
+      "message": "db.query.text expected 'SELECT count(*) >= ? FROM conformance.items' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "Execute statement",
       "context": {
@@ -588,7 +590,8 @@
           "attributes": {
             "db.operation": "SELECT",
             "db.system": "mysql"
-          }
+          },
+          "name": "Execute statement"
         },
         "scenario": "0000"
       }
@@ -604,7 +607,8 @@
           "attributes": {
             "db.operation": "SELECT",
             "db.system": "mysql"
-          }
+          },
+          "name": "Execute statement"
         },
         "scenario": "0000"
       }
@@ -620,7 +624,8 @@
           "attributes": {
             "db.operation": "SELECT",
             "db.system": "mysql"
-          }
+          },
+          "name": "Execute statement"
         },
         "scenario": "0000"
       }
@@ -636,7 +641,8 @@
           "attributes": {
             "db.operation": "SELECT",
             "db.system": "mysql"
-          }
+          },
+          "name": "Execute statement"
         },
         "scenario": "0000"
       }
@@ -931,39 +937,7 @@
             "db.system": "mysql"
           }
         },
-        "scenario": "0000"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "db.namespace expected 'conformance' on every span, saw [None]",
-      "signal_type": "span",
-      "signal_name": "Load server variables",
-      "context": {
-        "attribute_key": "db.namespace",
-        "match": {
-          "attributes": {
-            "db.operation": "SELECT",
-            "db.system": "mysql"
-          }
-        },
         "scenario": "0001"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "db.query.summary expected on every span, set on 0/1",
-      "signal_type": "span",
-      "signal_name": "Load server variables",
-      "context": {
-        "attribute_key": "db.query.summary",
-        "match": {
-          "attributes": {
-            "db.operation": "SELECT",
-            "db.system": "mysql"
-          }
-        },
-        "scenario": "0000"
       }
     },
     {
@@ -995,39 +969,7 @@
             "db.system": "mysql"
           }
         },
-        "scenario": "0000"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "db.query.text expected on every span, set on 0/1",
-      "signal_type": "span",
-      "signal_name": "Load server variables",
-      "context": {
-        "attribute_key": "db.query.text",
-        "match": {
-          "attributes": {
-            "db.operation": "SELECT",
-            "db.system": "mysql"
-          }
-        },
         "scenario": "0001"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "db.system.name expected 'mysql' on every span, saw [None]",
-      "signal_type": "span",
-      "signal_name": "Load server variables",
-      "context": {
-        "attribute_key": "db.system.name",
-        "match": {
-          "attributes": {
-            "db.operation": "SELECT",
-            "db.system": "mysql"
-          }
-        },
-        "scenario": "0000"
       }
     },
     {
@@ -1059,39 +1001,7 @@
             "db.system": "mysql"
           }
         },
-        "scenario": "0000"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
-      "signal_type": "span",
-      "signal_name": "Load server variables",
-      "context": {
-        "attribute_key": "server.address",
-        "match": {
-          "attributes": {
-            "db.operation": "SELECT",
-            "db.system": "mysql"
-          }
-        },
         "scenario": "0001"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "server.port expected on every span, set on 0/1",
-      "signal_type": "span",
-      "signal_name": "Load server variables",
-      "context": {
-        "attribute_key": "server.port",
-        "match": {
-          "attributes": {
-            "db.operation": "SELECT",
-            "db.system": "mysql"
-          }
-        },
-        "scenario": "0000"
       }
     },
     {

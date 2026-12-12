@@ -28,15 +28,18 @@ scenarios:
           kind: CLIENT
           type: db.mysql.client
       - match:
+          # TODO(#627): Select the workload span independently of its name and
+          # check that its name is SELECT conformance.items.
+          name: Execute statement
           attributes: {db.system: mysql, db.operation: SELECT}
         expect:
-          count: 2
+          count: 1
           instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
-            db.query.summary: {present: true}
-            db.query.text: {present: true}
+            db.query.summary: SELECT conformance.items
+            db.query.text: SELECT count(*) >= ? FROM conformance.items
             server.address: 127.0.0.1
             server.port: {present: true}
     metrics: null

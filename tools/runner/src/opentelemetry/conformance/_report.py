@@ -26,8 +26,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Iterable, Mapping, cast
 
-from ._spans import span_kind
-
 if TYPE_CHECKING:
     from ._spec import PackageSpec, ScenarioSpec
 
@@ -204,31 +202,23 @@ def _read_sample(
 
     span = _mapping(entry.get("span"))
     if span:
+        name = str(span.get("name", ""))
+        kind = str(span.get("kind", ""))
         attributes = carried_attributes(span)
         names = set(attributes)
 
         span_types = None
         if scenario_spec and scenario_spec.spans:
-            kind = str(span.get("kind", ""))
             for expectation in scenario_spec.spans:
                 match = expectation.match
-                if match.type is not None:
-                    if match.kind is not None:
-                        if span_kind(match.kind) != span_kind(kind):
-                            continue
-                    if all(
-                        attributes.get(attr) == val
-                        for attr, val in match.attributes.items()
-                    ):
-                        span_types = {match.type}
-                        break
+                if match.type is not None and match.selects(
+                    name, kind, attributes
+                ):
+                    span_types = {match.type}
+                    break
 
         if span_types is None:
-            span_types = classify(
-                str(span.get("name", "")),
-                str(span.get("kind", "")),
-                attributes,
-            )
+            span_types = classify(name, kind, attributes)
 
         for span_type in span_types:
             observed.spans.setdefault(span_type, set()).update(names)

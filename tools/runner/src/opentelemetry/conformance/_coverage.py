@@ -28,8 +28,8 @@ from ._spec import PackageSpec, SpanMatch
 
 def coverage(report_dir: Path, spec: PackageSpec) -> dict[str, object]:
     """Reduce a run's weaver reports into observed coverage."""
-    matches: dict[str, SpanMatch] = {}
-    attributes: dict[str, set[str]] = {}
+    matches: dict[tuple[str, str], SpanMatch] = {}
+    attributes: dict[tuple[str, str], set[str]] = {}
     metrics: set[str] = set()
     events: set[str] = set()
     findings: set[Finding] = set()

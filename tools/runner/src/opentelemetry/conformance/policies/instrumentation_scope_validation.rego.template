@@ -78,6 +78,7 @@ _otel_scope_span_matches(span, expected) if {
 		_otel_scope_span_attr_value(span, name) == value
 	}
 	object.get(expected, "kind", span.kind) == span.kind
+	object.get(expected, "name", span.name) == span.name
 }
 
 _otel_scope_span_attr_value(span, name) := attribute.value if {

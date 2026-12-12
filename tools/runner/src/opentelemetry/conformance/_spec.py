@@ -17,6 +17,8 @@ from typing import Literal, Mapping, Sequence, cast
 
 import yaml
 
+from ._spans import span_kind
+
 SPEC_FILE = "conformance.yaml"
 OtlpProtocol = Literal["grpc", "http/protobuf"]
 DEFAULT_OTLP_PROTOCOL: OtlpProtocol = "grpc"
@@ -58,26 +60,41 @@ class SpanMatch:
     """What selects a span — every declared facet has to hold.
 
     Facets are named rather than flattened into one namespace so selecting on
-    something that isn't an attribute (the span kind, later its status or
-    parent) doesn't collide with an attribute of the same name.
+    the span name or kind doesn't collide with an attribute of the same name.
     """
 
     attributes: Mapping[str, object]
     kind: str | None = None
     type: str | None = None
+    name: str | None = None
 
-    def key(self) -> str:
+    def selects(
+        self, name: str, kind: str, attributes: Mapping[str, object]
+    ) -> bool:
+        return (
+            (self.name is None or self.name == name)
+            and (self.kind is None or span_kind(self.kind) == span_kind(kind))
+            and all(
+                attributes.get(key) == value
+                for key, value in self.attributes.items()
+            )
+        )
+
+    def key(self) -> tuple[str, str]:
         """A stable identifier for what this selects.
 
         JSON rather than a joined string: a value containing the separator
         would otherwise read back as a different selection — or collide with
         one. Used to group and order, never written out.
         """
-        return json.dumps(
-            dict(sorted(self._facets(), key=lambda facet: facet[0])),
-            sort_keys=True,
-            separators=(",", ":"),
-            default=repr,
+        return (
+            json.dumps(
+                dict(self._facets()),
+                sort_keys=True,
+                separators=(",", ":"),
+                default=repr,
+            ),
+            self.name or "",
         )
 
     def as_dict(self) -> dict[str, object]:
@@ -87,12 +104,17 @@ class SpanMatch:
             selection["attributes"] = dict(sorted(self.attributes.items()))
         if self.kind is not None:
             selection["kind"] = self.kind
+        if self.name is not None:
+            selection["name"] = self.name
         if self.type is not None:
             selection["type"] = self.type
         return selection
 
     def describe(self) -> str:
-        return ", ".join(f"{key}={value!r}" for key, value in self._facets())
+        facets = self._facets()
+        if self.name is not None:
+            facets.append(("name", self.name))
+        return ", ".join(f"{key}={value!r}" for key, value in facets)
 
     def _facets(self) -> list[tuple[str, object]]:
         facets: list[tuple[str, object]] = list(self.attributes.items())
@@ -451,16 +473,18 @@ def _parse_instrumentation_scope(
 
 def _parse_match(value: object, where: str) -> SpanMatch:
     match = _require_mapping(value or {}, where)
-    _check_keys(match, ("attributes", "kind", "type"), where)
+    _check_keys(match, ("attributes", "kind", "name", "type"), where)
     attributes = _require_mapping(
         match.get("attributes") or {}, f"{where}.attributes"
     )
-    if not attributes and "kind" not in match:
+    name = _optional_string(match, "name", where)
+    if not attributes and "kind" not in match and name is None:
         raise SpecError(f"{where}: declare at least one thing to match on")
     return SpanMatch(
         attributes=dict(attributes),
         kind=_optional_string(match, "kind", where),
         type=_optional_string(match, "type", where),
+        name=name,
     )
 
 
