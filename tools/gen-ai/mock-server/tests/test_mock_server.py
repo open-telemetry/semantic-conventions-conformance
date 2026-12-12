@@ -727,7 +727,7 @@ def test_responses_stream_message_lifecycle(
         created, in_progress, item_added, part_added, *deltas,
         text_done, part_done, item_done, finished,
     ) = events
-    assert deltas
+    assert sum(bool(event["delta"]) for event in deltas) > 1
     assert [event["type"] for event in events] == [
         "response.created",
         "response.in_progress",
@@ -1149,6 +1149,7 @@ def _assert_chat_streamed_answer(response):
         finish_reason="stop",
         usage={"prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31},
     )
+    assert sum(bool(delta.get("content")) for delta in deltas) > 1
     assert "".join(delta.get("content") or "" for delta in deltas) == (
         "This is a mock streamed response."
     )
@@ -1507,6 +1508,7 @@ def test_bedrock_invoke_stream_frames_anthropic_events(client):
     assert start["type"] == "message_start"
     assert block_start["type"] == "content_block_start"
     assert all(chunk["type"] == "content_block_delta" for chunk in deltas)
+    assert sum(bool(chunk["delta"]["text"]) for chunk in deltas) > 1
     assert "".join(chunk["delta"]["text"] for chunk in deltas) == "This is a test"
     assert block_stop["type"] == "content_block_stop"
     assert end["type"] == "message_delta"
@@ -2146,6 +2148,7 @@ def test_mistral_chat_streams_the_same_answer_it_would_return(client):
         for line in streamed.get_data(as_text=True).splitlines()
         if line.startswith("data: ") and line != "data: [DONE]"
     ]
+    assert sum(bool(chunk["choices"][0]["delta"].get("content")) for chunk in chunks) > 1
     content = "".join(
         chunk["choices"][0]["delta"].get("content", "") for chunk in chunks
     )
@@ -2865,7 +2868,7 @@ def test_google_stream_reports_text_completion_usage_and_identity(client, path, 
         assert candidate["content"]["role"] == "model"
         candidates.append(candidate)
         pieces.append("".join(part["text"] for part in candidate["content"]["parts"]))
-    assert any(pieces[:-1])
+    assert sum(bool(piece) for piece in pieces) > 1
     assert "".join(pieces) == "This is a mock streamed response."
     assert not any(candidate.get("finishReason") for candidate in candidates[:-1])
     assert candidates[-1]["finishReason"] == "STOP"
@@ -2938,6 +2941,7 @@ def test_ollama_streams_newline_delimited_json(client, stream_option):
     assert all(line["model"] == model for line in lines)
     assert all(chunk["done"] is False for chunk in chunks)
     assert final["done"] is True
+    assert sum(bool(line["message"]["content"]) for line in lines) > 1
     streamed = "".join(line["message"]["content"] for line in lines).strip()
     assert streamed == "This is a response from the mock server."
     assert final["eval_count"] == 12
@@ -3061,6 +3065,7 @@ def test_cohere_chat_streams_the_same_answer_it_would_return(client):
     assert all(event["type"] == "content-delta" for event in deltas)
     assert content_end["type"] == "content-end"
     assert all(event["index"] == 0 for event in (content_start, *deltas, content_end))
+    assert sum(bool(event["delta"]["message"]["content"]["text"]) for event in deltas) > 1
     text = "".join(
         event["delta"]["message"]["content"]["text"] for event in deltas
     ).strip()
