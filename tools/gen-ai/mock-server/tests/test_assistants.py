@@ -293,7 +293,9 @@ def test_assistant_run_is_listed_and_deletion_removes_tools(client, monkeypatch)
     monkeypatch.setattr(assistants, "_runs", {})
     monkeypatch.setattr(assistants, "_run_tool_calls", {})
     tools = [{"type": "function", "function": {"name": "get_weather"}}]
-    created = client.post("/v1/assistants", json={"tools": tools})
+    created = client.post(
+        "/v1/assistants", json={"model": "gpt-4o-mini", "tools": tools}
+    )
     assert created.status_code == 200
     assistant = created.json
     assert assistant["object"] == "assistant"

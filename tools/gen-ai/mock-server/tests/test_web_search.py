@@ -77,6 +77,7 @@ def test_anthropic_web_search_links_its_result(
 ) -> None:
     body = {
         "model": "claude-sonnet-4-20250514",
+        "max_tokens": 1024,
         "messages": [{"role": "user", "content": "Search for OpenTelemetry."}],
         "tools": [{"type": tool_type, "name": "web_search"}],
     }
@@ -114,6 +115,9 @@ def test_anthropic_custom_function_named_web_search_stays_a_client_tool(
     response = client.post(
         "/v1/messages",
         json={
+            "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
+            "messages": [{"role": "user", "content": "Search for OpenTelemetry."}],
             "tools": [
                 {"name": "web_search", "input_schema": {"type": "object"}}
             ]
@@ -135,6 +139,13 @@ def test_anthropic_custom_function_named_web_search_stays_a_client_tool(
 def test_web_search_streaming_is_explicitly_unsupported(
     client: FlaskClient, endpoint: str, tool: dict[str, str]
 ) -> None:
-    response = client.post(endpoint, json={"tools": [tool], "stream": True})
+    body = {"tools": [tool], "stream": True}
+    if endpoint == "/v1/messages":
+        body.update({
+            "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
+            "messages": [{"role": "user", "content": "Search for OpenTelemetry."}],
+        })
+    response = client.post(endpoint, json=body)
     assert response.status_code == 400
     assert "streaming is not supported" in response.json["error"]["message"]

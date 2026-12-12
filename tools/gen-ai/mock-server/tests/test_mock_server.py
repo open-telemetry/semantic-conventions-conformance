@@ -111,6 +111,7 @@ ENDPOINTS = [
         "/v1/messages",
         {
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [{"role": "user", "content": "hi"}],
         },
     ),
@@ -981,6 +982,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [{"role": "user", "content": "weather?"}],
             "tools": [{"name": "transfer_agent", "input_schema": {"type": "object"}}],
         },
@@ -1007,6 +1009,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": handoff,
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
@@ -1032,6 +1035,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": answered,
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
@@ -1045,6 +1049,7 @@ def test_anthropic_calls_the_same_tool_again_in_a_later_turn(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
                 {
@@ -1087,6 +1092,7 @@ def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
                 {
@@ -1171,7 +1177,7 @@ def _named_sse_events(response):
 
 def test_anthropic_text_stream_events(client):
     response = _post_deterministically(client, "/v1/messages", {
-        "model": "test-claude", "stream": True,
+        "model": "test-claude", "max_tokens": 1024, "stream": True,
         "messages": [{"role": "user", "content": "hi"}],
     })
     start, block_start, *deltas, block_stop, end, stop = _named_sse_events(response)
@@ -1214,6 +1220,7 @@ def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):
 
 def test_anthropic_compaction_response(client):
     response = _post_deterministically(client, "/v1/messages", {
+        "max_tokens": 1024,
         "model": "test-claude", "messages": [{"role": "user", "content": "compact"}],
         "context_management": {"edits": [{"type": "compact_20260112"}]},
     })
@@ -1931,6 +1938,7 @@ def test_openai_planner_responses(client, prompt, count):
 
 def test_openai_end_of_plan_response(client):
     response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "gpt-4o-mini",
         "messages": [{"role": "system", "content": "End the plan with <END_OF_PLAN>"}],
     })
     assert response.json["choices"][0]["message"]["content"] == (
@@ -1948,6 +1956,7 @@ def test_openai_end_of_plan_response(client):
 ])
 def test_openai_json_object_evaluator_response(client, prompt, explanation):
     response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "gpt-4o-mini",
         "messages": [{"role": "system", "content": prompt}],
         "response_format": {"type": "json_object"},
     })
@@ -1974,6 +1983,7 @@ def test_openai_planner_retry_responses(client):
     with pytest.raises(json.JSONDecodeError):
         json.loads(invalid["choices"][0]["message"]["content"])
     converted = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "test-model",
         "messages": [{
             "role": "system",
             "content": "Format your final answer according to the following OpenAPI schema",
@@ -3378,4 +3388,3 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
         assert isinstance(parsed["temperature"], int)
     else:
         assert content == ("" if finish_reason == "stop" else "This is a mock streamed response.")
-
