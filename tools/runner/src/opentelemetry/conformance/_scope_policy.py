@@ -35,6 +35,11 @@ def render(spans: tuple[SpanExpectation, ...] | None) -> str:
                 "match": {
                     "attributes": dict(expectation.match.attributes),
                     **(
+                        {"name": expectation.match.name}
+                        if expectation.match.name is not None
+                        else {}
+                    ),
+                    **(
                         {"kind": span_kind(expectation.match.kind).lower()}
                         if expectation.match.kind is not None
                         else {}
