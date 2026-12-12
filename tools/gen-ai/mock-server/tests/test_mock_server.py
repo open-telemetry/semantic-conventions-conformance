@@ -1868,16 +1868,42 @@ def test_responses_reports_cache_write_tokens(client):
     assert details["cached_tokens"] > 0
 
 
-def test_vertex_reports_traffic_type_only_on_its_own_route(client):
-    body = {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]}
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]},
+        {"tools": [{"functionDeclarations": [{"name": "get_weather"}]}]},
+        {
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [
+                        {
+                            "functionResponse": {
+                                "name": "get_weather",
+                                "response": {"temp": 70},
+                            },
+                        },
+                    ],
+                },
+            ],
+        },
+        {"generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}},
+        {"generationConfig": {"responseMimeType": "application/json"}},
+    ],
+    ids=["text", "tool-call", "function-response", "multimodal", "structured"],
+)
+def test_vertex_reports_traffic_type_only_on_its_own_route(client, body):
     model = "models/gemini-2.0-flash:generateContent"
     vertex = client.post(
         f"/v1/projects/test/locations/us-central1/publishers/google/{model}", json=body
     )
     gemini = client.post(f"/v1beta/{model}", json=body)
 
-    assert vertex.json["usageMetadata"]["trafficType"] == "ON_DEMAND"
+    vertex_body = vertex.json
+    assert vertex_body["usageMetadata"].pop("trafficType", None) == "ON_DEMAND"
     assert "trafficType" not in gemini.json["usageMetadata"]
+    assert vertex_body == gemini.json
 
 
 def test_google_reports_a_cached_and_per_modality_breakdown(client):
@@ -1959,23 +1985,26 @@ def test_google_breaks_usage_down_by_input_and_output_modality(client):
 
 
 @pytest.mark.parametrize(
-    ("path", "parse"),
+    ("path", "parse", "traffic_type"),
     [
         (
             "/v1beta/models/gemini-2.0-flash:streamGenerateContent",
             lambda text: [json.loads(line) for line in text.splitlines() if line],
+            None,
         ),
         (
             "/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent",
             json.loads,
+            "ON_DEMAND",
         ),
         (
             "/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent?alt=sse",
             lambda text: [json.loads(line[len("data: ") :]) for line in text.splitlines() if line],
+            "ON_DEMAND",
         ),
     ],
 )
-def test_google_stream_reports_response_id_and_model_on_every_chunk(client, path, parse):
+def test_google_stream_reports_response_metadata(client, path, parse, traffic_type):
     response = client.post(path, json={"contents": [{"role": "user", "parts": [{"text": "hi"}]}]})
 
     chunks = parse(response.get_data(as_text=True))
@@ -1983,6 +2012,12 @@ def test_google_stream_reports_response_id_and_model_on_every_chunk(client, path
     for chunk in chunks:
         assert chunk["responseId"]
         assert chunk["modelVersion"] == "gemini-2.0-flash"
+    assert all("trafficType" not in chunk.get("usageMetadata", {}) for chunk in chunks[:-1])
+    usage = chunks[-1]["usageMetadata"]
+    if traffic_type is None:
+        assert "trafficType" not in usage
+    else:
+        assert usage.get("trafficType") == traffic_type
 
 
 def test_ollama_chat_calls_an_offered_tool(client):
