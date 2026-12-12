@@ -1699,15 +1699,23 @@ def test_json_schema_cuts_off_a_self_referencing_model(client):
     json.loads(response.json["choices"][0]["message"]["content"])
 
 
-def test_google_answers_a_response_schema_with_matching_json(client):
+@pytest.mark.parametrize(
+    ("schema_key", "mime_key"),
+    [
+        ("responseSchema", "responseMimeType"),
+        ("response_schema", "responseMimeType"),
+        ("responseSchema", "response_mime_type"),
+    ],
+)
+def test_google_answers_a_response_schema_with_matching_json(client, schema_key, mime_key):
     response = client.post(
         "/v1beta/models/gemini-2.0-flash:generateContent",
         json={
             "contents": [{"role": "user", "parts": [{"text": "weather?"}]}],
             "generationConfig": {
-                "responseMimeType": "application/json",
+                mime_key: "application/json",
                 # Gemini spells its schema in upper-case enum names.
-                "responseSchema": {
+                schema_key: {
                     "type": "OBJECT",
                     "properties": {
                         "location": {"type": "STRING"},
@@ -1717,6 +1725,7 @@ def test_google_answers_a_response_schema_with_matching_json(client):
             },
         },
     )
+    assert response.status_code == 200
     text = response.json["candidates"][0]["content"]["parts"][0]["text"]
     assert json.loads(text) == {"location": "Seattle", "temperature": 1}
 
@@ -2194,15 +2203,17 @@ def test_mistral_fim_returns_a_completion_with_the_requested_model(client, model
     }
 
 
-def test_mistral_embeddings_answer_one_vector_per_input(client):
+@pytest.mark.parametrize("input_key", ["inputs", "input"])
+def test_mistral_embeddings_answer_one_vector_per_input(client, input_key):
     response = client.post(
         "/mistral/v1/embeddings",
         json={
             "model": "mistral-embed",
-            "inputs": ["one", "two", "three"],
+            input_key: ["one", "two", "three"],
             "output_dimension": 8,
         },
     )
+    assert response.status_code == 200
     data = response.json["data"]
     assert [entry["index"] for entry in data] == [0, 1, 2]
     assert all(len(entry["embedding"]) == 8 for entry in data)
@@ -2637,11 +2648,12 @@ def test_google_bills_tool_use_tokens_separately_from_the_prompt(client):
     assert usage["totalTokenCount"] == expected
 
 
-def test_google_answers_in_text_once_the_tool_has_answered(client):
+@pytest.mark.parametrize("result_key", ["functionResponse", "function_response"])
+def test_google_answers_in_text_once_the_tool_has_answered(client, result_key):
     answered = {
         "contents": [
             {"role": "user", "parts": [{"text": "weather?"}]},
-            {"role": "user", "parts": [{"functionResponse": {"name": "get_weather", "response": {"temp": 70}}}]},
+            {"role": "user", "parts": [{result_key: {"name": "get_weather", "response": {"temp": 70}}}]},
         ],
         "tools": [{"functionDeclarations": [{"name": "get_weather"}]}],
     }
@@ -2649,7 +2661,8 @@ def test_google_answers_in_text_once_the_tool_has_answered(client):
     body = client.post("/v1beta/models/gemini-2.0-flash:generateContent", json=answered).json
 
     parts = body["candidates"][0]["content"]["parts"]
-    assert all("functionCall" not in part for part in parts)
+    assert parts
+    assert all("text" in part and "functionCall" not in part for part in parts)
     assert body["usageMetadata"]["toolUsePromptTokenCount"] > 0
 
 
@@ -2725,11 +2738,18 @@ def test_google_media_output_reports_parts_and_token_breakdown(client, config, p
     assert usage["totalTokenCount"] == usage["promptTokenCount"] + usage["candidatesTokenCount"]
 
 
-@pytest.mark.parametrize("schema_key", ["parameters_json_schema", "parametersJsonSchema"])
-def test_google_function_schema_aliases_generate_arguments(client, schema_key):
+@pytest.mark.parametrize(
+    ("declarations_key", "schema_key"),
+    [
+        ("functionDeclarations", "parameters_json_schema"),
+        ("functionDeclarations", "parametersJsonSchema"),
+        ("function_declarations", "parameters_json_schema"),
+    ],
+)
+def test_google_function_schema_aliases_generate_arguments(client, declarations_key, schema_key):
     response = _post_deterministically(client, "/v1beta/models/gemini-2.0-flash:generateContent", {
         "contents": [{"role": "user", "parts": [{"text": "weather?"}]}],
-        "tools": [{"functionDeclarations": [{
+        "tools": [{declarations_key: [{
             "name": "get_forecast",
             schema_key: {
                 "type": "object",
@@ -3035,7 +3055,8 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
     assert events[-1]["delta"]["finish_reason"] == "TOOL_CALL"
 
 
-def test_cohere_answers_a_json_object_request_with_its_schema(client):
+@pytest.mark.parametrize("schema_key", ["json_schema", "schema"])
+def test_cohere_answers_a_json_object_request_with_its_schema(client, schema_key):
     response = client.post(
         "/v2/chat",
         json={
@@ -3043,7 +3064,7 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client):
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
             "response_format": {
                 "type": "json_object",
-                "json_schema": {
+                schema_key: {
                     "type": "object",
                     "properties": {
                         "location": {"type": "string"},
@@ -3053,6 +3074,7 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client):
             },
         },
     )
+    assert response.status_code == 200
     assert json.loads(response.json["message"]["content"][0]["text"]) == {
         "location": "Seattle",
         "temperature": 1,

@@ -49,11 +49,14 @@ def _events(response) -> list[tuple[str, object]]:
     return events
 
 
+@pytest.mark.parametrize("assistant_key", ["assistant_id", "agent_id"])
 def test_streamed_run_stops_at_requires_action_when_tools_are_offered(
-    client: FlaskClient, assistant_with_tool: str
+    client: FlaskClient, assistant_with_tool: str, assistant_key: str
 ) -> None:
-    body = {"assistant_id": assistant_with_tool}
+    body = {assistant_key: assistant_with_tool}
     plain = client.post("/v1/threads/thread-mock-001/runs", json=body).json
+    assert plain["assistant_id"] == assistant_with_tool
+    assert plain["status"] == "requires_action"
 
     events = _events(
         client.post(
@@ -73,6 +76,7 @@ def test_streamed_run_stops_at_requires_action_when_tools_are_offered(
     ]
     assert events[3][1]["step_details"]["tool_calls"] == []
     [tool_call] = plain["required_action"]["submit_tool_outputs"]["tool_calls"]
+    assert tool_call["function"]["name"] == "get_weather"
     header, arguments = (
         data["delta"]["step_details"]["tool_calls"][0] for _, data in events[5:7]
     )
@@ -166,18 +170,22 @@ def test_streamed_create_thread_and_run_starts_with_the_thread(
     assert events[-1][0] == "thread.run.completed"
 
 
+@pytest.mark.parametrize("assistant_key", ["assistant_id", "agent_id"])
 def test_streamed_create_thread_and_run_with_tools_requires_action(
-    client: FlaskClient, assistant_with_tool: str
+    client: FlaskClient, assistant_with_tool: str, assistant_key: str
 ) -> None:
     events = _events(
         client.post(
             "/v1/threads/runs",
-            json={"assistant_id": assistant_with_tool, "stream": True},
+            json={assistant_key: assistant_with_tool, "stream": True},
         )
     )
 
     assert events[0][0] == "thread.created"
     assert events[-1][0] == "thread.run.requires_action"
+    assert events[-1][1]["assistant_id"] == assistant_with_tool
+    [tool_call] = events[-1][1]["required_action"]["submit_tool_outputs"]["tool_calls"]
+    assert tool_call["function"]["name"] == "get_weather"
     run_id = events[-1][1]["id"]
 
     events = _events(
@@ -194,14 +202,16 @@ def test_streamed_create_thread_and_run_with_tools_requires_action(
     assert events[-1][0] == "thread.run.completed"
 
 
+@pytest.mark.parametrize("assistant_key", ["assistant_id", "agent_id"])
 def test_create_thread_and_run_without_stream_requires_action_with_tools(
-    client: FlaskClient, assistant_with_tool: str
+    client: FlaskClient, assistant_with_tool: str, assistant_key: str
 ) -> None:
     run = client.post(
-        "/v1/threads/runs", json={"assistant_id": assistant_with_tool}
+        "/v1/threads/runs", json={assistant_key: assistant_with_tool}
     ).json
 
     assert run["status"] == "requires_action"
+    assert run["assistant_id"] == assistant_with_tool
     [tool_call] = run["required_action"]["submit_tool_outputs"]["tool_calls"]
     assert tool_call["function"]["name"] == "get_weather"
 
