@@ -1,0 +1,29 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: genai-conformance
+instrumented_library: a2a-sdk
+instrumentation_library: a2a-sdk
+
+# No `server:`. Each scenario serves the agent it calls, and no model is
+# behind that agent.
+
+env:
+  # The SDK's legacy tracing, which the plugin replaces. Registering the plugin
+  # turns it off anyway; off from the start, the SDK does not warn on import
+  # that it is deprecated.
+  OTEL_INSTRUMENTATION_A2A_SDK_ENABLED: "false"
+  # No content-capture variable here: the plugin records no message content.
+
+scenarios:
+  send_message:
+    run: uv run --frozen --project . otel-conformance-python send_message.py
+
+  send_streaming_message:
+    run: uv run --frozen --project . otel-conformance-python send_streaming_message.py
+
+  get_task:
+    run: uv run --frozen --project . otel-conformance-python get_task.py
+
+  task_not_found:
+    run: uv run --frozen --project . otel-conformance-python task_not_found.py
