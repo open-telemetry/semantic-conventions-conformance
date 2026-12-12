@@ -16,9 +16,9 @@ type BoxError = Box<dyn Error>;
 async fn main() -> Result<(), BoxError> {
     let sdk = ScenarioSdk::initialize()?;
     let result = run().await;
-    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await?;
+    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await;
     result?;
-    shutdown?;
+    shutdown??;
     Ok(())
 }
 
