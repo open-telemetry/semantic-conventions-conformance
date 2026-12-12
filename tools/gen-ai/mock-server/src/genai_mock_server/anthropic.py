@@ -50,6 +50,7 @@ MESSAGE_TOOL_USE_RESPONSE = {
     "usage": {
         "input_tokens": 50,
         "output_tokens": 20,
+        "output_tokens_details": {"thinking_tokens": 4},
     },
 }
 

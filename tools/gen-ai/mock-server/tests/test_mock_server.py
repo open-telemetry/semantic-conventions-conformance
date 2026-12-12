@@ -993,6 +993,7 @@ def test_anthropic_calls_the_same_tool_again_in_a_later_turn(client):
     assert block["type"] == "tool_use"
     assert block["name"] == "get_weather"
     assert block["id"] == "toolu_mock_002"
+    assert response.json["usage"]["output_tokens_details"] == {"thinking_tokens": 4}
 
 
 def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
