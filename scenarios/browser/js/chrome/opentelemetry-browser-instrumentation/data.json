@@ -84,6 +84,15 @@
       "message": "Event 'browser.console' does not exist in the registry.",
       "signal_type": "log",
       "signal_name": "browser.console"
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'browser.web_vital.navigation_id' does not exist in the registry.",
+      "signal_type": "log",
+      "signal_name": "browser.web_vital",
+      "context": {
+        "attribute_key": "browser.web_vital.navigation_id"
+      }
     }
   ]
 }

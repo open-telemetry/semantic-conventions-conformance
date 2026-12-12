@@ -14,6 +14,7 @@ import textwrap
 import time
 import urllib.error
 from pathlib import Path
+from unittest.mock import MagicMock, Mock
 
 import pytest
 import yaml
@@ -33,6 +34,7 @@ from otel_conformance_obi import (
     check_host,
     config_template,
     exit_status,
+    free_port,
     glob_literal,
     install,
     instrumented,
@@ -677,6 +679,29 @@ class TestTheTimeouts:
 
         assert main(["run", "--args", "*", "true"]) == 1
         assert f"{SETTLE_VARIABLE} must be a number" in capsys.readouterr().err
+
+
+class TestTheFreePort:
+    @pytest.mark.parametrize(
+        ("excluded", "port"), [(None, 39017), ("39017", 39018)]
+    )
+    def test_it_skips_the_excluded_port(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        excluded: str | None,
+        port: int,
+    ) -> None:
+        sockets = [MagicMock(), MagicMock()]
+        for fake, bound in zip(sockets, (39017, 39018)):
+            fake.__enter__.return_value.getsockname.return_value = (
+                "127.0.0.1",
+                bound,
+            )
+        monkeypatch.setattr(
+            otel_conformance_obi.socket, "socket", Mock(side_effect=sockets)
+        )
+
+        assert free_port(excluded) == port
 
 
 class TestTheInstrumentedProcessesMetric:

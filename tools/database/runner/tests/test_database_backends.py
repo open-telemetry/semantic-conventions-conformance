@@ -536,6 +536,17 @@ def test_mongodb_readiness_requires_authorization() -> None:
     )
 
 
+def test_mysql_readiness_requires_an_authenticated_query() -> None:
+    assert _mysql.MYSQL.ready_command == (
+        "mysql",
+        "--host=127.0.0.1",
+        f"--user={_mysql.MYSQL_USER}",
+        f"--password={_mysql.MYSQL_PASSWORD}",
+        f"--database={_mysql.MYSQL_DATABASE}",
+        "--execute=SELECT 1",
+    )
+
+
 def test_redis_readiness_checks_for_server_errors() -> None:
     assert _redis.REDIS.ready_command == (
         "redis-cli",

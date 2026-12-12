@@ -8,9 +8,6 @@ public final class CassandraJavaagentScenario {
   private CassandraJavaagentScenario() {}
 
   public static void main(String[] args) {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one Cassandra operation argument");
-    }
     CassandraScenario.run(args[0], (session, contactPoints) -> session);
   }
 }

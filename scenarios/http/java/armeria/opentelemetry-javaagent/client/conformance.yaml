@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare armeria:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run --agent armeria:opentelemetry-javaagent ArmeriaJavaagentClientScenario
+scenario_run: otel-conformance-java run armeria:opentelemetry-javaagent ArmeriaJavaagentClientScenario

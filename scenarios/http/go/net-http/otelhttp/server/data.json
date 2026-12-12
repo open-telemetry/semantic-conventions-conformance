@@ -12,40 +12,19 @@
       "server.address",
       "server.port",
       "url.path",
+      "url.query",
       "url.scheme",
       "user_agent.original"
     ]
   },
   "events": {},
   "metrics": {
-    "http.server.request.body.size": [
-      "http.request.method",
-      "http.response.status_code",
-      "http.route",
-      "network.protocol.name",
-      "network.protocol.version",
-      "server.address",
-      "server.port",
-      "url.scheme"
-    ],
     "http.server.request.duration": [
       "http.request.method",
       "http.response.status_code",
       "http.route",
       "network.protocol.name",
       "network.protocol.version",
-      "server.address",
-      "server.port",
-      "url.scheme"
-    ],
-    "http.server.response.body.size": [
-      "http.request.method",
-      "http.response.status_code",
-      "http.route",
-      "network.protocol.name",
-      "network.protocol.version",
-      "server.address",
-      "server.port",
       "url.scheme"
     ]
   },

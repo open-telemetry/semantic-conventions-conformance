@@ -28,7 +28,8 @@ registry. Coverage interpretation is documented in [`tools/report`](../tools/rep
 Heatmap column labels have two vertical lines: the library, then an indented
 qualifier and shortened distribution name. Labels are capped at 10rem; tooltips
 and accessible names retain the full target names. Each truncated line ends
-with an ellipsis.
+with an ellipsis. The distribution name stays in the column label even when
+filtering leaves only one visible column.
 
 In browsers that support CSS view timelines and animation ranges, headers stay
 visible while scrolling when they occupy at most one-third of the viewport height,

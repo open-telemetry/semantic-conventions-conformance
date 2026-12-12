@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare jodd-http:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run --agent jodd-http:opentelemetry-javaagent JoddHttpJavaagentClientScenario
+scenario_run: otel-conformance-java run jodd-http:opentelemetry-javaagent JoddHttpJavaagentClientScenario

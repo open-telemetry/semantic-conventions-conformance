@@ -47,23 +47,20 @@ never meant to record.
 [`OpenTelemetry.Conformance.Scenario.Sdk`](OpenTelemetry.Conformance.Scenario.Sdk)
 is the other half: the tracer, logger, and meter providers, the OTLP exporter, and the
 flush, for scenarios measuring explicit library instrumentation. A scenario
-passes only the instrumentation under test:
+passes only the instrumentation under test. Both projects use the
+`OpenTelemetry.Conformance.Scenario` namespace:
 
 ```csharp
+using OpenTelemetry.Conformance.Scenario;
+
 using var sdk = ScenarioSdk.Initialize(
     tracing => tracing.AddAspNetCoreInstrumentation(),
     metrics => metrics.AddAspNetCoreInstrumentation());
 ```
 
-The flush is explicit rather than left to the providers' own shutdown, because
-the runner sets an effectively infinite metric export interval so that a run
-reads one deliberate export rather than whatever the interval happened to catch.
-Traces and logs flush before metrics, all within one 15-second budget. A
-timeout or failed flush fails the scenario before normal SDK disposal returns.
-
-Both projects share the `OpenTelemetry.Conformance.Scenario` namespace: a
-namespace ending in `Sdk` would shadow `OpenTelemetry.Sdk` in every file that
-built a provider.
+Dispose `ScenarioSdk` after the workload so it flushes before shutdown rather
+than waiting for a periodic export. Traces and logs flush before metrics, all
+within one 15-second budget. A timeout or failed flush fails the scenario.
 
 ## `otel-conformance-dotnet`
 
@@ -78,19 +75,11 @@ scenarios:
     run: otel-http-drive --serve otel-conformance-dotnet run
 ```
 
-Neither subcommand takes an argument. A scenario directory sits inside the
-project that produces it, so the project is the nearest `.csproj` at or above
-the directory the command runs in, and the build root is the nearest
-`Directory.Build.props` above that — the file that declares `PublishDir`, found
-the way MSBuild itself resolves it.
+Run both subcommands from the scenario directory, without specifying a project,
+build configuration, or output path. The launcher uses the nearest `.csproj`
+at or above that directory. The nearest `Directory.Build.props` at or above
+the project marks the build root.
 
-`build` publishes that project. `run` starts what it published, from the build
-root's `artifacts/scenario-runtime/<project>`, so a scenario file names neither a
-configuration nor an output path and a change to either is the build's to make.
-
-`run` executes `dotnet <assembly>` rather than the published launcher
-executable, whose name is `.exe` on Windows and extensionless everywhere else,
-so one `conformance.yaml` runs on either. That is the only reason: .NET has no
-build daemon whose older environment a measured run could inherit. Everything
-after `run` reaches the scenario verbatim, including arguments that begin with
-`-`.
+`build` publishes the project. `run` starts the published scenario from
+`artifacts/scenario-runtime/<project>` under the build root. Pass scenario
+arguments directly after `run`, including arguments that begin with `-`.

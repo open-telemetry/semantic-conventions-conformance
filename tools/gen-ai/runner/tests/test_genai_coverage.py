@@ -17,16 +17,15 @@ from __future__ import annotations
 import pytest
 
 from genai_conformance import DOMAIN
+from opentelemetry.conformance import check_weaver
 from opentelemetry.conformance._report import Observed
 from opentelemetry.conformance._semconv import _reduce
 
 
 @pytest.fixture(name="model", scope="module")
 def _model():
-    try:
-        return DOMAIN.coverage_model
-    except (OSError, RuntimeError) as error:
-        pytest.skip(f"coverage model not available: {error}")
+    check_weaver()
+    return DOMAIN.coverage_model
 
 
 @pytest.fixture(name="classify_span", scope="module")
@@ -43,6 +42,21 @@ def _mcp_classify_span():
                 "gen_ai.execute_tool.internal": {"kind": "internal"},
                 "mcp.client": {"kind": "client"},
                 "mcp.server": {"kind": "server"},
+            }
+        }
+    )
+
+
+@pytest.fixture(name="a2a_classify_span", scope="module")
+def _a2a_classify_span():
+    """Classify without requiring the externally resolved registry model."""
+    return DOMAIN.classifier(
+        {
+            "spans": {
+                "gen_ai.client.invoke_agent": {"kind": "client"},
+                "gen_ai.invoke_agent.internal": {"kind": "internal"},
+                "a2a.client": {"kind": "client"},
+                "a2a.server": {"kind": "server"},
             }
         }
     )
@@ -136,12 +150,57 @@ def test_mcp_method_falls_back_when_registry_has_no_mcp_span_type() -> None:
     ) == {"gen_ai.execute_tool.internal"}
 
 
+@pytest.mark.parametrize(
+    ("span_kind", "span_type"),
+    [("client", "a2a.client"), ("server", "a2a.server")],
+)
+def test_a2a_method_takes_precedence_over_agent_attributes(
+    a2a_classify_span, span_kind, span_type
+) -> None:
+    assert a2a_classify_span(
+        "SendMessage",
+        span_kind,
+        {
+            "a2a.method.name": "SendMessage",
+            "gen_ai.agent.name": "echo-agent",
+            "gen_ai.conversation.id": "context-1",
+        },
+    ) == {span_type}
+
+
+def test_a2a_method_does_not_reclassify_an_internal_agent_span(
+    a2a_classify_span,
+) -> None:
+    assert a2a_classify_span(
+        "invoke_agent echo-agent",
+        "internal",
+        {"a2a.method.name": "SendMessage", "gen_ai.agent.name": "echo-agent"},
+    ) == {"gen_ai.invoke_agent.internal"}
+
+
+def test_a2a_method_falls_back_when_registry_has_no_a2a_span_type() -> None:
+    classify_span = DOMAIN.classifier(
+        {"spans": {"gen_ai.client.invoke_agent": {"kind": "client"}}}
+    )
+
+    assert classify_span(
+        "SendMessage",
+        "client",
+        {"a2a.method.name": "SendMessage", "gen_ai.agent.name": "echo-agent"},
+    ) == {"gen_ai.client.invoke_agent"}
+
+
+def test_the_registry_declares_the_a2a_span_types(model) -> None:
+    assert model["spans"]["a2a.client"]["kind"] == "client"
+    assert model["spans"]["a2a.server"]["kind"] == "server"
+
+
 def test_a_span_without_an_operation_name_is_identified_by_its_attributes(
     classify_span,
 ) -> None:
     assert classify_span(
         "tool", "internal", {"gen_ai.tool.name": "get_weather"}
-    ) == {"gen_ai.execute_tool.internal"}
+    ) == {"gen_ai.execute_tool"}
 
 
 def test_the_operation_name_wins_over_identifying_attributes(
@@ -163,7 +222,7 @@ def test_span_kind_tells_the_two_invoke_agent_types_apart(
     attributes = {"gen_ai.operation.name": "invoke_agent"}
 
     assert classify_span("", "client", attributes) == {
-        "gen_ai.invoke_agent.client"
+        "gen_ai.client.invoke_agent"
     }
     assert classify_span("", "internal", attributes) == {
         "gen_ai.invoke_agent.internal"
@@ -280,3 +339,77 @@ def test_renamed_client_agent_type_still_separates_from_internal() -> None:
 
     assert classify("", "client", attributes) == {"gen_ai.client.invoke_agent"}
     assert classify("", "internal", attributes) == {"gen_ai.invoke_agent.internal"}
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [
+        ("gen_ai.invoke_workflow.internal", "gen_ai.invoke_workflow.internal"),
+        ("gen_ai.invoke_agent.internal", "gen_ai.invoke_agent.internal"),
+    ],
+)
+def test_a_workflow_is_an_agent_invocation_when_the_registry_has_no_workflow_type(
+    declared, expected
+) -> None:
+    model = {
+        "spans": {
+            declared: {"kind": "internal"},
+            "gen_ai.invoke_agent.internal": {"kind": "internal"},
+        }
+    }
+
+    assert DOMAIN.classifier(model)(
+        "", "internal", {"gen_ai.operation.name": "invoke_workflow"}
+    ) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "expected"),
+    [("client", "gen_ai.retrieval.client"), ("internal", "gen_ai.retrieval")],
+)
+def test_span_kind_tells_the_two_retrieval_types_apart(kind, expected) -> None:
+    model = {
+        "spans": {
+            "gen_ai.retrieval.client": {"kind": "client"},
+            "gen_ai.retrieval": {"kind": "internal"},
+        }
+    }
+
+    assert DOMAIN.classifier(model)(
+        "", kind, {"gen_ai.operation.name": "retrieval"}
+    ) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "attributes", "expected"),
+    [
+        ("internal", {"gen_ai.retrieval.top_k": 5}, "gen_ai.retrieval"),
+        ("client", {"gen_ai.retrieval.top_k": 5}, "gen_ai.retrieval.client"),
+        ("client", {"gen_ai.data_source.id": "docs"}, "gen_ai.retrieval.client"),
+    ],
+)
+def test_retrieval_without_an_operation_name_uses_retrieval_attributes(
+    classify_span, kind, attributes, expected
+) -> None:
+    assert classify_span("", kind, attributes) == {expected}
+
+
+@pytest.mark.parametrize(
+    ("kind", "span_type"),
+    [
+        ("internal", "gen_ai.invoke_agent.internal"),
+        ("client", "gen_ai.client.invoke_agent"),
+    ],
+)
+def test_agent_with_data_source_is_not_retrieval(
+    classify_span, kind, span_type
+) -> None:
+    assert classify_span(
+        "invoke_agent docs",
+        kind,
+        {
+            "gen_ai.agent.name": "docs",
+            "gen_ai.data_source.id": "index",
+            "error.type": "TimeoutError",
+        },
+    ) == {span_type}
