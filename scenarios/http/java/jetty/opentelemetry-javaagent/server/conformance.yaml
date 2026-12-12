@@ -16,7 +16,7 @@ setup: otel-conformance-java prepare jetty:opentelemetry-javaagent
 
 scenarios:
   server:
-    run: otel-http-drive --serve otel-conformance-java run jetty:opentelemetry-javaagent JettyJavaagentServerScenario
+    run: otel-http-drive --serve otel-conformance-java run jetty:opentelemetry-javaagent io.opentelemetry.conformance.http.jetty.JettyServerScenario
     spans:
       - match:
           kind: SERVER
