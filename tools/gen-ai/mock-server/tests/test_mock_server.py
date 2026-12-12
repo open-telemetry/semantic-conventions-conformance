@@ -11,8 +11,6 @@ cassette replay — so each case asserts the shape a scenario reads, not just a
 import base64
 import json
 import re
-import struct
-import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, time
 from email.utils import parseaddr
@@ -21,6 +19,7 @@ from urllib.parse import urlparse
 from uuid import UUID
 
 import pytest
+from aws_event_stream import aws_events
 from flask.testing import FlaskClient
 
 from genai_mock_server import (
@@ -1115,19 +1114,26 @@ def _sse_value(line, field):
     return line.removeprefix(prefix).removeprefix(" ")
 
 
+def _named_sse_events(response):
+    events = []
+    for block in _sse_blocks(response):
+        lines = block.split("\n")
+        (name,) = (line for line in lines if line.startswith("event:"))
+        data = "\n".join(
+            _sse_value(line, "data") for line in lines if line.startswith("data:")
+        )
+        event = json.loads(data)
+        assert _sse_value(name, "event") == event["type"]
+        events.append(event)
+    return events
+
+
 def test_anthropic_text_stream_events(client):
     response = _post_deterministically(client, "/v1/messages", {
         "model": "test-claude", "stream": True,
         "messages": [{"role": "user", "content": "hi"}],
     })
-    events = []
-    for block in _sse_blocks(response):
-        name, data = block.split("\n")
-        event = json.loads(_sse_value(data, "data"))
-        assert _sse_value(name, "event") == event["type"]
-        events.append(event)
-
-    start, block_start, *deltas, block_stop, end, stop = events
+    start, block_start, *deltas, block_stop, end, stop = _named_sse_events(response)
     assert start["type"] == "message_start"
     message = start["message"]
     assert message["id"]
@@ -1304,46 +1310,11 @@ def test_bedrock_converse_answers_when_no_tool_is_offered(client):
     }
 
 
-def _aws_events(response):
-    assert response.mimetype == "application/vnd.amazon.eventstream"
-    data = response.data
-    events = []
-    offset = 0
-    while offset < len(data):
-        total, header_length, prelude_crc = struct.unpack_from("!III", data, offset)
-        assert total >= 16 + header_length
-        assert offset + total <= len(data)
-        frame = data[offset : offset + total]
-        assert zlib.crc32(frame[:8]) == prelude_crc
-        assert zlib.crc32(frame[:-4]) == struct.unpack("!I", frame[-4:])[0]
-        headers = {}
-        position = 12
-        while position < 12 + header_length:
-            name_length = frame[position]
-            position += 1
-            name = frame[position : position + name_length].decode()
-            position += name_length
-            assert frame[position] == 7
-            value_length = struct.unpack_from("!H", frame, position + 1)[0]
-            position += 3
-            headers[name] = frame[position : position + value_length].decode()
-            position += value_length
-        assert position == 12 + header_length
-        assert headers[":message-type"] == "event"
-        assert headers[":content-type"] == "application/json"
-        events.append(
-            (headers[":event-type"], json.loads(frame[position:-4]))
-        )
-        offset += total
-    assert offset == len(data)
-    return events
-
-
 def test_bedrock_converse_stream_events(client):
     response = _post_deterministically(client, "/model/amazon.titan-text-express-v1/converse-stream", {
         "messages": [{"role": "user", "content": [{"text": "hi"}]}],
     })
-    start, *deltas, block_stop, stop, metadata = _aws_events(response)
+    start, *deltas, block_stop, stop, metadata = aws_events(response)
     assert start == ("messageStart", {"role": "assistant"})
     assert len(deltas) > 1
     assert all(
@@ -1385,7 +1356,7 @@ def test_bedrock_agent_invocation_events(client, enable_trace):
     response = _post_deterministically(client, path, {"inputText": "hi", "enableTrace": enable_trace})
     assert response.headers["x-amzn-bedrock-agent-session-id"] == "session-test"
     assert response.headers["x-amz-bedrock-agent-content-type"] == "application/json"
-    events = _aws_events(response)
+    events = aws_events(response)
     assert [name for name, _ in events] == (["chunk", "trace"] if enable_trace else ["chunk"])
     assert base64.b64decode(events[0][1]["bytes"]) == b"This is a response from the mock server."
     if enable_trace:
@@ -1402,16 +1373,12 @@ def test_bedrock_agent_invocation_events(client, enable_trace):
         }
 
 
-def _event_stream_chunks(data):
+def _event_stream_chunks(response):
     """Decode the model payloads out of a Bedrock binary event stream."""
     chunks = []
-    offset = 0
-    while offset < len(data):
-        total_length, headers_length = struct.unpack_from("!II", data, offset)
-        payload = data[offset + 12 + headers_length : offset + total_length - 4]
-        frame = json.loads(payload.decode("utf-8"))
+    for event_type, frame in aws_events(response):
+        assert event_type == "chunk"
         chunks.append(json.loads(base64.b64decode(frame["bytes"]).decode("utf-8")))
-        offset += total_length
     return chunks
 
 
@@ -1459,35 +1426,42 @@ def test_bedrock_invoke_stream_frames_titan_chunks(client):
         "/model/amazon.titan-text-express-v1/invoke-with-response-stream",
         json={"inputText": "hi"},
     )
-    assert response.mimetype == "application/vnd.amazon.eventstream"
+    assert response.status_code == 200
     assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
 
-    chunks = _event_stream_chunks(response.data)
-    assert [chunk["outputText"] for chunk in chunks] == ["This is ", "a test"]
+    chunks = _event_stream_chunks(response)
+    *deltas, end = chunks
+    assert deltas
+    assert "".join(chunk["outputText"] for chunk in chunks) == "This is a test"
     # Titan only fills the running token count on the last chunk.
-    assert chunks[0]["totalOutputTextTokenCount"] is None
-    assert chunks[1]["totalOutputTextTokenCount"] == 10
-    assert chunks[1]["completionReason"] == "FINISH"
-    assert chunks[1]["amazon-bedrock-invocationMetrics"]["outputTokenCount"] == 10
+    assert all(chunk["totalOutputTextTokenCount"] is None for chunk in deltas)
+    assert end["totalOutputTextTokenCount"] == 10
+    assert end["completionReason"] == "FINISH"
+    assert end["amazon-bedrock-invocationMetrics"]["outputTokenCount"] == 10
 
 
 def test_bedrock_invoke_stream_frames_anthropic_events(client):
+    model_id = "anthropic.claude-3-5-sonnet-20240620-v1:0"
     response = client.post(
-        "/model/anthropic.claude-v2/invoke-with-response-stream",
-        json={"messages": [{"role": "user", "content": "hi"}]},
+        f"/model/{model_id}/invoke-with-response-stream",
+        json={
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 32,
+            "messages": [{"role": "user", "content": "hi"}],
+        },
     )
-    chunks = _event_stream_chunks(response.data)
-    assert [chunk["type"] for chunk in chunks][:2] == [
-        "message_start",
-        "content_block_start",
-    ]
-    assert chunks[-1]["type"] == "message_stop"
-    text = "".join(
-        chunk["delta"]["text"]
-        for chunk in chunks
-        if chunk["type"] == "content_block_delta"
-    )
-    assert text == "This is a test"
+    assert response.status_code == 200
+    assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
+    start, block_start, *deltas, block_stop, end, stop = _event_stream_chunks(response)
+    assert start["type"] == "message_start"
+    assert block_start["type"] == "content_block_start"
+    assert all(chunk["type"] == "content_block_delta" for chunk in deltas)
+    assert "".join(chunk["delta"]["text"] for chunk in deltas) == "This is a test"
+    assert block_stop["type"] == "content_block_stop"
+    assert end["type"] == "message_delta"
+    assert end["delta"]["stop_reason"] == "end_turn"
+    assert end["usage"]["output_tokens"] == 10
+    assert stop["type"] == "message_stop"
 
 
 def test_embeddings_treat_token_ids_as_one_input(client):
@@ -1694,9 +1668,20 @@ def test_json_schema_cuts_off_a_self_referencing_model(client):
             },
         },
     )
-    # Only that it terminates matters, not the depth it stops at.
     assert response.status_code == 200
-    json.loads(response.json["choices"][0]["message"]["content"])
+    answer = json.loads(response.json["choices"][0]["message"]["content"])
+    assert isinstance(answer, dict)
+    assert set(answer) == {"root"}
+    node = answer["root"]
+    for depth in range(100):
+        assert isinstance(node, dict)
+        if not node:
+            assert depth >= 2, "Expected the schema's child reference to repeat"
+            break
+        assert set(node) == {"child"}
+        node = node["child"]
+    else:
+        pytest.fail("Self-referencing output must terminate within 100 nodes")
 
 
 def test_google_answers_a_response_schema_with_matching_json(client):
@@ -2972,33 +2957,35 @@ def test_cohere_chat_answers_once_the_tool_has_replied(client):
 
 
 def test_cohere_chat_streams_the_same_answer_it_would_return(client):
-    streamed = client.post(
+    streamed = _post_deterministically(
+        client,
         "/v2/chat",
-        json={
+        {
             "model": "command-a-03-2025",
             "messages": [{"role": "user", "content": "hi"}],
             "stream": True,
         },
-    ).get_data(as_text=True)
-    events = [
-        json.loads(line[len("data: ") :])
-        for line in streamed.splitlines()
-        if line.startswith("data: ")
-    ]
+    )
+    start, content_start, *deltas, content_end, end = _named_sse_events(streamed)
+    assert start["type"] == "message-start"
+    assert content_start["type"] == "content-start"
+    assert all(event["type"] == "content-delta" for event in deltas)
+    assert content_end["type"] == "content-end"
+    assert all(event["index"] == 0 for event in (content_start, *deltas, content_end))
     text = "".join(
-        event["delta"]["message"]["content"]["text"]
-        for event in events
-        if event["type"] == "content-delta"
+        event["delta"]["message"]["content"]["text"] for event in deltas
     ).strip()
     assert text == "This is a response from the mock server."
-    assert events[-1]["delta"]["finish_reason"] == "COMPLETE"
+    assert end["type"] == "message-end"
+    assert end["delta"]["finish_reason"] == "COMPLETE"
 
 
 def test_cohere_streams_a_tool_call_it_would_have_returned(client):
     """The streamed call has to reassemble into the non-streamed one."""
-    streamed = client.post(
+    streamed = _post_deterministically(
+        client,
         "/v2/chat",
-        json={
+        {
             "model": "command-a-03-2025",
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
             "stream": True,
@@ -3015,24 +3002,26 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
                 }
             ],
         },
-    ).get_data(as_text=True)
-    events = [
-        json.loads(line[len("data: ") :])
-        for line in streamed.splitlines()
-        if line.startswith("data: ")
-    ]
-    by_type = {event["type"]: event for event in events}
-    assert "tool-plan-delta" in by_type
-    start = by_type["tool-call-start"]["delta"]["message"]["tool_calls"]
-    assert start["function"]["name"] == "get_current_weather"
+    )
+    events = _named_sse_events(streamed)
+    call_index = [event["type"] for event in events].index("tool-call-start")
+    start, *plan = events[:call_index]
+    call_start, *deltas, call_end, end = events[call_index:]
+    assert start["type"] == "message-start"
+    assert plan and all(event["type"] == "tool-plan-delta" for event in plan)
+    assert "".join(event["delta"]["message"]["tool_plan"] for event in plan)
+    assert deltas and all(event["type"] == "tool-call-delta" for event in deltas)
+    assert call_end["type"] == "tool-call-end"
+    assert all(event["index"] == 0 for event in (call_start, *deltas, call_end))
+    call = call_start["delta"]["message"]["tool_calls"]
+    assert call["function"]["name"] == "get_current_weather"
     arguments = "".join(
         event["delta"]["message"]["tool_calls"]["function"]["arguments"]
-        for event in events
-        if event["type"] in ("tool-call-start", "tool-call-delta")
+        for event in (call_start, *deltas)
     )
     assert json.loads(arguments) == {"location": "Seattle"}
-    assert "tool-call-end" in by_type
-    assert events[-1]["delta"]["finish_reason"] == "TOOL_CALL"
+    assert end["type"] == "message-end"
+    assert end["delta"]["finish_reason"] == "TOOL_CALL"
 
 
 def test_cohere_answers_a_json_object_request_with_its_schema(client):
