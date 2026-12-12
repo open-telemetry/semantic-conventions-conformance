@@ -18,7 +18,7 @@ setup: otel-conformance-java prepare google-http-client:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run google-http-client:opentelemetry-javaagent GoogleHttpClientJavaagentClientScenario
+scenario_run: otel-conformance-java run google-http-client:opentelemetry-javaagent io.opentelemetry.conformance.http.googlehttpclient.GoogleHttpClientClientScenario
 
 scenarios:
   "0000":

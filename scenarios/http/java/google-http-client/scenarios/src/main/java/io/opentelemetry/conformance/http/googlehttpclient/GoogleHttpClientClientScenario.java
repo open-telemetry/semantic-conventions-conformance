@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 public final class GoogleHttpClientClientScenario {
   private GoogleHttpClientClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     HttpRequestFactory factory = new NetHttpTransport().createRequestFactory();
     HttpClientWorkload.drive(
         ScenarioEnvironment.require("MOCK_SERVER_URL"),
