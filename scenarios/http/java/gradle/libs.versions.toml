@@ -29,7 +29,7 @@ pekko = "2.0.0"
 pekko-http = "2.0.1"
 ratpack = "1.9.0"
 reactor-netty = "1.4.0"
-restlet = "2.4.4"
+restlet = "2.7.0"
 spring-boot = "4.2.0"
 tomcat = "11.0.29"
 undertow = "2.4.4.Final"
@@ -61,10 +61,7 @@ pekko-stream = { module = "org.apache.pekko:pekko-stream_2.13", version.ref = "p
 ratpack-core = { module = "io.ratpack:ratpack-core", version.ref = "ratpack" }
 ratpack-test = { module = "io.ratpack:ratpack-test", version.ref = "ratpack" }
 reactor-netty-http = { module = "io.projectreactor.netty:reactor-netty-http", version.ref = "reactor-netty" }
-# Restlet publishes to its own repository rather than Maven Central; this is the
-# republication of the same 2.4.4 artifacts, so every build root here can stay
-# on `mavenCentral()` alone.
-restlet = { module = "io.github.xsavikx:org.restlet", version.ref = "restlet" }
+restlet = { module = "org.restlet:org.restlet", version.ref = "restlet" }
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 spring-boot-starter-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux" }
 spring-web = { module = "org.springframework:spring-web" }
