@@ -21,6 +21,7 @@ from uuid import UUID
 import pytest
 from aws_event_stream import aws_events
 from flask.testing import FlaskClient
+from tool_call_stream import streamed_tool_calls
 
 from genai_mock_server import (
     anthropic_agents,
@@ -1121,6 +1122,39 @@ def _sse_value(line, field):
     return line.removeprefix(prefix).removeprefix(" ")
 
 
+def _chat_sse_chunks(response):
+    *blocks, terminal = _sse_blocks(response)
+    assert _sse_value(terminal, "data") == "[DONE]"
+    return [json.loads(_sse_value(block, "data")) for block in blocks]
+
+
+def _chat_deltas(chunks, *, finish_reason, usage):
+    assert chunks[-1]["usage"] == usage
+    # OpenAI can report usage in a separate chunk with no choices.
+    choice_chunks = chunks if chunks[-1]["choices"] else chunks[:-1]
+    choices = []
+    for chunk in choice_chunks:
+        [choice] = chunk["choices"]
+        assert choice["index"] == 0
+        choices.append(choice)
+    assert choices[0]["delta"]["role"] == "assistant"
+    assert all(choice["finish_reason"] is None for choice in choices[:-1])
+    assert choices[-1]["finish_reason"] == finish_reason
+    return [choice["delta"] for choice in choices]
+
+
+def _assert_chat_streamed_answer(response):
+    deltas = _chat_deltas(
+        _chat_sse_chunks(response),
+        finish_reason="stop",
+        usage={"prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31},
+    )
+    assert "".join(delta.get("content") or "" for delta in deltas) == (
+        "This is a mock streamed response."
+    )
+    assert not any(delta.get("tool_calls") for delta in deltas)
+
+
 def _named_sse_events(response):
     events = []
     for block in _sse_blocks(response):
@@ -1956,11 +1990,10 @@ def test_chat_streams_when_asked(client):
             "model": "gpt-4o-mini",
             "messages": [{"role": "user", "content": "hi"}],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
-    chunks = response.get_data(as_text=True)
-    assert chunks.startswith("data: ")
-    assert chunks.rstrip().endswith("data: [DONE]")
+    _assert_chat_streamed_answer(response)
 
 
 def test_streaming_chat_calls_an_offered_tool(client):
@@ -1982,26 +2015,23 @@ def test_streaming_chat_calls_an_offered_tool(client):
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
             "tools": [tool],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
-    deltas = [
-        json.loads(line[len("data: ") :])
-        for line in response.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-    ]
-    calls = [
-        call
-        for chunk in deltas
-        for call in chunk["choices"][0]["delta"].get("tool_calls", [])
-    ]
-    assert [call["function"].get("name") for call in calls] == [
-        "get_current_weather",
-        None,
-    ]
-    assert json.loads("".join(call["function"]["arguments"] for call in calls)) == {
-        "location": "Seattle"
-    }
-    assert deltas[-1]["choices"][0]["finish_reason"] == "tool_calls"
+    deltas = _chat_deltas(
+        _chat_sse_chunks(response),
+        finish_reason="tool_calls",
+        usage={"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+    )
+    calls = streamed_tool_calls(
+        (delta.get("tool_calls") or [] for delta in deltas),
+        require_argument_continuation=True,
+    )
+    assert set(calls) == {0}
+    assert calls[0]["id"] == "call_mock_001"
+    assert calls[0]["type"] == "function"
+    assert calls[0]["function"]["name"] == "get_current_weather"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
 
 
 def test_streaming_chat_answers_once_the_tool_has_replied(client):
@@ -2012,16 +2042,25 @@ def test_streaming_chat_answers_once_the_tool_has_replied(client):
             "model": "gpt-4o-mini",
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
-                {"role": "assistant", "tool_calls": []},
+                {
+                    "role": "assistant",
+                    "tool_calls": [{
+                        "id": "call_mock_001",
+                        "type": "function",
+                        "function": {
+                            "name": "get_current_weather",
+                            "arguments": '{"location": "Seattle"}',
+                        },
+                    }],
+                },
                 {"role": "tool", "content": "70 degrees", "tool_call_id": "call_mock_001"},
             ],
-            "tools": [{"type": "function", "function": {"name": "get_current_weather"}}],
+            "tools": [_openai_tool("get_current_weather")],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
-    body = response.get_data(as_text=True)
-    assert "tool_calls" not in body
-    assert '"finish_reason": "stop"' in body
+    _assert_chat_streamed_answer(response)
 
 
 def test_mistral_chat_calls_an_offered_tool(client):
@@ -2132,27 +2171,37 @@ def test_tool_call_stream_matches_non_streaming_response(client, provider, path,
     complete = _post_deterministically(client, path, {**body, "stream": False}).json
     streamed = _post_deterministically(client, path, {**body, "stream": True})
     if provider == "mistral":
-        *blocks, terminal = _sse_blocks(streamed)
-        assert _sse_value(terminal, "data") == "[DONE]"
-        events = [json.loads(_sse_value(block, "data")) for block in blocks]
-        assert len(events) == 3
+        events = _chat_sse_chunks(streamed)
         assert all(event["model"] == model for event in events)
-        assert events[0]["choices"][0]["delta"] == {"role": "assistant", "content": ""}
-        calls = events[1]["choices"][0]["delta"]["tool_calls"]
-        assert calls == complete["choices"][0]["message"]["tool_calls"]
+        deltas = _chat_deltas(
+            events,
+            finish_reason="tool_calls",
+            usage={"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+        )
+        message = complete["choices"][0]["message"]
+        content = "".join(delta.get("content") or "" for delta in deltas)
+        assert content == message["content"]
+        calls = streamed_tool_calls(delta.get("tool_calls") or [] for delta in deltas)
+        indexed_calls = [{"index": index, **call} for index, call in calls.items()]
+        assert indexed_calls == message["tool_calls"]
         assert calls[0]["id"] == "callmock1"
         assert calls[0]["function"]["name"] == "get_weather"
         assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
-        assert events[-1]["choices"][0]["finish_reason"] == "tool_calls"
-        assert events[-1]["usage"] == {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70}
     else:
         assert streamed.mimetype == "application/x-ndjson"
-        events = [json.loads(line) for line in streamed.get_data(as_text=True).splitlines()]
-        assert len(events) == 2
-        assert events[0]["done"] is False
-        assert events[0]["model"] == model
-        assert events[0]["message"] == complete["message"]
-        assert events[0]["message"]["tool_calls"] == [{
+        *lines, tail = streamed.get_data(as_text=True).split("\n")
+        assert not tail, "NDJSON records must end with a newline"
+        events = [json.loads(line) for line in lines]
+        assert all(event["done"] is False for event in events[:-1])
+        assert all(event["model"] == model for event in events)
+        assert all(event["message"]["role"] == "assistant" for event in events)
+        assert "".join(event["message"]["content"] for event in events) == complete["message"]["content"]
+        calls = [
+            call for event in events
+            for call in event["message"].get("tool_calls", [])
+        ]
+        assert calls == complete["message"]["tool_calls"]
+        assert calls == [{
             "function": {"name": "get_weather", "arguments": {"location": "Seattle"}},
         }]
         assert events[-1] == {**complete, "message": {"role": "assistant", "content": ""}}

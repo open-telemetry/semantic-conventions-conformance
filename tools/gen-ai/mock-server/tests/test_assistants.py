@@ -5,6 +5,7 @@ import json
 
 import pytest
 from flask.testing import FlaskClient
+from tool_call_stream import streamed_tool_calls
 
 from genai_mock_server import app, assistants
 
@@ -48,6 +49,33 @@ def _events(response) -> list[tuple[str, object]]:
     return events
 
 
+def _assert_streamed_answer(events) -> None:
+    created, in_progress, *deltas, completed = [
+        event for event in events if event[0].startswith("thread.message.")
+    ]
+    assert [created[0], in_progress[0], completed[0]] == [
+        "thread.message.created",
+        "thread.message.in_progress",
+        "thread.message.completed",
+    ]
+    message = completed[1]
+    assert created[1]["id"] == in_progress[1]["id"] == message["id"]
+    text = {}
+    for name, data in deltas:
+        assert name == "thread.message.delta"
+        assert data["id"] == message["id"]
+        for content in data["delta"]["content"]:
+            assert content["type"] == "text"
+            index = content["index"]
+            text[index] = text.get(index, "") + content["text"]["value"]
+    expected = "This is a response from the mock server."
+    assert text == {0: expected}
+    [content] = message["content"]
+    assert content["type"] == "text"
+    assert content["text"]["value"] == expected
+    assert message["status"] == "completed"
+
+
 def test_streamed_run_stops_at_requires_action_when_tools_are_offered(
     client: FlaskClient, assistant_with_tool: str
 ) -> None:
@@ -62,29 +90,30 @@ def test_streamed_run_stops_at_requires_action_when_tools_are_offered(
         )
     )
 
-    assert [name for name, _ in events] == [
+    assert [name for name, _ in events[:5]] == [
         "thread.run.created",
         "thread.run.queued",
         "thread.run.in_progress",
         "thread.run.step.created",
         "thread.run.step.in_progress",
-        "thread.run.step.delta",
-        "thread.run.step.delta",
-        "thread.run.requires_action",
     ]
-    assert events[3][1]["step_details"]["tool_calls"] == []
-    [tool_call] = plain["required_action"]["submit_tool_outputs"]["tool_calls"]
-    header, arguments = (
-        data["delta"]["step_details"]["tool_calls"][0] for _, data in events[5:7]
-    )
-    assert header["index"] == arguments["index"] == 0
-    assert header["id"] == tool_call["id"]
-    assert header["function"]["name"] == tool_call["function"]["name"]
-    assert (
-        header["function"]["arguments"] + arguments["function"]["arguments"]
-        == tool_call["function"]["arguments"]
-    )
-    assert events[-1][1] == {**plain, "usage": None}
+    step_id = events[3][1]["id"]
+    for _, step in events[3:5]:
+        assert step["id"] == step_id
+        assert step["step_details"]["tool_calls"] == []
+
+    batches = []
+    for name, data in events[5:-1]:
+        assert name == "thread.run.step.delta"
+        assert data["id"] == step_id
+        details = data["delta"]["step_details"]
+        assert details["type"] == "tool_calls"
+        batches.append(details["tool_calls"])
+    calls = streamed_tool_calls(batches, require_argument_continuation=True)
+    expected = plain["required_action"]["submit_tool_outputs"]["tool_calls"]
+    assert calls == dict(enumerate(expected))
+    assert json.loads(calls[0]["function"]["arguments"]) == {"city": "mock-city"}
+    assert events[-1] == ("thread.run.requires_action", {**plain, "usage": None})
 
 
 def test_streamed_tool_outputs_complete_the_run(
@@ -121,13 +150,7 @@ def test_streamed_tool_outputs_complete_the_run(
     assert tool_call["id"] == "call_mock_001"
     assert tool_call["function"]["output"] == "sunny"
     assert names[-1] == "thread.run.completed"
-    text = "".join(
-        data["delta"]["content"][0]["text"]["value"]
-        for name, data in events
-        if name == "thread.message.delta"
-    )
-    message = next(d for n, d in events if n == "thread.message.completed")
-    assert message["content"][0]["text"]["value"] == text
+    _assert_streamed_answer(events)
     completed = events[-1][1]
     assert completed["status"] == "completed"
     assert completed["usage"]["total_tokens"] == 37
@@ -148,8 +171,14 @@ def test_streamed_run_without_tools_answers_in_one_stream(
     names = [name for name, _ in events]
     assert names[0] == "thread.run.created"
     assert "thread.run.requires_action" not in names
-    assert "thread.message.completed" in names
     assert names[-1] == "thread.run.completed"
+    _assert_streamed_answer(events)
+    assert events[-1][1]["status"] == "completed"
+    assert events[-1][1]["usage"] == {
+        "prompt_tokens": 25,
+        "completion_tokens": 12,
+        "total_tokens": 37,
+    }
 
 
 def test_streamed_create_thread_and_run_starts_with_the_thread(
