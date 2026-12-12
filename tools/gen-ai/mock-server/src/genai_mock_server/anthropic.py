@@ -28,6 +28,7 @@ MESSAGE_RESPONSE = {
         "output_tokens": 12,
         "cache_creation_input_tokens": 5,
         "cache_read_input_tokens": 3,
+        "output_tokens_details": {"thinking_tokens": 4},
     },
 }
 
@@ -49,6 +50,7 @@ MESSAGE_TOOL_USE_RESPONSE = {
     "usage": {
         "input_tokens": 50,
         "output_tokens": 20,
+        "output_tokens_details": {"thinking_tokens": 4},
     },
 }
 
@@ -207,7 +209,7 @@ def _stream_message(body):
         {
             "type": "message_delta",
             "delta": {"stop_reason": "end_turn", "stop_sequence": None},
-            "usage": {"output_tokens": 6},
+            "usage": {"output_tokens": 6, "output_tokens_details": {"thinking_tokens": 2}},
         },
     )
 

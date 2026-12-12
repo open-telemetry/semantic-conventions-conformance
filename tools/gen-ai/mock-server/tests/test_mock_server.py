@@ -993,6 +993,7 @@ def test_anthropic_calls_the_same_tool_again_in_a_later_turn(client):
     assert block["type"] == "tool_use"
     assert block["name"] == "get_weather"
     assert block["id"] == "toolu_mock_002"
+    assert response.json["usage"]["output_tokens_details"] == {"thinking_tokens": 4}
 
 
 def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
@@ -1018,6 +1019,7 @@ def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
         },
     )
     assert response.json["content"][0]["type"] == "text"
+    assert response.json["usage"]["output_tokens_details"] == {"thinking_tokens": 4}
     assert response.json["stop_reason"] == "end_turn"
 
 
@@ -1070,9 +1072,19 @@ def test_anthropic_text_stream_events(client):
     assert block_stop == {"type": "content_block_stop", "index": 0}
     assert end == {
         "type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
-        "usage": {"output_tokens": 6},
+        "usage": {"output_tokens": 6, "output_tokens_details": {"thinking_tokens": 2}},
     }
     assert stop == {"type": "message_stop"}
+
+
+def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):
+    response = _post_deterministically(client, "/v1/messages", {
+        "model": "claude-sonnet-4-20250514", "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "hi"}],
+    })
+    usage = response.json["usage"]
+    assert usage["output_tokens"] == 12
+    assert usage["output_tokens_details"] == {"thinking_tokens": 4}
 
 
 def test_anthropic_compaction_response(client):
