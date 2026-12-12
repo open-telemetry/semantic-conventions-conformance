@@ -3,17 +3,15 @@
 Scenario programs checked against the
 [GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai).
 
-How to run a directory, and what its `conformance.yaml` may declare, is in the
+For installation and workload commands, see the
+[Python](python/README.md#running) and [JavaScript](js/README.md#running)
+language guides. What a `conformance.yaml` may declare is in the
 [runner's README](../../tools/runner/README.md). What makes a run a *GenAI*
 run (the registry pin, the advice policies, the reduction `data.json` is keyed
 on) is in [`tools/gen-ai/runner`](../../tools/gen-ai/runner/README.md), and
 the responses come from the
 [mock LLM server](../../tools/gen-ai/mock-server/README.md). This file is only
 about the scenarios themselves.
-
-```sh
-otel-conformance scenarios/gen-ai/python/openai/opentelemetry-openai --report-only
-```
 
 ## The scenario tree
 
@@ -138,6 +136,7 @@ classes than the row, the row says so.
 | `portkey` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-portkey`, `openinference`<br>no `openllmetry` for this library |
 | `pydantic-ai` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `qwen-agent` | invoke_agent, automatic_tool_calling. Assistant runs its Memory sub-agent, so each run carries a second agent span | `opentelemetry-qwen-agent`<br>no `openinference` or `openllmetry` for this library |
+| `semantic-kernel` | invoke_agent, automatic_tool_calling | `native` (behind the library's experimental `SEMANTICKERNEL_EXPERIMENTAL_GENAI_*` switches)<br>no `openinference` or `openllmetry` for this library |
 | `smolagents` | invoke_agent, automatic_tool_calling | `opentelemetry-smolagents`, `openinference`<br>no `openllmetry` for this library |
 | `strands-agents` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `together` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: not compatible with together 2 |
@@ -154,9 +153,6 @@ files, with these implementations:
 | --- | --- | --- |
 | `openai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-openai` |
 | `vercel-ai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@ai-sdk/otel`, the AI SDK's first-party telemetry integration) |
-
-See the [JavaScript workspace instructions](js/README.md#running) to install
-and run these implementations.
 
 ## Third-party and native instrumentations
 

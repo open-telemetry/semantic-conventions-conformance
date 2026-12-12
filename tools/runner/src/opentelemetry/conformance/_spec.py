@@ -243,7 +243,6 @@ class WeaverSpec:
 
 
 DEFAULT_HEALTH_PATH = "/health"
-DEFAULT_URL_VAR = "MOCK_SERVER_URL"
 
 
 @dataclass(frozen=True)
@@ -251,34 +250,28 @@ class ServerSpec:
     """A server started for the session, reachable by the scenarios.
 
     ``run`` is told which port to listen on through ``${PORT}``, and its base
-    URL is published to the scenarios as ``${<url_var>}``. It inherits this
+    URL is published to the scenarios as ``${MOCK_SERVER_URL}``. It inherits this
     process's environment; anything else it needs it carries itself, e.g.
     ``env VAR=value the-server --port ${PORT}``.
 
     Every field is ``None`` until declared, so a package can override one of
     them — a different health endpoint for the runner's server, say — without
-    restating the rest. Read the resolved values through
-    :attr:`health_path` and :attr:`url_variable`.
+    restating the rest. Read the resolved health endpoint through
+    :attr:`health_path`.
     """
 
     run: tuple[str, ...] | None = None
     health: str | None = None
-    url_var: str | None = None
 
     @property
     def health_path(self) -> str:
         return self.health or DEFAULT_HEALTH_PATH
-
-    @property
-    def url_variable(self) -> str:
-        return self.url_var or DEFAULT_URL_VAR
 
     def over(self, defaults: ServerSpec) -> ServerSpec:
         """This spec's fields, falling back to ``defaults`` field by field."""
         return ServerSpec(
             run=self.run or defaults.run,
             health=self.health or defaults.health,
-            url_var=self.url_var or defaults.url_var,
         )
 
 
@@ -509,11 +502,22 @@ def _parse_span(value: object, where: str) -> SpanExpectation:
         ),
         f"{where}.expect",
     )
-    count = expect.get("count")
-    if not isinstance(count, int) or isinstance(count, bool):
+    count: int | None = None
+    if "count" in expect:
+        value = expect["count"]
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise SpecError(
+                f"{where}.expect: count is required and must be an integer"
+            )
+        count = value
+    elif not expect.get("semantic_conventions"):
         raise SpecError(
             f"{where}.expect: count is required and must be an integer"
         )
+    if count is None and (
+        "attributes" in expect or "instrumentation_scope" in expect
+    ):
+        raise SpecError(f"{where}.expect: count is required for hard assertions")
     attributes = _require_mapping(
         expect.get("attributes") or {}, f"{where}.expect.attributes"
     )
@@ -591,13 +595,12 @@ def _parse_weaver(value: object, where: str) -> WeaverSpec:
 
 def _parse_server(value: object, where: str) -> ServerSpec:
     server = _require_mapping(value or {}, where)
-    _check_keys(server, ("run", "health", "url_var"), where)
+    _check_keys(server, ("run", "health"), where)
     return ServerSpec(
         run=_parse_command(server["run"], f"{where}.run")
         if "run" in server
         else None,
         health=_optional_string(server, "health", where),
-        url_var=_optional_string(server, "url_var", where),
     )
 
 

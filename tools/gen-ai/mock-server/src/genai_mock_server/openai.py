@@ -238,6 +238,45 @@ RESPONSES_RESPONSE = {
 }
 
 
+RESPONSES_INCOMPLETE_RESPONSE = {
+    "id": "resp-incomplete-001",
+    "object": "response",
+    "created_at": 1700000000,
+    "status": "incomplete",
+    "incomplete_details": {"reason": "max_output_tokens"},
+    "service_tier": "default",
+    "model": "gpt-4o-mini",
+    "output": [
+        {
+            "type": "message",
+            "id": "msg-mock-incomplete-001",
+            "role": "assistant",
+            "status": "incomplete",
+            "content": [
+                {
+                    "type": "output_text",
+                    "text": "This is a partial response from the mock server.",
+                    "annotations": [],
+                }
+            ],
+        }
+    ],
+    "usage": {
+        "input_tokens": 25,
+        "input_tokens_details": {
+            "cached_tokens": 5,
+            "cache_write_tokens": 8,
+        },
+        "output_tokens": 12,
+        "output_tokens_details": {
+            "reasoning_tokens": 3,
+        },
+        "total_tokens": 37,
+    },
+    "tools": [],
+}
+
+
 def _served_service_tier(body):
     """The tier the request is answered on.
 
@@ -287,12 +326,44 @@ def _responses_current_turn(request_input):
     return request_input[last_user + 1 :]
 
 
+def _extract_text_content(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(
+            part.get("text", "")
+            for part in content
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+        )
+    return ""
+
+
 def _last_user_text(body):
-    """String content of the last user message, where the chat sentinels are read."""
+    """Text content of the last user message, where the chat sentinels are read."""
     for message in reversed(body.get("messages", [])):
         if message.get("role") == "user":
-            content = message.get("content")
-            return content if isinstance(content, str) else ""
+            return _extract_text_content(message.get("content"))
+    return ""
+
+
+def _chat_sentinel_finish_reason(user_text):
+    if "[MOCK_INCOMPLETE]" in user_text:
+        return "length"
+    if "[MOCK_CONTENT_FILTER]" in user_text:
+        return "content_filter"
+    return None
+
+
+def _responses_last_user_text(body):
+    """Text of the last user input item, where Responses sentinels are read."""
+    raw_input = body.get("input")
+    if isinstance(raw_input, str):
+        return raw_input
+    if isinstance(raw_input, list):
+        for item in reversed(raw_input):
+            if not isinstance(item, dict) or item.get("role") != "user":
+                continue
+            return _extract_text_content(item.get("content"))
     return ""
 
 
@@ -574,14 +645,16 @@ def _stream_chat(body):
         for message in body.get("messages", [])
         if isinstance(message.get("content"), str)
     )
-    empty = "[MOCK_EMPTY_COMPLETION]" in _last_user_text(body)
+    user_text = _last_user_text(body)
+    empty = "[MOCK_EMPTY_COMPLETION]" in user_text
+    sentinel_finish_reason = None if empty else _chat_sentinel_finish_reason(user_text)
 
-    tool_call = None if empty else _next_tool_call(body)
+    tool_call = None if (empty or sentinel_finish_reason) else _next_tool_call(body)
     if tool_call:
         yield from _stream_tool_call(model, chunk_id, *tool_call)
         return
 
-    content = None if empty else _text_protocol_tool_call(body, message_text)
+    content = None if (empty or sentinel_finish_reason) else _text_protocol_tool_call(body, message_text)
     words = (
         []
         if empty
@@ -606,7 +679,13 @@ def _stream_chat(body):
             "object": "chat.completion.chunk",
             "created": 1700000000,
             "model": model,
-            "choices": [{"index": 0, "delta": {"content": ""}, "finish_reason": "stop"}],
+            "choices": [
+                {
+                    "index": 0,
+                    "delta": {"content": ""},
+                    "finish_reason": sentinel_finish_reason or "stop",
+                }
+            ],
             "usage": {
                 "prompt_tokens": 25,
                 "completion_tokens": 0 if empty else 6,
@@ -641,6 +720,17 @@ def chat_completions(deployment=None):
 
     if body.get("stream"):
         return Response(_stream_chat(body), mimetype="text/event-stream")
+
+    sentinel_finish_reason = _chat_sentinel_finish_reason(user_text)
+    if sentinel_finish_reason is not None:
+        resp = copy.deepcopy(CHAT_RESPONSE)
+        resp["id"] = f"chatcmpl-mock-{sentinel_finish_reason}-001"
+        resp["model"] = body.get("model", resp["model"])
+        resp["service_tier"] = _served_service_tier(body)
+        resp["choices"][0]["finish_reason"] = sentinel_finish_reason
+        if sentinel_finish_reason == "length":
+            resp["choices"][0]["message"]["content"] = "This is a partial response from the mock server."
+        return resp
 
     # Offered tools with no result for them in this turn: call the tool.
     tool_call = _next_tool_call(body)
@@ -761,10 +851,14 @@ def _start_background_stream(body, response):
 @bp.route("/openai/v1/responses", methods=["POST"])
 def responses():
     body = request.get_json(silent=True) or {}
+    user_text = _responses_last_user_text(body)
+    if "[MOCK_BAD_REQUEST]" in user_text:
+        return CHAT_BAD_REQUEST_ERROR, 400
+    incomplete = "[MOCK_INCOMPLETE]" in user_text
     store = body.get("store", True)
     stream = body.get("stream")
     background_stream = stream and body.get("background")
-    if any(
+    if not incomplete and any(
         tool.get("type") in {"web_search", "web_search_preview", "web_search_preview_2025_03_11"}
         for tool in body.get("tools") or []
     ):
@@ -808,7 +902,7 @@ def responses():
     # from being called again after the user asks a second question.
     called, _ = _responses_called_tool_info(_responses_current_turn(request_input))
     _, call_ids = _responses_called_tool_info(request_input)
-    if body.get("tools") and "agent_reference" not in body and not (offered & called):
+    if not incomplete and body.get("tools") and "agent_reference" not in body and not (offered & called):
         resp = _responses_tool_call_response(body, call_index=len(set(call_ids)) + 1)
         if background_stream:
             return _start_background_stream(body, resp)
@@ -816,7 +910,7 @@ def responses():
             _store_response(body, resp)
         return resp
 
-    resp = copy.deepcopy(RESPONSES_RESPONSE)
+    resp = copy.deepcopy(RESPONSES_INCOMPLETE_RESPONSE if incomplete else RESPONSES_RESPONSE)
     resp["model"] = body.get("model", resp["model"])
     resp["tools"] = body.get("tools") or []
     if body.get("instructions") is not None:
@@ -920,7 +1014,8 @@ def _stream_response(response):
         }
     )
     sequence += 1
-    yield sse({"type": "response.completed", "sequence_number": sequence, "response": response})
+    terminal_event = "response.incomplete" if response.get("status") == "incomplete" else "response.completed"
+    yield sse({"type": terminal_event, "sequence_number": sequence, "response": response})
 
 
 def _stream_create(response):
@@ -940,6 +1035,7 @@ def _unfinished(response, status):
     unfinished["status"] = status
     unfinished["output"] = []
     unfinished["usage"] = None
+    unfinished.pop("incomplete_details", None)
     return unfinished
 
 
@@ -960,6 +1056,17 @@ def retrieve_response(response_id):
             "message": "The model failed to generate a response.",
         }
         return dict(failed)
+    if response_id.startswith("resp-incomplete"):
+        incomplete = copy.deepcopy(RESPONSES_INCOMPLETE_RESPONSE)
+        incomplete["id"] = response_id
+        return dict(incomplete)
+    if response_id.startswith("resp-cancelled"):
+        cancelled = copy.deepcopy(RESPONSES_RESPONSE)
+        cancelled["id"] = response_id
+        cancelled["status"] = "cancelled"
+        cancelled["output"] = []
+        cancelled["usage"] = None
+        return dict(cancelled)
     stream = request.args.get("stream", "").lower() in ("1", "true")
     with _RESPONSE_LOCK:
         stored = _STORED_RESPONSES.get(response_id)
@@ -990,9 +1097,10 @@ def retrieve_response(response_id):
 def _stream_retrieve(response, starting_after):
     """Yield SSE events resuming a stored response stream after `starting_after`."""
     sequence_number = int(starting_after) + 1 if starting_after is not None else 0
+    terminal_event = "response.incomplete" if response.get("status") == "incomplete" else "response.completed"
     yield sse(
         {
-            "type": "response.completed",
+            "type": terminal_event,
             "sequence_number": sequence_number,
             "response": response,
         }

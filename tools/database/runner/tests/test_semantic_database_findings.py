@@ -75,7 +75,11 @@ CASES = [
             {"db.system.name": "oracle.db", "db.namespace": "freepdb1"},
             {"db.namespace": "FREE"},
         )
-        for mode in ["opentelemetry-javaagent", "opentelemetry-library"]
+        for mode in [
+            "opentelemetry-javaagent",
+            "opentelemetry-library",
+            "oracle-observability",
+        ]
         for scenario in ["0000", "0001", "0002", "0003"]
     ],
     (

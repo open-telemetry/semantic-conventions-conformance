@@ -50,20 +50,25 @@ result, and model output. The server does not execute code or search the web.
 
 ## OpenAI
 
-For OpenAI chat completions, streamed or not, a request whose last user message contains
-`[MOCK_EMPTY_COMPLETION]` gets an empty completion whose usage reports `completion_tokens: 0`, and one
-whose last user message contains `[MOCK_BAD_REQUEST]` gets a 400 `invalid_request_error` with no usage.
-Markers in earlier turns or in system, assistant, or tool messages are ignored.
-They exist so a scenario can exercise the zero-output and failed-call paths of
-token usage recording.
+For OpenAI chat completions, streamed or not, markers in the last user message select alternate outcomes:
+- `[MOCK_EMPTY_COMPLETION]` returns an empty completion with `completion_tokens: 0`.
+- `[MOCK_BAD_REQUEST]` returns a 400 `invalid_request_error` with no usage.
+- `[MOCK_INCOMPLETE]` returns `finish_reason: "length"` with partial output.
+- `[MOCK_CONTENT_FILTER]` returns `finish_reason: "content_filter"`.
 
-`POST /v1/responses` stores responses and their tool definitions by default.
+Markers in earlier turns or in system, assistant, or tool messages are ignored.
+
+`POST /v1/responses` (and `/openai/v1/responses`) also honors `[MOCK_BAD_REQUEST]` (400 `invalid_request_error`)
+and `[MOCK_INCOMPLETE]` (`status: "incomplete"` with `incomplete_details.reason: "max_output_tokens"` and partial output)
+in the last user input. Responses and their tool definitions are stored by default.
 Set `store: false` to skip storage unless the request creates a background
 stream. The mock keeps background stream responses in memory until it exits so
 clients can resume them with `stream=true&starting_after=<seq>`, even when the
 response requests a function call.
-`GET /v1/responses/{id}` returns the stored response if one exists. If no stored
-response matches the ID, it returns a canned response with `tools: []`.
+`GET /v1/responses/{id}` returns the stored response if one exists. Prefixed IDs
+`resp-failed*`, `resp-incomplete*`, and `resp-cancelled*` return canned responses
+with those statuses. Otherwise, if no stored response matches the ID, it returns
+a canned completed response with `tools: []`.
 
 ## Adding a response
 

@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare jetty-httpclient:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run --agent jetty-httpclient:opentelemetry-javaagent JettyHttpClientJavaagentClientScenario
+scenario_run: otel-conformance-java run jetty-httpclient:opentelemetry-javaagent JettyHttpClientJavaagentClientScenario

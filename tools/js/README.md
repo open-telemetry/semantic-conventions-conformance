@@ -13,6 +13,23 @@ tools/js/src/               `otel-conformance-js`, the launcher
 tools/js/tests/             the launcher's tests
 ```
 
+## Testing the shared helpers
+
+Run the HTTP test client, scenario SDK, and browser runner suites from the
+repository root:
+
+```sh
+npm --prefix tools/js test
+```
+
+The command installs the locked dependencies and tests the source packages.
+Use an installed Google Chrome, or install the browser runner's Chromium fallback:
+
+```sh
+npm ci --ignore-scripts --prefix tools/js/browser-runner
+npm --prefix tools/js/browser-runner exec playwright-core install chromium
+```
+
 ## A build root per domain
 
 A domain's Node scenarios are one npm workspace, rooted at its own
@@ -37,12 +54,8 @@ scenario cannot measure a stale copy of what is here.
 
 ## What a scenario shares
 
-[`scenario-support/`](scenario-support) carries no OpenTelemetry dependency at
-all, which is the point: a scenario measuring an auto-instrumentation runtime
-must load only what that runtime brings, so what every scenario needs — the
-runner's environment, and the driver's shutdown protocol — cannot live beside
-the SDK. Node has such a runtime in `@opentelemetry/auto-instrumentations-node`,
-so the split earns itself here even though nothing measures that runtime yet.
+Use [`scenario-support/`](scenario-support) for the runner's environment and
+the driver's shutdown protocol without adding OpenTelemetry dependencies.
 
 [`scenario-sdk/`](scenario-sdk) is the other half: the SDK, the OTLP exporter
 and the flush on shutdown, for scenarios measuring explicit library

@@ -52,8 +52,9 @@ def render(spans: tuple[SpanExpectation, ...] | None) -> str:
         ],
     }
 
+    # Weaver limits Rego lines to 1,024 columns.
     return _TEMPLATE.read_text(encoding="utf-8").replace(
-        _MARKER, json.dumps(rendered, sort_keys=True)
+        _MARKER, json.dumps(rendered, indent=2, sort_keys=True)
     )
 
 

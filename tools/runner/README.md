@@ -14,6 +14,10 @@ Other versions produce a warning because findings can differ. The runner
 handles both the legacy report returned by `/stop` and the separate
 `/report` and `/shutdown` endpoints introduced in Weaver 0.27.
 
+The full test suite requires Weaver on `PATH`. Registry fetch and
+model-resolution failures fail the tests. A cached registry pin can be reused
+offline; an uncached pin needs network access.
+
 A *wrapper* supplies those for one set of conventions;
 [`gen-ai/runner`](../gen-ai/runner) is one. A directory names the wrapper it
 wants and everything else follows from that.
@@ -294,6 +298,12 @@ under one scenario when that scenario must produce the finding.
 The default checks apply to every emitted scope, including scopes from SDK and
 dependency instrumentations.
 
+`expected_violations` can accept a known gap in a strict run, but the finding
+remains in `data.json`. For findings on an unrelated infrastructure scope,
+use a Weaver filter that matches the exact instrumentation scope name.
+The [shared Java configuration](../java/weaver.toml) has an example for the
+OTLP exporter scope.
+
 Exact checks belong to a matched signal because one package can emit telemetry
 from several scopes:
 
@@ -365,6 +375,10 @@ finding. Ordinary `attributes` do not accept this matcher.
 key you write is checked exactly: nothing missing, nothing extra, including
 when empty — `events: []` means "emits no events".
 
+Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
+only in dedicated SDK scenarios that deliberately exercise the behavior those
+metrics describe.
+
 Several implementations can share telemetry expectations while keeping their
 commands and configuration local. A named contract's only top-level key is
 `scenarios`; each scenario may declare `spans`, `metrics` and `events`, but not
@@ -414,7 +428,10 @@ quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
 override fields are rejected; the action and command remain shared.
 Set a field to `null` to leave that signal unchecked instead of inheriting the
 shared expectation.
-Each runs under a fresh weaver report with
+Semantic-only span expectations may omit `count`, so they check every matching
+span without requiring a particular number of spans.
+
+Each entry runs under a fresh weaver report with
 `OTEL_CONFORMANCE_SCENARIO_ACTION` set to the selected `action` as JSON and
 `OTEL_CONFORMANCE_SCENARIO_INDEX` set to its zero-based list index. The command
 reads the action directly, or uses the index when its language helper owns a
@@ -494,6 +511,10 @@ A domain adds its own; the two sets are loaded together, each as its own
 `--advice-policies`. `weaver.policies` in a `conformance.yaml` takes one path or
 a list, and `--policies` can be repeated. Every file lands in one rego package,
 so prefix your helpers: weaver fails when two sources define the same one.
+
+For new advice about a single attribute, put its name in
+`context.attribute_key` so the dashboard can group repeated findings for that
+attribute even when their messages differ.
 
 ## The coverage model
 
@@ -582,8 +603,10 @@ otel-conformance path/to/directory \
 ```
 
 `--server` is told its port through `${PORT}` and its base URL reaches the
-scenarios as `${MOCK_SERVER_URL}`. Prefer declaring it in `conformance.yaml`:
-a scenario that talks to a mock should say which one.
+scenarios as `MOCK_SERVER_URL`. To use another name, map it from
+`${MOCK_SERVER_URL}` in `env`, as with `MOCK_LLM_URL` above. Prefer declaring
+the server in `conformance.yaml`: a scenario that talks to a mock should say
+which one.
 
 `semconv_coverage(classify, model)` builds the reduction most wrappers want —
 per registry span type, metric and event, which of its declared attributes the

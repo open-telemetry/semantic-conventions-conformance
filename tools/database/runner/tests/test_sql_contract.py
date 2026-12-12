@@ -76,7 +76,6 @@ def test_every_jdbc_package_uses_its_backend_contract() -> None:
 
         scenario_contract = path.parent / package["scenario_contract"]
         assert scenario_contract.resolve() == contract_path.resolve(), path
-
         spec = load_spec(path.parent)
         loaded_scenarios = sorted(
             spec.scenarios.values(), key=lambda scenario: scenario.index
@@ -277,3 +276,34 @@ def test_oracle_contract_does_not_require_a_namespace_lookup() -> None:
     for scenario in document["scenarios"]:
         attributes = scenario["expect"]["spans"][0]["expect"]["attributes"]
         assert "db.namespace" not in attributes
+
+
+def test_oracle_provider_keeps_actions_and_semantic_checks() -> None:
+    jdbc = _SCENARIO_PACKAGES / "java" / "oracle" / "jdbc"
+    provider = load_spec(jdbc / "oracle-observability")
+    agent = load_spec(jdbc / "opentelemetry-javaagent")
+    assert [s.action for s in provider.scenarios.values()] == [
+        s.action for s in agent.scenarios.values()
+    ]
+    for index, scenario in enumerate(provider.scenarios.values()):
+        assert scenario.metrics is None
+        assert scenario.events == ()
+        assert scenario.spans is not None
+        namespace, query = scenario.spans
+        assert namespace.count is None
+        assert namespace.semantic_conventions["db.namespace"].optional
+        assert namespace.semantic_conventions["db.namespace"].equals == "FREE"
+        assert query.count == (2 if index == 2 else 1)
+        assert "db.query.summary" in query.semantic_conventions
+        text = query.semantic_conventions["db.query.text"]
+        if index < 3:
+            assert text.present is True
+        else:
+            assert text.equals == "CALL conformance.noop()"
+            assert "db.stored_procedure.name" in query.semantic_conventions
+        if index == 2:
+            assert "db.operation.batch.size" not in query.semantic_conventions
+            assert (
+                query.semantic_conventions["db.query.summary"].equals
+                == "INSERT conformance.items"
+            )
