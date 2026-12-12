@@ -24,10 +24,6 @@ public final class JettyServerScenario {
   private JettyServerScenario() {}
 
   public static void main(String[] args) throws Exception {
-    run();
-  }
-
-  public static void run() throws Exception {
     Server server = new Server();
     server.setStopTimeout(5000);
     ServerConnector connector = new ServerConnector(server);
