@@ -84,7 +84,7 @@ deny contains _http_span_finding(
 	_http_span_kind(input.sample.span) == "server"
 	path := _http_attr_value(input.sample.span, "url.path")
 	is_string(path)
-	split(path, "?")[0] == "/users/456"
+	endswith(split(path, "?")[0], "/users/456")
 	not _http_has_attr(input.sample.span, "url.query")
 }
 

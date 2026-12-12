@@ -135,6 +135,11 @@ def policy_advice(
                     path=_QUERY_PATH,
                 ),
                 _server_span(
+                    "GET /users/{prefixed_query}",
+                    route="/users/{prefixed_query}",
+                    path=f"/index.php{_QUERY_PATH}",
+                ),
+                _server_span(
                     "GET /users/{with_query}",
                     route="/users/{with_query}",
                     path=_QUERY_PATH,
@@ -285,10 +290,12 @@ def test_client_target_mismatch_reports_span_name(
     }
 
 
+@pytest.mark.parametrize("target", ["query", "prefixed_query"])
 def test_contract_query_request_requires_url_query(
     policy_advice: dict[tuple[str, str], dict[str, dict[str, Any]]],
+    target: str,
 ) -> None:
-    advice = policy_advice[("server", "GET /users/{query}")]
+    advice = policy_advice[("server", f"GET /users/{{{target}}}")]
 
     assert set(advice) == {"required_attribute_not_present"}
     assert advice["required_attribute_not_present"]["context"] == {
