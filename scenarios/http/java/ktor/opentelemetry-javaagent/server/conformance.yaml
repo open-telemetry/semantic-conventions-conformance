@@ -1,0 +1,30 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: http-conformance
+instrumented_library: ktor
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+
+env:
+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
+  # Measure Ktor rather than the underlying Netty server.
+  OTEL_INSTRUMENTATION_NETTY_ENABLED: "false"
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare ktor:opentelemetry-javaagent
+
+scenarios:
+  server:
+    run: otel-http-drive --serve otel-conformance-java run ktor:opentelemetry-javaagent io.opentelemetry.conformance.http.ktor.KtorServerScenario
+    spans:
+      - match:
+          kind: SERVER
+        expect:
+          # Five contract exchanges plus the readiness request.
+          count: 6
+          instrumentation_scope:
+            name: io.opentelemetry.ktor-3.0
+    metrics:
+      - http.server.request.duration
