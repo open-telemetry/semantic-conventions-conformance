@@ -35,7 +35,13 @@ MYSQL = BackendSpec(
         f"--user={MYSQL_USER}",
         f"--password={MYSQL_PASSWORD}",
         f"--database={MYSQL_DATABASE}",
-        "--execute=SELECT 1",
+        "--execute="
+        "SET SESSION sql_mode = "
+        "CONCAT(@@SESSION.sql_mode, ',NO_ENGINE_SUBSTITUTION'); "
+        "CREATE TABLE IF NOT EXISTS otel_conformance_readiness "
+        "(id INTEGER) ENGINE=InnoDB; "
+        "INSERT INTO otel_conformance_readiness VALUES (1); "
+        "DROP TABLE otel_conformance_readiness;",
     ),
     schema_copy=("mysql.sql", "/tmp/otel-conformance-mysql.sql"),
     initialize_command=(
