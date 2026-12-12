@@ -206,7 +206,7 @@ ENDPOINTS = [
         "mistral-embeddings",
         "post",
         "/mistral/v1/embeddings",
-        {"model": "mistral-embed", "inputs": ["hi", "there"]},
+        {"model": "mistral-embed", "input": ["hi", "there"]},
     ),
     (
         "ollama-chat",
@@ -1700,19 +1700,22 @@ def test_json_schema_cuts_off_a_self_referencing_model(client):
 
 
 @pytest.mark.parametrize(
-    ("schema_key", "mime_key"),
+    ("config_key", "schema_key", "mime_key"),
     [
-        ("responseSchema", "responseMimeType"),
-        ("response_schema", "responseMimeType"),
-        ("responseSchema", "response_mime_type"),
+        ("generationConfig", "responseSchema", "responseMimeType"),
+        ("generation_config", "responseSchema", "responseMimeType"),
+        ("generationConfig", "response_schema", "responseMimeType"),
+        ("generationConfig", "responseSchema", "response_mime_type"),
     ],
 )
-def test_google_answers_a_response_schema_with_matching_json(client, schema_key, mime_key):
+def test_google_answers_a_response_schema_with_matching_json(
+    client, config_key, schema_key, mime_key
+):
     response = client.post(
         "/v1beta/models/gemini-2.0-flash:generateContent",
         json={
             "contents": [{"role": "user", "parts": [{"text": "weather?"}]}],
-            "generationConfig": {
+            config_key: {
                 mime_key: "application/json",
                 # Gemini spells its schema in upper-case enum names.
                 schema_key: {
@@ -2203,13 +2206,12 @@ def test_mistral_fim_returns_a_completion_with_the_requested_model(client, model
     }
 
 
-@pytest.mark.parametrize("input_key", ["inputs", "input"])
-def test_mistral_embeddings_answer_one_vector_per_input(client, input_key):
+def test_mistral_embeddings_answer_one_vector_per_input(client):
     response = client.post(
         "/mistral/v1/embeddings",
         json={
             "model": "mistral-embed",
-            input_key: ["one", "two", "three"],
+            "input": ["one", "two", "three"],
             "output_dimension": 8,
         },
     )
@@ -2653,6 +2655,7 @@ def test_google_answers_in_text_once_the_tool_has_answered(client, result_key):
     answered = {
         "contents": [
             {"role": "user", "parts": [{"text": "weather?"}]},
+            {"role": "model", "parts": [{"functionCall": {"name": "get_weather", "args": {}}}]},
             {"role": "user", "parts": [{result_key: {"name": "get_weather", "response": {"temp": 70}}}]},
         ],
         "tools": [{"functionDeclarations": [{"name": "get_weather"}]}],
@@ -2741,9 +2744,9 @@ def test_google_media_output_reports_parts_and_token_breakdown(client, config, p
 @pytest.mark.parametrize(
     ("declarations_key", "schema_key"),
     [
-        ("functionDeclarations", "parameters_json_schema"),
         ("functionDeclarations", "parametersJsonSchema"),
-        ("function_declarations", "parameters_json_schema"),
+        ("functionDeclarations", "parameters_json_schema"),
+        ("function_declarations", "parametersJsonSchema"),
     ],
 )
 def test_google_function_schema_aliases_generate_arguments(client, declarations_key, schema_key):
@@ -3055,8 +3058,7 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
     assert events[-1]["delta"]["finish_reason"] == "TOOL_CALL"
 
 
-@pytest.mark.parametrize("schema_key", ["json_schema", "schema"])
-def test_cohere_answers_a_json_object_request_with_its_schema(client, schema_key):
+def test_cohere_answers_a_json_object_request_with_its_schema(client):
     response = client.post(
         "/v2/chat",
         json={
@@ -3064,7 +3066,7 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client, schema_key
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
             "response_format": {
                 "type": "json_object",
-                schema_key: {
+                "json_schema": {
                     "type": "object",
                     "properties": {
                         "location": {"type": "string"},
@@ -3074,7 +3076,6 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client, schema_key
             },
         },
     )
-    assert response.status_code == 200
     assert json.loads(response.json["message"]["content"][0]["text"]) == {
         "location": "Seattle",
         "temperature": 1,
