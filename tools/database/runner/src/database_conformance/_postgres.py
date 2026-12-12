@@ -29,17 +29,15 @@ POSTGRES = BackendSpec(
         ("POSTGRES_PASSWORD", POSTGRES_PASSWORD),
     ),
     ready_command=(
-        "sh",
-        "-c",
-        'export PGPASSWORD="$POSTGRES_PASSWORD"; exec psql '
-        "--no-psqlrc --set ON_ERROR_STOP=1 "
-        f"--host 127.0.0.1 --port {POSTGRES_PORT} "
-        f"--username {POSTGRES_USER} --dbname {POSTGRES_DATABASE} "
-        "--command 'BEGIN; "
-        "CREATE SCHEMA otel_conformance_readiness; "
-        "CREATE TABLE otel_conformance_readiness.items (id integer); "
-        "INSERT INTO otel_conformance_readiness.items VALUES (1); "
-        "ROLLBACK;'",
+        "pg_isready",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(POSTGRES_PORT),
+        "--username",
+        POSTGRES_USER,
+        "--dbname",
+        POSTGRES_DATABASE,
     ),
     schema_copy=("postgres.sql", "/tmp/otel-conformance-postgres.sql"),
     initialize_command=(

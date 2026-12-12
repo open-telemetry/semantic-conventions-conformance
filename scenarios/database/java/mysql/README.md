@@ -3,9 +3,11 @@
 The database runner selects MySQL with `runner_config.backend: mysql` and starts
 a pinned official MySQL container. It applies the
 [scenario schema](../../../../tools/database/runner/src/database_conformance/mysql.sql)
-before measured processes start. The schema creates the workload's empty table
-and stored procedure without seeding rows. MySQL has a 120-second startup
-timeout; `OTEL_CONFORMANCE_DATABASE_STARTUP_TIMEOUT` overrides it.
+before measured processes start. The schema creates the workload's empty InnoDB
+table and stored procedure. If initialization fails, check the reported MySQL
+error for InnoDB availability and table creation, write, or drop permissions.
+The connection readiness timeout is 120 seconds;
+`OTEL_CONFORMANCE_DATABASE_STARTUP_TIMEOUT` overrides it.
 
 Both JDBC instrumentation modes use Connector/J with `openTelemetry=DISABLED`
 so each package measures only its declared OpenTelemetry instrumentation.

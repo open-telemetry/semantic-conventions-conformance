@@ -536,37 +536,14 @@ def test_mongodb_readiness_requires_authorization() -> None:
     )
 
 
-def test_postgres_readiness_checks_writable_schema_and_storage() -> None:
-    assert _postgres.POSTGRES.ready_command == (
-        "sh",
-        "-c",
-        'export PGPASSWORD="$POSTGRES_PASSWORD"; exec psql '
-        "--no-psqlrc --set ON_ERROR_STOP=1 "
-        f"--host 127.0.0.1 --port {_postgres.POSTGRES_PORT} "
-        f"--username {_postgres.POSTGRES_USER} "
-        f"--dbname {_postgres.POSTGRES_DATABASE} "
-        "--command 'BEGIN; "
-        "CREATE SCHEMA otel_conformance_readiness; "
-        "CREATE TABLE otel_conformance_readiness.items (id integer); "
-        "INSERT INTO otel_conformance_readiness.items VALUES (1); "
-        "ROLLBACK;'",
-    )
-
-
-def test_mysql_readiness_checks_writable_innodb_storage() -> None:
+def test_mysql_readiness_requires_an_authenticated_query() -> None:
     assert _mysql.MYSQL.ready_command == (
         "mysql",
         "--host=127.0.0.1",
         f"--user={_mysql.MYSQL_USER}",
         f"--password={_mysql.MYSQL_PASSWORD}",
         f"--database={_mysql.MYSQL_DATABASE}",
-        "--execute="
-        "SET SESSION sql_mode = "
-        "CONCAT(@@SESSION.sql_mode, ',NO_ENGINE_SUBSTITUTION'); "
-        "CREATE TABLE IF NOT EXISTS otel_conformance_readiness "
-        "(id INTEGER) ENGINE=InnoDB; "
-        "INSERT INTO otel_conformance_readiness VALUES (1); "
-        "DROP TABLE otel_conformance_readiness;",
+        "--execute=SELECT 1",
     )
 
 

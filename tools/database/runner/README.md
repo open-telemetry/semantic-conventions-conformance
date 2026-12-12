@@ -32,11 +32,6 @@ normally create or verify their own data. See the
 [MongoDB](../../../scenarios/database/java/mongodb/README.md) notes for their
 fixture requirements.
 
-PostgreSQL startup requires schema and table creation plus writes in the target
-database; MySQL startup requires writable InnoDB storage there. If either
-readiness check times out, check the backend logs for read-only storage,
-permission errors, or an unavailable storage engine.
-
 Backend readiness timeouts default to 60 seconds unless the backend specifies
 a different value. Set `OTEL_CONFORMANCE_DATABASE_STARTUP_TIMEOUT` in the
 runner's environment to override any backend's default:
