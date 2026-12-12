@@ -1,0 +1,73 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: http-conformance
+instrumented_library: google-http-client
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml
+
+env:
+  OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED: "false"
+  OTEL_INSTRUMENTATION_GOOGLE_HTTP_CLIENT_ENABLED: "true"
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare google-http-client:opentelemetry-javaagent
+
+server:
+  run: http-mock-server --port ${PORT}
+
+scenario_run: otel-conformance-java run google-http-client:opentelemetry-javaagent io.opentelemetry.conformance.http.googlehttpclient.GoogleHttpClientClientScenario
+
+scenarios:
+  "0000":
+    spans:
+      - match:
+          kind: CLIENT
+          attributes: {http.request.method: GET, http.response.status_code: 200}
+        expect:
+          count: 1
+          instrumentation_scope: {name: io.opentelemetry.google-http-client-1.19}
+          attributes: {url.full: {present: true}}
+    metrics: [http.client.request.duration]
+  "0001":
+    spans:
+      - match:
+          kind: CLIENT
+          attributes: {http.request.method: GET, http.response.status_code: 200}
+        expect:
+          count: 1
+          instrumentation_scope: {name: io.opentelemetry.google-http-client-1.19}
+          attributes: {url.full: {present: true}}
+    metrics: [http.client.request.duration]
+  "0002":
+    spans:
+      - match:
+          kind: CLIENT
+          attributes: {http.request.method: POST, http.response.status_code: 201}
+        expect:
+          count: 1
+          instrumentation_scope: {name: io.opentelemetry.google-http-client-1.19}
+          attributes: {url.full: {present: true}}
+    metrics: [http.client.request.duration]
+  "0003":
+    spans:
+      - match:
+          kind: CLIENT
+          attributes: {http.request.method: GET, http.response.status_code: 404}
+        expect:
+          count: 1
+          instrumentation_scope: {name: io.opentelemetry.google-http-client-1.19}
+          attributes: {url.full: {present: true}}
+    metrics: [http.client.request.duration]
+  "0004":
+    spans:
+      - match:
+          kind: CLIENT
+          attributes: {http.request.method: GET, http.response.status_code: 500}
+        expect:
+          count: 1
+          instrumentation_scope: {name: io.opentelemetry.google-http-client-1.19}
+          attributes: {url.full: {present: true}}
+    metrics: [http.client.request.duration]
