@@ -1019,6 +1019,7 @@ def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
         },
     )
     assert response.json["content"][0]["type"] == "text"
+    assert response.json["usage"]["output_tokens_details"] == {"thinking_tokens": 4}
     assert response.json["stop_reason"] == "end_turn"
 
 
@@ -1078,7 +1079,8 @@ def test_anthropic_text_stream_events(client):
 
 def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):
     response = _post_deterministically(client, "/v1/messages", {
-        "model": "test-claude", "messages": [{"role": "user", "content": "hi"}],
+        "model": "claude-sonnet-4-20250514", "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "hi"}],
     })
     usage = response.json["usage"]
     assert usage["output_tokens"] == 12
