@@ -23,7 +23,9 @@ _TOOL = {
 
 @pytest.fixture
 def client() -> FlaskClient:
-    return app.test_client()
+    client = app.test_client()
+    client.environ_base["HTTP_OPENAI_BETA"] = "assistants=v2"
+    return client
 
 
 @pytest.fixture
