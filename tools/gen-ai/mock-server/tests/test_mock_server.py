@@ -245,7 +245,12 @@ ENDPOINTS = [
 # stable. Kept separate rather than loosening the assertion above.
 CREATE_ENDPOINTS = [
     ("bedrock-agent", "put", "/agents/", {"agentName": "mock-agent"}),
-    ("bedrock-agentcore", "post", "/memories/create", {"name": "mock-memory"}),
+    (
+        "bedrock-agentcore",
+        "post",
+        "/memories/create",
+        {"name": "mock_memory", "eventExpiryDuration": 30},
+    ),
     ("openai-assistants", "post", "/v1/assistants", {"model": "gpt-4o-mini"}),
     ("openai-assistants-list-runs", "get", "/v1/threads/thread-mock-001/runs", None),
 ]
