@@ -47,7 +47,8 @@ function choose(data, key) {
 
 /**
  * @param {import('../data.js').Data} data the indexed report
- * @param {string|null} key a `${type}:${name}` signal key from the route
+ * @param {string|null} key a `${type}:${name}` signal key from the route, or
+ *   `null` if no signal was requested and the view should pick the default
  * @returns {string} the document title for this route
  */
 export function title(data, key) {
@@ -115,7 +116,8 @@ function remember(state) {
  * Render the signal parity heatmap.
  *
  * @param {import('../data.js').Data} data the indexed report
- * @param {string|null} key a `${type}:${name}` signal key from the route
+ * @param {string|null} key a `${type}:${name}` signal key from the route, or
+ *   `null` if no signal was requested and the view should pick the default
  * @param {URLSearchParams} [params] the filter state on the current route
  * @returns {HTMLElement} the view, to be appended to `<main>`
  */

@@ -76,9 +76,13 @@ copies rather than links, editing one under `tools/` takes effect on the next
 install — which every run performs, so no run measures a stale copy, but an
 `npm ci` here is what makes an edit visible to anything else.
 
-The helper's own unit tests and the formatter run from here:
+Run the HTTP scenario tests and the formatter from the repository root after
+installing the workspace and setting up a browser as described above:
 
 ```sh
 npm --prefix scenarios/http/js test
 npm --prefix scenarios/http/js run format:check
 ```
+
+Run the [shared helper suites](../../../tools/js/README.md#testing-the-shared-helpers)
+separately.

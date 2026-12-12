@@ -11,7 +11,7 @@ jobs:
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     concurrency:
-      group: ${{ github.workflow }}-test-${{ matrix.os }}-${{ matrix.python-version }}-${{ github.event.pull_request.number || github.ref }}
+      group: ${{ github.workflow }}-test-${{ matrix.os }}-${{ matrix.python-version }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
@@ -71,7 +71,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest pyyaml flask grpcio opentelemetry-proto testcontainers opentelemetry-sdk "opentelemetry-test-utils>=0.67b1,<1" "opentelemetry-exporter-otlp-proto-grpc>=1.27,<2"
-          python -m pip install --no-deps -e tools/runner -e tools/database/runner -e tools/gen-ai/mock-server -e tools/gen-ai/runner -e tools/browser/runner -e tools/http/runner -e tools/http/mock-server -e tools/http/test-client/python -e tools/python -e tools/java -e tools/js -e tools/ruby -e tools/dotnet -e tools/php -e tools/go -e tools/obi -e tools/report
+          python -m pip install --no-deps -e tools/runner -e tools/database/runner -e tools/gen-ai/mock-server -e tools/gen-ai/runner -e tools/browser/runner -e tools/http/runner -e tools/http/mock-server -e tools/http/test-client/python -e tools/python -e tools/java -e tools/js -e tools/ruby -e tools/dotnet -e tools/php -e tools/go -e tools/obi -e tools/report -e tools/rust
 
       - name: Set up Java for Redis connection tests
         if: runner.os == 'Linux'
@@ -97,7 +97,7 @@ jobs:
             :shared:redis:vertx:opentelemetry-javaagent:prepareRuntime
 
       - name: Test
-        run: python -m pytest --junitxml=runner-tests.xml tools/runner/tests tools/database/runner/tests tools/gen-ai/mock-server/tests tools/gen-ai/runner/tests tools/browser/runner/tests tools/http/runner/tests tools/http/test-client/python/tests tools/java/tests tools/js/tests tools/ruby/tests tools/dotnet/tests tools/php/tests tools/go/tests tools/obi/tests tools/python/tests tools/report/tests
+        run: python -m pytest --junitxml=runner-tests.xml tools/runner/tests tools/database/runner/tests tools/gen-ai/mock-server/tests tools/gen-ai/runner/tests tools/browser/runner/tests tools/http/runner/tests tools/http/test-client/python/tests tools/java/tests tools/js/tests tools/ruby/tests tools/dotnet/tests tools/php/tests tools/go/tests tools/obi/tests tools/python/tests tools/report/tests tools/rust/tests
 
       - name: Require Redis connection coverage
         if: runner.os == 'Linux'
@@ -118,7 +118,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-lint-${{ github.event.pull_request.number || github.ref }}
+      group: ${{ github.workflow }}-lint-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
       cancel-in-progress: true
     steps:
       - name: Checkout repository
@@ -165,6 +165,7 @@ jobs:
         run: |
           npm --prefix scenarios/http/js ci
           npm --prefix scenarios/http/js run format:check
+          npm --prefix tools/js test
           npm --prefix scenarios/http/js test
           npm --prefix scenarios/gen-ai/js ci
           npm --prefix scenarios/gen-ai/js run format:check
@@ -292,11 +293,25 @@ jobs:
             (cd "$module" && go vet ./... && go test ./...)
           done
 
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        with:
+          rust-src-dir: scenarios/http/rust
+
+      # One workspace includes the scenario binaries and the shared Rust crates
+      # under tools/, so these commands cover every Rust package used here.
+      - name: Build Rust
+        working-directory: scenarios/http/rust
+        run: |
+          cargo fmt --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+
   types:
     name: Types
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-types-${{ github.event.pull_request.number || github.ref }}
+      group: ${{ github.workflow }}-types-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
       cancel-in-progress: true
     steps:
       - name: Checkout repository
@@ -331,7 +346,8 @@ jobs:
             -e tools/dotnet \
             -e tools/php \
             -e tools/go \
-            -e tools/report
+            -e tools/report \
+            -e tools/rust
 
       - name: Run pyright
         run: python -m pyright
