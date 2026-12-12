@@ -18,10 +18,6 @@ public final class AsyncHttpClientClientScenario {
   private AsyncHttpClientClientScenario() {}
 
   public static void main(String[] args) throws Exception {
-    run();
-  }
-
-  public static void run() throws Exception {
     try (AsyncHttpClient client = new DefaultAsyncHttpClient()) {
       HttpClientWorkload.drive(
           ScenarioEnvironment.require("MOCK_SERVER_URL"),
