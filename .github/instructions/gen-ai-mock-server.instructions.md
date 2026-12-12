@@ -10,7 +10,7 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Exercise alternate triggers independently, even when they return the same response. Cover combinations only when the triggers interact in a client-visible way.
 
-- Test only wire requests a provider client can send, including malformed requests it lets through. For real client success paths, use only triggers the endpoint and API version honor.
+- Test only requests that a client library for the provider can send, including malformed requests the client lets through. Do not test requests no client sends, such as wire fields the provider's API does not define.
 
 - Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. This does not apply to tests of invalid input or intentional mock fallbacks.
 
