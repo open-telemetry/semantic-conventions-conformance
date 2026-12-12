@@ -2473,6 +2473,42 @@ def test_responses_reports_cache_write_tokens(client):
     assert details["cached_tokens"] > 0
 
 
+def test_responses_reports_cache_writes_per_ttl(client):
+    response = client.post(
+        "/v1/responses", json={"model": "gpt-4o-mini", "input": "hi"}
+    )
+
+    details = response.json["usage"]["input_tokens_details"]
+    per_ttl = details["cache_write_tokens_details"]
+    assert per_ttl["ttl_30m_tokens"] > 0
+    assert per_ttl["ttl_12h_tokens"] > 0
+    assert (
+        per_ttl["ttl_30m_tokens"] + per_ttl["ttl_12h_tokens"]
+        == details["cache_write_tokens"]
+    )
+
+
+def test_anthropic_reports_cache_writes_per_ttl(client):
+    response = client.post(
+        "/v1/messages",
+        json={
+            "model": "claude-sonnet-4-20250514",
+            "max_tokens": 100,
+            "messages": [{"role": "user", "content": "hi"}],
+        },
+    )
+
+    usage = response.json["usage"]
+    per_ttl = usage["cache_creation"]
+    assert per_ttl["ephemeral_5m_input_tokens"] > 0
+    assert per_ttl["ephemeral_1h_input_tokens"] > 0
+    assert (
+        per_ttl["ephemeral_5m_input_tokens"]
+        + per_ttl["ephemeral_1h_input_tokens"]
+        == usage["cache_creation_input_tokens"]
+    )
+
+
 def test_google_reports_a_cached_and_per_modality_breakdown(client):
     response = client.post(
         "/v1beta/models/gemini-2.0-flash:generateContent",
