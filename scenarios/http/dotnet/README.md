@@ -6,7 +6,7 @@ The ASP.NET Core server scenario measures built-in telemetry. The
 
 ```text
 aspnetcore/scenarios/                    what the server does, no OTel
-aspnetcore/opentelemetry-aspnetcore/     the launcher, and server/
+aspnetcore/native/                       the launcher, and server/
 httpclient/scenarios/                    what the client does, no OTel
 httpclient/opentelemetry-http/           the launcher, and client/
 ```
@@ -67,7 +67,7 @@ root, install the runner and .NET support, then run a package:
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
   -e tools/http/test-client/python -e tools/dotnet
-otel-conformance scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/server
+otel-conformance scenarios/http/dotnet/aspnetcore/native/server
 otel-conformance scenarios/http/dotnet/httpclient/opentelemetry-http/client
 ```
 
