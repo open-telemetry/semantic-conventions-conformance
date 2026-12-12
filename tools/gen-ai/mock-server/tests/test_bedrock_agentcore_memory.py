@@ -7,7 +7,6 @@ import pytest
 
 from genai_mock_server import app, bedrock_agentcore
 
-
 _MISSING_RECORD_ID = "mem-missing-" + "0" * 28
 _RECORD_TIMESTAMP = 1735689600
 
