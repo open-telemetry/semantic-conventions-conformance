@@ -41,7 +41,7 @@ public final class NettyClientScenario {
 
   private NettyClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     run(pipeline -> {}, channel -> {});
   }
 

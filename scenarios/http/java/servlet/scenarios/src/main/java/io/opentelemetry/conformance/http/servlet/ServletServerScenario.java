@@ -28,7 +28,7 @@ import org.apache.tomcat.util.descriptor.web.FilterMap;
 public final class ServletServerScenario {
   private ServletServerScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     runInternal(null);
   }
 

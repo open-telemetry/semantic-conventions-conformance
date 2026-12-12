@@ -23,7 +23,7 @@ import org.apache.http.util.EntityUtils;
 public final class ApacheHttpAsyncClientClientScenario {
   private ApacheHttpAsyncClientClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     try (CloseableHttpAsyncClient client = HttpAsyncClients.createDefault()) {
       client.start();
 

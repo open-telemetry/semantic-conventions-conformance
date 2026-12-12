@@ -22,7 +22,7 @@ public final class OkHttpClientScenario {
 
   private OkHttpClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     run(new OkHttpClient.Builder().build());
   }
 

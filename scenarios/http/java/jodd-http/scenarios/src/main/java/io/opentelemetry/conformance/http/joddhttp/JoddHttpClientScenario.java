@@ -14,7 +14,7 @@ import jodd.http.HttpResponse;
 public final class JoddHttpClientScenario {
   private JoddHttpClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     HttpClientWorkload.drive(
         ScenarioEnvironment.require("MOCK_SERVER_URL"),
         (method, url, body) -> {

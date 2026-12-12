@@ -21,7 +21,7 @@ public final class ArmeriaClientScenario {
   private ArmeriaClientScenario() {}
 
   /** Runs it through a plain client, for a scenario whose instrumentation attaches itself. */
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     run(WebClient::of);
   }
 
