@@ -181,6 +181,8 @@ jobs:
         # Both commits go out in one push, so the PR gets one CI run.
         run: |
           set -euo pipefail
+          # `gitIgnoredAuthors` in .github/renovate.json5 lists this email so
+          # Renovate keeps rebasing and updating the PR after these commits.
           git config user.name "otelbot-semconv-conformance[bot]"
           # Keep this email in gitIgnoredAuthors in .github/renovate.json5 so
           # autofix commits don't block Renovate from updating the PR branch.

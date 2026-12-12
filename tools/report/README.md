@@ -1,8 +1,9 @@
 # `otel-conformance-report`
 
 Every conformance directory commits a `data.json` recording what its
-instrumentation emitted. This tool reads all of them, compares each against the
-semantic conventions it was measured against, and writes a report the
+instrumentation emitted. This tool calculates coverage from those observations
+against each domain's pinned semantic conventions at report build time and
+writes the report the
 [site](../../docs) reads.
 
 Those conventions — the *registry* — are not committed here. Each domain pins
