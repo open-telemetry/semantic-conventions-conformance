@@ -10,9 +10,6 @@ public final class MongoReactiveLibraryScenario {
   private MongoReactiveLibraryScenario() {}
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one MongoDB operation argument");
-    }
     try (ScenarioSdk sdk = ScenarioSdk.initialize()) {
       MongoReactiveScenario.run(
           args[0], MongoTelemetry.create(sdk.openTelemetry())::createCommandListener);

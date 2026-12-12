@@ -10,6 +10,10 @@ Fixture versions and Apache SHA-512 checksums in the
 [backend](../../../../tools/database/runner/src/database_conformance/_hbase.py)
 are updated together with the client.
 
+Make sure Docker is running and the fixture's fixed loopback ports are free:
+16000 (master) and 16020 (region server). Run only one HBase conformance
+package per host at a time.
+
 Run the package from the repository root:
 
 ```sh
@@ -17,9 +21,10 @@ pip install -e tools/runner -e tools/database/runner -e tools/java
 otel-conformance scenarios/database/java/hbase/hbase-client/native
 ```
 
-For the repository's CI reporting mode, add `--report-only`. Semantic violations
-remain visible as warnings, while workload crashes and telemetry expectation
-mismatches still fail the run.
+Strict runs fail on semantic findings. Add `--report-only` to report them as
+warnings, as CI does. Workload crashes and hard contract mismatches (such as
+missing spans, incorrect required attributes, or unexpected events) fail in
+both modes.
 
 ## Native SDK integration
 
@@ -37,8 +42,7 @@ To check the prepared native classpath, inspect `lib/` under
 It contains HBase 3.0.0, the OpenTelemetry SDK, and the OTLP exporter, but no
 agent or external HBase instrumentation. The sibling
 `agent/otel-conformance-agent-control.jar` is not on the classpath and is
-unused by the native run. If invoking `otel-conformance-java run` directly,
-omit `--agent`.
+unused by the native run.
 
 ## Java toolchains
 
@@ -52,8 +56,8 @@ Java 21 toolchain used by the conformance package.
 
 ## Fixtures and workload
 
-Docker must be running. Each session builds a local image from a SHA-512-verified
-Apache HBase binary distribution and a digest-pinned Eclipse Temurin Java 25 base.
+Each session builds a local image from a SHA-512-verified Apache HBase binary
+distribution and a digest-pinned Eclipse Temurin Java 25 base.
 It starts the matching server, waits until listing namespaces succeeds on the
 initialized master, then applies the
 [initialization script](../../../../tools/database/runner/src/database_conformance/hbase.rb).
@@ -61,12 +65,10 @@ The script creates namespace `conformance`, table `items`, column family `data`,
 and one row with key `seed` and `data:name=seed`. The session removes both its
 container and local image on close. Startup failures include container logs.
 
-The fixture publishes fixed loopback ports 16000 for the master and 16020 for
-the region server. ZooKeeper uses port 2181 only inside the container.
-Only one HBase conformance package can run on a host at a time.
-The runner supplies `DATABASE_HOST` and `DATABASE_PORT` as
-`HBASE_BOOTSTRAP_SERVERS` for the client's RPC connection registry on port 16000.
-These fixtures use no client authentication.
+ZooKeeper uses port 2181 only inside the container. The runner supplies
+`DATABASE_HOST` and `DATABASE_PORT` as `HBASE_BOOTSTRAP_SERVERS` for the client's
+RPC connection registry on the master port. These fixtures use no client
+authentication.
 
 The [shared workload](../shared/hbase/hbase-client/scenarios) imports no OpenTelemetry code.
 Each operation runs in a separate process:
@@ -95,8 +97,11 @@ Each scenario requires exactly one native CLIENT span for GET, PUT, SCAN, or
 BATCH on `conformance:items`, or a failed GET on `conformance:missing`. It checks
 the native `db.name=conformance` and
 `db.connection_string=127.0.0.1:16000`, plus scope `org.apache.hbase` with a
-version. The BATCH span must identify PUT operations. The workload itself writes
-two rows and rejects per-row errors.
+version. The BATCH span must identify PUT operations. The batch contract also
+checks the stable operation name and batch size from the
+[HBase semantic conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/hbase.md)
+as semantic expectations. The missing-table contract does not require
+`db.response.status_code`.
 
 Metadata-table scans, native RPC CLIENT spans, and INTERNAL connection and
 region-lookup spans are recognized without fixed counts because initialization
@@ -105,40 +110,10 @@ SDK self-metrics such as `queueSize` are not workload telemetry and are not
 required. Matching native attributes does not waive their semantic
 violations or classify them as stable database coverage.
 
-## Observed native gaps
-
-All five scenarios complete and emit their corresponding native
-CLIENT span under `org.apache.hbase` version `3.0.0`. Strict conformance fails:
-
-- The native table spans use legacy `db.system`, `db.name`, `db.operation`,
-  `db.connection_string`, and `db.user`, not stable `db.system.name`,
-  `db.namespace`, `db.collection.name`, `db.operation.name`, and server attributes.
-  They do not qualify for stable database client coverage.
-- HBase emits no `db.client.operation.duration`. The captured metrics describe
-  SDK/exporter health, not database operations.
-- The native scope has no schema URL. Weaver also reports deprecated RPC/network
-  attributes, unregistered `db.hbase.table`, `db.hbase.regions`, and
-  `db.hbase.container_operations`, and instrumentation setting status OK on
-  successful spans.
-- The two-Put batch emits `db.operation=BATCH` with
-  `db.hbase.container_operations=[PUT]`. The
-  [HBase conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/hbase.md)
-  recommend `db.operation.name=BATCH PUT` and `db.operation.batch.size=2` for
-  this workload.
-- The missing-table GET has ERROR status and a `TableNotFoundException`
-  exception span event, but lacks `error.type`. Weaver records
-  `error_type_missing_on_error`. No `db.response.status_code` is emitted, and
-  the native contract does not invent one.
+## Results
 
 No native findings are waived or filtered out. The package reuses the shared
 Java Weaver configuration for SDK infrastructure findings only.
-The committed [coverage](hbase-client/native/data.json) comes from fresh native-only runs.
-Stable database span and metric coverage is empty; entity coverage and the real
-findings remain recorded. Raw per-workload reports are written under
+See the committed [coverage and findings](hbase-client/native/data.json).
+Raw per-workload reports are written under
 `hbase-client/native/output/weaver-reports/` when running the command above.
-
-The batch contract also records the missing stable operation and batch size
-as semantic findings. Strict runs exit nonzero for findings.
-CI's `--report-only` mode reports the same violations
-as warnings and exits zero. Missing native workload spans, incorrect attributes,
-unexpected events, or workload crashes still fail in both modes.

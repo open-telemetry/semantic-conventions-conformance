@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare async-http-client:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run --agent async-http-client:opentelemetry-javaagent AsyncHttpClientJavaagentClientScenario
+scenario_run: otel-conformance-java run async-http-client:opentelemetry-javaagent AsyncHttpClientJavaagentClientScenario

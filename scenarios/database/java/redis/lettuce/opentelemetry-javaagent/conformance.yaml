@@ -19,8 +19,8 @@ setup: otel-conformance-java prepare shared:redis:lettuce:opentelemetry-javaagen
 
 scenarios:
   set_get:
-    run: otel-conformance-java run --agent shared:redis:lettuce:opentelemetry-javaagent LettuceJavaagentScenario set_get
+    run: otel-conformance-java run shared:redis:lettuce:opentelemetry-javaagent LettuceJavaagentScenario set_get
   pipeline:
-    run: otel-conformance-java run --agent shared:redis:lettuce:opentelemetry-javaagent LettuceJavaagentScenario pipeline
+    run: otel-conformance-java run shared:redis:lettuce:opentelemetry-javaagent LettuceJavaagentScenario pipeline
   error:
-    run: otel-conformance-java run --agent shared:redis:lettuce:opentelemetry-javaagent LettuceJavaagentScenario error
+    run: otel-conformance-java run shared:redis:lettuce:opentelemetry-javaagent LettuceJavaagentScenario error

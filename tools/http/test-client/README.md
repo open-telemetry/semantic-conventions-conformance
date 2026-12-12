@@ -28,10 +28,10 @@ scenarios:
     action:
       request:
         method: GET
-        path: /users/123?fields=name&verbose=true
+        path: /users/456?fields=name&verbose=true
       response:
         status: 200
-        body: '{"id": 123, "name": "Alice"}'
+        body: '{"id": 456, "name": "Alice"}'
     expect:
       spans:
         - match:
@@ -53,6 +53,10 @@ entry and sends only its request. A fresh weaver report checks one request, so
 the two successful GETs cannot satisfy one aggregate count even though they
 share the same method and status.
 
+The query request uses `/users/456`, distinct from the query-free `/users/123`
+request. Server validation can therefore require `url.query` for that request
+even when the instrumentation omits it.
+
 A server declares matching routes in its framework's native form. This is
 intentionally not contract data: route builders, annotations, compile-time
 routing, and Servlet mappings have different construction models and may
@@ -73,9 +77,6 @@ an exact lookup by concrete method and path can supply the status and body. The
 external driver checks every answer and fails the run if it disagrees.
 Statuses are compared exactly; bodies are compared as parsed JSON, since
 whitespace and key order are each language's JSON writer's business.
-
-The mock server also answers 400 when the contract's POST body does not arrive,
-so a client cannot pass by sending an empty body.
 
 ## The two scenario shapes
 
@@ -141,3 +142,5 @@ under test.
 - [`go/`](go/README.md) — `httpcontract`: `Respond` looks up answers for any Go
   framework and `Drive` sends one runner-selected request, with unit tests over
   both halves.
+- [`rust/`](rust/README.md) — answers server requests and drives one
+  runner-selected request through a caller-supplied async sender.

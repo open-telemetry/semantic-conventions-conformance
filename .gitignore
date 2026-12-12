@@ -12,6 +12,7 @@ results/
 # Gradle: its caches, and everything a scenario's `setup` builds into them.
 # `build/` is also where a Go scenario's `setup` compiles its binary.
 .gradle/
+.kotlin/
 build/
 
 # npm: the dependency tree a scenario's `setup` installs. The lockfile is committed.
@@ -36,3 +37,6 @@ scenarios/http/php/cakephp/opentelemetry-cakephp/tmp/
 scenarios/http/php/codeigniter/opentelemetry-codeigniter/app/
 scenarios/http/php/codeigniter/opentelemetry-codeigniter/writable/
 scenarios/http/php/wordpress/opentelemetry-wordpress/wp-content/
+
+# Cargo: every workspace member shares this build directory.
+target/

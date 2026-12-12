@@ -14,9 +14,6 @@ public final class LettuceLibraryScenario {
   private LettuceLibraryScenario() {}
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one Lettuce operation argument");
-    }
     RedisURI.Builder uri =
         RedisURI.Builder.redis(
                 ScenarioEnvironment.require("DATABASE_HOST"),

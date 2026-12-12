@@ -72,10 +72,6 @@ on first use. Its `model/manifest.yaml` names the upstream
 `semantic-conventions` registry as a git URL, so weaver fetches and resolves
 that itself.
 
-One thing is still patched: the draft-07 `$ref` in
-`gen-ai-tool-definitions.json` is rewritten to a plain object, because weaver's
-rego engine won't fetch it at eval time.
-
 A repo checking its own working tree overrides just the registry. Run from
 that repo and point `--project` at the runner in the conformance checkout:
 

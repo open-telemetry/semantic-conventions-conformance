@@ -3,11 +3,11 @@
 Two packages: an ASP.NET Core server and a `System.Net.Http.HttpClient` client,
 each measured with the OpenTelemetry instrumentation written for it.
 
-On .NET 10 those instrumentations are mostly subscriptions rather than
-implementations. `System.Net.Http` and ASP.NET Core emit the spans and metrics
-themselves, and a package here turns that on and exports it. So a divergence a
-scenario records is usually the platform's to close rather than the package's,
-and its `conformance.yaml` says which.
+These instrumentations are mostly subscriptions rather than implementations.
+`System.Net.Http` and ASP.NET Core emit the spans and metrics themselves, and a
+package here turns that on and exports it. So a divergence a scenario records
+is usually the platform's to close rather than the package's, and its
+`conformance.yaml` says which.
 
 ```text
 aspnetcore/scenarios/                    what the server does, no OTel
@@ -41,12 +41,8 @@ using var sdk = ScenarioSdk.Initialize(
     metrics => metrics.AddHttpClientInstrumentation());
 ```
 
-So unlike a framework instrumented by decoration, the workload projects here
-have nothing to hand their launcher — they are plain, and the launcher's whole
-job is to build the SDK before the workload starts. They stay separate projects
-anyway, because that is what keeps the instrumentation packages out of the
-workload and lets a second instrumentation of the same library measure the same
-program.
+Initialize the SDK in the launcher before starting the workload. Keep
+instrumentation packages out of the shared workload projects.
 
 ## Versions
 
@@ -63,7 +59,13 @@ from outside this directory does not see it.
 
 ## Running one
 
+Install the [.NET SDK pinned in `global.json`](global.json) and the
+[pinned Weaver release](../../../tools/runner/README.md). From the repository
+root, install the runner and .NET support, then run a package:
+
 ```sh
+pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
+  -e tools/http/test-client/python -e tools/dotnet
 otel-conformance scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/server
 otel-conformance scenarios/http/dotnet/httpclient/opentelemetry-http/client
 ```

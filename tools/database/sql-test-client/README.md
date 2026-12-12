@@ -3,7 +3,7 @@
 SQL workloads shared across languages so adapters measure the same operations.
 JDBC packages use these contracts. Other clients can reuse them when their
 scenario shapes and telemetry expectations match. The
-[R2DBC workload](../../../scenarios/database/java/shared/r2dbc/README.md) uses a
+[R2DBC workload](../../../scenarios/database/java/shared/postgresql/r2dbc/README.md) uses a
 separate named contract for its different telemetry and handled-error coverage.
 
 Each file under [`contracts/`](contracts) owns one backend's ordered scenarios.
@@ -35,6 +35,8 @@ The database runner supplies connection details for the container it started.
 Each conformance package selects its backend's contract using `scenario_contract`.
 The generic conformance runner supplies the selected scenario's `action` as
 compact JSON in `OTEL_CONFORMANCE_SCENARIO_ACTION`.
+When an implementation emits different telemetry, its package can override the
+indexed expectations without changing the shared actions.
 
 ## Operation kinds
 

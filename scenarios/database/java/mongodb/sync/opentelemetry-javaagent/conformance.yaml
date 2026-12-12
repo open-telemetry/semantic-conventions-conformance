@@ -19,16 +19,16 @@ setup: otel-conformance-java prepare shared:mongodb:sync:opentelemetry-javaagent
 
 scenarios:
   find:
-    run: otel-conformance-java run --agent shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario find
+    run: otel-conformance-java run shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario find
 
   update:
-    run: otel-conformance-java run --agent shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario update
+    run: otel-conformance-java run shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario update
 
   delete:
-    run: otel-conformance-java run --agent shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario delete
+    run: otel-conformance-java run shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario delete
 
   aggregate:
-    run: otel-conformance-java run --agent shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario aggregate
+    run: otel-conformance-java run shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario aggregate
 
   error:
-    run: otel-conformance-java run --agent shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario error
+    run: otel-conformance-java run shared:mongodb:sync:opentelemetry-javaagent MongoSyncJavaagentScenario error

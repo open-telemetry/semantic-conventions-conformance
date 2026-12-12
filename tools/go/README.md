@@ -20,10 +20,6 @@ the instrumentation versions its scenarios are measured at, and reaches the
 projects here through `replace` directives, so nothing under `tools/` has to be
 published before a scenario can use it.
 
-One module for a whole domain rather than one per scenario: Go links only what
-a binary imports, so two instrumentations sharing a module do not end up in
-each other's builds.
-
 ## What a scenario shares
 
 Use [`scenario/`](scenario) in shared workloads and launchers that run without

@@ -230,13 +230,6 @@ def _parser(prog: str) -> argparse.ArgumentParser:
         metavar="PATH",
         help="path polled until it answers 200 (default /health)",
     )
-    server.add_argument(
-        "--server-url-var",
-        metavar="NAME",
-        help="variable the base URL reaches the scenarios as "
-        "(default MOCK_SERVER_URL)",
-    )
-
     parser.add_argument(
         "--data-command",
         metavar="COMMAND",
@@ -343,7 +336,6 @@ def _run(
         server=ServerSpec(
             run=tuple(shlex.split(args.server)) if args.server else None,
             health=args.server_health,
-            url_var=args.server_url_var,
         ),
         env=dict(args.env),
         variables=dict(args.var),

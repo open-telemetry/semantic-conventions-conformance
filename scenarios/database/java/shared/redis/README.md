@@ -12,6 +12,9 @@ plain-string encoding in logical database zero:
 Rediscala also runs a `transaction` scenario that sets and gets a key inside
 one `MULTI` transaction.
 
+The Vert.x Redis client uses `batch` for its pipeline and runs with only the
+Java agent's `vertx-redis-client` instrumentation enabled.
+
 The named scenario contracts live in
 [`scenarios/database/contracts`](../../../contracts). They include telemetry
 from connection-startup commands, except for Jedis: its scenario turns off
@@ -28,7 +31,16 @@ provides database zero and the `default` user without authentication.
 
 ## Connection tests
 
-Connection tests require Docker and prepared scenario runtimes. Clients whose
-runtimes have not been prepared are skipped locally. Linux CI prepares the
-runtimes and requires all 15 database-selection and authentication cases to run
-without skips.
+With Docker running, install `pytest` and the
+[runner and Java support](../../README.md#running-a-package). From the repository
+root, run the `prepareRuntime` tasks under "Prepare Redis connection tests" in
+the [runner checks workflow](../../../../../.github/workflows/runner-checks.yml),
+then run:
+
+```sh
+python -m pytest tools/database/runner/tests/test_redis_clients.py
+```
+
+Tests for clients without prepared runtimes are skipped locally. Linux CI
+prepares the runtimes and requires all 18 database-selection and authentication
+cases to run without skips.

@@ -17,16 +17,15 @@ from __future__ import annotations
 import pytest
 
 from genai_conformance import DOMAIN
+from opentelemetry.conformance import check_weaver
 from opentelemetry.conformance._report import Observed
 from opentelemetry.conformance._semconv import _reduce
 
 
 @pytest.fixture(name="model", scope="module")
 def _model():
-    try:
-        return DOMAIN.coverage_model
-    except (OSError, RuntimeError) as error:
-        pytest.skip(f"coverage model not available: {error}")
+    check_weaver()
+    return DOMAIN.coverage_model
 
 
 @pytest.fixture(name="classify_span", scope="module")
@@ -167,6 +166,28 @@ def test_a2a_method_takes_precedence_over_agent_attributes(
             "gen_ai.conversation.id": "context-1",
         },
     ) == {span_type}
+
+
+def test_a2a_method_does_not_reclassify_an_internal_agent_span(
+    a2a_classify_span,
+) -> None:
+    assert a2a_classify_span(
+        "invoke_agent echo-agent",
+        "internal",
+        {"a2a.method.name": "SendMessage", "gen_ai.agent.name": "echo-agent"},
+    ) == {"gen_ai.invoke_agent.internal"}
+
+
+def test_a2a_method_falls_back_when_registry_has_no_a2a_span_type() -> None:
+    classify_span = DOMAIN.classifier(
+        {"spans": {"gen_ai.client.invoke_agent": {"kind": "client"}}}
+    )
+
+    assert classify_span(
+        "SendMessage",
+        "client",
+        {"a2a.method.name": "SendMessage", "gen_ai.agent.name": "echo-agent"},
+    ) == {"gen_ai.client.invoke_agent"}
 
 
 def test_the_registry_declares_the_a2a_span_types(model) -> None:

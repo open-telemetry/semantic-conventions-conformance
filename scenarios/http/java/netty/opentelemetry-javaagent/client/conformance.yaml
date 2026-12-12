@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare netty:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run --agent netty:opentelemetry-javaagent NettyJavaagentClientScenario
+scenario_run: otel-conformance-java run netty:opentelemetry-javaagent NettyJavaagentClientScenario

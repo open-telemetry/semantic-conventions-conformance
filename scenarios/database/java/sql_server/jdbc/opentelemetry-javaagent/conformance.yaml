@@ -7,7 +7,7 @@ runner_config:
 instrumented_library: jdbc
 instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
 scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/sql_server.yaml
-scenario_run: otel-conformance-java run --agent shared:jdbc:opentelemetry-javaagent JdbcJavaagentScenario
+scenario_run: otel-conformance-java run shared:jdbc:opentelemetry-javaagent JdbcJavaagentScenario
 
 env:
   JDBC_URL: jdbc:sqlserver://${DATABASE_HOST}:${DATABASE_PORT};databaseName=${DATABASE_NAME};encrypt=true;trustServerCertificate=true

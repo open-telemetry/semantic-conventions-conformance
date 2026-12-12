@@ -551,7 +551,7 @@ def conformance_session(
     doesn't declare itself. Declare relative paths in ``weaver`` only from a
     package file — a default is resolved against each package directory in
     turn. A declared ``server`` runs for the session and publishes its base
-    URL to the scenarios under its ``url_var``.
+    URL to the scenarios as ``MOCK_SERVER_URL``.
 
     A run produces two things, configured independently. ``report_dir`` holds
     one raw weaver report per scenario, ``<scenario>.json``, replaced each time
@@ -579,7 +579,7 @@ def conformance_session(
                     health_path=declared_server.health_path,
                 )
             )
-            resolved[declared_server.url_variable] = running.url
+            resolved["MOCK_SERVER_URL"] = running.url
 
         session = ConformanceSession(
             spec,

@@ -1,0 +1,1452 @@
+{
+  "spans": {
+    "db.mysql.client": [
+      "server.address",
+      "server.port"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'MySQL Connector/J' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "MySQL Connector/J",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "attributes": {
+            "db.operation": "(SQL batch)",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.batch.size expected 2 on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.operation.batch.size",
+        "match": {
+          "attributes": {
+            "db.operation": "(SQL batch)",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'INSERT INTO conformance.items (id, name) VALUES (?, ?)' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "(SQL batch)",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'mysql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation": "(SQL batch)",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "db.operation": "(SQL batch)",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Batch execute statement",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "attributes": {
+            "db.operation": "(SQL batch)",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
+      "signal_type": "span",
+      "signal_name": "Create connection",
+      "context": {
+        "attribute_key": "db.connection_string",
+        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Create connection",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Create connection",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.stored_procedure.name",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'mysql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'mysql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute prepared statement",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          },
+          "name": "Execute statement"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          },
+          "name": "Execute statement"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'SELECT count(*) >= ? FROM conformance.items' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          },
+          "name": "Execute statement"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'mysql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          },
+          "name": "Execute statement"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          },
+          "name": "Execute statement"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute statement",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          },
+          "name": "Execute statement"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.stored_procedure.name",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'mysql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Execute stored routine",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Get variable '@@session.transaction_read_only'",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Get variable '@@session.transaction_read_only'",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Get variable '@@session.transaction_read_only'",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Get variable '@@session.transaction_read_only'",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Get variable '@@session.transaction_read_only'",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'mysql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Load server variables",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'mysql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Prepare statement",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "attributes": {
+            "db.operation": "SELECT",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.stored_procedure.name",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'mysql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Prepare stored routine",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "attributes": {
+            "db.operation": "CALL",
+            "db.system": "mysql"
+          }
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'autocommit'",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'autocommit'",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'autocommit'",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'autocommit'",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'autocommit'",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'character_set_results'",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'character_set_results'",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'character_set_results'",
+      "context": {
+        "attribute_key": "db.statement",
+        "deprecation_note": "Replaced by `db.query.text`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'character_set_results'",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Set variable 'character_set_results'",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    }
+  ]
+}

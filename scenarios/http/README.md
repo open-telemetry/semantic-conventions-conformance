@@ -7,6 +7,10 @@ What HTTP instrumentations emit, checked against the
 <language>/<library>/<instrumentation>/<side>/
     conformance.yaml    how to run it
     data.json           the coverage it produced, committed
+rust/<library>/<instrumentation>/<side>/
+    Cargo.toml          the measured binary package
+    conformance.yaml    how to run it
+    data.json           the coverage it produced, committed
 ```
 
 A language that needs a build of its own has a build root directly under this
@@ -41,6 +45,14 @@ See [`ruby/`](ruby/README.md) for its runtime, locked package setup, and
 exporter configuration, and [`php/`](php/README.md) for Composer installation
 and the request-scoped server lifecycle.
 
+In Rust the split is between crates. Its plain workload crates hold native
+Actix Web and Axum routes, a Tower HTTP service, and the awc request sequence
+without importing OpenTelemetry. The instrumentation-specific binary crates
+install their middleware around those workloads. One Cargo workspace at `rust/`
+includes the shared crates under `tools/` and commits one lockfile for all of
+them. The Tower service uses Hyper for HTTP transport without a router, so it
+does not provide `http.route` or route-template span names.
+
 ## The scenario contract
 
 [`contract.yaml`](../../tools/http/test-client/contract.yaml) combines each
@@ -53,7 +65,7 @@ shared without aggregating independent requests into one report.
 | --- | --- |
 | `GET /health` | Readiness only. It is not a contract-list scenario. |
 | `GET /users/123` | A parameterized route, so `http.route` is the template rather than the concrete path. |
-| `GET /users/123?fields=name&verbose=true` | A query string, which is `url.query` and must not leak into `http.route`, `url.path` or the span name. |
+| `GET /users/456?fields=name&verbose=true` | A query string, which is `url.query` and must not leak into `http.route`, `url.path` or the span name. Its distinct path lets validation identify this request when `url.query` is missing. |
 | `POST /items` | A non-GET carrying a body. The answer echoes it, so a scenario that never read the body fails. |
 | `GET /status/404` | A 4xx: `error.type` and `http.response.status_code`, on the span and the duration metric. |
 | `GET /status/500` | A 5xx, which some instrumentations treat differently from a 4xx. |
@@ -91,52 +103,17 @@ both sides could hide an unexpected client span in a server run or the reverse.
 
 ## Running one
 
-```sh
-pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
-  -e tools/http/test-client/python -e tools/python -e tools/java -e tools/js \
-  -e tools/ruby -e tools/dotnet -e tools/php -e tools/go
-otel-conformance scenarios/http/java/armeria/opentelemetry-javaagent/client
-otel-conformance scenarios/http/java/armeria/opentelemetry-javaagent/server
-otel-conformance scenarios/http/java/armeria/opentelemetry-library/client
-otel-conformance scenarios/http/java/armeria/opentelemetry-library/server
-otel-conformance scenarios/http/go/net-http/otelhttp/client
-otel-conformance scenarios/http/go/net-http/otelhttp/server
-otel-conformance scenarios/http/go/echo/echo-otel/server
-otel-conformance scenarios/http/go/gin/otelgin/server
-otel-conformance scenarios/http/go/gorilla-mux/otelmux/server
-otel-conformance scenarios/http/go/go-restful/otelrestful/server
-otel-conformance scenarios/http/js/express/opentelemetry-express/server
-otel-conformance scenarios/http/js/http/opentelemetry-http/client
-otel-conformance scenarios/http/js/http/opentelemetry-http/server
-otel-conformance scenarios/http/js/undici/opentelemetry-undici/client
-otel-conformance scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/server
-otel-conformance scenarios/http/dotnet/httpclient/opentelemetry-http/client
-otel-conformance scenarios/http/python/aiohttp/opentelemetry-aiohttp-client/client
-otel-conformance scenarios/http/python/aiohttp/opentelemetry-aiohttp-server/server
-otel-conformance scenarios/http/python/asgi/opentelemetry-asgi/server
-otel-conformance scenarios/http/python/django/opentelemetry-django/server
-otel-conformance scenarios/http/python/falcon/opentelemetry-falcon/server
-otel-conformance scenarios/http/python/fastapi/opentelemetry-fastapi/server
-otel-conformance scenarios/http/python/flask/opentelemetry-flask/server
-otel-conformance scenarios/http/python/httpx/opentelemetry-httpx/client
-otel-conformance scenarios/http/python/pyramid/opentelemetry-pyramid/server
-otel-conformance scenarios/http/python/requests/opentelemetry-requests/client
-otel-conformance scenarios/http/python/starlette/opentelemetry-starlette/server
-otel-conformance scenarios/http/python/tornado/opentelemetry-tornado/server
-otel-conformance scenarios/http/python/urllib/opentelemetry-urllib/client
-otel-conformance scenarios/http/python/urllib3/opentelemetry-urllib3/client
-otel-conformance scenarios/http/python/wsgi/opentelemetry-wsgi/server
-otel-conformance scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client
-otel-conformance scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/server
-otel-conformance scenarios/http/php/slim/opentelemetry-slim/server
-otel-conformance scenarios/http/php/guzzle/opentelemetry-guzzle/client
-```
+For workload setup and commands, see the language guides:
+[Java](java/README.md#running-one), [Go](go/README.md#running-one),
+[JavaScript](js/README.md#running-one), [.NET](dotnet/README.md#running-one),
+[Python](python/README.md#running), [Ruby](ruby/README.md#running),
+[PHP](php/README.md#running), and [Rust](rust/README.md#running-one).
 
 A finding weaver or a policy raises is a result, not a build break: CI runs
 with `--report-only`. What must not change silently is `data.json`, which every
 complete run rewrites and CI diffs. A divergence someone has looked at goes in
 `expected_violations` with a reason.
-See [`tools/runner/README.md`](../../tools/runner/README.md)
-for the file format.
+See the [runner guide](../../tools/runner/README.md) for Weaver setup and the
+`conformance.yaml` format.
 
 [http]: https://opentelemetry.io/docs/specs/semconv/http/

@@ -75,19 +75,11 @@ scenarios:
     run: otel-http-drive --serve otel-conformance-dotnet run
 ```
 
-Neither subcommand takes an argument. A scenario directory sits inside the
-project that produces it, so the project is the nearest `.csproj` at or above
-the directory the command runs in, and the build root is the nearest
-`Directory.Build.props` above that — the file that declares `PublishDir`, found
-the way MSBuild itself resolves it.
+Run both subcommands from the scenario directory, without specifying a project,
+build configuration, or output path. The launcher uses the nearest `.csproj`
+at or above that directory. The nearest `Directory.Build.props` at or above
+the project marks the build root.
 
-`build` publishes that project. `run` starts what it published, from the build
-root's `artifacts/scenario-runtime/<project>`, so a scenario file names neither a
-configuration nor an output path and a change to either is the build's to make.
-
-`run` executes `dotnet <assembly>` rather than the published launcher
-executable, whose name is `.exe` on Windows and extensionless everywhere else,
-so one `conformance.yaml` runs on either. That is the only reason: .NET has no
-build daemon whose older environment a measured run could inherit. Everything
-after `run` reaches the scenario verbatim, including arguments that begin with
-`-`.
+`build` publishes the project. `run` starts the published scenario from
+`artifacts/scenario-runtime/<project>` under the build root. Pass scenario
+arguments directly after `run`, including arguments that begin with `-`.

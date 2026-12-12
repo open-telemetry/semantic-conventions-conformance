@@ -19,7 +19,7 @@ import pytest
 
 from opentelemetry.conformance._report import Observed, finding_list, read
 from opentelemetry.conformance._semconv import _reduce, semconv_coverage
-from opentelemetry.conformance._spec import load_spec
+from opentelemetry.conformance._spec import SpanMatch, load_spec
 
 MODEL = {
     "spans": {
@@ -107,6 +107,32 @@ def test_a_span_type_carries_what_any_of_its_samples_had(tmp_path) -> None:
     carried = read(tmp_path, by_kind).spans["http.server"]
 
     assert carried == {"http.request.method", "http.route"}
+
+
+def test_span_type_override_matches_the_span_name(tmp_path: Path) -> None:
+    (tmp_path / "conformance.yaml").write_text(
+        """
+instrumented_library: demo
+instrumentation_library: demo-instrumentation
+scenarios:
+  named:
+    run: demo
+    spans:
+      - match: {name: GET /, type: http.custom}
+"""
+    )
+    other = span_sample("server", attribute("http.route"))
+    other["span"]["name"] = "GET /status"
+    write_report(
+        tmp_path,
+        "named",
+        samples=[span_sample("server", attribute("url.scheme")), other],
+    )
+
+    assert read(tmp_path, by_kind, load_spec(tmp_path)).spans == {
+        "http.custom": {"url.scheme"},
+        "http.server": {"http.route"},
+    }
 
 
 def test_reports_for_undeclared_scenarios_are_ignored(tmp_path) -> None:
@@ -561,7 +587,7 @@ def test_a_run_that_produced_no_reports_is_an_error(tmp_path) -> None:
 
 def test_read_uses_declared_match_type(tmp_path) -> None:
     # Set up scenario_spec with a match that declares a type
-    match = SimpleNamespace(
+    match = SpanMatch(
         attributes={"gen_ai.operation.name": "run_step"},
         kind="internal",
         type="gen_ai.run_step.internal",
