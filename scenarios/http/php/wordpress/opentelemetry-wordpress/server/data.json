@@ -246,22 +246,22 @@
       }
     },
     {
-      "id": "recommended_attribute_not_present",
-      "message": "Span 'GET /users/456' is missing recommended attribute 'server.address'",
-      "signal_type": "span",
-      "signal_name": "GET /users/456",
-      "context": {
-        "attribute_key": "server.address",
-        "kind": "server"
-      }
-    },
-    {
       "id": "required_attribute_not_present",
       "message": "Span 'GET /users/456' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
       "signal_type": "span",
       "signal_name": "GET /users/456",
       "context": {
         "attribute_key": "url.query",
+        "kind": "server"
+      }
+    },
+    {
+      "id": "recommended_attribute_not_present",
+      "message": "Span 'GET /users/456' is missing recommended attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "GET /users/456",
+      "context": {
+        "attribute_key": "server.address",
         "kind": "server"
       }
     },
