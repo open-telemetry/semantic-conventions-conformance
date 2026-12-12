@@ -1,10 +1,8 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-import json
-import struct
-
 import pytest
+from aws_event_stream import aws_events
 from flask.testing import FlaskClient
 
 from genai_mock_server import app
@@ -88,20 +86,7 @@ def test_retrieve_and_generate_stream_uses_output_events(
         response.data
         == client.post("/retrieveAndGenerateStream", json=body).data
     )
-    data = response.data
-    chunks = []
-    offset = 0
-    while offset < len(data):
-        total_length, headers_length = struct.unpack_from("!II", data, offset)
-        headers = data[offset + 12 : offset + 12 + headers_length]
-        assert b"\x0b:event-type\x07\x00\x06output" in headers
-        chunks.append(
-            json.loads(
-                data[offset + 12 + headers_length : offset + total_length - 4]
-            )
-        )
-        offset += total_length
-    assert chunks == [
-        {"text": "Paris is the capital "},
-        {"text": "of France."},
+    assert aws_events(response) == [
+        ("output", {"text": "Paris is the capital "}),
+        ("output", {"text": "of France."}),
     ]

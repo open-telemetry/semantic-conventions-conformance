@@ -11,8 +11,6 @@ cassette replay — so each case asserts the shape a scenario reads, not just a
 import base64
 import json
 import re
-import struct
-import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, time
 from email.utils import parseaddr
@@ -21,6 +19,7 @@ from urllib.parse import urlparse
 from uuid import UUID
 
 import pytest
+from aws_event_stream import aws_events
 from flask.testing import FlaskClient
 
 from genai_mock_server import (
@@ -1304,46 +1303,11 @@ def test_bedrock_converse_answers_when_no_tool_is_offered(client):
     }
 
 
-def _aws_events(response):
-    assert response.mimetype == "application/vnd.amazon.eventstream"
-    data = response.data
-    events = []
-    offset = 0
-    while offset < len(data):
-        total, header_length, prelude_crc = struct.unpack_from("!III", data, offset)
-        assert total >= 16 + header_length
-        assert offset + total <= len(data)
-        frame = data[offset : offset + total]
-        assert zlib.crc32(frame[:8]) == prelude_crc
-        assert zlib.crc32(frame[:-4]) == struct.unpack("!I", frame[-4:])[0]
-        headers = {}
-        position = 12
-        while position < 12 + header_length:
-            name_length = frame[position]
-            position += 1
-            name = frame[position : position + name_length].decode()
-            position += name_length
-            assert frame[position] == 7
-            value_length = struct.unpack_from("!H", frame, position + 1)[0]
-            position += 3
-            headers[name] = frame[position : position + value_length].decode()
-            position += value_length
-        assert position == 12 + header_length
-        assert headers[":message-type"] == "event"
-        assert headers[":content-type"] == "application/json"
-        events.append(
-            (headers[":event-type"], json.loads(frame[position:-4]))
-        )
-        offset += total
-    assert offset == len(data)
-    return events
-
-
 def test_bedrock_converse_stream_events(client):
     response = _post_deterministically(client, "/model/amazon.titan-text-express-v1/converse-stream", {
         "messages": [{"role": "user", "content": [{"text": "hi"}]}],
     })
-    start, *deltas, block_stop, stop, metadata = _aws_events(response)
+    start, *deltas, block_stop, stop, metadata = aws_events(response)
     assert start == ("messageStart", {"role": "assistant"})
     assert len(deltas) > 1
     assert all(
@@ -1385,7 +1349,7 @@ def test_bedrock_agent_invocation_events(client, enable_trace):
     response = _post_deterministically(client, path, {"inputText": "hi", "enableTrace": enable_trace})
     assert response.headers["x-amzn-bedrock-agent-session-id"] == "session-test"
     assert response.headers["x-amz-bedrock-agent-content-type"] == "application/json"
-    events = _aws_events(response)
+    events = aws_events(response)
     assert [name for name, _ in events] == (["chunk", "trace"] if enable_trace else ["chunk"])
     assert base64.b64decode(events[0][1]["bytes"]) == b"This is a response from the mock server."
     if enable_trace:
@@ -1402,16 +1366,12 @@ def test_bedrock_agent_invocation_events(client, enable_trace):
         }
 
 
-def _event_stream_chunks(data):
+def _event_stream_chunks(response):
     """Decode the model payloads out of a Bedrock binary event stream."""
     chunks = []
-    offset = 0
-    while offset < len(data):
-        total_length, headers_length = struct.unpack_from("!II", data, offset)
-        payload = data[offset + 12 + headers_length : offset + total_length - 4]
-        frame = json.loads(payload.decode("utf-8"))
+    for event_type, frame in aws_events(response):
+        assert event_type == "chunk"
         chunks.append(json.loads(base64.b64decode(frame["bytes"]).decode("utf-8")))
-        offset += total_length
     return chunks
 
 
@@ -1459,10 +1419,11 @@ def test_bedrock_invoke_stream_frames_titan_chunks(client):
         "/model/amazon.titan-text-express-v1/invoke-with-response-stream",
         json={"inputText": "hi"},
     )
+    assert response.status_code == 200
     assert response.mimetype == "application/vnd.amazon.eventstream"
     assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
 
-    chunks = _event_stream_chunks(response.data)
+    chunks = _event_stream_chunks(response)
     assert [chunk["outputText"] for chunk in chunks] == ["This is ", "a test"]
     # Titan only fills the running token count on the last chunk.
     assert chunks[0]["totalOutputTextTokenCount"] is None
@@ -1476,12 +1437,20 @@ def test_bedrock_invoke_stream_frames_anthropic_events(client):
         "/model/anthropic.claude-v2/invoke-with-response-stream",
         json={"messages": [{"role": "user", "content": "hi"}]},
     )
-    chunks = _event_stream_chunks(response.data)
-    assert [chunk["type"] for chunk in chunks][:2] == [
+    assert response.status_code == 200
+    assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
+    chunks = _event_stream_chunks(response)
+    assert [chunk["type"] for chunk in chunks] == [
         "message_start",
         "content_block_start",
+        "content_block_delta",
+        "content_block_delta",
+        "content_block_stop",
+        "message_delta",
+        "message_stop",
     ]
-    assert chunks[-1]["type"] == "message_stop"
+    assert chunks[-2]["delta"]["stop_reason"] == "end_turn"
+    assert chunks[-2]["usage"]["output_tokens"] == 10
     text = "".join(
         chunk["delta"]["text"]
         for chunk in chunks
@@ -1694,9 +1663,23 @@ def test_json_schema_cuts_off_a_self_referencing_model(client):
             },
         },
     )
-    # Only that it terminates matters, not the depth it stops at.
     assert response.status_code == 200
-    json.loads(response.json["choices"][0]["message"]["content"])
+    answer = json.loads(response.json["choices"][0]["message"]["content"])
+    assert set(answer) == {"root"}
+    node = answer["root"]
+    assert isinstance(node, dict)
+    assert set(node) == {"child"}
+    assert isinstance(node["child"], dict)
+    assert set(node["child"]) == {"child"}
+    # Require recursion and a finite cutoff without fixing the exact depth.
+    for _ in range(100):
+        assert isinstance(node, dict)
+        if not node:
+            break
+        assert set(node) == {"child"}
+        node = node["child"]
+    else:
+        pytest.fail("Self-referencing output must terminate within 100 nodes")
 
 
 def test_google_answers_a_response_schema_with_matching_json(client):
@@ -2979,12 +2962,20 @@ def test_cohere_chat_streams_the_same_answer_it_would_return(client):
             "messages": [{"role": "user", "content": "hi"}],
             "stream": True,
         },
-    ).get_data(as_text=True)
-    events = [
-        json.loads(line[len("data: ") :])
-        for line in streamed.splitlines()
-        if line.startswith("data: ")
-    ]
+    )
+    events = []
+    for block in _sse_blocks(streamed):
+        name, data = block.split("\n")
+        event = json.loads(_sse_value(data, "data"))
+        assert _sse_value(name, "event") == event["type"]
+        events.append(event)
+    start, content_start, *deltas, content_end, end = events
+    assert start["type"] == "message-start"
+    assert content_start["type"] == "content-start"
+    assert deltas
+    assert all(event["type"] == "content-delta" for event in deltas)
+    assert content_end["type"] == "content-end"
+    assert end["type"] == "message-end"
     text = "".join(
         event["delta"]["message"]["content"]["text"]
         for event in events
@@ -3015,11 +3006,20 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
                 }
             ],
         },
-    ).get_data(as_text=True)
-    events = [
-        json.loads(line[len("data: ") :])
-        for line in streamed.splitlines()
-        if line.startswith("data: ")
+    )
+    events = []
+    for block in _sse_blocks(streamed):
+        name, data = block.split("\n")
+        event = json.loads(_sse_value(data, "data"))
+        assert _sse_value(name, "event") == event["type"]
+        events.append(event)
+    assert [event["type"] for event in events] == [
+        "message-start",
+        "tool-plan-delta",
+        "tool-call-start",
+        "tool-call-delta",
+        "tool-call-end",
+        "message-end",
     ]
     by_type = {event["type"]: event for event in events}
     assert "tool-plan-delta" in by_type
