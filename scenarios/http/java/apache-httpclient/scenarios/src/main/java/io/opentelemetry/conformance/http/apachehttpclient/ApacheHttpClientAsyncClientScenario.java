@@ -19,7 +19,7 @@ import org.apache.hc.core5.http.ContentType;
 public final class ApacheHttpClientAsyncClientScenario {
   private ApacheHttpClientAsyncClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     try (CloseableHttpAsyncClient client = HttpAsyncClients.createDefault()) {
       client.start();
       HttpClientWorkload.drive(
