@@ -6,6 +6,9 @@ import pytest
 from genai_mock_server import app, bedrock_agentcore
 
 
+_MISSING_RECORD_ID = "missing-record-" + "0" * 25
+
+
 @pytest.fixture
 def client():
     return app.test_client()
@@ -74,7 +77,7 @@ def test_memory_record_lifecycle(client, memory):
         json={"records": [
             {"memoryRecordId": ids[1], "content": {"text": "updated"}},
             {"memoryRecordId": ids[2]},
-            {"memoryRecordId": "missing-record", "content": {"text": "missing"}},
+            {"memoryRecordId": _MISSING_RECORD_ID, "content": {"text": "missing"}},
         ]},
     )
     assert updated.status_code == 200
@@ -84,10 +87,10 @@ def test_memory_record_lifecycle(client, memory):
             {"memoryRecordId": ids[2], "status": "SUCCEEDED"},
         ],
         "failedRecords": [{
-            "memoryRecordId": "missing-record",
+            "memoryRecordId": _MISSING_RECORD_ID,
             "status": "FAILED",
             "errorCode": 404,
-            "errorMessage": "Memory record missing-record not found",
+            "errorMessage": f"Memory record {_MISSING_RECORD_ID} not found",
         }],
     }
     retrieved = _retrieve_records(client, memory, {
@@ -184,7 +187,7 @@ def test_memory_sequence_replays_identically(client, monkeypatch):
     ("post", "memoryRecords/batchCreate"),
     ("post", "memoryRecords/batchUpdate"),
     ("post", "retrieve"),
-    ("delete", "memoryRecords/missing-record"),
+    ("delete", f"memoryRecords/{_MISSING_RECORD_ID}"),
 ])
 def test_memory_operations_reject_missing_memory(client, memory, method, operation):
     deleted = client.delete(f"/memories/{memory}/delete")
