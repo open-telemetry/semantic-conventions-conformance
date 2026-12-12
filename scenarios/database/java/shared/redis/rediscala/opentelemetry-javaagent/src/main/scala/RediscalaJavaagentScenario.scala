@@ -12,11 +12,6 @@ import scala.concurrent.duration._
 
 object RediscalaJavaagentScenario {
   def main(args: Array[String]): Unit = {
-    if (args.length != 1) {
-      throw new IllegalArgumentException(
-        "expected one Rediscala operation argument"
-      )
-    }
     val host = ScenarioEnvironment.require("DATABASE_HOST")
     val port = ScenarioEnvironment.require("DATABASE_PORT").toInt
     val database = ScenarioEnvironment.require("DATABASE_NAME").toInt

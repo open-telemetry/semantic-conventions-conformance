@@ -12,7 +12,7 @@ from ._container import BackendSpec, DatabaseContainer
 ELASTICSEARCH_INDEX = "conformance"
 ELASTICSEARCH_PORT = 9200
 # renovate: datasource=docker depName=docker.elastic.co/elasticsearch/elasticsearch versioning=docker
-ELASTICSEARCH_IMAGE = "docker.elastic.co/elasticsearch/elasticsearch:9.5.6@sha256:79b4f1de4c15e6eca824723086a51e5934406d614d410cc11be77748cafac537"
+ELASTICSEARCH_IMAGE = "docker.elastic.co/elasticsearch/elasticsearch:9.6.0@sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17"
 
 ELASTICSEARCH = BackendSpec(
     name="Elasticsearch",

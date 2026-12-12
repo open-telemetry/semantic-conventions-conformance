@@ -6,7 +6,7 @@
     "php": ">=8.4.1",
     "ext-curl": "*",
     "open-telemetry/exporter-otlp": "^1.4",
-    "open-telemetry/opentelemetry-auto-curl": "^0.3",
+    "open-telemetry/opentelemetry-auto-curl": "^0.4",
     "open-telemetry/sdk": "^1.15",
     "open-telemetry/transport-grpc": "^1.2",
     "open-telemetry-conformance/http-test-client": "dev-main",

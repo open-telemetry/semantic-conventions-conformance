@@ -25,7 +25,6 @@ def get_weather(location: str) -> str:
 
 model = OpenAIServerModel(
     model_id="gpt-4o-mini",
-    api_base=os.environ["OPENAI_BASE_URL"],
     api_key=os.environ["OPENAI_API_KEY"],
     temperature=0.5,
     max_tokens=100,

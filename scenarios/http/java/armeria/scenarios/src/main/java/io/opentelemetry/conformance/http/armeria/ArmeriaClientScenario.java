@@ -28,9 +28,6 @@ public final class ArmeriaClientScenario {
   public static void run(Function<String, WebClient> clientFactory) throws Exception {
     String baseUrl = ScenarioEnvironment.require("MOCK_SERVER_URL");
     URI mockServerUri = URI.create(baseUrl);
-    if (!"http".equals(mockServerUri.getScheme()) || mockServerUri.getRawAuthority() == null) {
-      throw new IllegalArgumentException("MOCK_SERVER_URL must be an http:// URL: " + baseUrl);
-    }
     WebClient client = clientFactory.apply("h1c://" + mockServerUri.getRawAuthority());
 
     HttpClientWorkload.drive(

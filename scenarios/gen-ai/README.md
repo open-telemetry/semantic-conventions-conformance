@@ -3,17 +3,15 @@
 Scenario programs checked against the
 [GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai).
 
-How to run a directory, and what its `conformance.yaml` may declare, is in the
+For installation and workload commands, see the
+[Python](python/README.md#running) and [JavaScript](js/README.md#running)
+language guides. What a `conformance.yaml` may declare is in the
 [runner's README](../../tools/runner/README.md). What makes a run a *GenAI*
 run (the registry pin, the advice policies, the reduction `data.json` is keyed
 on) is in [`tools/gen-ai/runner`](../../tools/gen-ai/runner/README.md), and
 the responses come from the
 [mock LLM server](../../tools/gen-ai/mock-server/README.md). This file is only
 about the scenarios themselves.
-
-```sh
-otel-conformance scenarios/gen-ai/python/openai/opentelemetry-openai --report-only
-```
 
 ## The scenario tree
 
@@ -94,12 +92,25 @@ exchange, and the sampling attributes are already covered.
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
 | `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
+| `send_message` | agent protocol | one blocking message send, which the agent answers by completing a task | client and server spans, with the task, message and agent attributes |
+| `send_streaming_message` | agent protocol | the same send, streamed, consumed to the end | what an instrumentation can only report from the stream's events |
+| `get_task` | agent protocol | one read of a task the agent already holds | the task attributes without a message exchange |
+| `task_not_found` | agent protocol | one read of a task ID the agent does not hold, failing | `error.type` on both sides |
 
 *llm client* means an LLM client SDK such as `openai` or `anthropic`.
 *agentic* means a framework that drives a run, such as `langchain` or
-`openai-agents`. Keep the groups in separate directories: a directory covers
-one group. `automatic_tool_calling` is the one class both groups have, so it
-is the one that compares across them.
+`openai-agents`. *agent protocol* means an SDK for an agent-to-agent
+protocol, such as `a2a-sdk`. Keep the groups in separate directories: a
+directory covers one group. `automatic_tool_calling` is the one class the
+llm client and agentic groups share, so it is the one that compares across
+them.
+
+An agent protocol program serves a stub agent and calls it in the same
+process, so one run records both the client and the server side. No model
+is involved, so it needs no mock server, and its message is one user turn
+with no system instruction or sampling options. Every request is scoped to a
+tenant and the message references an earlier task, because the conventions
+have an attribute for each.
 
 A library gets a scenario for every class its API supports. Anthropic has no
 embeddings API, so `anthropic/` has no embeddings scenario. The OpenAI Python
@@ -117,6 +128,7 @@ classes than the row, the row says so.
 
 | Library | Classes | Implementations |
 | --- | --- | --- |
+| `a2a-sdk` | send_message, send_streaming_message, get_task, task_not_found, over JSON-RPC | `native` (`a2a.plugins.otel`, the SDK's OpenTelemetry plugin) |
 | `agent-framework` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `agno` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
 | `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`<br>no automatic_tool_calling in `opentelemetry-langchain-anthropic`: langchain binds tools but does not run them outside an agent |
@@ -138,6 +150,7 @@ classes than the row, the row says so.
 | `portkey` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-portkey`, `openinference`<br>no `openllmetry` for this library |
 | `pydantic-ai` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `qwen-agent` | invoke_agent, automatic_tool_calling. Assistant runs its Memory sub-agent, so each run carries a second agent span | `opentelemetry-qwen-agent`<br>no `openinference` or `openllmetry` for this library |
+| `semantic-kernel` | invoke_agent, automatic_tool_calling | `native` (behind the library's experimental `SEMANTICKERNEL_EXPERIMENTAL_GENAI_*` switches)<br>no `openinference` or `openllmetry` for this library |
 | `smolagents` | invoke_agent, automatic_tool_calling | `opentelemetry-smolagents`, `openinference`<br>no `openllmetry` for this library |
 | `strands-agents` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `together` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: not compatible with together 2 |
@@ -153,21 +166,8 @@ files, with these implementations:
 | Library | Classes | Implementations |
 | --- | --- | --- |
 | `openai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-openai` |
+| `tanstack-ai` | inference, streaming, tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@tanstack/ai/middlewares/otel`)<br>no server_tool_calling: `@tanstack/ai-openai` always sets `stream: true`, which `genai-mock-server` rejects with 400 for `web_search`<br>note on inference: `@tanstack/ai` 1.13.1 delegates `runNonStreamingText` to `runStreamingText` with `stream: true`, so `inference` sends the same streaming request as `streaming` |
 | `vercel-ai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@ai-sdk/otel`, the AI SDK's first-party telemetry integration) |
-
-The JavaScript domain is one npm workspace with a committed lockfile, using
-the [Node launcher and SDK bootstrap](../../tools/js/README.md). Workloads
-stay in `<library>/scenarios/`; each implementation registers its telemetry
-before loading a workload and flushes it before exiting. OpenAI uses SDK 6
-because `@opentelemetry/instrumentation-openai` currently supports versions
-below 7. Vercel uses AI SDK 7 and its first-party OpenTelemetry integration,
-which records inputs and outputs by default when registered.
-
-```sh
-pip install -e tools/js
-otel-conformance scenarios/gen-ai/js/openai/opentelemetry-openai --report-only
-otel-conformance scenarios/gen-ai/js/vercel-ai/native --report-only
-```
 
 ## Third-party and native instrumentations
 
@@ -193,6 +193,9 @@ and the `gen_ai.client.inference.operation.details` event. The OpenTelemetry
 instrumentations read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`;
 third-party and native ones come with their own configuration options, or
 record content unconditionally.
+
+`a2a-sdk/native` is the exception: the A2A plugin records no message
+content, so there is nothing to turn on.
 
 Set it per directory, never per scenario. `data.json` is a union across the
 directory's scenarios, so a directory mixing capture modes records the union

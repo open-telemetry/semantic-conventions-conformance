@@ -29,8 +29,9 @@ _JAVA_ROOT = Path(__file__).parents[4] / "scenarios" / "database" / "java"
         ("lettuce", "opentelemetry-library", "LettuceLibraryScenario"),
         ("rediscala", "opentelemetry-javaagent", "RediscalaJavaagentScenario"),
         ("redisson", "opentelemetry-javaagent", "RedissonJavaagentScenario"),
+        ("vertx", "opentelemetry-javaagent", "VertxRedisJavaagentScenario"),
     ],
-    ids=["jedis", "lettuce-agent", "lettuce-library", "rediscala", "redisson"],
+    ids=["jedis", "lettuce-agent", "lettuce-library", "rediscala", "redisson", "vertx"],
 )
 def launcher(request: pytest.FixtureRequest) -> tuple[str, str]:
     client, instrumentation, main_class = request.param
@@ -112,7 +113,6 @@ def test_redis_clients_use_runner_connection_fields(
                 _JAVA_ROOT,
                 project,
                 main_class,
-                agent=False,
                 arguments=["set_get"],
             ),
             env=env,

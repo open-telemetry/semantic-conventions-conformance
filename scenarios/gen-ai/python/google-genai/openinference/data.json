@@ -1,5 +1,11 @@
 {
   "spans": {
+    "gen_ai.client.embeddings": [
+      "gen_ai.embeddings.dimension.count",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model"
+    ],
     "gen_ai.client.inference": [
       "gen_ai.input.messages",
       "gen_ai.operation.name",
@@ -18,12 +24,6 @@
       "gen_ai.usage.cache_read.input_tokens",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
-    ],
-    "gen_ai.embeddings.client": [
-      "gen_ai.embeddings.dimension.count",
-      "gen_ai.operation.name",
-      "gen_ai.provider.name",
-      "gen_ai.request.model"
     ]
   },
   "events": {},
@@ -459,6 +459,15 @@
       "signal_name": "GenerateContent",
       "context": {
         "attribute_key": "llm.token_count.prompt"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.prompt_details.audio' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "GenerateContent",
+      "context": {
+        "attribute_key": "llm.token_count.prompt_details.audio"
       }
     },
     {

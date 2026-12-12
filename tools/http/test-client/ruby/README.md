@@ -1,6 +1,8 @@
 # HTTP conformance contract for Ruby
 
-This local gem reads the shared [HTTP contract](../README.md). It has no runtime dependencies outside Ruby's standard library.
+This local gem reads the shared [HTTP contract](../README.md) directly from
+`contract.yaml` in the checkout. It has no runtime dependencies outside Ruby's
+standard library.
 
 Add it to a scenario Gemfile:
 

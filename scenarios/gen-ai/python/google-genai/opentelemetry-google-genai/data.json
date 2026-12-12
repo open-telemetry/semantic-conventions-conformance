@@ -1,5 +1,13 @@
 {
   "spans": {
+    "gen_ai.client.embeddings": [
+      "gen_ai.embeddings.dimension.count",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.usage.input_tokens",
+      "server.address"
+    ],
     "gen_ai.client.inference": [
       "gen_ai.input.messages",
       "gen_ai.operation.name",
@@ -21,6 +29,8 @@
       "gen_ai.response.time_to_first_chunk",
       "gen_ai.system_instructions",
       "gen_ai.tool.definitions",
+      "gen_ai.usage.audio.cache_read.input_tokens",
+      "gen_ai.usage.audio.input_tokens",
       "gen_ai.usage.cache_read.input_tokens",
       "gen_ai.usage.image.cache_read.input_tokens",
       "gen_ai.usage.image.input_tokens",
@@ -33,15 +43,7 @@
       "gen_ai.usage.text.output_tokens",
       "server.address"
     ],
-    "gen_ai.embeddings.client": [
-      "gen_ai.embeddings.dimension.count",
-      "gen_ai.operation.name",
-      "gen_ai.provider.name",
-      "gen_ai.request.model",
-      "gen_ai.usage.input_tokens",
-      "server.address"
-    ],
-    "gen_ai.execute_tool.internal": [
+    "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.result",
@@ -71,6 +73,8 @@
       "gen_ai.response.time_to_first_chunk",
       "gen_ai.system_instructions",
       "gen_ai.tool.definitions",
+      "gen_ai.usage.audio.cache_read.input_tokens",
+      "gen_ai.usage.audio.input_tokens",
       "gen_ai.usage.cache_read.input_tokens",
       "gen_ai.usage.image.cache_read.input_tokens",
       "gen_ai.usage.image.input_tokens",

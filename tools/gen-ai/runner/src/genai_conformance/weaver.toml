@@ -30,6 +30,8 @@ exclude_samples = [
   "host.arch",
   "host.id",
   "host.name",
+  "os.type",
+  "os.version",
   "process.command",
   "process.command_args",
   "process.executable.name",

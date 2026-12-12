@@ -19,4 +19,4 @@ scenarios:
     # The requests are sent from outside the scenario, so a server run holds
     # server telemetry only; the driver starts this command, chooses the port
     # it binds, and closes its standard input when it is done.
-    run: otel-http-drive --serve otel-conformance-java run --agent netty:opentelemetry-javaagent NettyJavaagentServerScenario
+    run: otel-http-drive --serve otel-conformance-java run netty:opentelemetry-javaagent NettyJavaagentServerScenario

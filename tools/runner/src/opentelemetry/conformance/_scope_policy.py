@@ -35,6 +35,11 @@ def render(spans: tuple[SpanExpectation, ...] | None) -> str:
                 "match": {
                     "attributes": dict(expectation.match.attributes),
                     **(
+                        {"name": expectation.match.name}
+                        if expectation.match.name is not None
+                        else {}
+                    ),
+                    **(
                         {"kind": span_kind(expectation.match.kind).lower()}
                         if expectation.match.kind is not None
                         else {}
@@ -47,8 +52,9 @@ def render(spans: tuple[SpanExpectation, ...] | None) -> str:
         ],
     }
 
+    # Weaver limits Rego lines to 1,024 columns.
     return _TEMPLATE.read_text(encoding="utf-8").replace(
-        _MARKER, json.dumps(rendered, sort_keys=True)
+        _MARKER, json.dumps(rendered, indent=2, sort_keys=True)
     )
 
 

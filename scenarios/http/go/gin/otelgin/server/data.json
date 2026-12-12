@@ -12,6 +12,7 @@
       "server.address",
       "server.port",
       "url.path",
+      "url.query",
       "url.scheme",
       "user_agent.original"
     ]
@@ -24,8 +25,6 @@
       "http.route",
       "network.protocol.name",
       "network.protocol.version",
-      "server.address",
-      "server.port",
       "url.scheme"
     ],
     "http.server.request.duration": [
@@ -34,8 +33,6 @@
       "http.route",
       "network.protocol.name",
       "network.protocol.version",
-      "server.address",
-      "server.port",
       "url.scheme"
     ],
     "http.server.response.body.size": [
@@ -44,8 +41,6 @@
       "http.route",
       "network.protocol.name",
       "network.protocol.version",
-      "server.address",
-      "server.port",
       "url.scheme"
     ]
   },
