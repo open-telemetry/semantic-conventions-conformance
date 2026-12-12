@@ -1114,6 +1114,44 @@ def _sse_value(line, field):
     return line.removeprefix(prefix).removeprefix(" ")
 
 
+def _chat_sse_chunks(response):
+    *blocks, terminal = _sse_blocks(response)
+    assert _sse_value(terminal, "data") == "[DONE]"
+    return [json.loads(_sse_value(block, "data")) for block in blocks]
+
+
+def _assert_chat_streamed_answer(response):
+    chunks = _chat_sse_chunks(response)
+    assert chunks[0]["choices"][0]["delta"]["role"] == "assistant"
+    assert "".join(
+        chunk["choices"][0]["delta"].get("content", "") for chunk in chunks
+    ) == "This is a mock streamed response."
+    assert all(
+        "tool_calls" not in chunk["choices"][0]["delta"] for chunk in chunks
+    )
+    assert all(chunk["choices"][0]["finish_reason"] is None for chunk in chunks[:-1])
+    assert chunks[-1]["choices"][0]["finish_reason"] == "stop"
+    assert chunks[-1]["usage"] == {
+        "prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31,
+    }
+
+
+def _streamed_tool_calls(deltas):
+    calls = {}
+    for delta in deltas:
+        for position, call in enumerate(delta.get("tool_calls", [])):
+            index = call.get("index", position)
+            accumulated = calls.setdefault(
+                index, {"function": {"name": "", "arguments": ""}}
+            )
+            for field in ("id", "type"):
+                if field in call:
+                    assert accumulated.setdefault(field, call[field]) == call[field]
+            for field in ("name", "arguments"):
+                accumulated["function"][field] += call.get("function", {}).get(field, "")
+    return calls
+
+
 def _named_sse_events(response):
     events = []
     for block in _sse_blocks(response):
@@ -1941,9 +1979,7 @@ def test_chat_streams_when_asked(client):
             "stream": True,
         },
     )
-    chunks = response.get_data(as_text=True)
-    assert chunks.startswith("data: ")
-    assert chunks.rstrip().endswith("data: [DONE]")
+    _assert_chat_streamed_answer(response)
 
 
 def test_streaming_chat_calls_an_offered_tool(client):
@@ -1967,24 +2003,21 @@ def test_streaming_chat_calls_an_offered_tool(client):
             "stream": True,
         },
     )
-    deltas = [
-        json.loads(line[len("data: ") :])
-        for line in response.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-    ]
-    calls = [
-        call
-        for chunk in deltas
-        for call in chunk["choices"][0]["delta"].get("tool_calls", [])
-    ]
-    assert [call["function"].get("name") for call in calls] == [
-        "get_current_weather",
-        None,
-    ]
-    assert json.loads("".join(call["function"]["arguments"] for call in calls)) == {
+    chunks = _chat_sse_chunks(response)
+    assert chunks[0]["choices"][0]["delta"]["role"] == "assistant"
+    calls = _streamed_tool_calls(chunk["choices"][0]["delta"] for chunk in chunks)
+    assert set(calls) == {0}
+    assert calls[0]["id"] == "call_mock_001"
+    assert calls[0]["type"] == "function"
+    assert calls[0]["function"]["name"] == "get_current_weather"
+    assert json.loads(calls[0]["function"]["arguments"]) == {
         "location": "Seattle"
     }
-    assert deltas[-1]["choices"][0]["finish_reason"] == "tool_calls"
+    assert all(chunk["choices"][0]["finish_reason"] is None for chunk in chunks[:-1])
+    assert chunks[-1]["choices"][0]["finish_reason"] == "tool_calls"
+    assert chunks[-1]["usage"] == {
+        "prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70,
+    }
 
 
 def test_streaming_chat_answers_once_the_tool_has_replied(client):
@@ -2002,9 +2035,7 @@ def test_streaming_chat_answers_once_the_tool_has_replied(client):
             "stream": True,
         },
     )
-    body = response.get_data(as_text=True)
-    assert "tool_calls" not in body
-    assert '"finish_reason": "stop"' in body
+    _assert_chat_streamed_answer(response)
 
 
 def test_mistral_chat_calls_an_offered_tool(client):
@@ -2115,27 +2146,32 @@ def test_tool_call_stream_matches_non_streaming_response(client, provider, path,
     complete = _post_deterministically(client, path, {**body, "stream": False}).json
     streamed = _post_deterministically(client, path, {**body, "stream": True})
     if provider == "mistral":
-        *blocks, terminal = _sse_blocks(streamed)
-        assert _sse_value(terminal, "data") == "[DONE]"
-        events = [json.loads(_sse_value(block, "data")) for block in blocks]
-        assert len(events) == 3
+        events = _chat_sse_chunks(streamed)
         assert all(event["model"] == model for event in events)
         assert events[0]["choices"][0]["delta"] == {"role": "assistant", "content": ""}
-        calls = events[1]["choices"][0]["delta"]["tool_calls"]
-        assert calls == complete["choices"][0]["message"]["tool_calls"]
+        calls = _streamed_tool_calls(event["choices"][0]["delta"] for event in events)
+        assert calls == dict(enumerate(complete["choices"][0]["message"]["tool_calls"]))
         assert calls[0]["id"] == "callmock1"
         assert calls[0]["function"]["name"] == "get_weather"
         assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
+        assert all(event["choices"][0]["finish_reason"] is None for event in events[:-1])
         assert events[-1]["choices"][0]["finish_reason"] == "tool_calls"
         assert events[-1]["usage"] == {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70}
     else:
         assert streamed.mimetype == "application/x-ndjson"
-        events = [json.loads(line) for line in streamed.get_data(as_text=True).splitlines()]
-        assert len(events) == 2
-        assert events[0]["done"] is False
-        assert events[0]["model"] == model
-        assert events[0]["message"] == complete["message"]
-        assert events[0]["message"]["tool_calls"] == [{
+        text = streamed.get_data(as_text=True)
+        assert text.endswith("\n")
+        events = [json.loads(line) for line in text.splitlines()]
+        assert all(event["done"] is False for event in events[:-1])
+        assert all(event["model"] == model for event in events)
+        assert all(event["message"]["role"] == "assistant" for event in events)
+        assert "".join(event["message"]["content"] for event in events) == complete["message"]["content"]
+        calls = [
+            call for event in events
+            for call in event["message"].get("tool_calls", [])
+        ]
+        assert calls == complete["message"]["tool_calls"]
+        assert calls == [{
             "function": {"name": "get_weather", "arguments": {"location": "Seattle"}},
         }]
         assert events[-1] == {**complete, "message": {"role": "assistant", "content": ""}}
