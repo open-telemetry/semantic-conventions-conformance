@@ -28,6 +28,10 @@ import org.apache.tomcat.util.descriptor.web.FilterMap;
 public final class ServletServerScenario {
   private ServletServerScenario() {}
 
+  public static void main(String[] args) throws Exception {
+    run();
+  }
+
   public static void run() throws Exception {
     runInternal(null);
   }

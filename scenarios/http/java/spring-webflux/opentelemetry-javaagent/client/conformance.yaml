@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare spring-webflux:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run spring-webflux:opentelemetry-javaagent SpringWebfluxJavaagentClientScenario
+scenario_run: otel-conformance-java run spring-webflux:opentelemetry-javaagent io.opentelemetry.conformance.http.springwebflux.SpringWebfluxClientScenario
