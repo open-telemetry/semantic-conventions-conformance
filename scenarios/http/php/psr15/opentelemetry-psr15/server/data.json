@@ -98,7 +98,7 @@
     },
     {
       "id": "required_attribute_not_present",
-      "message": "Span 'GET' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+      "message": "Span 'GET' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
       "signal_type": "span",
       "signal_name": "GET",
       "context": {

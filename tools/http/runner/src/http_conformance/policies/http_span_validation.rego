@@ -77,7 +77,7 @@ deny contains _http_span_finding(
 	input.sample.span,
 	{"attribute_key": "url.query", "kind": "server"},
 	sprintf(
-		"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+		"Span '%v' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
 		[input.sample.span.name],
 	),
 ) if {

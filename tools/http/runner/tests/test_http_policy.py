@@ -302,9 +302,9 @@ def test_contract_query_request_requires_url_query(
         "attribute_key": "url.query",
         "kind": "server",
     }
-    assert (
-        f"'{_QUERY_PATH}?{_QUERY_STRING}'"
-        in advice["required_attribute_not_present"]["message"]
+    assert advice["required_attribute_not_present"]["message"] == (
+        f"Span 'GET /users/{{{target}}}' is missing conditionally required "
+        f"attribute 'url.query' for contract request '{_QUERY_PATH}?{_QUERY_STRING}'"
     )
 
 
