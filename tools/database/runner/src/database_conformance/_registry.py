@@ -10,6 +10,7 @@ from typing import Callable
 
 from ._cassandra import Cassandra
 from ._container import DatabaseContainer
+from ._dynamodb import DynamoDB
 from ._elasticsearch import Elasticsearch
 from ._hbase import HBase
 from ._mariadb import MariaDB
@@ -30,6 +31,7 @@ class BackendRegistration:
 
 BACKENDS = {
     "cassandra": BackendRegistration(Cassandra, "cassandra", "db.cassandra.client"),
+    "dynamodb": BackendRegistration(DynamoDB, "aws.dynamodb", "aws.client"),
     "elasticsearch": BackendRegistration(
         Elasticsearch, "elasticsearch", "db.elasticsearch.client"
     ),

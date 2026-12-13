@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 [versions]
+aws-sdk = "2.60.4"
 cassandra-driver = "4.19.4"
 elasticsearch-java = "9.6.0"
 hbase = "3.0.0"
@@ -33,6 +34,7 @@ scala = "3.10.1"
 vertx = "5.2.3"
 
 [libraries]
+aws-dynamodb = { module = "software.amazon.awssdk:dynamodb", version.ref = "aws-sdk" }
 elasticsearch-java = { module = "co.elastic.clients:elasticsearch-java", version.ref = "elasticsearch-java" }
 hbase-client = { module = "org.apache.hbase:hbase-client", version.ref = "hbase" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }

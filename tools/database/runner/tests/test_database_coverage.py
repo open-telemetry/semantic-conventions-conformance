@@ -42,6 +42,15 @@ def test_elasticsearch_client_span_uses_the_vendor_refinement() -> None:
     ) == {"db.elasticsearch.client"}
 
 
+def test_dynamodb_client_span_uses_the_aws_client_type() -> None:
+    assert classify_span(
+        "DynamoDB.GetItem", "CLIENT", {"db.system.name": "aws.dynamodb"}
+    ) == {"aws.client"}
+    assert classify_span(
+        "DynamoDB.GetItem", "CLIENT", {"db.system.name": "dynamodb"}
+    ) == set()
+
+
 def test_hbase_client_span_uses_the_vendor_refinement() -> None:
     assert classify_span(
         "Get items", "CLIENT", {"db.system.name": "hbase"}

@@ -1,0 +1,158 @@
+{
+  "spans": {
+    "aws.client": [
+      "aws.dynamodb.consistent_read",
+      "aws.dynamodb.table_names",
+      "aws.request_id",
+      "rpc.method",
+      "rpc.service",
+      "rpc.system"
+    ]
+  },
+  "events": {},
+  "metrics": {
+    "db.client.operation.duration": [
+      "db.collection.name",
+      "db.operation.name",
+      "db.system.name"
+    ],
+    "jvm.class.count": [],
+    "jvm.class.loaded": [],
+    "jvm.class.unloaded": [],
+    "jvm.cpu.count": [],
+    "jvm.cpu.recent_utilization": [],
+    "jvm.cpu.time": [],
+    "jvm.gc.duration": [
+      "jvm.gc.action",
+      "jvm.gc.name"
+    ],
+    "jvm.memory.committed": [
+      "jvm.memory.pool.name",
+      "jvm.memory.type"
+    ],
+    "jvm.memory.limit": [
+      "jvm.memory.pool.name",
+      "jvm.memory.type"
+    ],
+    "jvm.memory.used": [
+      "jvm.memory.pool.name",
+      "jvm.memory.type"
+    ],
+    "jvm.memory.used_after_last_gc": [
+      "jvm.memory.pool.name",
+      "jvm.memory.type"
+    ],
+    "jvm.thread.count": [
+      "jvm.thread.daemon",
+      "jvm.thread.state"
+    ]
+  },
+  "entities": {
+    "process.runtime": {
+      "identity": [
+        "process.runtime.name",
+        "process.runtime.version"
+      ],
+      "description": [
+        "process.runtime.description"
+      ]
+    },
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.distro": {
+      "identity": [
+        "telemetry.distro.name"
+      ],
+      "description": [
+        "telemetry.distro.version"
+      ]
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "metric",
+      "signal_name": "db.client.operation.duration",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "metric",
+      "signal_name": "db.client.operation.duration",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecation_note": "Replaced by `rpc.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "DynamoDb.GetItem",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "DynamoDb.GetItem",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecation_note": "Replaced by `rpc.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "DynamoDb.PutItem",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "DynamoDb.PutItem",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecation_note": "Replaced by `rpc.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    }
+  ]
+}

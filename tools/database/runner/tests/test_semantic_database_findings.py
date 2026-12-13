@@ -155,3 +155,42 @@ def test_database_semantics(
         entry["context"]["attribute_key"] for entry in findings.contract_checks
     } == (set(required) if expect_findings else set())
     assert bool(findings.violations) is expect_findings
+
+
+@pytest.mark.parametrize(("name", "operation"), [("get", "GetItem"), ("put", "PutItem")])
+@pytest.mark.parametrize("system", [None, "dynamodb", "aws.dynamodb"])
+def test_dynamodb_system_name_is_a_finding(
+    name: str, operation: str, system: str | None
+) -> None:
+    scenario = load_spec(ROOT / "dynamodb/aws-sdk-v2/opentelemetry-javaagent").scenarios[name]
+    attributes = {
+        "rpc.method": operation,
+        "db.operation.name": operation,
+        "db.collection.name": "conformance",
+        "server.address": "127.0.0.1",
+        "server.port": 8000,
+    }
+    if system is not None:
+        attributes["db.system.name"] = system
+    observed = LiveCheckReport(
+        {
+            "samples": [
+                {
+                    "span": {
+                        "name": f"DynamoDB.{operation}",
+                        "kind": "CLIENT",
+                        "attributes": [
+                            {"name": key, "value": value}
+                            for key, value in attributes.items()
+                        ],
+                    }
+                }
+            ],
+            "statistics": {},
+        }
+    )
+    findings = check(scenario, observed)
+    assert not findings.failures
+    assert {entry["context"]["attribute_key"] for entry in findings.contract_checks} == (
+        set() if system == "aws.dynamodb" else {"db.system.name"}
+    )

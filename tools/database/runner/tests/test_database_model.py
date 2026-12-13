@@ -21,6 +21,7 @@ def _model():
     ("system", "span_type"),
     [
         ("cassandra", "db.cassandra.client"),
+        ("aws.dynamodb", "aws.client"),
         ("elasticsearch", "db.elasticsearch.client"),
         ("hbase", "db.hbase.client"),
         ("mariadb", "db.mariadb.client"),

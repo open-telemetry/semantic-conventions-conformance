@@ -20,6 +20,7 @@ from testcontainers.core.wait_strategies import ExecWaitStrategy
 from database_conformance import (
     _cassandra,
     _container,
+    _dynamodb,
     _elasticsearch,
     _hbase,
     _mariadb,
@@ -32,6 +33,7 @@ from database_conformance import (
 )
 from database_conformance._cassandra import CASSANDRA_IMAGE, Cassandra
 from database_conformance._container import BackendSpec, DatabaseContainer
+from database_conformance._dynamodb import DynamoDB
 from database_conformance._elasticsearch import (
     ELASTICSEARCH,
     ELASTICSEARCH_IMAGE,
@@ -149,6 +151,21 @@ def install_stub(
         "expected_initialization",
     ),
     [
+        (
+            _dynamodb,
+            DynamoDB,
+            {8000: 32768},
+            {},
+            {
+                "DATABASE_HOST": "127.0.0.1",
+                "DATABASE_PORT": "32768",
+                "DATABASE_NAME": "conformance",
+                "DATABASE_USER": "local",
+                "DATABASE_PASSWORD": "",
+            },
+            [],
+            None,
+        ),
         (
             _cassandra,
             Cassandra,

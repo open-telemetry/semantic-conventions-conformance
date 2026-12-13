@@ -59,6 +59,14 @@ with both Java-agent and published standalone library instrumentation. Its
 [backend notes](mongodb/README.md) describe commands, connection settings, and
 bootstrap.
 
+DynamoDB uses AWS SDK for Java v2 against a managed, in-memory DynamoDB Local
+container. The setup command creates and seeds a table before measurement;
+the workload uses a loopback endpoint and local-only credentials. Run:
+
+```sh
+otel-conformance scenarios/database/java/dynamodb/aws-sdk-v2/opentelemetry-javaagent --report-only
+```
+
 ## Running a package
 
 Set `JAVA_HOME` to a JDK 25 installation, install the
