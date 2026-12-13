@@ -42,6 +42,17 @@ def test_elasticsearch_client_span_uses_the_vendor_refinement() -> None:
     ) == {"db.elasticsearch.client"}
 
 
+def test_opensearch_uses_generic_database_conventions() -> None:
+    classify = classifier({"spans": {"db.client": {"kind": "client"}}})
+    assert classify("search", "CLIENT", {"db.system.name": "opensearch"}) == {
+        "db.client"
+    }
+    assert classify("search", "SERVER", {"db.system.name": "opensearch"}) == set()
+    assert classifier({"spans": {}})(
+        "search", "CLIENT", {"db.system.name": "opensearch"}
+    ) == set()
+
+
 def test_hbase_client_span_uses_the_vendor_refinement() -> None:
     assert classify_span(
         "Get items", "CLIENT", {"db.system.name": "hbase"}

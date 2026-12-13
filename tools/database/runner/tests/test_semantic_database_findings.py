@@ -155,3 +155,51 @@ def test_database_semantics(
         entry["context"]["attribute_key"] for entry in findings.contract_checks
     } == (set(required) if expect_findings else set())
     assert bool(findings.violations) is expect_findings
+
+
+@pytest.mark.parametrize("system", ["opensearch", "elasticsearch", None])
+def test_opensearch_records_system_and_operation_mismatches(
+    system: str | None,
+) -> None:
+    scenario = load_spec(
+        ROOT / "opensearch/opensearch-java/opentelemetry-javaagent"
+    ).scenarios["search"]
+    assert scenario.spans is not None
+    scenario = replace(
+        scenario, spans=(scenario.spans[0],), metrics=None, events=None
+    )
+    attributes = {
+        "db.operation.name": "POST",
+        "db.collection.name": "conformance",
+        "db.query.text": '{"query":{"term":{"category":{"value":"?"}}}}',
+        "server.address": "127.0.0.1",
+        "server.port": 9200,
+    }
+    if system is not None:
+        attributes["db.system.name"] = system
+    report = LiveCheckReport(
+        {
+            "samples": [
+                {
+                    "span": {
+                        "name": "POST",
+                        "kind": "CLIENT",
+                        "attributes": [
+                            {"name": key, "value": value}
+                            for key, value in attributes.items()
+                        ],
+                    }
+                }
+            ],
+            "statistics": {},
+        }
+    )
+    findings = check(scenario, report)
+    assert not findings.failures
+    assert {
+        entry["context"]["attribute_key"] for entry in findings.contract_checks
+    } == (
+        {"db.operation.name"}
+        if system == "opensearch"
+        else {"db.operation.name", "db.system.name"}
+    )

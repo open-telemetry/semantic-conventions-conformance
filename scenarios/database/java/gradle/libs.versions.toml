@@ -20,6 +20,7 @@ opentelemetry = "1.68.0"
 # different instrumentation from the agent scenarios.
 opentelemetry-instrumentation = "2.34.0"
 opentelemetry-instrumentation-alpha = "2.34.0-alpha"
+opensearch-java = "3.11.0"
 oracle = "23.26.4.0.0"
 oracle-observability = "1.1.0"
 postgresql = "42.7.15"
@@ -54,6 +55,7 @@ opentelemetry-instrumentation-lettuce = { module = "io.opentelemetry.instrumenta
 opentelemetry-instrumentation-mongo = { module = "io.opentelemetry.instrumentation:opentelemetry-mongo-3.1" }
 opentelemetry-instrumentation-r2dbc = { module = "io.opentelemetry.instrumentation:opentelemetry-r2dbc-1.0" }
 opentelemetry-javaagent = { module = "io.opentelemetry.javaagent:opentelemetry-javaagent", version.ref = "opentelemetry-instrumentation" }
+opensearch-java = { module = "org.opensearch.client:opensearch-java", version.ref = "opensearch-java" }
 opentelemetry-sdk-extension-autoconfigure = { module = "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure" }
 oracle = { module = "com.oracle.database.jdbc:ojdbc11", version.ref = "oracle" }
 oracle-observability = { module = "com.oracle.database.jdbc:ojdbc-provider-observability", version.ref = "oracle-observability" }
