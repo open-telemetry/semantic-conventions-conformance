@@ -2672,16 +2672,20 @@ def test_responses_reports_cache_write_tokens(client):
 
 
 @pytest.mark.parametrize(
-    "request_input",
-    ["hi", "[MOCK_INCOMPLETE] Tell me a long story"],
+    ("request_input", "expected_status"),
+    [
+        ("hi", "completed"),
+        ("[MOCK_INCOMPLETE] Tell me a long story", "incomplete"),
+    ],
     ids=["completed", "incomplete"],
 )
-def test_responses_reports_cache_writes_per_ttl(client, request_input):
+def test_responses_reports_cache_writes_per_ttl(client, request_input, expected_status):
     response = client.post(
         "/v1/responses",
         json={"model": "gpt-4o-mini", "input": request_input},
     )
 
+    assert response.json["status"] == expected_status
     details = response.json["usage"]["input_tokens_details"]
     per_ttl = details["cache_write_tokens_details"]
     assert per_ttl["ttl_30m_tokens"] > 0
