@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare apache-httpclient:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run apache-httpclient:opentelemetry-javaagent ApacheHttpClientJavaagentClientScenario
+scenario_run: otel-conformance-java run apache-httpclient:opentelemetry-javaagent io.opentelemetry.conformance.http.apachehttpclient.ApacheHttpClientClientScenario

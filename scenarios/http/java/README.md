@@ -7,7 +7,8 @@ Each `<library>/scenarios` project contains the workload. Its sibling
 instrumentation projects launch that workload. The dependency versions are
 pinned in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
-`opentelemetry-javaagent` projects attach the full Java agent.
+`opentelemetry-javaagent` projects attach the full Java agent and launch the
+shared workload main directly.
 `opentelemetry-library` projects initialize the SDK and install one explicit
 library instrumentation. `obi` projects install nothing: they run the
 workload class itself, which waits at

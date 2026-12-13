@@ -110,15 +110,15 @@ setup: otel-conformance-java prepare armeria:opentelemetry-javaagent
 
 scenarios:
   server:
-    run: otel-conformance-java run armeria:opentelemetry-javaagent ArmeriaJavaagentServerScenario
+    run: otel-conformance-java run armeria:opentelemetry-javaagent io.opentelemetry.conformance.http.armeria.ArmeriaServerScenario
 ```
 
 The project is a Gradle path, so everything belonging to one instrumented
 library can be grouped under it and two libraries can each have a `javaagent`
 project without colliding.
 
-Pass the main class's fully qualified name. Launcher entry points sit in the
-default package, so their names are unqualified.
+Pass the main class's fully qualified name. Some launcher entry points sit in
+the default package, so their names are unqualified.
 
 `prepare` invokes the committed Gradle wrapper's `prepareRuntime`, which syncs
 the resolved classpath and the Java agent into the build root's
