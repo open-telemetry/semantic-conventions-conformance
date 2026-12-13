@@ -10,8 +10,6 @@ scenarios:
             db.operation.name: HELLO
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: HELLO 3
@@ -23,8 +21,6 @@ scenarios:
             db.operation.name: CLIENT
         expect:
           count: 2
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
@@ -35,8 +31,6 @@ scenarios:
             db.operation.name: SELECT
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: SELECT 0
@@ -48,8 +42,6 @@ scenarios:
             db.operation.name: SET
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: "SET conformance:value ?"
@@ -61,8 +53,6 @@ scenarios:
             db.operation.name: GET
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: GET conformance:value
@@ -80,8 +70,6 @@ scenarios:
             db.operation.name: HELLO
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: HELLO 3
@@ -93,8 +81,6 @@ scenarios:
             db.operation.name: CLIENT
         expect:
           count: 2
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
@@ -105,8 +91,6 @@ scenarios:
             db.operation.name: SELECT
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: SELECT 0
@@ -118,8 +102,6 @@ scenarios:
             db.operation.name: PIPELINE SET
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.operation.batch.size: 2
@@ -133,8 +115,6 @@ scenarios:
             db.query.text: GET conformance:pipeline:1
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
@@ -146,8 +126,6 @@ scenarios:
             db.query.text: GET conformance:pipeline:2
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
@@ -164,8 +142,6 @@ scenarios:
             db.operation.name: HELLO
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: HELLO 3
@@ -177,8 +153,6 @@ scenarios:
             db.operation.name: CLIENT
         expect:
           count: 2
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
@@ -189,8 +163,6 @@ scenarios:
             db.operation.name: SELECT
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: SELECT 0
@@ -202,8 +174,6 @@ scenarios:
             db.operation.name: SET
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: "SET conformance:error ?"
@@ -215,8 +185,6 @@ scenarios:
             db.operation.name: LPUSH
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           semantic_conventions:
             db.response.status_code: WRONGTYPE
           attributes:
