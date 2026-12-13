@@ -227,6 +227,10 @@ RESPONSES_RESPONSE = {
         "input_tokens_details": {
             "cached_tokens": 5,
             "cache_write_tokens": 8,
+            "cache_write_tokens_details": {
+                "ttl_30m_tokens": 5,
+                "ttl_12h_tokens": 3,
+            },
         },
         "output_tokens": 12,
         "output_tokens_details": {
@@ -266,6 +270,10 @@ RESPONSES_INCOMPLETE_RESPONSE = {
         "input_tokens_details": {
             "cached_tokens": 5,
             "cache_write_tokens": 8,
+            "cache_write_tokens_details": {
+                "ttl_30m_tokens": 5,
+                "ttl_12h_tokens": 3,
+            },
         },
         "output_tokens": 12,
         "output_tokens_details": {
