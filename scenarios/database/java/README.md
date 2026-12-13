@@ -59,6 +59,14 @@ with both Java-agent and published standalone library instrumentation. Its
 [backend notes](mongodb/README.md) describe commands, connection settings, and
 bootstrap.
 
+Couchbase's Java SDK workload writes and reads a document in the default
+collection. The managed single-node KV fixture requires loopback ports 8091 and
+11210 to be free. Run it with the Java agent using:
+
+```sh
+otel-conformance scenarios/database/java/couchbase/java-client/opentelemetry-javaagent --report-only
+```
+
 ## Running a package
 
 Set `JAVA_HOME` to a JDK 25 installation, install the
