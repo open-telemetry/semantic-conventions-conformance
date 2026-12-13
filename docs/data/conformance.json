@@ -481,6 +481,48 @@
         }
       },
       "spans": {
+        "a2a.client": {
+          "attributes": {
+            "a2a.message.id": "conditionally_required_conditional",
+            "a2a.message.reference_task_ids": "recommended_conditional",
+            "a2a.method.name": "required",
+            "a2a.protocol.version": "recommended",
+            "a2a.task.id": "conditionally_required_conditional",
+            "a2a.task.state": "conditionally_required_conditional",
+            "a2a.tenant": "conditionally_required_conditional",
+            "error.type": "conditionally_required_conditional",
+            "gen_ai.agent.description": "conditionally_required_conditional",
+            "gen_ai.agent.name": "conditionally_required_conditional",
+            "gen_ai.agent.version": "conditionally_required_conditional",
+            "gen_ai.conversation.id": "conditionally_required_conditional",
+            "server.address": "recommended_conditional",
+            "server.port": "recommended_conditional"
+          },
+          "kind": "client",
+          "refinements": {}
+        },
+        "a2a.server": {
+          "attributes": {
+            "a2a.message.id": "conditionally_required_conditional",
+            "a2a.message.reference_task_ids": "recommended_conditional",
+            "a2a.method.name": "required",
+            "a2a.protocol.version": "recommended",
+            "a2a.task.id": "conditionally_required_conditional",
+            "a2a.task.state": "conditionally_required_conditional",
+            "a2a.tenant": "conditionally_required_conditional",
+            "client.address": "recommended_conditional",
+            "client.port": "recommended_conditional",
+            "error.type": "conditionally_required_conditional",
+            "gen_ai.agent.description": "conditionally_required_conditional",
+            "gen_ai.agent.name": "conditionally_required_conditional",
+            "gen_ai.agent.version": "conditionally_required_conditional",
+            "gen_ai.conversation.id": "conditionally_required_conditional",
+            "server.address": "recommended_conditional",
+            "server.port": "recommended_conditional"
+          },
+          "kind": "server",
+          "refinements": {}
+        },
         "gen_ai.client.embeddings": {
           "attributes": {
             "error.type": "conditionally_required_conditional",
@@ -3989,6 +4031,1530 @@
         "required": {
           "declared": 4,
           "emitted": 4
+        }
+      }
+    },
+    {
+      "backend": "mysql",
+      "domain": "database",
+      "entities": {
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [
+        {
+          "context": {
+            "actual": null,
+            "expected": {
+              "present": true
+            }
+          },
+          "id": "instrumentation_scope_schema_url_missing",
+          "message": "Instrumentation scope 'MySQL Connector/J' does not have schema_url.",
+          "signal_name": "MySQL Connector/J",
+          "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "attributes": {
+                "db.operation": "(SQL batch)",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0002"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance' on every span, saw [None]",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.batch.size",
+            "match": {
+              "attributes": {
+                "db.operation": "(SQL batch)",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0002"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.batch.size expected 2 on every span, saw [None]",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation": "(SQL batch)",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0002"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 'INSERT INTO conformance.items (id, name) VALUES (?, ?)' on every span, saw [None]",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation": "(SQL batch)",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0002"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'mysql' on every span, saw [None]",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "attributes": {
+                "db.operation": "(SQL batch)",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0002"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "attributes": {
+                "db.operation": "(SQL batch)",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0002"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Batch execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.connection_string",
+            "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
+            "deprecation_reason": "uncategorized"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
+          "signal_name": "Create connection",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Create connection",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Create connection",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance' on every span, saw [None]",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance' on every span, saw [None]",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected on every span, set on 0/1",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected on every span, set on 0/1",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected on every span, set on 0/1",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected on every span, set on 0/1",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.stored_procedure.name",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'mysql' on every span, saw [None]",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'mysql' on every span, saw [None]",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Execute prepared statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              },
+              "name": "Execute statement"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance' on every span, saw [None]",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              },
+              "name": "Execute statement"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw [None]",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              },
+              "name": "Execute statement"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 'SELECT count(*) >= ? FROM conformance.items' on every span, saw [None]",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              },
+              "name": "Execute statement"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'mysql' on every span, saw [None]",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              },
+              "name": "Execute statement"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              },
+              "name": "Execute statement"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Execute statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance' on every span, saw [None]",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected on every span, set on 0/1",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected on every span, set on 0/1",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.stored_procedure.name",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'mysql' on every span, saw [None]",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Execute stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Get variable '@@session.transaction_read_only'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Get variable '@@session.transaction_read_only'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Get variable '@@session.transaction_read_only'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Get variable '@@session.transaction_read_only'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Get variable '@@session.transaction_read_only'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance' on every span, saw [None]",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected on every span, set on 0/1",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected on every span, set on 0/1",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'mysql' on every span, saw [None]",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Load server variables",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance' on every span, saw [None]",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected on every span, set on 0/1",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected on every span, set on 0/1",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'mysql' on every span, saw [None]",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "attributes": {
+                "db.operation": "SELECT",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Prepare statement",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance' on every span, saw [None]",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected on every span, set on 0/1",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected on every span, set on 0/1",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.stored_procedure.name",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'mysql' on every span, saw [None]",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "attributes": {
+                "db.operation": "CALL",
+                "db.system": "mysql"
+              }
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Prepare stored routine",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Set variable 'autocommit'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Set variable 'autocommit'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Set variable 'autocommit'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Set variable 'autocommit'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Set variable 'autocommit'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.name",
+            "deprecation_note": "Replaced by `db.namespace`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+          "signal_name": "Set variable 'character_set_results'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation",
+            "deprecation_note": "Replaced by `db.operation.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+          "signal_name": "Set variable 'character_set_results'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.statement",
+            "deprecation_note": "Replaced by `db.query.text`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.statement' is deprecated; reason = 'renamed', note = 'Replaced by `db.query.text`.'.",
+          "signal_name": "Set variable 'character_set_results'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Set variable 'character_set_results'",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Set variable 'character_set_results'",
+          "signal_type": "span"
+        }
+      ],
+      "id": "database/java/mysql/jdbc/native",
+      "instrumentation_library": "com.mysql:mysql-connector-j",
+      "instrumented_library": "jdbc",
+      "label": "native",
+      "language": "java",
+      "path": "scenarios/database/java/mysql/jdbc/native",
+      "runner": "database-conformance",
+      "scenario_classes": [
+        "0000",
+        "0001",
+        "0002",
+        "0003"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 2,
+              "emitted": 1
+            },
+            "recommended_conditional": {
+              "declared": 5,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 0
+            }
+          },
+          "emitted": [
+            "server.address",
+            "server.port"
+          ],
+          "identity": {
+            "attributes": [
+              "server.address",
+              "server.port"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "db.collection.name",
+            "db.namespace",
+            "db.operation.batch.size",
+            "db.operation.name",
+            "db.query.parameter",
+            "db.query.summary",
+            "db.query.text",
+            "db.response.returned_rows",
+            "db.response.status_code",
+            "db.stored_procedure.name",
+            "db.system.name",
+            "error.type"
+          ],
+          "name": "db.mysql.client",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 105,
+        "recommended": {
+          "declared": 2,
+          "emitted": 1
+        },
+        "required": {
+          "declared": 1,
+          "emitted": 0
         }
       }
     },
@@ -7870,6 +9436,656 @@
             }
           },
           "id": "instrumentation_scope_schema_url_missing",
+          "message": "Instrumentation scope '@tanstack/ai' does not have schema_url.",
+          "signal_name": "@tanstack/ai",
+          "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.system"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+          "signal_name": "gen_ai.client.operation.duration",
+          "signal_type": "metric"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.system"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+          "signal_name": "gen_ai.client.token.usage",
+          "signal_type": "metric"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.token.type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.token.type' does not exist in the registry.",
+          "signal_name": "gen_ai.client.token.usage",
+          "signal_type": "metric"
+        },
+        {
+          "id": "missing_metric",
+          "message": "Metric does not exist in the registry.",
+          "signal_name": "gen_ai.client.token.usage",
+          "signal_type": "metric"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.system"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.usage.total_tokens"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.observation.input"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.observation.input' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.observation.output"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.observation.output' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.trace.input"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.trace.input' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.trace.output"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.trace.output' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "tanstack.ai.iterations"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'tanstack.ai.iterations' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "content"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'content' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.system"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.usage.total_tokens"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.observation.input"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.observation.input' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.observation.output"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.observation.output' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "tanstack.ai.iteration"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'tanstack.ai.iteration' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "tool_call_id"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'tool_call_id' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.provider.name",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'chat gpt-4o-mini #0' (operation 'chat') is missing expected attribute 'gen_ai.provider.name'",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.response.id",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'chat gpt-4o-mini #0' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "server.address",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'chat gpt-4o-mini #0' (operation 'chat') is missing expected attribute 'server.address'",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "expected_form": "chat gpt-4o-mini",
+            "keyed_attr": "gen_ai.request.model",
+            "operation": "chat"
+          },
+          "id": "genai_span_name_format",
+          "message": "chat span name should be 'chat gpt-4o-mini', got 'chat gpt-4o-mini #0'",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "content"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'content' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.system"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.usage.total_tokens"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.observation.input"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.observation.input' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.observation.output"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.observation.output' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "tanstack.ai.iteration"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'tanstack.ai.iteration' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.provider.name",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'chat gpt-4o-mini #1' (operation 'chat') is missing expected attribute 'gen_ai.provider.name'",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.response.id",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'chat gpt-4o-mini #1' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "server.address",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'chat gpt-4o-mini #1' (operation 'chat') is missing expected attribute 'server.address'",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "expected_form": "chat gpt-4o-mini",
+            "keyed_attr": "gen_ai.request.model",
+            "operation": "chat"
+          },
+          "id": "genai_span_name_format",
+          "message": "chat span name should be 'chat gpt-4o-mini', got 'chat gpt-4o-mini #1'",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.system"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+          "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "gen_ai.usage.total_tokens"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
+          "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.embeddings.dimension.count",
+            "operation": "embeddings"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'gen_ai.embeddings.dimension.count'",
+          "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.provider.name",
+            "operation": "embeddings"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'gen_ai.provider.name'",
+          "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.request.encoding_formats",
+            "operation": "embeddings"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'gen_ai.request.encoding_formats'",
+          "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.response.model",
+            "operation": "embeddings"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'gen_ai.response.model'",
+          "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "server.address",
+            "operation": "embeddings"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'server.address'",
+          "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.observation.input"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.observation.input' does not exist in the registry.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "langfuse.observation.output"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'langfuse.observation.output' does not exist in the registry.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "tanstack.ai.tool.outcome"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'tanstack.ai.tool.outcome' does not exist in the registry.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        }
+      ],
+      "id": "gen-ai/js/tanstack-ai/native",
+      "instrumentation_library": "@tanstack/ai",
+      "instrumented_library": "@tanstack/ai",
+      "label": "native",
+      "language": "js",
+      "path": "scenarios/gen-ai/js/tanstack-ai/native",
+      "runner": "genai-conformance",
+      "scenario_classes": [
+        "automatic_tool_calling",
+        "embeddings",
+        "inference",
+        "multimodal",
+        "streaming",
+        "structured_output",
+        "tool_calling"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 3,
+              "emitted": 1
+            },
+            "recommended": {
+              "declared": 5,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 2,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "gen_ai.operation.name",
+            "gen_ai.request.model",
+            "gen_ai.usage.input_tokens"
+          ],
+          "identity": {
+            "attributes": [
+              "gen_ai.operation.name",
+              "gen_ai.request.model",
+              "gen_ai.usage.input_tokens"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "error.type",
+            "gen_ai.embeddings.dimension.count",
+            "gen_ai.provider.name",
+            "gen_ai.request.encoding_formats",
+            "gen_ai.response.model",
+            "server.address",
+            "server.port"
+          ],
+          "name": "gen_ai.client.embeddings",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 13,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 9,
+              "emitted": 2
+            },
+            "recommended": {
+              "declared": 12,
+              "emitted": 7
+            },
+            "recommended_conditional": {
+              "declared": 16,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 2,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "gen_ai.input.messages",
+            "gen_ai.operation.name",
+            "gen_ai.output.messages",
+            "gen_ai.request.max_tokens",
+            "gen_ai.request.model",
+            "gen_ai.request.temperature",
+            "gen_ai.request.top_p",
+            "gen_ai.response.finish_reasons",
+            "gen_ai.response.model",
+            "gen_ai.usage.input_tokens",
+            "gen_ai.usage.output_tokens"
+          ],
+          "identity": {
+            "attributes": [
+              "gen_ai.input.messages",
+              "gen_ai.operation.name",
+              "gen_ai.output.messages",
+              "gen_ai.request.max_tokens",
+              "gen_ai.request.model",
+              "gen_ai.request.temperature",
+              "gen_ai.request.top_p",
+              "gen_ai.response.finish_reasons",
+              "gen_ai.response.model",
+              "gen_ai.usage.input_tokens",
+              "gen_ai.usage.output_tokens"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "error.type",
+            "gen_ai.conversation.compacted",
+            "gen_ai.conversation.id",
+            "gen_ai.input.messages_ref",
+            "gen_ai.output.messages_ref",
+            "gen_ai.output.type",
+            "gen_ai.prompt.name",
+            "gen_ai.prompt.variables",
+            "gen_ai.prompt.version",
+            "gen_ai.provider.name",
+            "gen_ai.request.choice.count",
+            "gen_ai.request.frequency_penalty",
+            "gen_ai.request.presence_penalty",
+            "gen_ai.request.previous_response.id",
+            "gen_ai.request.reasoning.level",
+            "gen_ai.request.seed",
+            "gen_ai.request.service_tier",
+            "gen_ai.request.stop_sequences",
+            "gen_ai.request.stream",
+            "gen_ai.request.top_k",
+            "gen_ai.response.id",
+            "gen_ai.response.service_tier",
+            "gen_ai.response.time_to_first_chunk",
+            "gen_ai.system_instructions",
+            "gen_ai.system_instructions_ref",
+            "gen_ai.tool.definitions",
+            "gen_ai.tool.definitions_ref",
+            "gen_ai.usage.audio.cache_read.input_tokens",
+            "gen_ai.usage.audio.input_tokens",
+            "gen_ai.usage.audio.output_tokens",
+            "gen_ai.usage.cache_read.input_tokens",
+            "gen_ai.usage.cache_write.input_tokens",
+            "gen_ai.usage.image.cache_read.input_tokens",
+            "gen_ai.usage.image.input_tokens",
+            "gen_ai.usage.image.output_tokens",
+            "gen_ai.usage.reasoning.output_tokens",
+            "gen_ai.usage.text.cache_read.input_tokens",
+            "gen_ai.usage.text.input_tokens",
+            "gen_ai.usage.text.output_tokens",
+            "server.address",
+            "server.port"
+          ],
+          "name": "gen_ai.client.inference",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended_conditional": {
+              "declared": 2,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 2,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "gen_ai.tool.call.id",
+            "gen_ai.tool.name",
+            "gen_ai.tool.type"
+          ],
+          "identity": {
+            "attributes": [
+              "gen_ai.tool.call.id",
+              "gen_ai.tool.name",
+              "gen_ai.tool.type"
+            ],
+            "span_kind": "internal"
+          },
+          "missing": [
+            "error.type",
+            "gen_ai.agent.name",
+            "gen_ai.conversation.id",
+            "gen_ai.operation.name",
+            "gen_ai.tool.call.arguments",
+            "gen_ai.tool.call.result",
+            "gen_ai.tool.description"
+          ],
+          "name": "gen_ai.execute_tool",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 1
+            },
+            "recommended": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "gen_ai.operation.name",
+            "gen_ai.request.model"
+          ],
+          "missing": [
+            "error.type",
+            "gen_ai.provider.name",
+            "gen_ai.response.model",
+            "server.address",
+            "server.port"
+          ],
+          "name": "gen_ai.client.operation.duration",
+          "type": "metric"
+        }
+      ],
+      "summary": {
+        "findings": 43,
+        "recommended": {
+          "declared": 19,
+          "emitted": 8
+        },
+        "required": {
+          "declared": 7,
+          "emitted": 4
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "gen-ai",
+      "entities": {},
+      "findings": [
+        {
+          "context": {
+            "actual": null,
+            "expected": {
+              "present": true
+            }
+          },
+          "id": "instrumentation_scope_schema_url_missing",
           "message": "Instrumentation scope 'gen_ai' does not have schema_url.",
           "signal_name": "gen_ai",
           "signal_type": "instrumentation_scope"
@@ -8367,6 +10583,169 @@
         "required": {
           "declared": 9,
           "emitted": 9
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "gen-ai",
+      "entities": {},
+      "findings": [
+        {
+          "context": {
+            "actual": null,
+            "expected": {
+              "present": true
+            }
+          },
+          "id": "instrumentation_scope_schema_url_missing",
+          "message": "Instrumentation scope 'a2a-python-sdk.otel' does not have schema_url.",
+          "signal_name": "a2a-python-sdk.otel",
+          "signal_type": "instrumentation_scope"
+        }
+      ],
+      "id": "gen-ai/python/a2a-sdk/native",
+      "instrumentation_library": "a2a-sdk",
+      "instrumented_library": "a2a-sdk",
+      "label": "native",
+      "language": "python",
+      "path": "scenarios/gen-ai/python/a2a-sdk/native",
+      "runner": "genai-conformance",
+      "scenario_classes": [
+        "get_task",
+        "send_message",
+        "send_streaming_message",
+        "task_not_found"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 9,
+              "emitted": 9
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "recommended_conditional": {
+              "declared": 3,
+              "emitted": 3
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "a2a.message.id",
+            "a2a.message.reference_task_ids",
+            "a2a.method.name",
+            "a2a.protocol.version",
+            "a2a.task.id",
+            "a2a.task.state",
+            "a2a.tenant",
+            "error.type",
+            "gen_ai.agent.description",
+            "gen_ai.agent.name",
+            "gen_ai.agent.version",
+            "gen_ai.conversation.id",
+            "server.address",
+            "server.port"
+          ],
+          "identity": {
+            "attributes": [
+              "a2a.message.id",
+              "a2a.message.reference_task_ids",
+              "a2a.method.name",
+              "a2a.protocol.version",
+              "a2a.task.id",
+              "a2a.task.state",
+              "a2a.tenant",
+              "error.type",
+              "gen_ai.agent.description",
+              "gen_ai.agent.name",
+              "gen_ai.agent.version",
+              "gen_ai.conversation.id",
+              "server.address",
+              "server.port"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [],
+          "name": "a2a.client",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 9,
+              "emitted": 9
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "recommended_conditional": {
+              "declared": 5,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "a2a.message.id",
+            "a2a.message.reference_task_ids",
+            "a2a.method.name",
+            "a2a.protocol.version",
+            "a2a.task.id",
+            "a2a.task.state",
+            "a2a.tenant",
+            "error.type",
+            "gen_ai.agent.description",
+            "gen_ai.agent.name",
+            "gen_ai.agent.version",
+            "gen_ai.conversation.id"
+          ],
+          "identity": {
+            "attributes": [
+              "a2a.message.id",
+              "a2a.message.reference_task_ids",
+              "a2a.method.name",
+              "a2a.protocol.version",
+              "a2a.task.id",
+              "a2a.task.state",
+              "a2a.tenant",
+              "error.type",
+              "gen_ai.agent.description",
+              "gen_ai.agent.name",
+              "gen_ai.agent.version",
+              "gen_ai.conversation.id"
+            ],
+            "span_kind": "server"
+          },
+          "missing": [
+            "client.address",
+            "client.port",
+            "server.address",
+            "server.port"
+          ],
+          "name": "a2a.server",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 1,
+        "recommended": {
+          "declared": 2,
+          "emitted": 2
+        },
+        "required": {
+          "declared": 2,
+          "emitted": 2
         }
       }
     },
@@ -10674,7 +13053,7 @@
             },
             "recommended_conditional": {
               "declared": 16,
-              "emitted": 3
+              "emitted": 4
             },
             "required": {
               "declared": 2,
@@ -10701,6 +13080,7 @@
             "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.input_tokens",
             "gen_ai.usage.output_tokens",
+            "gen_ai.usage.reasoning.output_tokens",
             "server.address",
             "server.port"
           ],
@@ -10725,6 +13105,7 @@
               "gen_ai.usage.cache_write.input_tokens",
               "gen_ai.usage.input_tokens",
               "gen_ai.usage.output_tokens",
+              "gen_ai.usage.reasoning.output_tokens",
               "server.address",
               "server.port"
             ],
@@ -10758,7 +13139,6 @@
             "gen_ai.usage.image.cache_read.input_tokens",
             "gen_ai.usage.image.input_tokens",
             "gen_ai.usage.image.output_tokens",
-            "gen_ai.usage.reasoning.output_tokens",
             "gen_ai.usage.text.cache_read.input_tokens",
             "gen_ai.usage.text.input_tokens",
             "gen_ai.usage.text.output_tokens"
@@ -11126,6 +13506,15 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
+          "signal_name": "beta.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.token_count.completion_details.reasoning"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
           "signal_name": "beta.messages.create",
           "signal_type": "span"
         },
@@ -11649,6 +14038,15 @@
         },
         {
           "context": {
+            "attribute_key": "llm.token_count.completion_details.reasoning"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
+          "signal_name": "messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "llm.token_count.prompt"
           },
           "id": "missing_attribute",
@@ -11924,6 +14322,15 @@
         },
         {
           "context": {
+            "attribute_key": "llm.token_count.completion_details.reasoning"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
+          "signal_name": "messages.stream",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "llm.token_count.prompt"
           },
           "id": "missing_attribute",
@@ -12121,7 +14528,7 @@
         }
       ],
       "summary": {
-        "findings": 121,
+        "findings": 124,
         "recommended": {
           "declared": 12,
           "emitted": 9
@@ -12493,7 +14900,7 @@
             },
             "recommended_conditional": {
               "declared": 16,
-              "emitted": 3
+              "emitted": 4
             },
             "required": {
               "declared": 2,
@@ -12522,6 +14929,7 @@
             "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.input_tokens",
             "gen_ai.usage.output_tokens",
+            "gen_ai.usage.reasoning.output_tokens",
             "server.address",
             "server.port"
           ],
@@ -12548,6 +14956,7 @@
               "gen_ai.usage.cache_write.input_tokens",
               "gen_ai.usage.input_tokens",
               "gen_ai.usage.output_tokens",
+              "gen_ai.usage.reasoning.output_tokens",
               "server.address",
               "server.port"
             ],
@@ -12579,7 +14988,6 @@
             "gen_ai.usage.image.cache_read.input_tokens",
             "gen_ai.usage.image.input_tokens",
             "gen_ai.usage.image.output_tokens",
-            "gen_ai.usage.reasoning.output_tokens",
             "gen_ai.usage.text.cache_read.input_tokens",
             "gen_ai.usage.text.input_tokens",
             "gen_ai.usage.text.output_tokens"
@@ -12603,7 +15011,7 @@
             },
             "recommended_conditional": {
               "declared": 16,
-              "emitted": 3
+              "emitted": 4
             },
             "required": {
               "declared": 2,
@@ -12632,6 +15040,7 @@
             "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.input_tokens",
             "gen_ai.usage.output_tokens",
+            "gen_ai.usage.reasoning.output_tokens",
             "server.address",
             "server.port"
           ],
@@ -12661,7 +15070,6 @@
             "gen_ai.usage.image.cache_read.input_tokens",
             "gen_ai.usage.image.input_tokens",
             "gen_ai.usage.image.output_tokens",
-            "gen_ai.usage.reasoning.output_tokens",
             "gen_ai.usage.text.cache_read.input_tokens",
             "gen_ai.usage.text.input_tokens",
             "gen_ai.usage.text.output_tokens"
@@ -12796,7 +15204,7 @@
             },
             "recommended_conditional": {
               "declared": 16,
-              "emitted": 3
+              "emitted": 4
             },
             "required": {
               "declared": 2,
@@ -12823,7 +15231,8 @@
             "gen_ai.usage.cache_read.input_tokens",
             "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.input_tokens",
-            "gen_ai.usage.output_tokens"
+            "gen_ai.usage.output_tokens",
+            "gen_ai.usage.reasoning.output_tokens"
           ],
           "identity": {
             "attributes": [
@@ -12846,7 +15255,8 @@
               "gen_ai.usage.cache_read.input_tokens",
               "gen_ai.usage.cache_write.input_tokens",
               "gen_ai.usage.input_tokens",
-              "gen_ai.usage.output_tokens"
+              "gen_ai.usage.output_tokens",
+              "gen_ai.usage.reasoning.output_tokens"
             ],
             "span_kind": "client"
           },
@@ -12877,7 +15287,6 @@
             "gen_ai.usage.image.cache_read.input_tokens",
             "gen_ai.usage.image.input_tokens",
             "gen_ai.usage.image.output_tokens",
-            "gen_ai.usage.reasoning.output_tokens",
             "gen_ai.usage.text.cache_read.input_tokens",
             "gen_ai.usage.text.input_tokens",
             "gen_ai.usage.text.output_tokens",
@@ -12903,7 +15312,7 @@
             },
             "recommended_conditional": {
               "declared": 16,
-              "emitted": 3
+              "emitted": 4
             },
             "required": {
               "declared": 2,
@@ -12930,7 +15339,8 @@
             "gen_ai.usage.cache_read.input_tokens",
             "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.input_tokens",
-            "gen_ai.usage.output_tokens"
+            "gen_ai.usage.output_tokens",
+            "gen_ai.usage.reasoning.output_tokens"
           ],
           "missing": [
             "error.type",
@@ -12959,7 +15369,6 @@
             "gen_ai.usage.image.cache_read.input_tokens",
             "gen_ai.usage.image.input_tokens",
             "gen_ai.usage.image.output_tokens",
-            "gen_ai.usage.reasoning.output_tokens",
             "gen_ai.usage.text.cache_read.input_tokens",
             "gen_ai.usage.text.input_tokens",
             "gen_ai.usage.text.output_tokens",
@@ -43943,12 +46352,12 @@
           "signal_type": "instrumentation_scope"
         }
       ],
-      "id": "http/dotnet/aspnetcore/opentelemetry-aspnetcore/server",
-      "instrumentation_library": "OpenTelemetry.Instrumentation.AspNetCore",
+      "id": "http/dotnet/aspnetcore/native/server",
+      "instrumentation_library": "Microsoft.AspNetCore",
       "instrumented_library": "Microsoft.AspNetCore",
-      "label": "opentelemetry-aspnetcore",
+      "label": "native",
       "language": "dotnet",
-      "path": "scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/server",
+      "path": "scenarios/http/dotnet/aspnetcore/native/server",
       "runner": "http-conformance",
       "scenario_classes": [
         "server"
@@ -44392,6 +46801,16 @@
           "message": "Instrumentation scope 'github.com/labstack/echo-otel/v5' does not have schema_url.",
           "signal_name": "github.com/labstack/echo-otel/v5",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET /users/:userId' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+          "signal_name": "GET /users/:userId",
+          "signal_type": "span"
         }
       ],
       "id": "http/go/echo/echo-otel/server",
@@ -44594,7 +47013,7 @@
         }
       ],
       "summary": {
-        "findings": 1,
+        "findings": 2,
         "recommended": {
           "declared": 8,
           "emitted": 8
@@ -62483,6 +64902,16 @@
         },
         {
           "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "client.address",
             "kind": "server"
           },
@@ -62621,7 +65050,7 @@
         }
       ],
       "summary": {
-        "findings": 13,
+        "findings": 14,
         "recommended": {
           "declared": 5,
           "emitted": 3
@@ -62736,6 +65165,16 @@
           },
           "id": "type_mismatch",
           "message": "Attribute 'http.request.body.size' has type 'string'. Type should be 'int'.",
+          "signal_name": "GET Conformance.users",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET Conformance.users' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
           "signal_name": "GET Conformance.users",
           "signal_type": "span"
         },
@@ -62859,7 +65298,7 @@
         }
       ],
       "summary": {
-        "findings": 9,
+        "findings": 10,
         "recommended": {
           "declared": 5,
           "emitted": 3
@@ -63599,6 +66038,16 @@
         },
         {
           "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "client.address",
             "kind": "server"
           },
@@ -63726,7 +66175,7 @@
         }
       ],
       "summary": {
-        "findings": 7,
+        "findings": 8,
         "recommended": {
           "declared": 5,
           "emitted": 3
@@ -64250,6 +66699,16 @@
         },
         {
           "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET /users/{userId}' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+          "signal_name": "GET /users/{userId}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "client.address",
             "kind": "server"
           },
@@ -64378,7 +66837,7 @@
         }
       ],
       "summary": {
-        "findings": 13,
+        "findings": 14,
         "recommended": {
           "declared": 5,
           "emitted": 3
@@ -64461,6 +66920,16 @@
           "id": "recommended_attribute_not_present",
           "message": "Span 'GET /status/{code}' is missing recommended attribute 'client.address'",
           "signal_name": "GET /status/{code}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET /users/{userId}' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+          "signal_name": "GET /users/{userId}",
           "signal_type": "span"
         },
         {
@@ -64583,7 +67052,7 @@
         }
       ],
       "summary": {
-        "findings": 6,
+        "findings": 7,
         "recommended": {
           "declared": 5,
           "emitted": 3
@@ -65036,6 +67505,56 @@
           },
           "id": "type_mismatch",
           "message": "Attribute 'http.request.body.size' has type 'string'. Type should be 'int'.",
+          "signal_name": "GET /users/456",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "wp.is_admin"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'wp.is_admin' does not exist in the registry.",
+          "signal_name": "GET /users/456",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "server",
+            "target": "/users/456"
+          },
+          "id": "http_route_not_present",
+          "message": "Server span 'GET /users/456' uses target '/users/456' but lacks 'http.route', so the matched route and target cardinality cannot be verified.",
+          "signal_name": "GET /users/456",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET /users/456' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+          "signal_name": "GET /users/456",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "kind": "server"
+          },
+          "id": "recommended_attribute_not_present",
+          "message": "Span 'GET /users/456' is missing recommended attribute 'server.address'",
+          "signal_name": "GET /users/456",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "http.request.body.size",
+            "attribute_type": "string",
+            "expected": "int"
+          },
+          "id": "type_mismatch",
+          "message": "Attribute 'http.request.body.size' has type 'string'. Type should be 'int'.",
           "signal_name": "POST /items",
           "signal_type": "span"
         },
@@ -65155,7 +67674,7 @@
         }
       ],
       "summary": {
-        "findings": 20,
+        "findings": 25,
         "recommended": {
           "declared": 5,
           "emitted": 3
@@ -66036,6 +68555,34 @@
         {
           "context": {
             "kind": "server",
+            "target": "/users/456"
+          },
+          "id": "http_route_not_present",
+          "message": "Server span 'GET /users/456' uses target '/users/456' but lacks 'http.route', so the matched route and target cardinality cannot be verified.",
+          "signal_name": "GET /users/456",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "asgi.event.type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'asgi.event.type' does not exist in the registry.",
+          "signal_name": "GET /users/456 http receive",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "asgi.event.type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'asgi.event.type' does not exist in the registry.",
+          "signal_name": "GET /users/456 http send",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "server",
             "target": "/items"
           },
           "id": "http_route_not_present",
@@ -66282,7 +68829,7 @@
         }
       ],
       "summary": {
-        "findings": 15,
+        "findings": 18,
         "recommended": {
           "declared": 8,
           "emitted": 7
@@ -69176,6 +71723,16 @@
         {
           "context": {
             "kind": "server",
+            "target": "/users/456"
+          },
+          "id": "http_route_not_present",
+          "message": "Server span 'GET /users/456' uses target '/users/456' but lacks 'http.route', so the matched route and target cardinality cannot be verified.",
+          "signal_name": "GET /users/456",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "server",
             "target": "/items"
           },
           "id": "http_route_not_present",
@@ -69332,7 +71889,7 @@
         }
       ],
       "summary": {
-        "findings": 5,
+        "findings": 6,
         "recommended": {
           "declared": 6,
           "emitted": 5
@@ -70257,6 +72814,16 @@
         },
         {
           "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET /users/{user_id}' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
+          "signal_name": "GET /users/{user_id}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "client.address",
             "kind": "server"
           },
@@ -70530,7 +73097,7 @@
         }
       ],
       "summary": {
-        "findings": 14,
+        "findings": 15,
         "recommended": {
           "declared": 8,
           "emitted": 4
@@ -70580,6 +73147,16 @@
           },
           "id": "error_type_missing_on_error",
           "message": "Span 'GET' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "url.query",
+            "kind": "server"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'",
           "signal_name": "GET",
           "signal_type": "span"
         },
@@ -70857,7 +73434,7 @@
         }
       ],
       "summary": {
-        "findings": 8,
+        "findings": 9,
         "recommended": {
           "declared": 8,
           "emitted": 4
