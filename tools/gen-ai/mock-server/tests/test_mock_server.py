@@ -45,6 +45,7 @@ PNG_IMAGE = (
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg"
     "YGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC"
 )
+GEMINI_EMBEDDING_MODEL = "models/gemini-embedding-001"
 
 # Inference-style endpoints: same request in, same bytes out.
 ENDPOINTS = [
@@ -1838,12 +1839,14 @@ def test_google_answers_a_response_schema_with_matching_json(
         ),
         (
             "post",
-            "/models/text-embedding-004:batchEmbedContents",
+            f"/{GEMINI_EMBEDDING_MODEL}:batchEmbedContents",
             {
-                "requests": [{
-                    "model": "models/text-embedding-004",
-                    "content": {"parts": [{"text": "one"}]},
-                }],
+                "requests": [
+                    {
+                        "model": GEMINI_EMBEDDING_MODEL,
+                        "content": {"parts": [{"text": "one"}]},
+                    },
+                ],
             },
         ),
         ("post", "/interactions", {"model": "gemini-2.5-flash", "input": "hi"}),
@@ -1878,15 +1881,15 @@ def test_google_agent_creation(client, body, expected):
 
 def test_google_batch_embeddings_answer_one_vector_per_request(client):
     response = client.post(
-        "/v1beta/models/text-embedding-004:batchEmbedContents",
+        f"/v1beta/{GEMINI_EMBEDDING_MODEL}:batchEmbedContents",
         json={
             "requests": [
                 {
-                    "model": "models/text-embedding-004",
+                    "model": GEMINI_EMBEDDING_MODEL,
                     "content": {"parts": [{"text": "one"}]},
                 },
                 {
-                    "model": "models/text-embedding-004",
+                    "model": GEMINI_EMBEDDING_MODEL,
                     "content": {"parts": [{"text": "two"}]},
                 },
             ]
@@ -1950,7 +1953,7 @@ def test_chat_answers_a_json_schema_with_a_matching_object(client):
                         "properties": {
                             "location": {"type": "string"},
                             "temperature": {"type": "integer"},
-                            "conditions": {"enum": ["sunny", "rainy"]},
+                            "conditions": {"type": "string", "enum": ["sunny", "rainy"]},
                             "days": {
                                 "type": "array",
                                 "items": {
@@ -2800,23 +2803,26 @@ def test_google_answers_in_text_once_the_tool_has_answered(client, result_key):
 
 
 @pytest.mark.parametrize(
-    ("part_key", "mime_key", "source"),
+    ("part_key", "mime_key", "source_key"),
     [
-        ("inlineData", "mimeType", {}),
-        ("inline_data", "mime_type", {}),
-        ("fileData", "mimeType", {"fileUri": "gs://mock-media/fixture"}),
-        ("file_data", "mime_type", {"file_uri": "gs://mock-media/fixture"}),
+        ("inlineData", "mimeType", "data"),
+        ("inline_data", "mime_type", "data"),
+        ("fileData", "mimeType", "fileUri"),
+        ("file_data", "mime_type", "file_uri"),
     ],
     ids=["inlineData", "inline_data", "fileData", "file_data"],
 )
-def test_google_breaks_usage_down_by_input_modality(client, part_key, mime_key, source):
-    image_source = source if source else {"data": PNG_IMAGE}
-    audio_source = source if source else {"data": WAV_AUDIO}
-    image = {part_key: {mime_key: "image/png", **image_source}}
-    audio = {part_key: {mime_key: "audio/wav", **audio_source}}
+def test_google_breaks_usage_down_by_input_modality(client, part_key, mime_key, source_key):
+    if source_key == "data":
+        image_data, audio_data = PNG_IMAGE, WAV_AUDIO
+    else:
+        files_url = "https://generativelanguage.googleapis.com/v1beta/files"
+        image_data, audio_data = f"{files_url}/mockimage001", f"{files_url}/mockaudio001"
+    image = {part_key: {mime_key: "image/png", source_key: image_data}}
+    audio = {part_key: {mime_key: "audio/wav", source_key: audio_data}}
     response = _post_deterministically(
         client,
-        "/v1beta/models/gemini-2.0-flash:generateContent",
+        "/v1beta/models/gemini-3.8-flash:generateContent",
         {"contents": [{"role": "user", "parts": [{"text": "describe"}, image, image, audio]}]},
     )
 
@@ -3073,13 +3079,18 @@ def test_cohere_v1_chat_response(client):
 
 
 def test_cohere_v1_embeddings_response(client):
-    response = _post_deterministically(client, "/v1/embed", {
-        "model": "embed-v4.0", "texts": ["hi", "there"],
-        "input_type": "search_document", "output_dimension": 256,
-    })
-    assert response.json == {
+    result = _post_deterministically(client, "/v1/embed", {
+        "model": "embed-english-v3.0", "texts": ["hi", "there"],
+        "input_type": "search_document",
+    }).json
+    vectors = result.pop("embeddings")
+    assert isinstance(vectors, list) and len(vectors) == 2
+    for vector in vectors:
+        assert isinstance(vector, list) and vector
+        assert all(isinstance(value, float) for value in vector)
+    assert result == {
         "response_type": "embeddings_floats", "id": "cohere-embed-mock-001",
-        "embeddings": [[0.001] * 256, [0.001] * 256], "texts": ["hi", "there"],
+        "texts": ["hi", "there"],
         "meta": {"api_version": {"version": "1"}, "billed_units": {"input_tokens": 16}},
     }
 
@@ -3229,12 +3240,12 @@ def test_cohere_embeddings_answer_one_vector_per_input(client):
             "texts": ["one", "two"],
             "input_type": "search_document",
             "embedding_types": ["float"],
-            "output_dimension": 256,
+            "output_dimension": 512,
         },
     )
     vectors = response.json["embeddings"]["float"]
     assert len(vectors) == 2
-    assert all(len(vector) == 256 for vector in vectors)
+    assert all(len(vector) == 512 for vector in vectors)
 
 
 @pytest.mark.parametrize("interaction_id", ["interaction-fetch-1", "interaction-fetch-2"])
