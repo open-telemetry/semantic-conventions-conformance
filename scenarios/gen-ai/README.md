@@ -28,6 +28,8 @@ OpenTelemetry instrumentation for the openai client and
 instrumentation reaching OpenAI through `langchain-openai`. Both names are
 labels for reading the tree. The runner never reads a path for meaning, so
 what a run is about is whatever its `conformance.yaml` declares.
+Implementations that share a client package's workloads use the same
+`instrumented_library` so the report compares them as peers.
 
 **Implementations that call the same client package share their programs**,
 from `<library>/scenarios/`:
