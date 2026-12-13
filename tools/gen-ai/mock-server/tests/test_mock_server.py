@@ -111,6 +111,7 @@ ENDPOINTS = [
         "/v1/messages",
         {
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [{"role": "user", "content": "hi"}],
         },
     ),
@@ -373,10 +374,10 @@ def test_anthropic_agent_creation_preserves_configuration_and_increments_ids(cli
         assert {key: agent[key] for key in body} == expected
 
 
-def _post_deterministically(client, path, body):
-    response = client.post(path, json=body)
+def _post_deterministically(client, path, body, *, headers=None):
+    response = client.post(path, json=body, headers=headers)
     assert response.status_code == 200
-    assert client.post(path, json=body).data == response.data
+    assert client.post(path, json=body, headers=headers).data == response.data
     return response
 
 
@@ -981,6 +982,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [{"role": "user", "content": "weather?"}],
             "tools": [{"name": "transfer_agent", "input_schema": {"type": "object"}}],
         },
@@ -1007,6 +1009,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": handoff,
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
@@ -1032,6 +1035,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": answered,
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
@@ -1045,6 +1049,7 @@ def test_anthropic_calls_the_same_tool_again_in_a_later_turn(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
                 {
@@ -1087,6 +1092,7 @@ def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
                 {
@@ -1171,8 +1177,9 @@ def _named_sse_events(response):
 
 
 def test_anthropic_text_stream_events(client):
+    model = "claude-sonnet-4-6"
     response = _post_deterministically(client, "/v1/messages", {
-        "model": "test-claude", "stream": True,
+        "model": model, "max_tokens": 1024, "stream": True,
         "messages": [{"role": "user", "content": "hi"}],
     })
     start, block_start, *deltas, block_stop, end, stop = _named_sse_events(response)
@@ -1180,7 +1187,7 @@ def test_anthropic_text_stream_events(client):
     message = start["message"]
     assert message["id"]
     assert message["type"] == "message"
-    assert message["model"] == "test-claude"
+    assert message["model"] == model
     assert message["role"] == "assistant"
     assert message["content"] == []
     assert message["stop_reason"] is None
@@ -1215,11 +1222,21 @@ def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):
 
 
 def test_anthropic_compaction_response(client):
-    response = _post_deterministically(client, "/v1/messages", {
-        "model": "test-claude", "messages": [{"role": "user", "content": "compact"}],
-        "context_management": {"edits": [{"type": "compact_20260112"}]},
-    })
-    assert response.json["model"] == "test-claude"
+    model = "claude-opus-4-6"
+    response = _post_deterministically(
+        client,
+        "/v1/messages",
+        {
+            "model": model,
+            "max_tokens": 1024,
+            "messages": [{"role": "user", "content": "compact"}],
+            "context_management": {
+                "edits": [{"type": "compact_20260112", "pause_after_compaction": True}],
+            },
+        },
+        headers={"anthropic-beta": "compact-2026-01-12"},
+    )
+    assert response.json["model"] == model
     assert response.json["stop_reason"] == "compaction"
     assert response.json["content"] == [{
         "type": "compaction", "encrypted_content": "opaque encrypted compaction state",
@@ -1936,6 +1953,7 @@ def test_openai_planner_responses(client, prompt, count):
 
 def test_openai_end_of_plan_response(client):
     response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "gpt-4o-mini",
         "messages": [{"role": "system", "content": "End the plan with <END_OF_PLAN>"}],
     })
     assert response.json["choices"][0]["message"]["content"] == (
@@ -1953,7 +1971,8 @@ def test_openai_end_of_plan_response(client):
 ])
 def test_openai_json_object_evaluator_response(client, prompt, explanation):
     response = _post_deterministically(client, "/v1/chat/completions", {
-        "messages": [{"role": "system", "content": prompt}],
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "system", "content": f"{prompt}\nReturn a JSON object."}],
         "response_format": {"type": "json_object"},
     })
     assert json.loads(response.json["choices"][0]["message"]["content"]) == {
@@ -1962,23 +1981,29 @@ def test_openai_json_object_evaluator_response(client, prompt, explanation):
 
 
 def test_openai_planner_retry_responses(client):
+    model = "gpt-4.1-mini"
     body = {
-        "model": "test-model",
+        "model": model,
         "messages": [{"role": "system", "content": "Task Execution Planner [FORCE_PLANNER_MULTI_CALL]"}],
     }
     refused = _post_deterministically(client, "/v1/chat/completions", {
-        **body, "response_format": {"type": "json_schema"},
+        **body,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "plan", "schema": {"type": "object"}},
+        },
     }).json
-    assert refused["model"] == "test-model"
+    assert refused["model"] == model
     assert refused["choices"][0]["finish_reason"] == "stop"
     assert refused["choices"][0]["message"]["refusal"] == "I am unable to produce structured output for that request."
     assert refused["choices"][0]["message"]["content"] is None
     invalid = _post_deterministically(client, "/v1/chat/completions", body).json
-    assert invalid["model"] == "test-model"
+    assert invalid["model"] == model
     assert invalid["choices"][0]["message"]["content"] == "I drafted this plan but it is not in the requested schema."
     with pytest.raises(json.JSONDecodeError):
         json.loads(invalid["choices"][0]["message"]["content"])
     converted = _post_deterministically(client, "/v1/chat/completions", {
+        **body,
         "messages": [{
             "role": "system",
             "content": "Format your final answer according to the following OpenAPI schema",
