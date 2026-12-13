@@ -9,8 +9,10 @@ cassette replay — so each case asserts the shape a scenario reads, not just a
 """
 
 import base64
+import io
 import json
 import re
+import wave
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, time
 from email.utils import parseaddr
@@ -29,6 +31,19 @@ from genai_mock_server import (
     bedrock_agent,
     mistral_agents,
     openai,
+)
+
+with io.BytesIO() as audio_buffer:
+    with wave.open(audio_buffer, "wb") as audio_file:
+        audio_file.setnchannels(1)
+        audio_file.setsampwidth(2)
+        audio_file.setframerate(16000)
+        audio_file.writeframes(b"\x00\x00" * 16000)
+    WAV_AUDIO = base64.b64encode(audio_buffer.getvalue()).decode("ascii")
+
+PNG_IMAGE = (
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg"
+    "YGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC"
 )
 
 # Inference-style endpoints: same request in, same bytes out.
@@ -167,8 +182,12 @@ ENDPOINTS = [
     (
         "bedrock-invoke-anthropic",
         "post",
-        "/model/anthropic.claude-v2/invoke",
-        {"messages": [{"role": "user", "content": "hi"}]},
+        "/model/anthropic.claude-3-5-sonnet-20240620-v1:0/invoke",
+        {
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 32,
+            "messages": [{"role": "user", "content": "hi"}],
+        },
     ),
     (
         "bedrock-invoke-embeddings",
@@ -192,7 +211,12 @@ ENDPOINTS = [
         "cohere-embed",
         "post",
         "/v2/embed",
-        {"model": "embed-v4.0", "texts": ["hi", "there"], "input_type": "search_document"},
+        {
+            "model": "embed-v4.0",
+            "texts": ["hi", "there"],
+            "input_type": "search_document",
+            "embedding_types": ["float"],
+        },
     ),
     (
         "mistral-chat",
@@ -787,6 +811,7 @@ def test_responses_streams_preserve_stored_tools(client, background, store_optio
     response = client.post(
         "/v1/responses",
         json={
+            "model": "gpt-4o-mini",
             "input": [
                 {"role": "user", "content": "weather?"},
                 {
@@ -817,7 +842,8 @@ def test_responses_streams_preserve_stored_tools(client, background, store_optio
     created = events[0]["response"]
     assert created["tools"] == tools
     other = client.post(
-        "/v1/responses", json={"input": "hi", "tools": [], "store": True}
+        "/v1/responses",
+        json={"model": "gpt-4o-mini", "input": "hi", "tools": [], "store": True},
     )
     assert other.status_code == 200
     assert created["id"] != other.json["id"]
@@ -884,6 +910,7 @@ def test_background_stream_resumes_with_a_first_turn_function_call(
     monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
     monkeypatch.setattr(openai, "_RESUMABLE_RESPONSES", set())
     body = {
+        "model": "gpt-4o-mini",
         "input": "weather?",
         "tools": [{"type": "function", "name": "get_weather"}],
         "background": True,
@@ -924,6 +951,7 @@ def test_background_streams_preserve_tool_property_order(client, store):
     endpoint = "/v1/responses"
     parameters = {"type": "object"}
     body = {
+        "model": "gpt-4o-mini",
         "input": [
             {"role": "user", "content": "weather?"},
             {
@@ -1470,8 +1498,12 @@ def test_bedrock_invoke_answers_in_the_model_family_shape(client):
         "/model/amazon.titan-text-express-v1/invoke", json={"inputText": "hi"}
     ).json
     claude = client.post(
-        "/model/anthropic.claude-v2/invoke",
-        json={"messages": [{"role": "user", "content": "hi"}]},
+        "/model/anthropic.claude-3-5-sonnet-20240620-v1:0/invoke",
+        json={
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 32,
+            "messages": [{"role": "user", "content": "hi"}],
+        },
     ).json
     assert titan["results"][0]["outputText"]
     assert claude["content"][0]["text"]
@@ -1807,7 +1839,12 @@ def test_google_answers_a_response_schema_with_matching_json(
         (
             "post",
             "/models/text-embedding-004:batchEmbedContents",
-            {"requests": [{"content": {"parts": [{"text": "one"}]}}]},
+            {
+                "requests": [{
+                    "model": "models/text-embedding-004",
+                    "content": {"parts": [{"text": "one"}]},
+                }],
+            },
         ),
         ("post", "/interactions", {"model": "gemini-2.5-flash", "input": "hi"}),
         ("get", "/interactions/interaction-fetch-1?stream=false", None),
@@ -1844,8 +1881,14 @@ def test_google_batch_embeddings_answer_one_vector_per_request(client):
         "/v1beta/models/text-embedding-004:batchEmbedContents",
         json={
             "requests": [
-                {"content": {"parts": [{"text": "one"}]}},
-                {"content": {"parts": [{"text": "two"}]}},
+                {
+                    "model": "models/text-embedding-004",
+                    "content": {"parts": [{"text": "one"}]},
+                },
+                {
+                    "model": "models/text-embedding-004",
+                    "content": {"parts": [{"text": "two"}]},
+                },
             ]
         },
     )
@@ -1903,6 +1946,7 @@ def test_chat_answers_a_json_schema_with_a_matching_object(client):
                     "strict": True,
                     "schema": {
                         "type": "object",
+                        "additionalProperties": False,
                         "properties": {
                             "location": {"type": "string"},
                             "temperature": {"type": "integer"},
@@ -1912,6 +1956,8 @@ def test_chat_answers_a_json_schema_with_a_matching_object(client):
                                 "items": {
                                     "type": "object",
                                     "properties": {"summary": {"type": "string"}},
+                                    "additionalProperties": False,
+                                    "required": ["summary"],
                                 },
                             },
                         },
@@ -2154,7 +2200,7 @@ def test_mistral_chat_meters_audio_input_in_seconds(client):
                     "role": "user",
                     "content": [
                         {"type": "text", "text": "what do you hear?"},
-                        {"type": "input_audio", "input_audio": "bW9jaw=="},
+                        {"type": "input_audio", "input_audio": WAV_AUDIO},
                     ],
                 }
             ],
@@ -2444,7 +2490,11 @@ def test_background_responses_complete_after_the_first_fetch(client, endpoint):
 
 @pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
 def test_identical_background_creates_poll_independently(client, endpoint):
-    body = {"input": "identical background creates", "background": True}
+    body = {
+        "model": "gpt-4o-mini",
+        "input": "identical background creates",
+        "background": True,
+    }
     first, second = [client.post(endpoint, json=body) for _ in range(2)]
     assert first.status_code == second.status_code == 200
     assert first.json["status"] == second.json["status"] == "queued"
@@ -2544,7 +2594,7 @@ def test_unstored_background_response_is_not_queued(client, endpoint):
 def test_only_one_concurrent_get_observes_a_running_response(client):
     created = client.post(
         "/v1/responses",
-        json={"input": "concurrent polling", "background": True},
+        json={"model": "gpt-4o-mini", "input": "concurrent polling", "background": True},
     )
     assert created.status_code == 200
     assert created.json["status"] == "queued"
@@ -2657,6 +2707,7 @@ def test_chat_reports_audio_tokens_when_audio_is_requested(client):
         json={
             "model": "gpt-4o-audio-preview",
             "modalities": ["text", "audio"],
+            "audio": {"voice": "alloy", "format": "wav"},
             "messages": [{"role": "user", "content": "hi"}],
         },
     )
@@ -2678,7 +2729,7 @@ def test_chat_reports_audio_tokens_for_audio_input(client):
             "messages": [
                 {
                     "role": "user",
-                    "content": [{"type": "input_audio", "input_audio": {"data": "bW9jaw==", "format": "wav"}}],
+                    "content": [{"type": "input_audio", "input_audio": {"data": WAV_AUDIO, "format": "wav"}}],
                 }
             ],
         },
@@ -2751,16 +2802,18 @@ def test_google_answers_in_text_once_the_tool_has_answered(client, result_key):
 @pytest.mark.parametrize(
     ("part_key", "mime_key", "source"),
     [
-        ("inlineData", "mimeType", {"data": "bW9jaw=="}),
-        ("inline_data", "mime_type", {"data": "bW9jaw=="}),
+        ("inlineData", "mimeType", {}),
+        ("inline_data", "mime_type", {}),
         ("fileData", "mimeType", {"fileUri": "gs://mock-media/fixture"}),
         ("file_data", "mime_type", {"file_uri": "gs://mock-media/fixture"}),
     ],
     ids=["inlineData", "inline_data", "fileData", "file_data"],
 )
 def test_google_breaks_usage_down_by_input_modality(client, part_key, mime_key, source):
-    image = {part_key: {mime_key: "image/png", **source}}
-    audio = {part_key: {mime_key: "audio/wav", **source}}
+    image_source = source if source else {"data": PNG_IMAGE}
+    audio_source = source if source else {"data": WAV_AUDIO}
+    image = {part_key: {mime_key: "image/png", **image_source}}
+    audio = {part_key: {mime_key: "audio/wav", **audio_source}}
     response = _post_deterministically(
         client,
         "/v1beta/models/gemini-2.0-flash:generateContent",
@@ -3021,11 +3074,12 @@ def test_cohere_v1_chat_response(client):
 
 def test_cohere_v1_embeddings_response(client):
     response = _post_deterministically(client, "/v1/embed", {
-        "model": "embed-v4.0", "texts": ["hi", "there"], "output_dimension": 4,
+        "model": "embed-v4.0", "texts": ["hi", "there"],
+        "input_type": "search_document", "output_dimension": 256,
     })
     assert response.json == {
         "response_type": "embeddings_floats", "id": "cohere-embed-mock-001",
-        "embeddings": [[0.001] * 4, [0.001] * 4], "texts": ["hi", "there"],
+        "embeddings": [[0.001] * 256, [0.001] * 256], "texts": ["hi", "there"],
         "meta": {"api_version": {"version": "1"}, "billed_units": {"input_tokens": 16}},
     }
 
@@ -3174,12 +3228,13 @@ def test_cohere_embeddings_answer_one_vector_per_input(client):
             "model": "embed-v4.0",
             "texts": ["one", "two"],
             "input_type": "search_document",
-            "output_dimension": 64,
+            "embedding_types": ["float"],
+            "output_dimension": 256,
         },
     )
     vectors = response.json["embeddings"]["float"]
     assert len(vectors) == 2
-    assert len(vectors[0]) == 64
+    assert all(len(vector) == 256 for vector in vectors)
 
 
 @pytest.mark.parametrize("interaction_id", ["interaction-fetch-1", "interaction-fetch-2"])
