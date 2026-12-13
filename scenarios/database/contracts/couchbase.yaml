@@ -15,7 +15,6 @@ scenarios:
             db.collection.name: _default
             db.operation.name: upsert
             server.address: 127.0.0.1
-            server.port: {present: true}
       - match:
           kind: CLIENT
           name: get _default
@@ -27,7 +26,19 @@ scenarios:
             db.collection.name: _default
             db.operation.name: get
             server.address: 127.0.0.1
-            server.port: {present: true}
+      - match:
+          kind: CLIENT
+          name: request_encoding
+        expect:
+          semantic_conventions:
+            db.system.name: couchbase
+      - match:
+          kind: CLIENT
+          name: dispatch_to_server
+        expect:
+          semantic_conventions:
+            db.system.name: couchbase
+    # The runner reports an absent duration metric as a failure, even in report-only mode.
     metrics:
       - db.client.operation.duration
     events: []

@@ -8,6 +8,7 @@ from testcontainers.core.container import DockerContainer
 from ._container import BackendSpec, DatabaseContainer
 
 COUCHBASE_MANAGEMENT_PORT = 8091
+COUCHBASE_VIEWS_PORT = 8092
 COUCHBASE_KV_PORT = 11210
 COUCHBASE_PASSWORD = "conformance"
 # renovate: datasource=docker depName=couchbase/server versioning=docker
@@ -25,7 +26,7 @@ COUCHBASE = BackendSpec(
     schema_copy=("couchbase.sh", "/tmp/otel-conformance-couchbase.sh"),
     initialize_command=("bash", "/tmp/otel-conformance-couchbase.sh"),
     hostname="localhost",
-    fixed_ports=(COUCHBASE_MANAGEMENT_PORT, COUCHBASE_KV_PORT),
+    fixed_ports=(COUCHBASE_MANAGEMENT_PORT, COUCHBASE_VIEWS_PORT, COUCHBASE_KV_PORT),
     startup_timeout_seconds=180,
 )
 

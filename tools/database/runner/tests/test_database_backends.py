@@ -150,6 +150,7 @@ def test_couchbase_binds_discovered_ports_and_initializes_bucket(
         assert container.kwargs == {"hostname": "localhost"}
         assert container.ports == {
             "8091/tcp": ("127.0.0.1", 8091),
+            "8092/tcp": ("127.0.0.1", 8092),
             "11210/tcp": ("127.0.0.1", 11210),
         }
         assert backend.variables["DATABASE_PORT"] == "11210"

@@ -60,8 +60,8 @@ with both Java-agent and published standalone library instrumentation. Its
 bootstrap.
 
 Couchbase's Java SDK workload writes and reads a document in the default
-collection. The managed single-node KV fixture requires loopback ports 8091 and
-11210 to be free. Run it with the Java agent using:
+collection. The managed single-node KV fixture requires loopback ports 8091,
+8092, and 11210 to be free. Run it with the Java agent using:
 
 ```sh
 otel-conformance scenarios/database/java/couchbase/java-client/opentelemetry-javaagent --report-only
