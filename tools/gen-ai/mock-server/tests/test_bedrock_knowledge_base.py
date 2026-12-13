@@ -86,8 +86,9 @@ def test_retrieve_and_generate_stream_uses_output_events(
         == client.post("/retrieveAndGenerateStream", json=body).data
     )
     events = aws_events(response)
-    assert len(events) > 1
     assert all(event_type == "output" for event_type, _ in events)
-    assert "".join(chunk["text"] for _, chunk in events) == (
+    pieces = [chunk["text"] for _, chunk in events]
+    assert sum(bool(piece) for piece in pieces) > 1
+    assert "".join(pieces) == (
         "Paris is the capital of France."
     )

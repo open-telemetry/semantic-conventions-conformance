@@ -61,13 +61,17 @@ def _assert_streamed_answer(events) -> None:
     message = completed[1]
     assert created[1]["id"] == in_progress[1]["id"] == message["id"]
     text = {}
+    text_events = 0
     for name, data in deltas:
         assert name == "thread.message.delta"
         assert data["id"] == message["id"]
-        for content in data["delta"]["content"]:
+        contents = data["delta"]["content"]
+        text_events += any(content["text"]["value"] for content in contents)
+        for content in contents:
             assert content["type"] == "text"
             index = content["index"]
             text[index] = text.get(index, "") + content["text"]["value"]
+    assert text_events > 1
     expected = "This is a response from the mock server."
     assert text == {0: expected}
     [content] = message["content"]
@@ -156,6 +160,57 @@ def test_streamed_tool_outputs_complete_the_run(
     assert completed["usage"]["total_tokens"] == 37
     retrieved = client.get(f"/v1/threads/thread-mock-001/runs/{run_id}").json
     assert retrieved == completed
+
+
+@pytest.mark.parametrize(
+    "stream_option", [{}, {"stream": False}], ids=["default", "explicit-false"]
+)
+def test_non_streaming_tool_outputs_complete_the_run(
+    client: FlaskClient, monkeypatch: pytest.MonkeyPatch, stream_option: dict
+) -> None:
+    # Seed a non-default ID so returning the create route's fixed ID fails.
+    run_id = "run_tool_output_test"
+    thread_id = "thread_tool_output_test"
+    assistant_id = "asst_tool_output_test"
+    tool_call = {
+        "id": "call_tool_output_test",
+        "type": "function",
+        "function": {"name": "get_weather", "arguments": '{"city":"Seattle"}'},
+    }
+    monkeypatch.setitem(
+        assistants._runs,
+        run_id,
+        {
+            "id": run_id,
+            "object": "thread.run",
+            "thread_id": thread_id,
+            "assistant_id": assistant_id,
+            "status": "requires_action",
+            "required_action": {
+                "type": "submit_tool_outputs",
+                "submit_tool_outputs": {"tool_calls": [tool_call]},
+            },
+        },
+    )
+    tool_outputs = [{"tool_call_id": tool_call["id"], "output": "overcast"}]
+    url = f"/v1/threads/{thread_id}/runs/{run_id}"
+
+    submitted = client.post(
+        f"{url}/submit_tool_outputs",
+        json={"tool_outputs": tool_outputs, **stream_option},
+    )
+
+    for response in (submitted, client.get(url)):
+        assert response.status_code == 200
+        assert response.mimetype == "application/json"
+        completed = response.json
+        assert completed["object"] == "thread.run"
+        assert completed["status"] == "completed"
+        assert completed["id"] == run_id
+        assert completed["thread_id"] == thread_id
+        assert completed["assistant_id"] == assistant_id
+        assert completed.get("required_action") is None
+        assert completed["usage"]["total_tokens"] == 37
 
 
 def test_streamed_run_without_tools_answers_in_one_stream(
