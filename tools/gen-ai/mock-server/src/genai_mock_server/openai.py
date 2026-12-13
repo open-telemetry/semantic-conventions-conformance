@@ -662,13 +662,13 @@ def _stream_chat(body):
         and (body.get("response_format") or {}).get("type") == "json_schema"
     ):
         content = _mock_chat_content(body, message_text)
-    words = (
-        []
-        if empty
-        else [content]
-        if content
-        else ["This ", "is ", "a ", "mock ", "streamed ", "response."]
-    )
+    if empty:
+        words = []
+    elif content:
+        chunk_size = max(1, len(content) // 2)
+        words = [content[index : index + chunk_size] for index in range(0, len(content), chunk_size)]
+    else:
+        words = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
     for word in words:
         yield sse(
             {

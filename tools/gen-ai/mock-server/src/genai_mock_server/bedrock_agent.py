@@ -57,8 +57,8 @@ def _stream_invoke(agent_id, alias_id, session_id, enable_trace=False):
     """Yield Bedrock Agent invoke_agent event-stream chunks in binary format."""
     events = []
     # The agent response is delivered as chunk events with base64-encoded bytes
-    text = "This is a response from the mock server."
-    events.append(("chunk", {"bytes": base64.b64encode(text.encode("utf-8")).decode("ascii")}))
+    for text in ["This is a response ", "from the mock server."]:
+        events.append(("chunk", {"bytes": base64.b64encode(text.encode("utf-8")).decode("ascii")}))
     if enable_trace:
         events.append(
             (

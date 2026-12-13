@@ -212,6 +212,7 @@ def test_non_streaming_tool_outputs_complete_the_run(
         assert completed["thread_id"] == thread_id
         assert completed["assistant_id"] == assistant_id
         assert completed.get("required_action") is None
+        assert completed["tool_outputs"] == tool_outputs
         assert completed["usage"]["total_tokens"] == 37
 
 
@@ -235,6 +236,20 @@ def test_streamed_run_without_tools_answers_in_one_stream(
         "prompt_tokens": 25,
         "completion_tokens": 12,
         "total_tokens": 37,
+    }
+
+
+def test_create_thread_returns_the_standalone_response(client: FlaskClient) -> None:
+    response = client.post("/v1/threads", json={})
+
+    assert response.status_code == 200
+    assert response.mimetype == "application/json"
+    assert client.post("/v1/threads", json={}).data == response.data
+    assert response.json == {
+        "id": "thread-mock-001",
+        "object": "thread",
+        "created_at": 1700000000,
+        "metadata": {},
     }
 
 

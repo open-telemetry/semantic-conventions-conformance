@@ -1428,10 +1428,13 @@ def test_bedrock_agent_invocation_events(client, enable_trace):
     assert response.headers["x-amzn-bedrock-agent-session-id"] == "session-test"
     assert response.headers["x-amz-bedrock-agent-content-type"] == "application/json"
     events = aws_events(response)
-    assert [name for name, _ in events] == (["chunk", "trace"] if enable_trace else ["chunk"])
-    assert base64.b64decode(events[0][1]["bytes"]) == b"This is a response from the mock server."
+    assert all(name in {"chunk", "trace"} for name, _ in events)
+    pieces = [base64.b64decode(event["bytes"]) for name, event in events if name == "chunk"]
+    assert sum(bool(piece) for piece in pieces) > 1
+    assert b"".join(pieces) == b"This is a response from the mock server."
+    traces = [event for name, event in events if name == "trace"]
     if enable_trace:
-        assert events[1][1] == {
+        assert traces == [{
             "agentId": "agent-test",
             "agentAliasId": "alias-test",
             "agentVersion": "1",
@@ -1441,7 +1444,9 @@ def test_bedrock_agent_invocation_events(client, enable_trace):
                 "traceId": "trace-mock-001",
                 "event": {"text": "Mock orchestration trace"},
             }},
-        }
+        }]
+    else:
+        assert traces == []
 
 
 def _event_stream_chunks(response):
@@ -2619,11 +2624,14 @@ def test_text_protocol_tools_preserve_arguments_and_stream_termination(client, s
         chunks = [json.loads(_sse_value(block, "data")) for block in blocks]
         assert chunks[0]["choices"][0]["delta"]["role"] == "assistant"
         assert all(chunk["model"] == "qwen-max" for chunk in chunks)
+        assert all(chunk["object"] == "chat.completion.chunk" for chunk in chunks)
         assert all("tool_calls" not in chunk["choices"][0]["delta"] for chunk in chunks)
         assert all(chunk["choices"][0]["finish_reason"] is None for chunk in chunks[:-1])
         assert chunks[-1]["choices"][0]["finish_reason"] == "stop"
         assert chunks[-1]["usage"]["completion_tokens"] == 6
-        content = "".join(chunk["choices"][0]["delta"].get("content", "") for chunk in chunks)
+        pieces = [chunk["choices"][0]["delta"].get("content", "") for chunk in chunks]
+        assert sum(bool(piece) for piece in pieces) > 1
+        content = "".join(pieces)
     else:
         choice = response.json["choices"][0]
         assert choice["finish_reason"] == "stop"
@@ -3395,17 +3403,19 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
         },
     )
 
-    choices = [
-        json.loads(line[len("data: ") :])["choices"][0]
-        for line in response.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-    ]
+    chunks = _chat_sse_chunks(response)
+    assert chunks[0]["choices"][0]["delta"]["role"] == "assistant"
+    assert all(chunk["object"] == "chat.completion.chunk" for chunk in chunks)
+    choices = [chunk["choices"][0] for chunk in chunks]
+    assert all(choice["finish_reason"] is None for choice in choices[:-1])
     assert choices[-1]["finish_reason"] == finish_reason
-    content = "".join(choice["delta"].get("content", "") for choice in choices)
+    pieces = [choice["delta"].get("content", "") for choice in choices]
+    content = "".join(pieces)
     if prompt == "hi":
+        assert sum(bool(piece) for piece in pieces) > 1
         parsed = json.loads(content)
+        assert parsed == {"location": "Seattle", "temperature": 1}
         assert isinstance(parsed["location"], str)
         assert isinstance(parsed["temperature"], int)
     else:
         assert content == ("" if finish_reason == "stop" else "This is a mock streamed response.")
-
