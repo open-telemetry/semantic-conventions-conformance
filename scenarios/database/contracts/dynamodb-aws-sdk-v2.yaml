@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 scenarios:
+  # JVM runtime metrics vary by run; coverage records them without an exact list.
   get:
     spans:
       - match:
@@ -16,7 +17,6 @@ scenarios:
             db.collection.name: conformance
             server.address: 127.0.0.1
             server.port: {present: true}
-    metrics: null
     events: []
 
   put:
@@ -33,5 +33,4 @@ scenarios:
             db.collection.name: conformance
             server.address: 127.0.0.1
             server.port: {present: true}
-    metrics: null
     events: []

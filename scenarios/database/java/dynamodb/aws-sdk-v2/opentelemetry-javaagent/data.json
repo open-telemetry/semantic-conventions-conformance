@@ -133,6 +133,15 @@
       }
     },
     {
+      "id": "dynamodb_span_name_format",
+      "message": "DynamoDB span 'DynamoDb.GetItem' must be named 'DynamoDB.GetItem'.",
+      "signal_type": "span",
+      "signal_name": "DynamoDb.GetItem",
+      "context": {
+        "operation": "GetItem"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
       "signal_type": "span",
@@ -152,6 +161,15 @@
         "attribute_key": "rpc.system",
         "deprecation_note": "Replaced by `rpc.system.name`.",
         "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "dynamodb_span_name_format",
+      "message": "DynamoDB span 'DynamoDb.PutItem' must be named 'DynamoDB.PutItem'.",
+      "signal_type": "span",
+      "signal_name": "DynamoDb.PutItem",
+      "context": {
+        "operation": "PutItem"
       }
     }
   ]

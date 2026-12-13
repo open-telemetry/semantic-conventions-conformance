@@ -13,7 +13,9 @@ env:
 
 weaver:
   config: ../../../../../../tools/java/weaver.toml
-  policies: ../../../../contracts/dynamodb-aws-sdk-v2.rego
+  policies:
+    - ../../../../../../tools/runner/src/opentelemetry/conformance/policies
+    - ../../../../contracts/dynamodb-aws-sdk-v2.rego
 
 setup: sh -c 'otel-conformance-java prepare shared:dynamodb:aws-sdk-v2:opentelemetry-javaagent && env OTEL_TRACES_EXPORTER=none OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none otel-conformance-java run shared:dynamodb:aws-sdk-v2:opentelemetry-javaagent DynamoDbJavaagentScenario bootstrap'
 
