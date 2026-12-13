@@ -1421,22 +1421,34 @@ def test_bedrock_agent_creation_reports_model_and_status(client, monkeypatch):
     assert second_id != agent["agentId"]
 
 
-@pytest.mark.parametrize("enable_trace", [False, True])
-def test_bedrock_agent_invocation_events(client, enable_trace):
-    path = "/agents/agent-test/agentAliases/alias-test/sessions/session-test/text"
-    response = _post_deterministically(client, path, {"inputText": "hi", "enableTrace": enable_trace})
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param({}, id="default"),
+        pytest.param({"enableTrace": False}, id="trace-disabled"),
+        pytest.param({"enableTrace": True}, id="trace-enabled"),
+        pytest.param({"streamingConfigurations": {"streamFinalResponse": False}}, id="stream-disabled"),
+        pytest.param({"streamingConfigurations": {"streamFinalResponse": True}}, id="stream-enabled"),
+    ],
+)
+def test_bedrock_agent_invocation_events(client, options):
+    path = "/agents/AGENT00001/agentAliases/ALIAS00001/sessions/session-test/text"
+    response = _post_deterministically(client, path, {"inputText": "hi", **options})
     assert response.headers["x-amzn-bedrock-agent-session-id"] == "session-test"
     assert response.headers["x-amz-bedrock-agent-content-type"] == "application/json"
     events = aws_events(response)
     assert all(name in {"chunk", "trace"} for name, _ in events)
     pieces = [base64.b64decode(event["bytes"]) for name, event in events if name == "chunk"]
-    assert sum(bool(piece) for piece in pieces) > 1
     assert b"".join(pieces) == b"This is a response from the mock server."
+    if options.get("streamingConfigurations", {}).get("streamFinalResponse"):
+        assert sum(bool(piece) for piece in pieces) > 1
+    else:
+        assert len(pieces) == 1
     traces = [event for name, event in events if name == "trace"]
-    if enable_trace:
+    if options.get("enableTrace"):
         assert traces == [{
-            "agentId": "agent-test",
-            "agentAliasId": "alias-test",
+            "agentId": "AGENT00001",
+            "agentAliasId": "ALIAS00001",
             "agentVersion": "1",
             "sessionId": "session-test",
             "eventTime": "2026-04-08T00:00:00Z",
@@ -2619,17 +2631,16 @@ def test_text_protocol_tools_preserve_arguments_and_stream_termination(client, s
     body = {**_hermes_request(parameters=parameters), "stream": stream}
     response = _post_deterministically(client, "/v1/chat/completions", body)
     if stream:
-        *blocks, terminal = _sse_blocks(response)
-        assert _sse_value(terminal, "data") == "[DONE]"
-        chunks = [json.loads(_sse_value(block, "data")) for block in blocks]
-        assert chunks[0]["choices"][0]["delta"]["role"] == "assistant"
+        chunks = _chat_sse_chunks(response)
         assert all(chunk["model"] == "qwen-max" for chunk in chunks)
         assert all(chunk["object"] == "chat.completion.chunk" for chunk in chunks)
-        assert all("tool_calls" not in chunk["choices"][0]["delta"] for chunk in chunks)
-        assert all(chunk["choices"][0]["finish_reason"] is None for chunk in chunks[:-1])
-        assert chunks[-1]["choices"][0]["finish_reason"] == "stop"
-        assert chunks[-1]["usage"]["completion_tokens"] == 6
-        pieces = [chunk["choices"][0]["delta"].get("content", "") for chunk in chunks]
+        deltas = _chat_deltas(
+            chunks,
+            finish_reason="stop",
+            usage={"prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31},
+        )
+        assert all("tool_calls" not in delta for delta in deltas)
+        pieces = [delta.get("content") or "" for delta in deltas]
         assert sum(bool(piece) for piece in pieces) > 1
         content = "".join(pieces)
     else:
@@ -3385,10 +3396,11 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
     schema = {
         "type": "object",
         "properties": {
-            "location": {"type": "string"},
-            "temperature": {"type": "integer"},
+            "location": {"type": "string", "enum": ["Portland"]},
+            "temperature": {"type": "integer", "enum": [17]},
         },
         "required": ["location", "temperature"],
+        "additionalProperties": False,
     }
     response = client.post(
         "/v1/chat/completions",
@@ -3398,24 +3410,32 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
             "stream": True,
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": "forecast", "schema": schema},
+                "json_schema": {"name": "forecast", "strict": True, "schema": schema},
             },
         },
     )
 
+    assert response.status_code == 200
     chunks = _chat_sse_chunks(response)
-    assert chunks[0]["choices"][0]["delta"]["role"] == "assistant"
     assert all(chunk["object"] == "chat.completion.chunk" for chunk in chunks)
-    choices = [chunk["choices"][0] for chunk in chunks]
-    assert all(choice["finish_reason"] is None for choice in choices[:-1])
-    assert choices[-1]["finish_reason"] == finish_reason
-    pieces = [choice["delta"].get("content", "") for choice in choices]
+    empty = prompt.startswith("[MOCK_EMPTY_COMPLETION]")
+    completion_tokens = 0 if empty else 6
+    deltas = _chat_deltas(
+        chunks,
+        finish_reason=finish_reason,
+        usage={
+            "prompt_tokens": 25,
+            "completion_tokens": completion_tokens,
+            "total_tokens": 25 + completion_tokens,
+        },
+    )
+    pieces = [delta.get("content") or "" for delta in deltas]
     content = "".join(pieces)
     if prompt == "hi":
-        assert sum(bool(piece) for piece in pieces) > 1
         parsed = json.loads(content)
-        assert parsed == {"location": "Seattle", "temperature": 1}
-        assert isinstance(parsed["location"], str)
-        assert isinstance(parsed["temperature"], int)
+        assert parsed == {"location": "Portland", "temperature": 17}
+        assert type(parsed["temperature"]) is int
     else:
-        assert content == ("" if finish_reason == "stop" else "This is a mock streamed response.")
+        assert content == ("" if empty else "This is a mock streamed response.")
+    if not empty:
+        assert sum(bool(piece) for piece in pieces) > 1

@@ -663,20 +663,20 @@ def _stream_chat(body):
     ):
         content = _mock_chat_content(body, message_text)
     if empty:
-        words = []
+        pieces = []
     elif content:
-        chunk_size = max(1, len(content) // 2)
-        words = [content[index : index + chunk_size] for index in range(0, len(content), chunk_size)]
+        chunk_size = (len(content) + 1) // 2
+        pieces = [content[i : i + chunk_size] for i in range(0, len(content), chunk_size)]
     else:
-        words = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
-    for word in words:
+        pieces = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
+    for piece in pieces:
         yield sse(
             {
                 "id": chunk_id,
                 "object": "chat.completion.chunk",
                 "created": 1700000000,
                 "model": model,
-                "choices": [{"index": 0, "delta": {"content": word}, "finish_reason": None}],
+                "choices": [{"index": 0, "delta": {"content": piece}, "finish_reason": None}],
             }
         )
 
