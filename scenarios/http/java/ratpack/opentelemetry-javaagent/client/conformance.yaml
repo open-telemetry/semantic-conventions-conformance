@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare ratpack:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run ratpack:opentelemetry-javaagent RatpackJavaagentClientScenario
+scenario_run: otel-conformance-java run ratpack:opentelemetry-javaagent io.opentelemetry.conformance.http.ratpack.RatpackClientScenario

@@ -263,6 +263,15 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "beta.messages.create",
+      "context": {
+        "attribute_key": "llm.token_count.completion_details.reasoning"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "beta.messages.create",
@@ -781,6 +790,15 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "messages.create",
+      "context": {
+        "attribute_key": "llm.token_count.completion_details.reasoning"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "messages.create",
@@ -1052,6 +1070,15 @@
       "signal_name": "messages.stream",
       "context": {
         "attribute_key": "llm.token_count.completion"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "messages.stream",
+      "context": {
+        "attribute_key": "llm.token_count.completion_details.reasoning"
       }
     },
     {
