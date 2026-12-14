@@ -334,17 +334,20 @@ Each entry has two halves, declared separately so an attribute used to *find*
 a span never reads like one being *checked* on it. `match` selects by
 attribute value, span `kind`, or exact span `name`, such as
 `match: {name: Execute statement}`. `expect` then asserts over what it selected:
-`count` is exact, and a span no entry selects fails as undeclared. Each entry
-under `expect.attributes` takes one of three forms:
+`count` is exact, and a span no entry selects fails as undeclared.
 
-| form | holds when |
+Under `expect.attributes`, give each attribute name either an exact value or
+a mapping with one check. In block YAML, indent `present` or `distinct`
+under the attribute name.
+
+| value or check | holds when |
 | --- | --- |
-| `gen_ai.request.stream: true` | every selected span carries the attribute, set to that value |
+| exact value, e.g. `true` | every selected span carries the attribute with that value |
 | `present: true` | every selected span carries it, whatever the value (`false`: none does) |
 | `distinct: 2` | across the selected spans the attribute took exactly 2 different values |
 
-So `gen_ai.tool.name: { distinct: 2 }` above says the two `execute_tool` spans
-called two *different* tools, without pinning down which.
+In the example above, `distinct: 2` under `gen_ai.tool.name` requires the two
+`execute_tool` spans to name different tools, without pinning down which.
 
 Use `expect.semantic_conventions` for attribute requirements that should become
 conformance findings:

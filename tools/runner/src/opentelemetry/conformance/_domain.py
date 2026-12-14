@@ -67,6 +67,9 @@ class Domain:
     # A callable because some registries need patching on the way — see the
     # GenAI domain. It must not write into the registry it is given: that is
     # somebody's working tree whenever the pin has been overridden.
+    # A callback that uses the coverage model takes its path (or None) as a
+    # second positional argument. Use the supplied file rather than resolving
+    # again, so advice and reduction see the same registry view.
     advice_data: Callable[..., str] | None = None
 
     @cached_property
