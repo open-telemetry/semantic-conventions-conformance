@@ -60,6 +60,9 @@ travels out of its checkout still says what produced it. `runner:` is optional
 — leave it out to run against a registry passed on the command line; see
 [wrapping it](#wrapping-it-for-your-repo).
 
+Use the same `instrumented_library` across implementations that exercise the
+same library so the dashboard compares them as peers.
+
 **Write one scenario per thing you want to know about** — one operation, one
 code path. A scenario that exercises everything can only tell you that
 *something* is wrong; ten small ones tell you which one.
