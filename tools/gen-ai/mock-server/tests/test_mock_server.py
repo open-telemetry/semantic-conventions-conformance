@@ -595,6 +595,21 @@ def test_responses_calls_the_same_tool_again_in_a_later_turn(client):
 
 
 @pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+def test_responses_preserve_instructions_on_creation_and_retrieval(client, endpoint):
+    instructions = "Report temperatures in Celsius and answer in French."
+    response = _post_deterministically(client, endpoint, {
+        "model": "gpt-4o-mini",
+        "input": "weather in Seattle?",
+        "instructions": instructions,
+    })
+    assert response.json["instructions"] == instructions
+    retrieved = client.get(f"{endpoint}/{response.json['id']}")
+    assert retrieved.status_code == 200
+    assert retrieved.json["instructions"] == instructions
+    assert retrieved.json == response.json
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
 @pytest.mark.parametrize("tool_called", [False, True])
 @pytest.mark.parametrize(
     "store_option", [{}, {"store": True}], ids=["default", "explicit"]
@@ -1432,14 +1447,21 @@ def test_bedrock_converse_stream_events(client):
 
 def test_bedrock_agent_creation_reports_model_and_status(client, monkeypatch):
     monkeypatch.setattr(bedrock_agent, "_AGENT_COUNTER", 0)
-    body = {"agentName": "test-agent", "foundationModel": "test-model"}
+    body = {
+        "agentName": "test-agent",
+        "foundationModel": "anthropic.claude-3-haiku-20240307-v1:0",
+        "instruction": "Report the weather using temperatures in Celsius.",
+        "description": "A weather assistant for conformance tests.",
+        "idleSessionTTLInSeconds": 1200,
+        "agentResourceRoleArn": "arn:aws:iam::123456789012:role/WeatherAgentRole",
+    }
     response = client.put("/agents/", json=body)
     assert response.status_code == 202
     agent = response.json["agent"]
     assert agent["agentId"]
     assert agent["agentArn"].endswith(f":agent/{agent['agentId']}")
-    assert agent["agentName"] == "test-agent"
-    assert agent["foundationModel"] == "test-model"
+    for key, value in body.items():
+        assert agent[key] == value
     assert agent["agentStatus"] == "CREATING"
     assert agent["agentVersion"] == "DRAFT"
 
@@ -2304,12 +2326,15 @@ def test_tool_call_stream_matches_non_streaming_response(client, provider, path,
         assert events[-1]["eval_count"] == 20
 
 
-def test_mistral_answers_a_json_schema_request_with_that_schema(client):
-    response = client.post(
+@pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
+def test_mistral_answers_a_json_schema_request_with_that_schema(client, stream):
+    response = _post_deterministically(
+        client,
         "/mistral/v1/chat/completions",
-        json={
+        {
             "model": "mistral-small-latest",
             "messages": [{"role": "user", "content": "weather?"}],
+            "stream": stream,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {
@@ -2326,7 +2351,18 @@ def test_mistral_answers_a_json_schema_request_with_that_schema(client):
             },
         },
     )
-    answer = json.loads(response.json["choices"][0]["message"]["content"])
+    if stream:
+        deltas = _chat_deltas(
+            _chat_sse_chunks(response),
+            finish_reason="stop",
+            usage={"prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37},
+        )
+        pieces = [delta.get("content") or "" for delta in deltas]
+        assert sum(bool(piece) for piece in pieces) > 1
+        content = "".join(pieces)
+    else:
+        content = response.json["choices"][0]["message"]["content"]
+    answer = json.loads(content)
     assert answer == {"location": "Seattle", "temperature": 1}
 
 
@@ -3098,14 +3134,16 @@ def test_ollama_streams_newline_delimited_json(client, stream_option):
     assert final["done_reason"] == "stop"
 
 
-def test_ollama_answers_a_format_request_with_that_schema(client):
+@pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
+def test_ollama_answers_a_format_request_with_that_schema(client, stream):
     """`format` carries the schema itself, so the answer is built from it."""
-    response = client.post(
+    response = _post_deterministically(
+        client,
         "/api/chat",
-        json={
+        {
             "model": "llama3.2",
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
-            "stream": False,
+            "stream": stream,
             "format": {
                 "type": "object",
                 "properties": {
@@ -3115,7 +3153,22 @@ def test_ollama_answers_a_format_request_with_that_schema(client):
             },
         },
     )
-    assert json.loads(response.json["message"]["content"]) == {
+    if stream:
+        assert response.mimetype == "application/x-ndjson"
+        *lines, tail = response.get_data(as_text=True).split("\n")
+        assert not tail, "NDJSON records must end with a newline"
+        *chunks, final = [json.loads(line) for line in lines]
+        assert all(chunk["done"] is False for chunk in chunks)
+        assert final["done"] is True
+        assert final["done_reason"] == "stop"
+        assert final["prompt_eval_count"] == 25
+        assert final["eval_count"] == 12
+        pieces = [event["message"]["content"] for event in (*chunks, final)]
+        assert sum(bool(piece) for piece in pieces) > 1
+        content = "".join(pieces)
+    else:
+        content = response.json["message"]["content"]
+    assert json.loads(content) == {
         "location": "Seattle",
         "temperature": 1,
     }
@@ -3227,6 +3280,10 @@ def test_cohere_chat_streams_the_same_answer_it_would_return(client):
     assert text == "This is a response from the mock server."
     assert end["type"] == "message-end"
     assert end["delta"]["finish_reason"] == "COMPLETE"
+    assert end["delta"]["usage"] == {
+        "billed_units": {"input_tokens": 25, "output_tokens": 12},
+        "tokens": {"input_tokens": 25, "output_tokens": 12},
+    }
 
 
 def test_cohere_streams_a_tool_call_it_would_have_returned(client):
@@ -3271,14 +3328,21 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
     assert json.loads(arguments) == {"location": "Seattle"}
     assert end["type"] == "message-end"
     assert end["delta"]["finish_reason"] == "TOOL_CALL"
+    assert end["delta"]["usage"] == {
+        "billed_units": {"input_tokens": 50, "output_tokens": 20},
+        "tokens": {"input_tokens": 50, "output_tokens": 20},
+    }
 
 
-def test_cohere_answers_a_json_object_request_with_its_schema(client):
-    response = client.post(
+@pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
+def test_cohere_answers_a_json_object_request_with_its_schema(client, stream):
+    response = _post_deterministically(
+        client,
         "/v2/chat",
-        json={
+        {
             "model": "command-a-03-2025",
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
+            "stream": stream,
             "response_format": {
                 "type": "json_object",
                 "json_schema": {
@@ -3291,7 +3355,25 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client):
             },
         },
     )
-    assert json.loads(response.json["message"]["content"][0]["text"]) == {
+    if stream:
+        start, content_start, *deltas, content_end, end = _named_sse_events(response)
+        assert start["type"] == "message-start"
+        assert content_start["type"] == "content-start"
+        assert all(event["type"] == "content-delta" for event in deltas)
+        assert content_end["type"] == "content-end"
+        assert all(event["index"] == 0 for event in (content_start, *deltas, content_end))
+        pieces = [event["delta"]["message"]["content"]["text"] for event in deltas]
+        assert sum(bool(piece) for piece in pieces) > 1
+        content = "".join(pieces)
+        assert end["type"] == "message-end"
+        assert end["delta"]["finish_reason"] == "COMPLETE"
+        assert end["delta"]["usage"] == {
+            "billed_units": {"input_tokens": 25, "output_tokens": 12},
+            "tokens": {"input_tokens": 25, "output_tokens": 12},
+        }
+    else:
+        content = response.json["message"]["content"][0]["text"]
+    assert json.loads(content) == {
         "location": "Seattle",
         "temperature": 1,
     }
