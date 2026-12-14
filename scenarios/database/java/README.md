@@ -47,6 +47,9 @@ Java API Client, its native instrumentation, and its search workload.
 MySQL's container setup and Connector/J telemetry settings are documented in its
 [scenario notes](mysql/README.md).
 
+The [ClickHouse Java Client v2 package](clickhouse/client-v2/opentelemetry-javaagent)
+uses the pinned Java agent with stable database semantic conventions.
+
 HBase's shared workload exercises the latest stable client's native telemetry,
 without the Java agent. Its [scenario notes](hbase/README.md) link to recorded
 results and cover SDK integration, Java toolchains, and fixture requirements.

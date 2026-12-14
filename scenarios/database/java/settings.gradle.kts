@@ -14,6 +14,7 @@ rootProject.name = "database-java-conformance"
 include("shared:cassandra:java-driver:opentelemetry-javaagent")
 include("shared:cassandra:java-driver:opentelemetry-library")
 include("shared:cassandra:java-driver:scenarios")
+include("shared:clickhouse:client-v2:opentelemetry-javaagent")
 include("shared:elasticsearch:elasticsearch-java:native-instrumentation")
 include("shared:hbase:hbase-client:native")
 include("shared:hbase:hbase-client:scenarios")
