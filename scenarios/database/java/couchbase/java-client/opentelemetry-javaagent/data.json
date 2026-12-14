@@ -52,34 +52,5 @@
       ]
     }
   },
-  "findings": [
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "db.namespace expected 'conformance|_default' on every span, saw ['conformance']",
-      "signal_type": "span",
-      "signal_name": "get _default",
-      "context": {
-        "attribute_key": "db.namespace",
-        "match": {
-          "kind": "CLIENT",
-          "name": "get _default"
-        },
-        "scenario": "kv"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "db.namespace expected 'conformance|_default' on every span, saw ['conformance']",
-      "signal_type": "span",
-      "signal_name": "upsert _default",
-      "context": {
-        "attribute_key": "db.namespace",
-        "match": {
-          "kind": "CLIENT",
-          "name": "upsert _default"
-        },
-        "scenario": "kv"
-      }
-    }
-  ]
+  "findings": []
 }
