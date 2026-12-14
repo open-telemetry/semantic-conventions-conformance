@@ -20,7 +20,7 @@ public final class ClickHouseJavaagentScenario {
                 false)
             .setUsername(ScenarioEnvironment.require("DATABASE_USER"))
             .setPassword(ScenarioEnvironment.require("DATABASE_PASSWORD"))
-            .setOption("database", ScenarioEnvironment.require("DATABASE_NAME"))
+            .setDefaultDatabase(ScenarioEnvironment.require("DATABASE_NAME"))
             .build()) {
       ClickHouseScenario.run(client);
     }

@@ -559,10 +559,18 @@ def test_mongodb_readiness_requires_authorization() -> None:
     )
 
 
-def test_clickhouse_readiness_requires_a_successful_query() -> None:
+def test_clickhouse_readiness_queries_the_container_hostname(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    container = StubContainer(port=8123)
+    install_stub(monkeypatch, _clickhouse, container)
+
+    with ClickHouse():
+        assert container.kwargs == {"hostname": "clickhouse"}
+
     assert _clickhouse.CLICKHOUSE.ready_command == (
         "clickhouse-client",
-        "--host=127.0.0.1",
+        "--host=clickhouse",
         "--port=9000",
         "--user=conformance",
         "--password=conformance",
