@@ -12942,6 +12942,24 @@
         },
         {
           "context": {
+            "attribute_key": "anthropic.usage.cache_creation.ephemeral_1h_input_tokens"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_1h_input_tokens' does not exist in the registry.",
+          "signal_name": "anthropic.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "anthropic.usage.cache_creation.ephemeral_5m_input_tokens"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_5m_input_tokens' does not exist in the registry.",
+          "signal_name": "anthropic.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "missing_attribute": "gen_ai.response.finish_reasons",
             "operation": "chat"
           },
@@ -13256,7 +13274,7 @@
         }
       ],
       "summary": {
-        "findings": 14,
+        "findings": 16,
         "recommended": {
           "declared": 12,
           "emitted": 9
@@ -54958,6 +54976,188 @@
         }
       },
       "findings": [],
+      "id": "http/java/jetty/opentelemetry-javaagent/server",
+      "instrumentation_library": "io.opentelemetry.javaagent:opentelemetry-javaagent",
+      "instrumented_library": "jetty",
+      "label": "opentelemetry-javaagent",
+      "language": "java",
+      "path": "scenarios/http/java/jetty/opentelemetry-javaagent/server",
+      "runner": "http-conformance",
+      "scenario_classes": [
+        "server"
+      ],
+      "side": "server",
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 7,
+              "emitted": 4
+            },
+            "opt_in": {
+              "declared": 13,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 5,
+              "emitted": 5
+            },
+            "recommended_conditional": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 3,
+              "emitted": 3
+            }
+          },
+          "emitted": [
+            "client.address",
+            "error.type",
+            "http.request.method",
+            "http.response.status_code",
+            "network.peer.address",
+            "network.peer.port",
+            "network.protocol.version",
+            "server.address",
+            "server.port",
+            "url.path",
+            "url.query",
+            "url.scheme",
+            "user_agent.original"
+          ],
+          "identity": {
+            "attributes": [
+              "client.address",
+              "error.type",
+              "http.request.method",
+              "http.response.status_code",
+              "network.peer.address",
+              "network.peer.port",
+              "network.protocol.version",
+              "server.address",
+              "server.port",
+              "url.path",
+              "url.query",
+              "url.scheme",
+              "user_agent.original"
+            ],
+            "span_kind": "server"
+          },
+          "missing": [
+            "client.port",
+            "http.request.body.content",
+            "http.request.body.size",
+            "http.request.header",
+            "http.request.method_original",
+            "http.request.size",
+            "http.response.body.content",
+            "http.response.body.size",
+            "http.response.header",
+            "http.response.size",
+            "http.route",
+            "network.local.address",
+            "network.local.port",
+            "network.protocol.name",
+            "network.transport",
+            "user_agent.synthetic.type"
+          ],
+          "name": "http.server",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 2
+            },
+            "opt_in": {
+              "declared": 3,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 2,
+              "emitted": 2
+            }
+          },
+          "emitted": [
+            "error.type",
+            "http.request.method",
+            "http.response.status_code",
+            "network.protocol.version",
+            "url.scheme"
+          ],
+          "missing": [
+            "http.route",
+            "network.protocol.name",
+            "server.address",
+            "server.port",
+            "user_agent.synthetic.type"
+          ],
+          "name": "http.server.request.duration",
+          "type": "metric"
+        }
+      ],
+      "summary": {
+        "findings": 0,
+        "recommended": {
+          "declared": 6,
+          "emitted": 6
+        },
+        "required": {
+          "declared": 5,
+          "emitted": 5
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "http",
+      "entities": {
+        "process.runtime": {
+          "description": [
+            "process.runtime.description"
+          ],
+          "identity": [
+            "process.runtime.name",
+            "process.runtime.version"
+          ]
+        },
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.distro": {
+          "description": [
+            "telemetry.distro.version"
+          ],
+          "identity": [
+            "telemetry.distro.name"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [],
       "id": "http/java/jetty-httpclient/opentelemetry-javaagent/client",
       "instrumentation_library": "io.opentelemetry.javaagent:opentelemetry-javaagent",
       "instrumented_library": "jetty-httpclient",
@@ -55742,6 +55942,189 @@
         "required": {
           "declared": 9,
           "emitted": 9
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "http",
+      "entities": {
+        "process.runtime": {
+          "description": [
+            "process.runtime.description"
+          ],
+          "identity": [
+            "process.runtime.name",
+            "process.runtime.version"
+          ]
+        },
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.distro": {
+          "description": [
+            "telemetry.distro.version"
+          ],
+          "identity": [
+            "telemetry.distro.name"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [],
+      "id": "http/java/ktor/opentelemetry-javaagent/server",
+      "instrumentation_library": "io.opentelemetry.javaagent:opentelemetry-javaagent",
+      "instrumented_library": "ktor",
+      "label": "opentelemetry-javaagent",
+      "language": "java",
+      "path": "scenarios/http/java/ktor/opentelemetry-javaagent/server",
+      "runner": "http-conformance",
+      "scenario_classes": [
+        "server"
+      ],
+      "side": "server",
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 7,
+              "emitted": 5
+            },
+            "opt_in": {
+              "declared": 13,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 5,
+              "emitted": 5
+            },
+            "recommended_conditional": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 3,
+              "emitted": 3
+            }
+          },
+          "emitted": [
+            "client.address",
+            "error.type",
+            "http.request.method",
+            "http.response.status_code",
+            "http.route",
+            "network.peer.address",
+            "network.peer.port",
+            "network.protocol.version",
+            "server.address",
+            "server.port",
+            "url.path",
+            "url.query",
+            "url.scheme",
+            "user_agent.original"
+          ],
+          "identity": {
+            "attributes": [
+              "client.address",
+              "error.type",
+              "http.request.method",
+              "http.response.status_code",
+              "http.route",
+              "network.peer.address",
+              "network.peer.port",
+              "network.protocol.version",
+              "server.address",
+              "server.port",
+              "url.path",
+              "url.query",
+              "url.scheme",
+              "user_agent.original"
+            ],
+            "span_kind": "server"
+          },
+          "missing": [
+            "client.port",
+            "http.request.body.content",
+            "http.request.body.size",
+            "http.request.header",
+            "http.request.method_original",
+            "http.request.size",
+            "http.response.body.content",
+            "http.response.body.size",
+            "http.response.header",
+            "http.response.size",
+            "network.local.address",
+            "network.local.port",
+            "network.protocol.name",
+            "network.transport",
+            "user_agent.synthetic.type"
+          ],
+          "name": "http.server",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 3
+            },
+            "opt_in": {
+              "declared": 3,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 2,
+              "emitted": 2
+            }
+          },
+          "emitted": [
+            "error.type",
+            "http.request.method",
+            "http.response.status_code",
+            "http.route",
+            "network.protocol.version",
+            "url.scheme"
+          ],
+          "missing": [
+            "network.protocol.name",
+            "server.address",
+            "server.port",
+            "user_agent.synthetic.type"
+          ],
+          "name": "http.server.request.duration",
+          "type": "metric"
+        }
+      ],
+      "summary": {
+        "findings": 0,
+        "recommended": {
+          "declared": 6,
+          "emitted": 6
+        },
+        "required": {
+          "declared": 5,
+          "emitted": 5
         }
       }
     },
@@ -60981,8 +61364,8 @@
             }
           },
           "id": "instrumentation_scope_schema_url_missing",
-          "message": "Instrumentation scope 'SpringWebfluxJavaagentServerScenario' does not have schema_url.",
-          "signal_name": "SpringWebfluxJavaagentServerScenario",
+          "message": "Instrumentation scope 'io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario' does not have schema_url.",
+          "signal_name": "io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario",
           "signal_type": "instrumentation_scope"
         },
         {
