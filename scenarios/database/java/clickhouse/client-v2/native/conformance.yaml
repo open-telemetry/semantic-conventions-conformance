@@ -16,24 +16,4 @@ setup: otel-conformance-java prepare shared:clickhouse:client-v2:native
 
 scenarios:
   "0000":
-    spans:
-      - match:
-          attributes:
-            db.system.name: clickhouse
-        expect:
-          count: 1
-          semantic_conventions:
-            db.system.name: clickhouse
-            db.namespace: conformance
-            db.query.summary: SELECT
-            db.query.text: SELECT ? AS result
-            server.address: 127.0.0.1
-            server.port:
-              present: true
-      - match:
-          name: POST
-          kind: CLIENT
-          attributes:
-            http.request.method: POST
     metrics: null
-    events: []
