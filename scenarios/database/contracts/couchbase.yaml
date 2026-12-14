@@ -28,17 +28,5 @@ scenarios:
             db.collection.name: _default
             db.operation.name: get
             server.address: 127.0.0.1
-      - match:
-          kind: CLIENT
-          name: request_encoding
-        expect:
-          semantic_conventions:
-            db.system.name: couchbase
-      - match:
-          kind: CLIENT
-          name: dispatch_to_server
-        expect:
-          semantic_conventions:
-            db.system.name: couchbase
     metrics: []
     events: []

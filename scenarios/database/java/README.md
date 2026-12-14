@@ -61,10 +61,11 @@ bootstrap.
 
 Couchbase's Java SDK workload writes and reads a document in the default
 collection. The managed single-node KV fixture requires loopback ports 8091,
-8092, and 11210 to be free. Run it with the Java agent using:
+8092, and 11210 to be free. This package enables Java agent v3 preview for
+Couchbase telemetry. Run it with the Java agent using:
 
 ```sh
-otel-conformance scenarios/database/java/couchbase/java-client/opentelemetry-javaagent --report-only
+otel-conformance scenarios/database/java/couchbase/java-client/opentelemetry-javaagent
 ```
 
 ## Running a package

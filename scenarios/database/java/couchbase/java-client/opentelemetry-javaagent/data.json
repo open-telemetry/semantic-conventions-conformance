@@ -5,8 +5,6 @@
       "db.namespace",
       "db.operation.name",
       "db.system.name",
-      "network.peer.address",
-      "network.peer.port",
       "server.address"
     ]
   },
