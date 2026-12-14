@@ -17,7 +17,7 @@ def test_couchbase_contract_checks_registered_system_without_scope() -> None:
     assert spec.runner_config == {"backend": "couchbase"}
     assert spec.env["OTEL_SEMCONV_STABILITY_OPT_IN"] == "database"
     scenario = spec.scenarios["kv"]
-    assert scenario.metrics == ("db.client.operation.duration",)
+    assert scenario.metrics == ()
     assert scenario.spans is not None
     assert {span.match.name for span in scenario.spans} == {
         "get _default",

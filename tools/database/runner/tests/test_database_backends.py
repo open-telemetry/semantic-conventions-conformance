@@ -145,8 +145,7 @@ def test_couchbase_binds_discovered_ports_and_initializes_bucket(
 ) -> None:
     container = StubContainer(port=11210, published_port=11210)
     install_stub(monkeypatch, _couchbase, container)
-    backend = Couchbase().start()
-    try:
+    with Couchbase() as backend:
         assert container.kwargs == {"hostname": "localhost"}
         assert container.ports == {
             "8091/tcp": ("127.0.0.1", 8091),
@@ -165,8 +164,6 @@ def test_couchbase_binds_discovered_ports_and_initializes_bucket(
             "-fsS",
             "http://127.0.0.1:8091/pools",
         )
-    finally:
-        backend.close()
     assert container.stopped
 
 

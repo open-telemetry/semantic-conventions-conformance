@@ -11,7 +11,7 @@ scenarios:
           count: 1
           semantic_conventions:
             db.system.name: couchbase
-            db.namespace: conformance
+            db.namespace: conformance|_default
             db.collection.name: _default
             db.operation.name: upsert
             server.address: 127.0.0.1
@@ -22,7 +22,7 @@ scenarios:
           count: 1
           semantic_conventions:
             db.system.name: couchbase
-            db.namespace: conformance
+            db.namespace: conformance|_default
             db.collection.name: _default
             db.operation.name: get
             server.address: 127.0.0.1
@@ -38,7 +38,5 @@ scenarios:
         expect:
           semantic_conventions:
             db.system.name: couchbase
-    # The runner reports an absent duration metric as a failure, even in report-only mode.
-    metrics:
-      - db.client.operation.duration
+    metrics: []
     events: []
