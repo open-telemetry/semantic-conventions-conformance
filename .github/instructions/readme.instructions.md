@@ -14,9 +14,6 @@ applyTo: "**/README.md"
 
 - Use the language or workspace README to explain how to run the workloads.
 
-- Document the common run command once. Show a package-specific command only
-  when the package needs different setup, flags, or arguments other than its path.
-
 - State scenario-specific prerequisites that readers must meet and package
   choices beside the relevant command or comparison, without repeating them
   in background prose.
