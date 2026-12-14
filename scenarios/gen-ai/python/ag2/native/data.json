@@ -11,7 +11,7 @@
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
     ],
-    "gen_ai.execute_tool.internal": [
+    "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.id",
@@ -35,26 +35,6 @@
       "signal_name": "chat gpt-4o-mini",
       "context": {
         "attribute_key": "ag2.span.type"
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: \"parts\" is a required property",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute": "gen_ai.input.messages",
-        "errors": "\"parts\" is a required property"
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: \"parts\" is a required property",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute": "gen_ai.output.messages",
-        "errors": "\"parts\" is a required property"
       }
     },
     {
