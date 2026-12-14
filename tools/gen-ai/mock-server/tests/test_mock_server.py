@@ -979,6 +979,65 @@ def test_background_stream_resumes_with_a_first_turn_function_call(
     assert client.get(url, query_string=query).data == resumed.data
 
 
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+@pytest.mark.parametrize(
+    ("cursor", "sequence_number"),
+    [({}, 0), ({"starting_after": 1}, 2)],
+    ids=["no-cursor", "after-in-progress"],
+)
+def test_background_stream_resumes_with_an_incomplete_message(
+    client, monkeypatch, endpoint, cursor, sequence_number
+):
+    monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
+    monkeypatch.setattr(openai, "_RESUMABLE_RESPONSES", set())
+    response = _post_deterministically(client, endpoint, {
+        "model": "gpt-4o-mini",
+        "input": "[MOCK_INCOMPLETE] Tell me a long story",
+        "background": True,
+        "stream": True,
+    })
+    events = [
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(response)
+    ]
+    assert [event["type"] for event in events] == [
+        "response.created", "response.in_progress",
+    ]
+    assert [event["sequence_number"] for event in events] == [0, 1]
+    response_id = events[0]["response"]["id"]
+    for event in events:
+        snapshot = event["response"]
+        assert snapshot["id"] == response_id
+        assert snapshot["status"] == "in_progress"
+        assert snapshot["output"] == []
+        assert snapshot["usage"] is None
+        assert "incomplete_details" not in snapshot
+
+    url = f"{endpoint}/{response_id}"
+    query = {"stream": "true", **cursor}
+    resumed = client.get(url, query_string=query)
+    assert resumed.status_code == 200
+    (terminal,) = [
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(resumed)
+    ]
+    assert terminal["type"] == "response.incomplete"
+    assert terminal["sequence_number"] == sequence_number
+    result = terminal["response"]
+    assert result["id"] == response_id
+    assert result["status"] == "incomplete"
+    assert result["incomplete_details"] == {"reason": "max_output_tokens"}
+    (item,) = result["output"]
+    assert item["type"] == "message"
+    assert item["role"] == "assistant"
+    assert item["status"] == "incomplete"
+    assert item["content"] == [{
+        "type": "output_text",
+        "text": "This is a partial response from the mock server.",
+        "annotations": [],
+    }]
+    assert client.get(url).json == result
+    assert client.get(url, query_string=query).data == resumed.data
+
+
 @pytest.mark.parametrize("store", [True, False], ids=["store-true", "store-false"])
 def test_background_streams_preserve_tool_property_order(client, store):
     endpoint = "/v1/responses"
@@ -1101,7 +1160,9 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
     )
-    assert third.json["content"][0]["type"] == "text"
+    assert third.json["content"] == [{
+        "type": "text", "text": "This is a response from the mock server.",
+    }]
     assert third.json["stop_reason"] == "end_turn"
 
 
@@ -1170,7 +1231,9 @@ def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
     )
-    assert response.json["content"][0]["type"] == "text"
+    assert response.json["content"] == [{
+        "type": "text", "text": "This is a response from the mock server.",
+    }]
     assert response.json["usage"]["output_tokens_details"] == {"thinking_tokens": 4}
     assert response.json["stop_reason"] == "end_turn"
 
@@ -1295,6 +1358,9 @@ def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):
         "model": "claude-sonnet-4-20250514", "max_tokens": 1024,
         "messages": [{"role": "user", "content": "hi"}],
     })
+    assert response.json["content"] == [{
+        "type": "text", "text": "This is a response from the mock server.",
+    }]
     usage = response.json["usage"]
     assert usage["output_tokens"] == 12
     assert usage["output_tokens_details"] == {"thinking_tokens": 4}
@@ -2876,6 +2942,9 @@ def test_google_reports_a_cached_and_per_modality_breakdown(client):
         json={"contents": [{"role": "user", "parts": [{"text": "hi"}]}]},
     )
 
+    assert response.json["candidates"][0]["content"]["parts"] == [
+        {"text": "This is a response from the mock server."},
+    ]
     usage = response.json["usageMetadata"]
     assert usage["cachedContentTokenCount"] > 0
     assert [d["modality"] for d in usage["promptTokensDetails"]] == ["TEXT"]
@@ -2914,8 +2983,9 @@ def test_google_answers_in_text_once_the_tool_has_answered(client, result_key):
     body = client.post("/v1beta/models/gemini-2.0-flash:generateContent", json=answered).json
 
     parts = body["candidates"][0]["content"]["parts"]
-    assert parts
-    assert all("text" in part and "functionCall" not in part for part in parts)
+    assert parts == [
+        {"text": "This is a response from the mock server using tools."},
+    ]
     assert body["usageMetadata"]["toolUsePromptTokenCount"] > 0
 
 
