@@ -9,8 +9,9 @@ permissions: {}
 
 jobs:
   rerun:
-    # Retrying a Renovate PR that fails on stale locks or coverage can
-    # retrigger renovate-autofix.yml and cancel its active run for that branch.
+    # On Renovate PRs, stale lockfiles or coverage snapshots already trigger
+    # autofix. A failed CI retry can trigger a second autofix run that cancels
+    # the first, delaying the fix.
     if: >-
       (github.event.workflow_run.event != 'pull_request' ||
        github.event.workflow_run.actor.login != 'renovate[bot]') &&
