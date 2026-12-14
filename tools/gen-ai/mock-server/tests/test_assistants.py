@@ -5,6 +5,7 @@ import json
 
 import pytest
 from flask.testing import FlaskClient
+from stream_text import join_fragmented_text
 from tool_call_stream import streamed_tool_calls
 
 from genai_mock_server import app, assistants
@@ -62,20 +63,17 @@ def _assert_streamed_answer(events) -> None:
     ]
     message = completed[1]
     assert created[1]["id"] == in_progress[1]["id"] == message["id"]
-    text = {}
-    text_events = 0
+    pieces = []
     for name, data in deltas:
         assert name == "thread.message.delta"
         assert data["id"] == message["id"]
         contents = data["delta"]["content"]
-        text_events += any(content["text"]["value"] for content in contents)
         for content in contents:
             assert content["type"] == "text"
-            index = content["index"]
-            text[index] = text.get(index, "") + content["text"]["value"]
-    assert text_events > 1
+            assert content["index"] == 0
+        pieces.append("".join(content["text"]["value"] for content in contents))
     expected = "This is a response from the mock server."
-    assert text == {0: expected}
+    assert join_fragmented_text(pieces) == expected
     [content] = message["content"]
     assert content["type"] == "text"
     assert content["text"]["value"] == expected

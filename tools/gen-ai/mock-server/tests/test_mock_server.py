@@ -23,6 +23,7 @@ from uuid import UUID
 import pytest
 from aws_event_stream import aws_events
 from flask.testing import FlaskClient
+from stream_text import join_fragmented_text
 from tool_call_stream import streamed_tool_calls
 
 from genai_mock_server import (
@@ -826,7 +827,7 @@ def test_responses_stream_message_lifecycle(
         assert event["content_index"] == 0
     assert part_added["part"] == {**part, "text": ""}
     # The mock's last word delta may carry a trailing space.
-    assert _join_fragmented_text(
+    assert join_fragmented_text(
         [event["delta"] for event in deltas]
     ).removesuffix(" ") == expected_text
     assert text_done["text"] == expected_text
@@ -1273,23 +1274,14 @@ def _chat_deltas(chunks, *, finish_reason, usage):
     return [choice["delta"] for choice in choices]
 
 
-def _join_fragmented_text(pieces):
-    assert sum(bool(piece.strip()) for piece in pieces) > 1, (
-        "Expected non-whitespace text in multiple events"
-    )
-    return "".join(pieces)
-
-
 def _assert_chat_streamed_answer(response):
     deltas = _chat_deltas(
         _chat_sse_chunks(response),
         finish_reason="stop",
         usage={"prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31},
     )
-    assert sum(bool(delta.get("content")) for delta in deltas) > 1
-    assert "".join(delta.get("content") or "" for delta in deltas) == (
-        "This is a mock streamed response."
-    )
+    pieces = [delta.get("content") or "" for delta in deltas]
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert not any(delta.get("tool_calls") for delta in deltas)
 
 
@@ -1343,8 +1335,7 @@ def test_anthropic_text_stream_events(client):
         assert event["index"] == 0
         assert event["delta"]["type"] == "text_delta"
     pieces = [event["delta"]["text"] for event in deltas]
-    assert sum(bool(piece) for piece in pieces) > 1
-    assert "".join(pieces) == "This is a mock streamed response."
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert block_stop == {"type": "content_block_stop", "index": 0}
     assert end == {
         "type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
@@ -1536,8 +1527,7 @@ def test_bedrock_converse_stream_events(client):
         for name, event in deltas
     )
     pieces = [event["delta"]["text"] for _, event in deltas]
-    assert sum(bool(piece) for piece in pieces) > 1
-    assert "".join(pieces) == "This is a mock streamed response."
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert block_stop == ("contentBlockStop", {"contentBlockIndex": 0})
     assert stop == ("messageStop", {"stopReason": "end_turn"})
     assert metadata == ("metadata", {
@@ -1590,12 +1580,16 @@ def test_bedrock_agent_invocation_events(client, options):
     assert response.headers["x-amz-bedrock-agent-content-type"] == "application/json"
     events = aws_events(response)
     assert all(name in {"chunk", "trace"} for name, _ in events)
-    pieces = [base64.b64decode(event["bytes"]) for name, event in events if name == "chunk"]
-    assert b"".join(pieces) == b"This is a response from the mock server."
+    pieces = [
+        base64.b64decode(event["bytes"]).decode("utf-8")
+        for name, event in events
+        if name == "chunk"
+    ]
     if options.get("streamingConfigurations", {}).get("streamFinalResponse"):
-        assert sum(bool(piece) for piece in pieces) > 1
+        text = join_fragmented_text(pieces)
     else:
-        assert len(pieces) == 1
+        (text,) = pieces
+    assert text == "This is a response from the mock server."
     traces = [event for name, event in events if name == "trace"]
     if options.get("enableTrace"):
         assert traces == [{
@@ -1676,8 +1670,7 @@ def test_bedrock_invoke_stream_frames_titan_chunks(client):
     chunks = _event_stream_chunks(response)
     *deltas, end = chunks
     pieces = [chunk["outputText"] for chunk in chunks]
-    assert sum(bool(piece) for piece in pieces) > 1
-    assert "".join(pieces) == "This is a test"
+    assert join_fragmented_text(pieces) == "This is a test"
     # Titan only fills the running token count on the last chunk.
     assert all(chunk["totalOutputTextTokenCount"] is None for chunk in deltas)
     assert end["totalOutputTextTokenCount"] == 10
@@ -1701,8 +1694,8 @@ def test_bedrock_invoke_stream_frames_anthropic_events(client):
     assert start["type"] == "message_start"
     assert block_start["type"] == "content_block_start"
     assert all(chunk["type"] == "content_block_delta" for chunk in deltas)
-    assert sum(bool(chunk["delta"]["text"]) for chunk in deltas) > 1
-    assert "".join(chunk["delta"]["text"] for chunk in deltas) == "This is a test"
+    pieces = [chunk["delta"]["text"] for chunk in deltas]
+    assert join_fragmented_text(pieces) == "This is a test"
     assert block_stop["type"] == "content_block_stop"
     assert end["type"] == "message_delta"
     assert end["delta"]["stop_reason"] == "end_turn"
@@ -2366,7 +2359,7 @@ def test_mistral_chat_streams_the_same_answer_it_would_return(client):
         finish_reason=choice["finish_reason"],
         usage=complete.json["usage"],
     )
-    text = _join_fragmented_text([delta.get("content") or "" for delta in deltas])
+    text = join_fragmented_text([delta.get("content") or "" for delta in deltas])
     assert text.strip() == choice["message"]["content"]
 
 
@@ -2442,7 +2435,7 @@ def test_mistral_answers_a_json_schema_request_with_that_schema(client, stream):
             finish_reason="stop",
             usage={"prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37},
         )
-        content = _join_fragmented_text([delta.get("content") or "" for delta in deltas])
+        content = join_fragmented_text([delta.get("content") or "" for delta in deltas])
     else:
         content = response.json["choices"][0]["message"]["content"]
     assert json.loads(content) == {"location": "Portland", "temperature": 17}
@@ -2812,8 +2805,7 @@ def test_text_protocol_tools_preserve_arguments_and_stream_termination(client, s
         )
         assert all("tool_calls" not in delta for delta in deltas)
         pieces = [delta.get("content") or "" for delta in deltas]
-        assert sum(bool(piece) for piece in pieces) > 1
-        content = "".join(pieces)
+        content = join_fragmented_text(pieces)
     else:
         choice = response.json["choices"][0]
         assert choice["finish_reason"] == "stop"
@@ -3139,8 +3131,7 @@ def test_google_stream_reports_text_completion_usage_and_identity(client, path, 
         assert candidate["content"]["role"] == "model"
         candidates.append(candidate)
         pieces.append("".join(part["text"] for part in candidate["content"]["parts"]))
-    assert sum(bool(piece) for piece in pieces) > 1
-    assert "".join(pieces) == "This is a mock streamed response."
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert not any(candidate.get("finishReason") for candidate in candidates[:-1])
     assert candidates[-1]["finishReason"] == "STOP"
     assert chunks[-1]["usageMetadata"] == {
@@ -3201,7 +3192,7 @@ def _ollama_streamed_text(response, model):
     assert final["done_reason"] == "stop"
     assert final["prompt_eval_count"] == 25
     assert final["eval_count"] == 12
-    return _join_fragmented_text([event["message"]["content"] for event in events])
+    return join_fragmented_text([event["message"]["content"] for event in events])
 
 
 @pytest.mark.parametrize("stream_option", [{}, {"stream": True}], ids=["default", "explicit"])
@@ -3338,7 +3329,7 @@ def _cohere_streamed_text(response):
     assert content_end["type"] == "content-end"
     assert all(event["index"] == 0 for event in (content_start, *deltas, content_end))
     _assert_cohere_message_end(end, "COMPLETE", input_tokens=25, output_tokens=12)
-    return _join_fragmented_text([
+    return join_fragmented_text([
         event["delta"]["message"]["content"]["text"] for event in deltas
     ])
 
@@ -3669,7 +3660,7 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
         },
     )
     pieces = [delta.get("content") or "" for delta in deltas]
-    content = "".join(pieces) if empty else _join_fragmented_text(pieces)
+    content = "".join(pieces) if empty else join_fragmented_text(pieces)
     if prompt == "hi":
         parsed = json.loads(content)
         assert parsed == {"location": "Portland", "temperature": 17}
