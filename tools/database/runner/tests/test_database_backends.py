@@ -21,6 +21,7 @@ from database_conformance import (
     _cassandra,
     _clickhouse,
     _container,
+    _couchbase,
     _elasticsearch,
     _hbase,
     _mariadb,
@@ -34,6 +35,7 @@ from database_conformance import (
 from database_conformance._cassandra import CASSANDRA_IMAGE, Cassandra
 from database_conformance._clickhouse import CLICKHOUSE_IMAGE, ClickHouse
 from database_conformance._container import BackendSpec, DatabaseContainer
+from database_conformance._couchbase import Couchbase
 from database_conformance._elasticsearch import (
     ELASTICSEARCH,
     ELASTICSEARCH_IMAGE,
@@ -138,6 +140,33 @@ def install_stub(
     container: StubContainer,
 ) -> None:
     monkeypatch.setattr(module, "DockerContainer", lambda _image: container)
+
+
+def test_couchbase_binds_discovered_ports_and_initializes_bucket(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    container = StubContainer(port=11210, published_port=11210)
+    install_stub(monkeypatch, _couchbase, container)
+    with Couchbase() as backend:
+        assert container.kwargs == {"hostname": "localhost"}
+        assert container.ports == {
+            "8091/tcp": ("127.0.0.1", 8091),
+            "8092/tcp": ("127.0.0.1", 8092),
+            "11210/tcp": ("127.0.0.1", 11210),
+        }
+        assert backend.variables["DATABASE_PORT"] == "11210"
+        assert backend.variables["DATABASE_NAME"] == "conformance"
+        assert container.transfers[0][1] == "/tmp/otel-conformance-couchbase.sh"
+        assert container.exec_config == ExecConfig(
+            command=["bash", "/tmp/otel-conformance-couchbase.sh"],
+            environment={},
+        )
+        assert _couchbase.COUCHBASE.ready_command == (
+            "curl",
+            "-fsS",
+            "http://127.0.0.1:8091/pools",
+        )
+    assert container.stopped
 
 
 @pytest.mark.parametrize(

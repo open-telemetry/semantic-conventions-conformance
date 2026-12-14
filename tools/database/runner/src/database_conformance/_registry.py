@@ -11,6 +11,7 @@ from typing import Callable
 from ._cassandra import Cassandra
 from ._clickhouse import ClickHouse
 from ._container import DatabaseContainer
+from ._couchbase import Couchbase
 from ._elasticsearch import Elasticsearch
 from ._hbase import HBase
 from ._mariadb import MariaDB
@@ -34,6 +35,7 @@ BACKENDS = {
     "clickhouse": BackendRegistration(
         ClickHouse, "clickhouse", "db.client"
     ),
+    "couchbase": BackendRegistration(Couchbase, "couchbase", "db.client"),
     "elasticsearch": BackendRegistration(
         Elasticsearch, "elasticsearch", "db.elasticsearch.client"
     ),

@@ -90,6 +90,15 @@ def test_clickhouse_client_span_uses_the_generic_database_type() -> None:
     ) == {"db.client"}
 
 
+def test_couchbase_uses_generic_database_client_type() -> None:
+    classify = classifier({"spans": {"db.client": {"kind": "client"}}})
+    assert classify("get", "CLIENT", {"db.system.name": "couchbase"}) == {
+        "db.client"
+    }
+    assert classify("get", "CLIENT", {"db.system.name": "couchdb"}) == set()
+    assert classify("get", "INTERNAL", {"db.system.name": "couchbase"}) == set()
+
+
 def test_mysql_client_span_uses_the_vendor_refinement() -> None:
     assert classify_span(
         "SELECT", "CLIENT", {"db.system.name": "mysql"}

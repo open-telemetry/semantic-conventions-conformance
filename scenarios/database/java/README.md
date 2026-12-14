@@ -58,6 +58,10 @@ with both Java-agent and published standalone library instrumentation. Its
 [backend notes](mongodb/README.md) describe commands, connection settings, and
 bootstrap.
 
+The [Couchbase package](couchbase/java-client/opentelemetry-javaagent) uses the
+Java agent in v3 preview mode. Its fixture requires free loopback ports 8091,
+8092, and 11210.
+
 ## Running a package
 
 Set `JAVA_HOME` to a JDK 25 installation, install the
