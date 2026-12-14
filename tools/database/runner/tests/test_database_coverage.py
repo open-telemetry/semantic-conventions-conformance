@@ -84,6 +84,12 @@ def test_cassandra_client_span_uses_the_vendor_refinement() -> None:
     ) == {"db.cassandra.client"}
 
 
+def test_clickhouse_client_span_uses_the_generic_database_type() -> None:
+    assert classify_span(
+        "SELECT", "CLIENT", {"db.system.name": "clickhouse"}
+    ) == {"db.client"}
+
+
 def test_couchbase_uses_generic_database_client_type() -> None:
     classify = classifier({"spans": {"db.client": {"kind": "client"}}})
     assert classify("get", "CLIENT", {"db.system.name": "couchbase"}) == {

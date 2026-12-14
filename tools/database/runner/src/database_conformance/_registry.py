@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from ._cassandra import Cassandra
+from ._clickhouse import ClickHouse
 from ._container import DatabaseContainer
 from ._couchbase import Couchbase
 from ._elasticsearch import Elasticsearch
@@ -31,6 +32,9 @@ class BackendRegistration:
 
 BACKENDS = {
     "cassandra": BackendRegistration(Cassandra, "cassandra", "db.cassandra.client"),
+    "clickhouse": BackendRegistration(
+        ClickHouse, "clickhouse", "db.client"
+    ),
     "couchbase": BackendRegistration(Couchbase, "couchbase", "db.client"),
     "elasticsearch": BackendRegistration(
         Elasticsearch, "elasticsearch", "db.elasticsearch.client"
