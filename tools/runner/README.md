@@ -429,8 +429,14 @@ The runner creates one scenario per indexed entry. A package can override its
 `spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
 quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
 override fields are rejected; the action and command remain shared.
-Set a field to `null` to leave that signal unchecked instead of inheriting the
-shared expectation.
+An override replaces the entire expectation list for that signal. Set a field
+to `null` to leave that signal unchecked instead of inheriting the shared
+expectation.
+
+If you're only changing which spans are selected, update `match` and keep the
+applicable `expect` assertions. Use `present: true` only when the attribute's
+value doesn't matter.
+
 Semantic-only span expectations may omit `count`, so they check every matching
 span without requiring a particular number of spans.
 
