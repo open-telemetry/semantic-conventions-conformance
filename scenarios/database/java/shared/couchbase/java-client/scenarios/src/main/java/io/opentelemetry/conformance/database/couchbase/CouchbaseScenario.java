@@ -15,10 +15,6 @@ public final class CouchbaseScenario {
   private CouchbaseScenario() {}
 
   public static void main(String[] args) {
-    run();
-  }
-
-  public static void run() {
     Cluster cluster =
         Cluster.connect(
             "couchbase://"
