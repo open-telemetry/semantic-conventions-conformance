@@ -346,6 +346,9 @@ under `expect.attributes` takes one of three forms:
 So `gen_ai.tool.name: { distinct: 2 }` above says the two `execute_tool` spans
 called two *different* tools, without pinning down which.
 
+Assert an attribute's expected value when the scenario determines it.
+Use `present: true` when you only need to check that the attribute is set.
+
 Use `expect.semantic_conventions` for attribute requirements that should become
 conformance findings:
 
@@ -429,14 +432,8 @@ The runner creates one scenario per indexed entry. A package can override its
 `spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
 quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
 override fields are rejected; the action and command remain shared.
-An override replaces the entire expectation list for that signal. Set a field
-to `null` to leave that signal unchecked instead of inheriting the shared
-expectation.
-
-If you're only changing which spans are selected, update `match` and keep the
-applicable `expect` assertions. Use `present: true` only when the attribute's
-value doesn't matter.
-
+Set a field to `null` to leave that signal unchecked instead of inheriting the
+shared expectation.
 Semantic-only span expectations may omit `count`, so they check every matching
 span without requiring a particular number of spans.
 
