@@ -17,3 +17,9 @@ uv run --locked --project tools/gen-ai/runner \
 The locked runner environment includes the mock LLM server. The runner starts
 it for the workload, so no provider API key is needed. Each implementation
 runs in its own locked uv environment.
+
+If uv tries to build a native dependency from source, check the selected
+Python version and wheel availability for the locked dependency, which may
+be transitive. If the dependency has wheels for an older supported Python
+but not the CI version, set a `requires-python` upper bound in the
+implementation's `pyproject.toml` and regenerate `uv.lock`.

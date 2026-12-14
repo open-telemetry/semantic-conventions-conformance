@@ -6,7 +6,10 @@ applyTo: "scenarios/gen-ai/**"
 
 ## Workloads
 
-- Each GenAI workload performs the exchange defined for its scenario class, using the client SDK's equivalents for the documented request settings and message roles it supports.
+- Each GenAI workload performs the exchange defined for its scenario class, using the client
+  SDK's equivalents for the documented request settings and message roles it supports.
+  For workloads that call a model, use only features the provider endpoint and model support,
+  even if the mock accepts more.
 
 - Each GenAI scenario class has its own workload file.
 
@@ -14,11 +17,22 @@ applyTo: "scenarios/gen-ai/**"
 
 - Every implemented GenAI scenario class is listed in `scenarios/gen-ai/README.md`.
 
+- Rows for Python LLM clients and agent frameworks in `scenarios/gen-ai/README.md` name
+  any `openinference` or `openllmetry` suite not measured and say why when known.
+
 - GenAI workloads get the response fields and behavior they depend on from `tools/gen-ai/mock-server`, without working around missing or incorrect mock responses.
+
+- A manual tool-calling workload fails if the first turn does not return a tool call with
+  the data needed to execute it and send back its result. Don't skip the tool turn or
+  invent missing call details.
 
 - `inference` and `streaming` requests include each sampling option with a GenAI semantic convention attribute if the client API accepts it, and omit it otherwise. Use the SDK's parameter names.
 
-- GenAI configurations map `${MOCK_SERVER_URL}` to a native base-URL environment variable that takes effect when the workload omits the URL argument, whether the SDK or a wrapper reads it. The workload reads and passes an injected URL itself only if no native setting works.
+- GenAI configurations map `${MOCK_SERVER_URL}` to a native base-URL environment variable
+  that takes effect when the workload omits the URL argument, whether the SDK or a wrapper
+  reads it. If the library's default client honors that setting, don't replace the client
+  just to reach the mock. The workload reads and passes an injected URL itself only if no
+  native setting works.
 
 ## Instrumentation environments
 

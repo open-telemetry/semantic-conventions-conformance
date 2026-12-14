@@ -9,6 +9,8 @@ permissions: {}
 
 jobs:
   rerun:
+    # Leave Renovate PR failures to renovate-autofix.yml. Retrying the same
+    # revision can repeat a deliberate freshness failure and race the autofix push.
     if: >-
       (github.event.workflow_run.event != 'pull_request' ||
        github.event.workflow_run.actor.login != 'renovate[bot]') &&

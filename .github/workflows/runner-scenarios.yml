@@ -144,6 +144,8 @@ jobs:
           go-version-file: scenarios/${{ matrix.domain }}/${{ matrix.language }}/go.mod
 
       # A Rust scenario compiles itself in its `setup:` before it runs.
+      # Keep rust-src-dir a single workspace path, even if the matrix is
+      # sharded. Use that workspace's rust-toolchain.toml, not a second pin.
       - name: Set up Rust
         if: matrix.language == 'rust'
         uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
