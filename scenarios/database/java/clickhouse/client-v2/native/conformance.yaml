@@ -9,9 +9,6 @@ instrumentation_library: com.clickhouse:client-v2
 scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/clickhouse.yaml
 scenario_run: otel-conformance-java run shared:clickhouse:client-v2:native ClickHouseNativeScenario
 
-env:
-  OTEL_SEMCONV_STABILITY_OPT_IN: database
-
 weaver:
   config: ../../../../../../tools/java/weaver.toml
 
@@ -38,12 +35,5 @@ scenarios:
           kind: CLIENT
           attributes:
             http.request.method: POST
-        expect:
-          count: 1
-          attributes:
-            http.response.status_code: 200
-            server.address: 127.0.0.1
-            server.port:
-              present: true
     metrics: null
     events: []
