@@ -6,6 +6,7 @@ package io.opentelemetry.conformance.database.couchbase;
 
 import com.couchbase.client.java.Bucket;
 import com.couchbase.client.java.Cluster;
+import com.couchbase.client.java.ClusterOptions;
 import com.couchbase.client.java.Collection;
 import com.couchbase.client.java.json.JsonObject;
 import io.opentelemetry.conformance.scenario.ScenarioEnvironment;
@@ -15,14 +16,20 @@ public final class CouchbaseScenario {
   private CouchbaseScenario() {}
 
   public static void main(String[] args) {
+    run(
+        ClusterOptions.clusterOptions(
+            ScenarioEnvironment.require("DATABASE_USER"),
+            ScenarioEnvironment.require("DATABASE_PASSWORD")));
+  }
+
+  public static void run(ClusterOptions options) {
     Cluster cluster =
         Cluster.connect(
             "couchbase://"
                 + ScenarioEnvironment.require("DATABASE_HOST")
                 + ":"
                 + ScenarioEnvironment.require("DATABASE_PORT"),
-            ScenarioEnvironment.require("DATABASE_USER"),
-            ScenarioEnvironment.require("DATABASE_PASSWORD"));
+            options);
     try {
       Bucket bucket = cluster.bucket(ScenarioEnvironment.require("DATABASE_NAME"));
       bucket.waitUntilReady(Duration.ofSeconds(30));
