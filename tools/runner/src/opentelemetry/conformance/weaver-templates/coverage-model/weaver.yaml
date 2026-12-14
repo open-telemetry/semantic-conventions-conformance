@@ -15,9 +15,6 @@
 templates:
   - template: "coverage-model.json.j2"
     application_mode: single
-    # Use each enum member's value unchanged, not its registry ID. Advice
-    # compares these with live attributes (e.g. "CONNECT", not "connect",
-    # for http.request.method).
     filter: |
       # A conditional level is written {conditionally_required: "when ..."}.
       def level: if type == "object" then (keys[0] + "_conditional") else . end;
