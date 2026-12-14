@@ -95,6 +95,12 @@ def test_cassandra_client_span_uses_the_vendor_refinement() -> None:
     ) == {"db.cassandra.client"}
 
 
+def test_clickhouse_client_span_uses_the_generic_database_type() -> None:
+    assert classify_span(
+        "SELECT", "CLIENT", {"db.system.name": "clickhouse"}
+    ) == {"db.client"}
+
+
 def test_mysql_client_span_uses_the_vendor_refinement() -> None:
     assert classify_span(
         "SELECT", "CLIENT", {"db.system.name": "mysql"}

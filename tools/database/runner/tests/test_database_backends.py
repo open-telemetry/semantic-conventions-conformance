@@ -19,6 +19,7 @@ from testcontainers.core.wait_strategies import ExecWaitStrategy
 
 from database_conformance import (
     _cassandra,
+    _clickhouse,
     _container,
     _elasticsearch,
     _hbase,
@@ -32,6 +33,7 @@ from database_conformance import (
     _sql_server,
 )
 from database_conformance._cassandra import CASSANDRA_IMAGE, Cassandra
+from database_conformance._clickhouse import CLICKHOUSE_IMAGE, ClickHouse
 from database_conformance._container import BackendSpec, DatabaseContainer
 from database_conformance._elasticsearch import (
     ELASTICSEARCH,
@@ -443,6 +445,26 @@ def install_stub(
             ["/tmp/otel-conformance-opensearch.sh"],
             ExecConfig(command=["sh", "/tmp/otel-conformance-opensearch.sh"], environment={}),
         ),
+        (
+            _clickhouse,
+            ClickHouse,
+            {8123: 32768},
+            {
+                "CLICKHOUSE_DB": "conformance",
+                "CLICKHOUSE_USER": "conformance",
+                "CLICKHOUSE_PASSWORD": "conformance",
+                "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT": "1",
+            },
+            {
+                "DATABASE_HOST": "127.0.0.1",
+                "DATABASE_PORT": "32768",
+                "DATABASE_NAME": "conformance",
+                "DATABASE_USER": "conformance",
+                "DATABASE_PASSWORD": "conformance",
+            },
+            [],
+            None,
+        ),
     ],
 )
 def test_starts_initializes_publishes_and_removes_database(
@@ -491,6 +513,7 @@ def test_starts_initializes_publishes_and_removes_database(
     ("spec", "default_seconds"),
     [
         (_cassandra.CASSANDRA, 180.0),
+        (_clickhouse.CLICKHOUSE, 120.0),
         (_elasticsearch.ELASTICSEARCH, 60.0),
         (_postgres.POSTGRES, 60.0),
         (_mariadb.MARIADB, 60.0),
@@ -563,6 +586,26 @@ def test_mongodb_readiness_requires_authorization() -> None:
         "admin",
         "--eval",
         "quit(db.adminCommand({getCmdLineOpts: 1}).parsed.security?.authorization === 'enabled' ? 0 : 1)",
+    )
+
+
+def test_clickhouse_readiness_queries_the_container_hostname(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    container = StubContainer(port=8123)
+    install_stub(monkeypatch, _clickhouse, container)
+
+    with ClickHouse():
+        assert container.kwargs == {"hostname": "clickhouse"}
+
+    assert _clickhouse.CLICKHOUSE.ready_command == (
+        "clickhouse-client",
+        "--host=clickhouse",
+        "--port=9000",
+        "--user=conformance",
+        "--password=conformance",
+        "--database=conformance",
+        "--query=SELECT 1",
     )
 
 
@@ -1118,6 +1161,7 @@ def test_cannot_start_postgres_twice(
         (POSTGRES_IMAGE, "postgres"),
         (MARIADB_IMAGE, "mariadb"),
         (CASSANDRA_IMAGE, "cassandra"),
+        (CLICKHOUSE_IMAGE, "clickhouse/clickhouse-server"),
         (MONGODB_IMAGE, "mongo"),
         (ORACLE_IMAGE, "gvenzl/oracle-free"),
         (MYSQL_IMAGE, "mysql"),

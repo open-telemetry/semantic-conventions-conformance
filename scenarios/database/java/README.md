@@ -25,11 +25,7 @@ operations and separate PostgreSQL telemetry contract.
 
 Vert.x SQL uses a shared asynchronous workload and Java-agent launcher. The
 PostgreSQL package uses the latest Vert.x PostgreSQL client and exercises a
-direct query and a prepared query against the PostgreSQL fixture:
-
-```sh
-otel-conformance scenarios/database/java/postgresql/vertx-sql/opentelemetry-javaagent
-```
+direct query and a prepared query against the PostgreSQL fixture.
 
 Redis clients reuse a common workload and can be run with Java-agent or supported
 library instrumentation. The
@@ -46,6 +42,9 @@ The [Elasticsearch scenario notes](elasticsearch/README.md) describe the latest
 Java API Client, its native instrumentation, and its search workload.
 MySQL's container setup and Connector/J telemetry settings are documented in its
 [scenario notes](mysql/README.md).
+
+The [ClickHouse Java Client v2 package](clickhouse/client-v2/opentelemetry-javaagent)
+uses the pinned Java agent with stable database semantic conventions.
 
 HBase's shared workload exercises the latest stable client's native telemetry,
 without the Java agent. Its [scenario notes](hbase/README.md) link to recorded
@@ -70,6 +69,7 @@ root:
 
 ```sh
 pip install -e tools/runner -e tools/database/runner -e tools/java
-otel-conformance scenarios/database/java/postgresql/jdbc/opentelemetry-javaagent
-otel-conformance scenarios/database/java/mongodb/sync/opentelemetry-javaagent --report-only
+otel-conformance path/to/package
 ```
+
+Replace `path/to/package` with the directory containing `conformance.yaml`.
