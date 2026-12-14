@@ -53,12 +53,15 @@ def bedrock_agent_create():
 # Data plane ----------------------------------------------------------------
 
 
-def _stream_invoke(agent_id, alias_id, session_id, enable_trace=False):
+def _stream_invoke(agent_id, alias_id, session_id, *, enable_trace=False, stream_final_response=False):
     """Yield Bedrock Agent invoke_agent event-stream chunks in binary format."""
-    events = []
-    # The agent response is delivered as chunk events with base64-encoded bytes
-    text = "This is a response from the mock server."
-    events.append(("chunk", {"bytes": base64.b64encode(text.encode("utf-8")).decode("ascii")}))
+    parts = ("This is a response ", "from the mock server.")
+    if not stream_final_response:
+        parts = ("".join(parts),)
+    events = [
+        ("chunk", {"bytes": base64.b64encode(text.encode("utf-8")).decode("ascii")})
+        for text in parts
+    ]
     if enable_trace:
         events.append(
             (
@@ -89,12 +92,14 @@ def _stream_invoke(agent_id, alias_id, session_id, enable_trace=False):
 def bedrock_agent_invoke(agent_id, alias_id, session_id):
     """Handle Bedrock Agent Runtime InvokeAgent."""
     body = request.get_json(silent=True) or {}
+    streaming = body.get("streamingConfigurations") or {}
     return Response(
         _stream_invoke(
             agent_id,
             alias_id,
             session_id,
             enable_trace=bool(body.get("enableTrace")),
+            stream_final_response=bool(streaming.get("streamFinalResponse")),
         ),
         mimetype="application/vnd.amazon.eventstream",
         headers={
