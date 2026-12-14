@@ -1,0 +1,49 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: clickhouse
+instrumented_library: clickhouse-client-v2
+instrumentation_library: com.clickhouse:client-v2
+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/clickhouse.yaml
+scenario_run: otel-conformance-java run shared:clickhouse:client-v2:native ClickHouseNativeScenario
+
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: database
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:clickhouse:client-v2:native
+
+scenarios:
+  "0000":
+    spans:
+      - match:
+          attributes:
+            db.system.name: clickhouse
+        expect:
+          count: 1
+          semantic_conventions:
+            db.system.name: clickhouse
+            db.namespace: conformance
+            db.query.summary: SELECT
+            db.query.text: SELECT ? AS result
+            server.address: 127.0.0.1
+            server.port:
+              present: true
+      - match:
+          name: POST
+          kind: CLIENT
+          attributes:
+            http.request.method: POST
+        expect:
+          count: 1
+          attributes:
+            http.response.status_code: 200
+            server.address: 127.0.0.1
+            server.port:
+              present: true
+    metrics: null
+    events: []

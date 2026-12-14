@@ -3,8 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":scenario-support"))
-    implementation(project(":sql-test-client"))
-    implementation(libs.clickhouse.client.v2)
+    implementation(project(":shared:clickhouse:client-v2:scenarios"))
     add("javaAgent", libs.opentelemetry.javaagent)
 }
