@@ -25,11 +25,7 @@ operations and separate PostgreSQL telemetry contract.
 
 Vert.x SQL uses a shared asynchronous workload and Java-agent launcher. The
 PostgreSQL package uses the latest Vert.x PostgreSQL client and exercises a
-direct query and a prepared query against the PostgreSQL fixture:
-
-```sh
-otel-conformance scenarios/database/java/postgresql/vertx-sql/opentelemetry-javaagent
-```
+direct query and a prepared query against the PostgreSQL fixture.
 
 Redis clients reuse a common workload and can be run with Java-agent or supported
 library instrumentation. The
@@ -70,6 +66,9 @@ root:
 
 ```sh
 pip install -e tools/runner -e tools/database/runner -e tools/java
-otel-conformance scenarios/database/java/postgresql/jdbc/opentelemetry-javaagent
-otel-conformance scenarios/database/java/mongodb/sync/opentelemetry-javaagent --report-only
+otel-conformance path/to/package
 ```
+
+Replace `path/to/package` with the directory containing `conformance.yaml`.
+Add `--report-only` to treat semantic convention violations as warnings.
+Scenario failures still cause a nonzero exit.
