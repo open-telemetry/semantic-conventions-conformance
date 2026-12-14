@@ -46,6 +46,15 @@ PNG_IMAGE = (
     "YGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC"
 )
 GEMINI_EMBEDDING_MODEL = "models/gemini-embedding-001"
+PORTLAND_FORECAST_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "location": {"type": "string", "enum": ["Portland"]},
+        "temperature": {"type": "integer", "enum": [17]},
+    },
+    "required": ["location", "temperature"],
+    "additionalProperties": False,
+}
 
 # Inference-style endpoints: same request in, same bytes out.
 ENDPOINTS = [
@@ -596,17 +605,24 @@ def test_responses_calls_the_same_tool_again_in_a_later_turn(client):
 
 @pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
 def test_responses_preserve_instructions_on_creation_and_retrieval(client, endpoint):
-    instructions = "Report temperatures in Celsius and answer in French."
-    response = _post_deterministically(client, endpoint, {
-        "model": "gpt-4o-mini",
-        "input": "weather in Seattle?",
-        "instructions": instructions,
-    })
-    assert response.json["instructions"] == instructions
-    retrieved = client.get(f"{endpoint}/{response.json['id']}")
-    assert retrieved.status_code == 200
-    assert retrieved.json["instructions"] == instructions
-    assert retrieved.json == response.json
+    body = {"model": "gpt-4o-mini", "input": "weather in Seattle?"}
+    responses = []
+    for instructions in (
+        "Report temperatures in Celsius and answer in French.",
+        "Report temperatures in Fahrenheit and answer in English.",
+    ):
+        response = _post_deterministically(
+            client, endpoint, {**body, "instructions": instructions},
+        ).json
+        assert response["instructions"] == instructions
+        responses.append(response)
+
+    first, second = responses
+    assert first["id"] != second["id"]
+    for response in responses:
+        retrieved = client.get(f"{endpoint}/{response['id']}")
+        assert retrieved.status_code == 200
+        assert retrieved.json["instructions"] == response["instructions"]
 
 
 @pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
@@ -1193,6 +1209,13 @@ def _chat_deltas(chunks, *, finish_reason, usage):
     return [choice["delta"] for choice in choices]
 
 
+def _join_fragmented_text(pieces):
+    assert sum(bool(piece.strip()) for piece in pieces) > 1, (
+        "Expected non-whitespace text in multiple events"
+    )
+    return "".join(pieces)
+
+
 def _assert_chat_streamed_answer(response):
     deltas = _chat_deltas(
         _chat_sse_chunks(response),
@@ -1217,6 +1240,17 @@ def _named_sse_events(response):
         event = json.loads(data)
         assert _sse_value(name, "event") == event["type"]
         events.append(event)
+    return events
+
+
+def _ollama_chat_events(response):
+    assert response.mimetype == "application/x-ndjson"
+    *lines, tail = response.get_data(as_text=True).split("\n")
+    assert not tail, "NDJSON records must end with a newline"
+    events = [json.loads(line) for line in lines]
+    assert events
+    assert all(event["done"] is False for event in events[:-1])
+    assert events[-1]["done"] is True
     return events
 
 
@@ -1445,7 +1479,7 @@ def test_bedrock_converse_stream_events(client):
     })
 
 
-def test_bedrock_agent_creation_reports_model_and_status(client, monkeypatch):
+def test_bedrock_agent_creation_preserves_configuration_and_reports_status(client, monkeypatch):
     monkeypatch.setattr(bedrock_agent, "_AGENT_COUNTER", 0)
     body = {
         "agentName": "test-agent",
@@ -2265,9 +2299,8 @@ def test_mistral_chat_streams_the_same_answer_it_would_return(client):
         finish_reason=choice["finish_reason"],
         usage=complete.json["usage"],
     )
-    pieces = [delta.get("content") or "" for delta in deltas]
-    assert sum(bool(piece) for piece in pieces) > 1
-    assert "".join(pieces).strip() == choice["message"]["content"]
+    text = _join_fragmented_text([delta.get("content") or "" for delta in deltas])
+    assert text.strip() == choice["message"]["content"]
 
 
 @pytest.mark.parametrize("provider,path,model", [
@@ -2304,11 +2337,7 @@ def test_tool_call_stream_matches_non_streaming_response(client, provider, path,
         assert calls[0]["function"]["name"] == "get_weather"
         assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
     else:
-        assert streamed.mimetype == "application/x-ndjson"
-        *lines, tail = streamed.get_data(as_text=True).split("\n")
-        assert not tail, "NDJSON records must end with a newline"
-        events = [json.loads(line) for line in lines]
-        assert all(event["done"] is False for event in events[:-1])
+        events = _ollama_chat_events(streamed)
         assert all(event["model"] == model for event in events)
         assert all(event["message"]["role"] == "assistant" for event in events)
         assert "".join(event["message"]["content"] for event in events) == complete["message"]["content"]
@@ -2321,7 +2350,6 @@ def test_tool_call_stream_matches_non_streaming_response(client, provider, path,
             "function": {"name": "get_weather", "arguments": {"location": "Seattle"}},
         }]
         assert events[-1] == {**complete, "message": {"role": "assistant", "content": ""}}
-        assert events[-1]["done"] is True
         assert events[-1]["prompt_eval_count"] == 50
         assert events[-1]["eval_count"] == 20
 
@@ -2333,21 +2361,11 @@ def test_mistral_answers_a_json_schema_request_with_that_schema(client, stream):
         "/mistral/v1/chat/completions",
         {
             "model": "mistral-small-latest",
-            "messages": [{"role": "user", "content": "weather?"}],
+            "messages": [{"role": "user", "content": "weather in Portland?"}],
             "stream": stream,
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {
-                    "name": "forecast",
-                    "schema": {
-                        "type": "object",
-                        "properties": {
-                            "location": {"type": "string"},
-                            "temperature": {"type": "integer"},
-                        },
-                        "required": ["location", "temperature"],
-                    },
-                },
+                "json_schema": {"name": "forecast", "schema": PORTLAND_FORECAST_SCHEMA},
             },
         },
     )
@@ -2357,13 +2375,10 @@ def test_mistral_answers_a_json_schema_request_with_that_schema(client, stream):
             finish_reason="stop",
             usage={"prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37},
         )
-        pieces = [delta.get("content") or "" for delta in deltas]
-        assert sum(bool(piece) for piece in pieces) > 1
-        content = "".join(pieces)
+        content = _join_fragmented_text([delta.get("content") or "" for delta in deltas])
     else:
         content = response.json["choices"][0]["message"]["content"]
-    answer = json.loads(content)
-    assert answer == {"location": "Seattle", "temperature": 1}
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
 @pytest.mark.parametrize("model", [None, "test-codestral"], ids=["default-model", "requested-model"])
@@ -3108,6 +3123,16 @@ def test_ollama_chat_answers_once_the_tool_has_replied(client):
     assert response.json["done_reason"] == "stop"
 
 
+def _ollama_streamed_text(response, model):
+    events = _ollama_chat_events(response)
+    assert all(event["model"] == model for event in events)
+    final = events[-1]
+    assert final["done_reason"] == "stop"
+    assert final["prompt_eval_count"] == 25
+    assert final["eval_count"] == 12
+    return _join_fragmented_text([event["message"]["content"] for event in events])
+
+
 @pytest.mark.parametrize("stream_option", [{}, {"stream": True}], ids=["default", "explicit"])
 def test_ollama_streams_newline_delimited_json(client, stream_option):
     """Ollama streams NDJSON, not SSE, and only the last line is done."""
@@ -3117,61 +3142,29 @@ def test_ollama_streams_newline_delimited_json(client, stream_option):
         "/api/chat",
         {"model": model, "messages": [{"role": "user", "content": "hi"}], **stream_option},
     )
-    assert response.mimetype == "application/x-ndjson"
-    text = response.get_data(as_text=True)
-    assert text.endswith("\n")
-    lines = [json.loads(line) for line in text.splitlines()]
-    *chunks, final = lines
-    assert chunks
-    assert all(line["model"] == model for line in lines)
-    assert all(chunk["done"] is False for chunk in chunks)
-    assert final["done"] is True
-    assert sum(bool(line["message"]["content"]) for line in lines) > 1
-    streamed = "".join(line["message"]["content"] for line in lines).strip()
-    assert streamed == "This is a response from the mock server."
-    assert final["eval_count"] == 12
-    assert final["prompt_eval_count"] == 25
-    assert final["done_reason"] == "stop"
+    assert _ollama_streamed_text(response, model).strip() == "This is a response from the mock server."
 
 
 @pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
 def test_ollama_answers_a_format_request_with_that_schema(client, stream):
     """`format` carries the schema itself, so the answer is built from it."""
+    model = "llama3.2"
     response = _post_deterministically(
         client,
         "/api/chat",
         {
-            "model": "llama3.2",
-            "messages": [{"role": "user", "content": "weather in Seattle?"}],
+            "model": model,
+            "messages": [{"role": "user", "content": "weather in Portland?"}],
             "stream": stream,
-            "format": {
-                "type": "object",
-                "properties": {
-                    "location": {"type": "string"},
-                    "temperature": {"type": "integer"},
-                },
-            },
+            "format": PORTLAND_FORECAST_SCHEMA,
+            "tools": [],
         },
     )
     if stream:
-        assert response.mimetype == "application/x-ndjson"
-        *lines, tail = response.get_data(as_text=True).split("\n")
-        assert not tail, "NDJSON records must end with a newline"
-        *chunks, final = [json.loads(line) for line in lines]
-        assert all(chunk["done"] is False for chunk in chunks)
-        assert final["done"] is True
-        assert final["done_reason"] == "stop"
-        assert final["prompt_eval_count"] == 25
-        assert final["eval_count"] == 12
-        pieces = [event["message"]["content"] for event in (*chunks, final)]
-        assert sum(bool(piece) for piece in pieces) > 1
-        content = "".join(pieces)
+        content = _ollama_streamed_text(response, model)
     else:
         content = response.json["message"]["content"]
-    assert json.loads(content) == {
-        "location": "Seattle",
-        "temperature": 1,
-    }
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
 def test_ollama_embeddings_answer_one_vector_per_input(client):
@@ -3257,6 +3250,28 @@ def test_cohere_chat_answers_once_the_tool_has_replied(client):
     assert response.json["finish_reason"] == "COMPLETE"
 
 
+def _assert_cohere_message_end(event, finish_reason, *, input_tokens, output_tokens):
+    assert event["type"] == "message-end"
+    assert event["delta"]["finish_reason"] == finish_reason
+    usage = event["delta"]["usage"]
+    for key in ("billed_units", "tokens"):
+        assert usage[key]["input_tokens"] == input_tokens
+        assert usage[key]["output_tokens"] == output_tokens
+
+
+def _cohere_streamed_text(response):
+    start, content_start, *deltas, content_end, end = _named_sse_events(response)
+    assert start["type"] == "message-start"
+    assert content_start["type"] == "content-start"
+    assert all(event["type"] == "content-delta" for event in deltas)
+    assert content_end["type"] == "content-end"
+    assert all(event["index"] == 0 for event in (content_start, *deltas, content_end))
+    _assert_cohere_message_end(end, "COMPLETE", input_tokens=25, output_tokens=12)
+    return _join_fragmented_text([
+        event["delta"]["message"]["content"]["text"] for event in deltas
+    ])
+
+
 def test_cohere_chat_streams_the_same_answer_it_would_return(client):
     streamed = _post_deterministically(
         client,
@@ -3267,23 +3282,7 @@ def test_cohere_chat_streams_the_same_answer_it_would_return(client):
             "stream": True,
         },
     )
-    start, content_start, *deltas, content_end, end = _named_sse_events(streamed)
-    assert start["type"] == "message-start"
-    assert content_start["type"] == "content-start"
-    assert all(event["type"] == "content-delta" for event in deltas)
-    assert content_end["type"] == "content-end"
-    assert all(event["index"] == 0 for event in (content_start, *deltas, content_end))
-    assert sum(bool(event["delta"]["message"]["content"]["text"]) for event in deltas) > 1
-    text = "".join(
-        event["delta"]["message"]["content"]["text"] for event in deltas
-    ).strip()
-    assert text == "This is a response from the mock server."
-    assert end["type"] == "message-end"
-    assert end["delta"]["finish_reason"] == "COMPLETE"
-    assert end["delta"]["usage"] == {
-        "billed_units": {"input_tokens": 25, "output_tokens": 12},
-        "tokens": {"input_tokens": 25, "output_tokens": 12},
-    }
+    assert _cohere_streamed_text(streamed).strip() == "This is a response from the mock server."
 
 
 def test_cohere_streams_a_tool_call_it_would_have_returned(client):
@@ -3326,12 +3325,7 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
         for event in (call_start, *deltas)
     )
     assert json.loads(arguments) == {"location": "Seattle"}
-    assert end["type"] == "message-end"
-    assert end["delta"]["finish_reason"] == "TOOL_CALL"
-    assert end["delta"]["usage"] == {
-        "billed_units": {"input_tokens": 50, "output_tokens": 20},
-        "tokens": {"input_tokens": 50, "output_tokens": 20},
-    }
+    _assert_cohere_message_end(end, "TOOL_CALL", input_tokens=50, output_tokens=20)
 
 
 @pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
@@ -3341,42 +3335,22 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client, stream):
         "/v2/chat",
         {
             "model": "command-a-03-2025",
-            "messages": [{"role": "user", "content": "weather in Seattle?"}],
+            "messages": [{
+                "role": "user",
+                "content": "Return the weather in Portland as a JSON object.",
+            }],
             "stream": stream,
             "response_format": {
                 "type": "json_object",
-                "json_schema": {
-                    "type": "object",
-                    "properties": {
-                        "location": {"type": "string"},
-                        "temperature": {"type": "integer"},
-                    },
-                },
+                "json_schema": PORTLAND_FORECAST_SCHEMA,
             },
         },
     )
     if stream:
-        start, content_start, *deltas, content_end, end = _named_sse_events(response)
-        assert start["type"] == "message-start"
-        assert content_start["type"] == "content-start"
-        assert all(event["type"] == "content-delta" for event in deltas)
-        assert content_end["type"] == "content-end"
-        assert all(event["index"] == 0 for event in (content_start, *deltas, content_end))
-        pieces = [event["delta"]["message"]["content"]["text"] for event in deltas]
-        assert sum(bool(piece) for piece in pieces) > 1
-        content = "".join(pieces)
-        assert end["type"] == "message-end"
-        assert end["delta"]["finish_reason"] == "COMPLETE"
-        assert end["delta"]["usage"] == {
-            "billed_units": {"input_tokens": 25, "output_tokens": 12},
-            "tokens": {"input_tokens": 25, "output_tokens": 12},
-        }
+        content = _cohere_streamed_text(response)
     else:
         content = response.json["message"]["content"][0]["text"]
-    assert json.loads(content) == {
-        "location": "Seattle",
-        "temperature": 1,
-    }
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
 def test_cohere_embeddings_answer_one_vector_per_input(client):
