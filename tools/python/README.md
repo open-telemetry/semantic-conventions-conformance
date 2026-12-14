@@ -25,6 +25,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 The launcher is installed into the scenario's own environment, as a path
 dependency on this directory.
 
+The launcher does not forward Python's `logging` records to its log provider.
+If diagnostics under test are written to `logging` but not exported, enable the
+needed level and attach an OpenTelemetry handler to the relevant logger in the
+entry program, not the root logger.
+
 Before normal SDK shutdown, the launcher force-flushes traces and logs, waits
 for both, then force-flushes metrics. The shared bounded budget is 15 seconds;
 a failure or timeout fails the scenario.

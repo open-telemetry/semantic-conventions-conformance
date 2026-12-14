@@ -84,9 +84,9 @@ exchange, and the sampling attributes are already covered.
 | `inference` | llm client | one non-streaming call | request, response and usage attributes, and both metrics |
 | `streaming` | llm client | the same call, streamed, consumed to the end | what an instrumentation can only report once the last chunk lands |
 | `structured_output` | llm client | one call naming a JSON schema | `gen_ai.output.type` |
-| `multimodal` | llm client | one call per non-text content kind the API takes | the *shape* of recorded content, per-modality token counts |
+| `multimodal` | llm client | one call per non-text content kind the SDK, endpoint and model support together; mock acceptance alone does not count | the *shape* of recorded content, per-modality token counts |
 | `embeddings` | llm client | one batched call with an explicit encoding format and dimension count | the embeddings span type |
-| `tool_calling` | llm client | two round trips: tool definitions and the requested call, then the tool result travelling back as input | tool definitions and calls on both sides of the exchange |
+| `tool_calling` | llm client | two round trips: offer tool definitions and receive a call, then send its result back as input; fail before the second request if the SDK returns no call or omits data needed for the result | tool definitions and calls on both sides of the exchange |
 | `server_tool_calling` | llm client | one call enabling the provider's hosted web search; the provider runs it and returns the call and, where the API exposes one, its result | server tool call and result message parts, with no `execute_tool` span |
 | `automatic_tool_calling` | llm client; agentic | the same exchange, with the SDK or framework running the tool and sending the result back | tool execution as a span, not a message |
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
