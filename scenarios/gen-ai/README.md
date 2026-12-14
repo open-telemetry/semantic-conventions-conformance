@@ -188,18 +188,9 @@ directory compares with the ones beside it.
 
 ## Content capture
 
-Every directory turns content capture on, so one run covers content on spans
-and the `gen_ai.client.inference.operation.details` event. The OpenTelemetry
-instrumentations read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`;
-third-party and native ones come with their own configuration options, or
-record content unconditionally.
-
-`a2a-sdk/native` is the exception: the A2A plugin records no message
-content, so there is nothing to turn on.
-
-Set it per directory, never per scenario. `data.json` is a union across the
-directory's scenarios, so a directory mixing capture modes records the union
-of both.
+Content capture follows the instrumentation's defaults. Workloads still send
+the same messages, but message content and content events appear only when
+the instrumentation records them by default.
 
 ## Measuring, not testing
 

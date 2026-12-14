@@ -13,9 +13,6 @@ env:
   AWS_ACCESS_KEY_ID: test_access_key_id
   AWS_SECRET_ACCESS_KEY: test_secret_access_key
   AWS_DEFAULT_REGION: us-east-1
-  # OpenInference records its own `llm.*` attributes by default;
-  # this is the switch that adds the GenAI conventions beside them.
-  OPENINFERENCE_ENABLE_GENAI_SEMCONV: "true"
 
 scenarios:
   inference:

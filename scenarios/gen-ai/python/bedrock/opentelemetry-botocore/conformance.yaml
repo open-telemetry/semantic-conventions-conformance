@@ -15,9 +15,6 @@ env:
   AWS_ACCESS_KEY_ID: test_access_key_id
   AWS_SECRET_ACCESS_KEY: test_secret_access_key
   AWS_DEFAULT_REGION: us-east-1
-  # This instrumentation reads the flag as a boolean, not as the mode the
-  # other directories set.
-  OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT: "true"
 
 scenarios:
   inference:

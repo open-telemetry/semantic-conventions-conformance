@@ -13,9 +13,6 @@ env:
   # this variable it reads rather than the openai SDK's own OPENAI_BASE_URL.
   OPENAI_API_BASE: ${MOCK_SERVER_URL}/v1
   OPENAI_API_KEY: test_openai_api_key
-  # OpenInference records its own `llm.*` attributes by default;
-  # this is the switch that adds the GenAI conventions beside them.
-  OPENINFERENCE_ENABLE_GENAI_SEMCONV: "true"
 
 scenarios:
   workflow:

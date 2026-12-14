@@ -11,8 +11,6 @@ server:
 env:
   OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1
   OPENAI_API_KEY: test_openai_api_key
-  # Haystack's own switch for recording component inputs and outputs.
-  HAYSTACK_CONTENT_TRACING_ENABLED: "true"
 
 scenarios:
   workflow:

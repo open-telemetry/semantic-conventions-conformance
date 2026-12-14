@@ -13,9 +13,6 @@ env:
   # answers it.
   TOGETHER_BASE_URL: ${MOCK_SERVER_URL}
   TOGETHER_API_KEY: test_together_api_key
-  # OpenInference records its own `llm.*` attributes by default;
-  # this is the switch that adds the GenAI conventions beside them.
-  OPENINFERENCE_ENABLE_GENAI_SEMCONV: "true"
 
 scenarios:
   inference:

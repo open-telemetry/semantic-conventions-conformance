@@ -11,9 +11,6 @@ server:
 env:
   CO_API_URL: ${MOCK_SERVER_URL}
   CO_API_KEY: test_cohere_api_key
-  # OpenInference records its own `llm.*` attributes by default;
-  # this is the switch that adds the GenAI conventions beside them.
-  OPENINFERENCE_ENABLE_GENAI_SEMCONV: "true"
 
 scenarios:
   inference:
