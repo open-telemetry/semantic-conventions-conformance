@@ -36,7 +36,11 @@ Each conformance package selects its backend's contract using `scenario_contract
 The generic conformance runner supplies the selected scenario's `action` as
 compact JSON in `OTEL_CONFORMANCE_SCENARIO_ACTION`.
 When an implementation emits different telemetry, its package can override the
-indexed expectations without changing the shared actions.
+indexed expectations without changing the shared actions. A `spans` override
+replaces that entry's entire span list. To change only which spans match the
+same statement, carry any exact `db.query.summary` and `db.query.text` values
+into the replacement expectations and select by other span fields.
+`present: true` would also accept a wrong or unsanitized value.
 
 ## Operation kinds
 

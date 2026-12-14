@@ -14,6 +14,11 @@ scenarios:
     run: uv run --frozen --project . otel-conformance-python inference.py
 ```
 
+The launcher installs a logger provider but no handler for Python's `logging`.
+If the instrumentation emits telemetry this way without already forwarding it
+to OpenTelemetry, set the emitting logger's level to admit those records and
+attach an OpenTelemetry `LoggingHandler` to it in the entry program.
+
 The entry program puts the shared directory on the path from its own location.
 A declared `PYTHONPATH` will not do: the ambient environment wins over what
 `conformance.yaml` declares, so a machine that already exports one replaces it.
