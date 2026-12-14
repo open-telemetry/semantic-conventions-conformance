@@ -6,7 +6,7 @@ applyTo: "scenarios/http/**"
 
 - Shared HTTP server workloads declare matching routes in their framework's native routing model, using native parameterized mappings where supported. The shared contract specifies concrete exchanges, not a route-template syntax to implement across frameworks.
 
-- HTTP server scenarios run by `otel-http-drive` exit with an error on startup or serving failure without waiting for stdin to close. EOF triggers normal shutdown.
+- If an HTTP server scenario runs its server in a task or thread that can stop on its own, wait for the server and stdin EOF together, so a server that stops first fails the run without waiting for EOF.
 
 - If Go HTTP server middleware takes a primary server name, leave it unset unless the workload configures one. Let the instrumentation derive `server.address` from the request rather than passing the listener's bind address as the server name.
 
