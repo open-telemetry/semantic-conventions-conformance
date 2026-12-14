@@ -3,6 +3,9 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":shared:opensearch:opensearch-java:scenarios"))
+    implementation(project(":scenario-support"))
+    implementation(libs.opensearch.java)
+    implementation(libs.jackson.databind)
+    implementation(libs.reactivestreams)
     add("javaAgent", libs.opentelemetry.javaagent)
 }
