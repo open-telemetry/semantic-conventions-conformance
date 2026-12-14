@@ -50,10 +50,11 @@ Servlet has no `obi` package because OBI's Java agent injection can deadlock
 at startup ([open-telemetry/opentelemetry-ebpf-instrumentation#4244](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/issues/4244)).
 
 Every Java package is built and started the same way, so
-[`otel-conformance-java`](../../../tools/java) holds the toolchain and a
-`conformance.yaml` names its Gradle launch project and main class, plus whether
-the JVM should attach an agent. A mechanism only needs packages for the
-capabilities it supports; it does not need a dual-mode executable.
+[`otel-conformance-java`](../../../tools/java) holds the toolchain.
+
+Register each side you measure in `client/conformance.yaml` or
+`server/conformance.yaml`. Specify the Gradle launch project and main class there.
+CI discovers those files, not the classes Gradle builds.
 
 `otel-conformance-java prepare` uses the committed wrapper and version-pinned
 dependency declarations to copy the resolved classpath and Java agent into

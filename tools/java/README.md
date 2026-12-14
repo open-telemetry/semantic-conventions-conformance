@@ -99,6 +99,10 @@ the agent's startup logs and the prepared runtime's
 `agent/otel-conformance-agent-control.jar`. If the runtime is incomplete or
 stale, rerun `otel-conformance-java prepare <project>` before retrying.
 
+For the standard Java SDK and exporter finding filters in HTTP and database
+scenarios, point `weaver.config` at the [shared Weaver configuration](weaver.toml)
+instead of copying the filters into a domain.
+
 ## `otel-conformance-java`
 
 Builds and runs a JVM conformance scenario, so no `conformance.yaml` restates
