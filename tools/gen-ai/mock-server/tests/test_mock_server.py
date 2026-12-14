@@ -982,8 +982,8 @@ def test_background_stream_resumes_with_a_first_turn_function_call(
 @pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
 @pytest.mark.parametrize(
     ("cursor", "sequence_number"),
-    [({}, 0), ({"starting_after": 1}, 2)],
-    ids=["no-cursor", "after-in-progress"],
+    [({}, 0), ({"starting_after": 0}, 1), ({"starting_after": 1}, 2)],
+    ids=["no-cursor", "after-created", "after-in-progress"],
 )
 def test_background_stream_resumes_with_an_incomplete_message(
     client, monkeypatch, endpoint, cursor, sequence_number
