@@ -8,7 +8,11 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Use inputs and assertions that catch a broken behavior, including when the mock ignores a request option or value that should change the response. Check what clients or scenarios rely on, not incidental details such as exact delta counts.
 
-- When adding coverage for the same behavior, extend or parametrize an existing test rather than writing a separate one. Reuse shared assertions across providers and keep protocol-specific checks in the provider's test.
+- Variants of the same behavior share a test, with separate cases or parameters as needed.
+
+- Provider tests reuse common assertions for shared behavior.
+
+- Protocol-specific assertions stay in the relevant provider's tests.
 
 - Exercise alternate triggers independently, even when they return the same response. Cover combinations only when the triggers interact in a client-visible way.
 
