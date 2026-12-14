@@ -12,6 +12,7 @@ module.exports = (workload) =>
     const middleware = otelMiddleware({
       tracer: trace.getTracer("@tanstack/ai"),
       meter: metrics.getMeter("@tanstack/ai"),
+      captureContent: true,
     });
     await workload(middleware);
   });

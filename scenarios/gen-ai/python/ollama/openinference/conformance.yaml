@@ -10,6 +10,9 @@ server:
 
 env:
   OLLAMA_HOST: ${MOCK_SERVER_URL}
+  # OpenInference records its own `llm.*` attributes by default;
+  # this is the switch that adds the GenAI conventions beside them.
+  OPENINFERENCE_ENABLE_GENAI_SEMCONV: "true"
 
 scenarios:
   inference:

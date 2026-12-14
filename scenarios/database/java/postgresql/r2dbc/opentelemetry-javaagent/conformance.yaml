@@ -13,6 +13,7 @@ env:
   R2DBC_USER: ${DATABASE_USER}
   R2DBC_PASSWORD: ${DATABASE_PASSWORD}
   OTEL_SEMCONV_STABILITY_OPT_IN: database
+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
 
 weaver:
   config: ../../../../../../tools/java/weaver.toml

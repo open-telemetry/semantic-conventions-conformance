@@ -11,6 +11,9 @@ server:
 env:
   GOOGLE_GEMINI_BASE_URL: ${MOCK_SERVER_URL}
   GOOGLE_API_KEY: test_google_api_key
+  # OpenInference records its own `llm.*` attributes by default;
+  # this is the switch that adds the GenAI conventions beside them.
+  OPENINFERENCE_ENABLE_GENAI_SEMCONV: "true"
 
 scenarios:
   inference:

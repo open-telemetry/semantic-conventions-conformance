@@ -11,6 +11,9 @@ server:
 env:
   OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1
   OPENAI_API_KEY: test_openai_api_key
+  # Agent Framework's own switch: instrumentation is on by default, message
+  # content is not.
+  ENABLE_SENSITIVE_DATA: "true"
 
 scenarios:
   invoke_agent:

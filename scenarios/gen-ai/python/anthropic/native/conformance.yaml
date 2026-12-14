@@ -11,6 +11,9 @@ server:
 env:
   ANTHROPIC_BASE_URL: ${MOCK_SERVER_URL}
   ANTHROPIC_API_KEY: test_anthropic_api_key
+  # The SDK traces whenever a tracer provider is registered; this adds prompts
+  # and completions to its spans.
+  ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE: content
 
 scenarios:
   inference:

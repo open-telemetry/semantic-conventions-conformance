@@ -14,6 +14,9 @@ env:
   # the base URL is the server root.
   GROQ_BASE_URL: ${MOCK_SERVER_URL}
   GROQ_API_KEY: test_groq_api_key
+  # OpenInference records its own `llm.*` attributes by default;
+  # this is the switch that adds the GenAI conventions beside them.
+  OPENINFERENCE_ENABLE_GENAI_SEMCONV: "true"
 
 scenarios:
   inference:
