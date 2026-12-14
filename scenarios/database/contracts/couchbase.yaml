@@ -3,8 +3,9 @@
 
 scenarios:
   kv:
-    # Couchbase has no backend-specific namespace convention. The SDK uses the
-    # bucket alone, though the generic convention could also imply bucket|scope.
+    # The OpenTelemetry Java agent reports only the bucket name as db.namespace.
+    # The generic database guidance could also suggest bucket|scope, but the
+    # semantic conventions do not define a Couchbase-specific format.
     spans:
       - match:
           kind: CLIENT
