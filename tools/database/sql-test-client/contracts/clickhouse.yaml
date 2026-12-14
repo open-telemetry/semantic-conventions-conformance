@@ -5,7 +5,7 @@ backend: clickhouse
 description: A deterministic direct query against ClickHouse.
 
 scenarios:
-  - description: Runs a direct query and verifies its result.
+  - description: Runs a direct query.
     action:
       kind: query
       sql: SELECT 1 AS result
