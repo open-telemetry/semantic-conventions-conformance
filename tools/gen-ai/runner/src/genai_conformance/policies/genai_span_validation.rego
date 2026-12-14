@@ -47,10 +47,9 @@ import rego.v1
 
 # ─── Operation classification ───────────────────────────────────────────────
 #
-# Mirrors the semconv `gen_ai.operation.name` enum
-# (model/gen-ai/registry.yaml). When semconv adds a new operation, append it
-# to the matching set below — or leave it out if the new operation has its
-# own span definition with different conventions.
+# Valid operation names come from the resolved `gen_ai.operation.name` enum.
+# Group operations below only if they share a registry span definition.
+# An operation missing from `_span_name_keyed_attr` skips the span name check.
 
 _inference_ops := {"chat", "generate_content", "text_completion"}
 
