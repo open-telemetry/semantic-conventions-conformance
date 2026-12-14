@@ -50,7 +50,7 @@ def test_openai_can_fetch_a_stored_web_search_response(
     client: FlaskClient, store_option: dict[str, bool]
 ) -> None:
     tools = [{"type": "web_search", "search_context_size": "low"}]
-    body = {"input": "hi", "tools": tools, **store_option}
+    body = {"model": "gpt-4o-mini", "input": "hi", "tools": tools, **store_option}
     response = client.post("/v1/responses", json=body)
     assert response.status_code == 200
     assert response.json["tools"] == tools
