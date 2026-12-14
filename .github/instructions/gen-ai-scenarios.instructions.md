@@ -18,7 +18,7 @@ applyTo: "scenarios/gen-ai/**"
 
 - `inference` and `streaming` requests include each sampling option with a GenAI semantic convention attribute if the client API accepts it, and omit it otherwise. Use the SDK's parameter names.
 
-- For `multimodal` and `structured_output` workloads, use a model the provider accepts for the exact modality or output mode requested, including strict schema mode when used. A successful mock response does not verify model support.
+- For `multimodal` and `structured_output` workloads, use a model the provider accepts for the requested modality or output mode, including strict schema mode when used. Check the exact model ID and feature in the provider's docs. A successful mock response does not verify support.
 
 - GenAI configurations map `${MOCK_SERVER_URL}` to a native base-URL environment variable that takes effect when the workload omits the URL argument, whether the SDK or a wrapper reads it. The workload reads and passes an injected URL itself only if no native setting works.
 
