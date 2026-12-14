@@ -27,6 +27,7 @@ from database_conformance import (
     _mariadb,
     _mongodb,
     _mysql,
+    _opensearch,
     _oracle,
     _postgres,
     _redis,
@@ -50,6 +51,11 @@ from database_conformance._hbase import (
 from database_conformance._mariadb import MARIADB_IMAGE, MariaDB
 from database_conformance._mongodb import MONGODB_IMAGE, MongoDB
 from database_conformance._mysql import MYSQL_IMAGE, MySQL
+from database_conformance._opensearch import (
+    OPENSEARCH,
+    OPENSEARCH_IMAGE,
+    OpenSearch,
+)
 from database_conformance._oracle import ORACLE_IMAGE, Oracle
 from database_conformance._postgres import POSTGRES_IMAGE, Postgres
 from database_conformance._redis import REDIS_IMAGE, Redis
@@ -450,6 +456,25 @@ def test_couchbase_binds_discovered_ports_and_initializes_bucket(
             ),
         ),
         (
+            _opensearch,
+            OpenSearch,
+            {9200: 32768},
+            {
+                "discovery.type": "single-node",
+                "DISABLE_SECURITY_PLUGIN": "true",
+                "OPENSEARCH_JAVA_OPTS": "-Xms512m -Xmx512m",
+            },
+            {
+                "DATABASE_HOST": "127.0.0.1",
+                "DATABASE_PORT": "32768",
+                "DATABASE_NAME": "conformance",
+                "DATABASE_USER": "",
+                "DATABASE_PASSWORD": "",
+            },
+            ["/tmp/otel-conformance-opensearch.sh"],
+            ExecConfig(command=["sh", "/tmp/otel-conformance-opensearch.sh"], environment={}),
+        ),
+        (
             _clickhouse,
             ClickHouse,
             {8123: 32768},
@@ -500,6 +525,10 @@ def test_starts_initializes_publishes_and_removes_database(
             assert b'"index.number_of_shards": 1' in schema
         elif backend_type is MongoDB:
             assert b"createCollection" in schema
+        elif backend_type is OpenSearch:
+            assert b"_doc/1?refresh=true" in schema
+            assert b"_doc/2?refresh=true" in schema
+            assert b"_doc/3?refresh=true" in schema
         else:
             assert b"CREATE" in schema
             assert b"INSERT INTO" not in schema
@@ -520,6 +549,7 @@ def test_starts_initializes_publishes_and_removes_database(
         (_mongodb.MONGODB, 60.0),
         (_oracle.ORACLE, 180.0),
         (_mysql.MYSQL, 120.0),
+        (_opensearch.OPENSEARCH, 120.0),
         (_redis.REDIS, 60.0),
         (_sql_server.SQL_SERVER, 60.0),
     ],
@@ -854,6 +884,7 @@ def test_hbase_cannot_build_a_second_image_while_started(
         (_mongodb, MongoDB, 27017, 60.0),
         (_oracle, Oracle, 1521, 180.0),
         (_mysql, MySQL, 3306, 120.0),
+        (_opensearch, OpenSearch, 9200, 120.0),
         (_redis, Redis, 6379, 60.0),
         (_sql_server, SQLServer, 1433, 60.0),
     ],
@@ -1136,6 +1167,10 @@ def test_elasticsearch_readiness_waits_for_a_yellow_cluster() -> None:
     )
 
 
+def test_opensearch_readiness_waits_for_a_yellow_cluster() -> None:
+    assert OPENSEARCH.ready_command == ELASTICSEARCH.ready_command
+
+
 def test_cannot_start_postgres_twice(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1162,6 +1197,7 @@ def test_cannot_start_postgres_twice(
         (REDIS_IMAGE, "redis"),
         (SQL_SERVER_IMAGE, "mcr.microsoft.com/mssql/server"),
         (ELASTICSEARCH_IMAGE, "docker.elastic.co/elasticsearch/elasticsearch"),
+        (OPENSEARCH_IMAGE, "opensearchproject/opensearch"),
     ],
 )
 def test_the_image_is_pinned_by_digest(image: str, repository: str) -> None:

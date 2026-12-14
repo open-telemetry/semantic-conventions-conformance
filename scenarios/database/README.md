@@ -29,6 +29,8 @@ See its [reactive workload guide](java/shared/postgresql/r2dbc/README.md).
 Elasticsearch's latest Java API Client uses its native instrumentation and a
 search workload, described in the
 [Elasticsearch scenario notes](java/elasticsearch/README.md).
+The OpenSearch Java client searches a seeded index and verifies the matching
+document IDs under the Java agent.
 
 Java-agent and library scenarios opt into stable database semantic conventions
 because those instrumentations otherwise emit legacy database attributes during

@@ -29,6 +29,7 @@ def _model():
         ("mongodb", "db.mongodb.client"),
         ("oracle.db", "db.oracledb.client"),
         ("mysql", "db.mysql.client"),
+        ("opensearch", "db.client"),
         ("postgresql", "db.postgresql.client"),
         ("redis", "db.redis.client"),
     ],

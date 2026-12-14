@@ -17,6 +17,7 @@ from ._hbase import HBase
 from ._mariadb import MariaDB
 from ._mongodb import MongoDB
 from ._mysql import MySQL
+from ._opensearch import OpenSearch
 from ._oracle import Oracle
 from ._postgres import Postgres
 from ._redis import Redis
@@ -43,6 +44,7 @@ BACKENDS = {
     "mariadb": BackendRegistration(MariaDB, "mariadb", "db.mariadb.client"),
     "mongodb": BackendRegistration(MongoDB, "mongodb", "db.mongodb.client"),
     "mysql": BackendRegistration(MySQL, "mysql", "db.mysql.client"),
+    "opensearch": BackendRegistration(OpenSearch, "opensearch", "db.client"),
     "oracle": BackendRegistration(Oracle, "oracle.db", "db.oracledb.client"),
     "postgresql": BackendRegistration(
         Postgres, "postgresql", "db.postgresql.client"
