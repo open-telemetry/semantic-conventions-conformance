@@ -44,34 +44,31 @@ public final class DynamoDbScenario {
   static void run(DynamoDbClient client, String operation) {
     switch (operation) {
       case "bootstrap":
-        client.createTable(request ->
-            request
-                .tableName(TABLE)
-                .attributeDefinitions(
-                    a -> a.attributeName("id").attributeType(ScalarAttributeType.S))
-                .keySchema(k -> k.attributeName("id").keyType(KeyType.HASH))
-                .billingMode(BillingMode.PAY_PER_REQUEST));
-        if (client
-            .waiter()
-            .waitUntilTableExists(request -> request.tableName(TABLE))
-            .matched()
-            .response()
-            .isEmpty()) {
-          throw new IllegalStateException("DynamoDB table did not become ready");
-        }
-        client.putItem(request ->
-            request.tableName(TABLE).item(Map.of("id", value("get"), "value", value("seed"))));
-        client.putItem(request ->
-            request.tableName(TABLE).item(Map.of("id", value("put"), "value", value("seed"))));
+        client.createTable(
+            request ->
+                request
+                    .tableName(TABLE)
+                    .attributeDefinitions(
+                        a -> a.attributeName("id").attributeType(ScalarAttributeType.S))
+                    .keySchema(k -> k.attributeName("id").keyType(KeyType.HASH))
+                    .billingMode(BillingMode.PAY_PER_REQUEST));
+        client.waiter().waitUntilTableExists(request -> request.tableName(TABLE));
+        client.putItem(
+            request ->
+                request.tableName(TABLE).item(Map.of("id", value("get"), "value", value("seed"))));
+        client.putItem(
+            request ->
+                request.tableName(TABLE).item(Map.of("id", value("put"), "value", value("seed"))));
         break;
       case "put":
         Map<String, AttributeValue> previous =
             client
-                .putItem(request ->
-                    request
-                        .tableName(TABLE)
-                        .item(Map.of("id", value("put"), "value", value("updated")))
-                        .returnValues(ReturnValue.ALL_OLD))
+                .putItem(
+                    request ->
+                        request
+                            .tableName(TABLE)
+                            .item(Map.of("id", value("put"), "value", value("updated")))
+                            .returnValues(ReturnValue.ALL_OLD))
                 .attributes();
         if (!value("seed").equals(previous.get("value"))) {
           throw new IllegalStateException("PutItem returned unexpected previous item: " + previous);

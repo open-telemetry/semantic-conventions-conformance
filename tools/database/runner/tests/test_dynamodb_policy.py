@@ -5,6 +5,7 @@
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import opentelemetry.conformance
@@ -18,11 +19,15 @@ def test_dynamodb_span_names(tmp_path: Path) -> None:
     policy = root / "scenarios/database/contracts/dynamodb-aws-sdk-v2.rego"
     common = Path(opentelemetry.conformance.__file__).parent / "policies"
     samples = []
-    for name, service, kind in [
-        ("DynamoDb.GetItem", "DynamoDb", "client"),
-        ("DynamoDB.GetItem", "DynamoDb", "client"),
-        ("Other.GetItem", "Other", "client"),
-        ("DynamoDb.PutItem", "DynamoDb", "server"),
+    legacy = {"rpc.system": "aws-api", "rpc.service": "DynamoDb"}
+    stable = {"db.system.name": "aws.dynamodb"}
+    for name, kind, attributes in [
+        ("DynamoDb.GetItem", "client", legacy),
+        ("DynamoDB.GetItem", "client", legacy),
+        ("DynamoDb.PutItem", "client", stable),
+        ("DynamoDB.PutItem", "client", stable),
+        ("Other.GetItem", "client", {"rpc.system": "aws-api", "rpc.service": "Other"}),
+        ("DynamoDb.PutItem", "server", stable),
     ]:
         samples.append(
             {
@@ -30,9 +35,11 @@ def test_dynamodb_span_names(tmp_path: Path) -> None:
                     "name": name,
                     "kind": kind,
                     "attributes": [
-                        {"name": "rpc.system", "value": "aws-api"},
-                        {"name": "rpc.service", "value": service},
                         {"name": "rpc.method", "value": name.split(".")[1]},
+                        *(
+                            {"name": key, "value": value}
+                            for key, value in attributes.items()
+                        ),
                     ],
                 }
             }
@@ -65,6 +72,7 @@ def test_dynamodb_span_names(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
+        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
     )
     assert result.returncode == 0, result.stderr
     report = json.loads(
@@ -80,8 +88,12 @@ def test_dynamodb_span_names(tmp_path: Path) -> None:
     assert (
         "dynamodb_span_name_format" in findings[("DynamoDb.GetItem", "client")]
     )
+    assert (
+        "dynamodb_span_name_format" in findings[("DynamoDb.PutItem", "client")]
+    )
     for key in [
         ("DynamoDB.GetItem", "client"),
+        ("DynamoDB.PutItem", "client"),
         ("Other.GetItem", "client"),
         ("DynamoDb.PutItem", "server"),
     ]:

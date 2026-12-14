@@ -15,36 +15,6 @@
       "db.collection.name",
       "db.operation.name",
       "db.system.name"
-    ],
-    "jvm.class.count": [],
-    "jvm.class.loaded": [],
-    "jvm.class.unloaded": [],
-    "jvm.cpu.count": [],
-    "jvm.cpu.recent_utilization": [],
-    "jvm.cpu.time": [],
-    "jvm.gc.duration": [
-      "jvm.gc.action",
-      "jvm.gc.name"
-    ],
-    "jvm.memory.committed": [
-      "jvm.memory.pool.name",
-      "jvm.memory.type"
-    ],
-    "jvm.memory.limit": [
-      "jvm.memory.pool.name",
-      "jvm.memory.type"
-    ],
-    "jvm.memory.used": [
-      "jvm.memory.pool.name",
-      "jvm.memory.type"
-    ],
-    "jvm.memory.used_after_last_gc": [
-      "jvm.memory.pool.name",
-      "jvm.memory.type"
-    ],
-    "jvm.thread.count": [
-      "jvm.thread.daemon",
-      "jvm.thread.state"
     ]
   },
   "entities": {

@@ -186,7 +186,9 @@ def test_dynamodb_system_name_is_a_finding(
                     }
                 }
             ],
-            "statistics": {},
+            "statistics": {
+                "seen_registry_metrics": {"db.client.operation.duration": 1}
+            },
         }
     )
     findings = check(scenario, observed)
