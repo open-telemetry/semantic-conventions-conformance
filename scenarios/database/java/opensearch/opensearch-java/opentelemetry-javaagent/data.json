@@ -74,7 +74,7 @@
         "attribute_key": "db.collection.name",
         "match": {
           "attributes": {
-            "db.operation.name": "POST"
+            "http.request.method": null
           },
           "kind": "CLIENT"
         },
@@ -90,7 +90,7 @@
         "attribute_key": "db.operation.name",
         "match": {
           "attributes": {
-            "db.operation.name": "POST"
+            "http.request.method": null
           },
           "kind": "CLIENT"
         },

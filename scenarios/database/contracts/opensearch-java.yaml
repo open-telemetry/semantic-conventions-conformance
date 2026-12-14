@@ -7,7 +7,7 @@ scenarios:
       - match:
           kind: CLIENT
           attributes:
-            db.operation.name: POST
+            http.request.method: null
         expect:
           count: 1
           semantic_conventions:

@@ -157,19 +157,30 @@ def test_database_semantics(
     assert bool(findings.violations) is expect_findings
 
 
-@pytest.mark.parametrize("system", ["opensearch", "elasticsearch", None])
+@pytest.mark.parametrize(
+    ("system", "operation", "expected_findings"),
+    [
+        ("opensearch", "POST", {"db.operation.name"}),
+        ("elasticsearch", "POST", {"db.system.name", "db.operation.name"}),
+        (None, "POST", {"db.system.name", "db.operation.name"}),
+        ("opensearch", "search", set()),
+        ("opensearch", "index", {"db.operation.name"}),
+        ("opensearch", None, {"db.operation.name"}),
+    ],
+)
 def test_opensearch_records_system_and_operation_mismatches(
     system: str | None,
+    operation: str | None,
+    expected_findings: set[str],
 ) -> None:
-    scenario = load_spec(
-        ROOT / "opensearch/opensearch-java/opentelemetry-javaagent"
-    ).scenarios["search"]
-    assert scenario.spans is not None
     scenario = replace(
-        scenario, spans=(scenario.spans[0],), metrics=None, events=None
+        load_spec(
+            ROOT / "opensearch/opensearch-java/opentelemetry-javaagent"
+        ).scenarios["search"],
+        metrics=None,
+        events=None,
     )
     attributes = {
-        "db.operation.name": "POST",
         "db.collection.name": "conformance",
         "db.query.text": '{"query":{"term":{"category":{"value":"?"}}}}',
         "server.address": "127.0.0.1",
@@ -177,19 +188,30 @@ def test_opensearch_records_system_and_operation_mismatches(
     }
     if system is not None:
         attributes["db.system.name"] = system
+    if operation is not None:
+        attributes["db.operation.name"] = operation
     report = LiveCheckReport(
         {
             "samples": [
                 {
                     "span": {
-                        "name": "POST",
+                        "name": "database search",
                         "kind": "CLIENT",
                         "attributes": [
                             {"name": key, "value": value}
                             for key, value in attributes.items()
                         ],
                     }
-                }
+                },
+                {
+                    "span": {
+                        "name": "POST",
+                        "kind": "CLIENT",
+                        "attributes": [
+                            {"name": "http.request.method", "value": "POST"}
+                        ],
+                    }
+                },
             ],
             "statistics": {},
         }
@@ -198,8 +220,5 @@ def test_opensearch_records_system_and_operation_mismatches(
     assert not findings.failures
     assert {
         entry["context"]["attribute_key"] for entry in findings.contract_checks
-    } == (
-        {"db.operation.name"}
-        if system == "opensearch"
-        else {"db.operation.name", "db.system.name"}
-    )
+    } == expected_findings
+    assert bool(findings.violations) == bool(expected_findings)

@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import org.apache.hc.core5.http.HttpHost;
 import org.opensearch.client.json.JsonData;
 import org.opensearch.client.opensearch.OpenSearchClient;
+import org.opensearch.client.opensearch._types.FieldValue;
 import org.opensearch.client.opensearch.core.SearchResponse;
 import org.opensearch.client.transport.OpenSearchTransport;
 import org.opensearch.client.transport.httpclient5.ApacheHttpClient5TransportBuilder;
@@ -32,8 +33,7 @@ public final class OpenSearchScenario {
                   search
                       .index(index)
                       .query(query ->
-                          query.term(term ->
-                              term.field("category").value(value -> value.stringValue("match")))),
+                          query.term(term -> term.field("category").value(FieldValue.of("match")))),
               JsonData.class);
       Set<String> ids =
           response.hits().hits().stream().map(hit -> hit.id()).collect(Collectors.toSet());
