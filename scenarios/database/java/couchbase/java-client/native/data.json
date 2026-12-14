@@ -1,0 +1,340 @@
+{
+  "spans": {},
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'com.couchbase.client.jvm' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "com.couchbase.client.jvm",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.collection' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "db.couchbase.collection"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.document_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "db.couchbase.document_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.durability' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "db.couchbase.durability"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.local_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "db.couchbase.local_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.operation_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "db.couchbase.operation_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.scope' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "db.couchbase.scope"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'net.host.name' is deprecated; reason = 'renamed', note = 'Replaced by `server.address`.'.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "net.host.name",
+        "deprecation_note": "Replaced by `server.address`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'net.host.port' is deprecated; reason = 'renamed', note = 'Replaced by `server.port`.'.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "net.host.port",
+        "deprecation_note": "Replaced by `server.port`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'net.peer.name' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` on client spans and `client.address` on server spans.'.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "net.peer.name",
+        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'net.peer.port' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.port` on client spans and `client.port` on server spans.'.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "net.peer.port",
+        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'net.transport' is deprecated; reason = 'renamed', note = 'Replaced by `network.transport`.'.",
+      "signal_type": "span",
+      "signal_name": "dispatch_to_server",
+      "context": {
+        "attribute_key": "net.transport",
+        "deprecation_note": "Replaced by `network.transport`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.collection' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.couchbase.collection"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.document_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.couchbase.document_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.retries' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.couchbase.retries"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.scope' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.couchbase.scope"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.service' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.couchbase.service"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "request_encoding",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.collection' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.couchbase.collection"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.document_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.couchbase.document_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.retries' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.couchbase.retries"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.scope' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.couchbase.scope"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'db.couchbase.service' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.couchbase.service"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.name' is deprecated; reason = 'renamed', note = 'Replaced by `db.namespace`.'.",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.name",
+        "deprecation_note": "Replaced by `db.namespace`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.operation' is deprecated; reason = 'renamed', note = 'Replaced by `db.operation.name`.'.",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.operation",
+        "deprecation_note": "Replaced by `db.operation.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    }
+  ]
+}

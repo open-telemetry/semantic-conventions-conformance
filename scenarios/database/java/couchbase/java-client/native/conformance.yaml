@@ -20,3 +20,58 @@ setup: otel-conformance-java prepare shared:couchbase:java-client:native
 scenarios:
   kv:
     run: otel-conformance-java run shared:couchbase:java-client:native CouchbaseNativeScenario
+    spans:
+      - match:
+          kind: CLIENT
+          name: request_encoding
+        expect:
+          count: 1
+          attributes:
+            db.system: couchbase
+          instrumentation_scope:
+            name: com.couchbase.client.jvm
+      - match:
+          kind: CLIENT
+          name: dispatch_to_server
+        expect:
+          count: 2
+          attributes:
+            db.system: couchbase
+            db.name: conformance
+            db.couchbase.scope: _default
+            db.couchbase.collection: _default
+            db.couchbase.document_id: conformance:kv
+          instrumentation_scope:
+            name: com.couchbase.client.jvm
+      - match:
+          kind: CLIENT
+          name: upsert
+        expect:
+          count: 1
+          attributes:
+            db.system: couchbase
+            db.couchbase.service: kv
+            db.name: conformance
+            db.couchbase.scope: _default
+            db.couchbase.collection: _default
+            db.couchbase.document_id: conformance:kv
+            db.operation: upsert
+            db.couchbase.retries: 0
+          instrumentation_scope:
+            name: com.couchbase.client.jvm
+      - match:
+          kind: CLIENT
+          name: get
+        expect:
+          count: 1
+          attributes:
+            db.system: couchbase
+            db.couchbase.service: kv
+            db.name: conformance
+            db.couchbase.scope: _default
+            db.couchbase.collection: _default
+            db.couchbase.document_id: conformance:kv
+            db.operation: get
+            db.couchbase.retries: 0
+          instrumentation_scope:
+            name: com.couchbase.client.jvm
