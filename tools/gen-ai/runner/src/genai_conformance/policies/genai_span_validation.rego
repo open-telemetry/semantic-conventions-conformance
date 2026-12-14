@@ -49,6 +49,7 @@ import rego.v1
 #
 # Valid operation names come from the resolved `gen_ai.operation.name` enum.
 # Group operations below only if they share a registry span definition.
+# An operation missing from `_span_name_keyed_attr` skips the span name check.
 
 _inference_ops := {"chat", "generate_content", "text_completion"}
 

@@ -346,8 +346,9 @@ under the attribute name.
 | `present: true` | every selected span carries it, whatever the value (`false`: none does) |
 | `distinct: 2` | across the selected spans the attribute took exactly 2 different values |
 
-In the example above, `distinct: 2` under `gen_ai.tool.name` requires the two
-`execute_tool` spans to name different tools, without pinning down which.
+In the `tool_calling` scenario above, `distinct: 2` under `gen_ai.tool.name`
+requires the two `execute_tool` spans to name different tools, without
+pinning down which.
 
 Use `expect.semantic_conventions` for attribute requirements that should become
 conformance findings:
