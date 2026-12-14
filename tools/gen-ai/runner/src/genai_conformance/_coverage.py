@@ -94,8 +94,8 @@ def _a2a_transport_span_type(
     enriches that call's span instead of nesting an ``a2a.server`` span, and
     the registry refines ``http.server`` and ``rpc.grpc.call.server`` for it.
     """
-    rpc_system = attributes.get("rpc.system.name") or attributes.get(
-        "rpc.system"
+    rpc_system = attributes.get(
+        "rpc.system.name", attributes.get("rpc.system")
     )
     if rpc_system == "grpc":
         return "a2a.grpc.server"

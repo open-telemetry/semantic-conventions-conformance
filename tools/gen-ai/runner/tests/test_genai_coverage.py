@@ -199,6 +199,14 @@ def test_a2a_method_falls_back_when_registry_has_no_a2a_span_type() -> None:
         ({"http.method": "POST"}, "a2a.http.server"),
         ({"rpc.system.name": "grpc"}, "a2a.grpc.server"),
         ({"rpc.system": "grpc"}, "a2a.grpc.server"),
+        (
+            {
+                "rpc.system.name": "",
+                "rpc.system": "grpc",
+                "http.request.method": "POST",
+            },
+            "a2a.http.server",
+        ),
     ],
 )
 def test_an_enriched_transport_server_span_is_its_a2a_refinement(
