@@ -70,5 +70,3 @@ otel-conformance path/to/package
 ```
 
 Replace `path/to/package` with the directory containing `conformance.yaml`.
-Add `--report-only` to treat semantic convention violations as warnings.
-The runner exits with a nonzero status when a scenario fails.
