@@ -20,4 +20,4 @@ setup: otel-conformance-java prepare shared:couchbase:java-client:opentelemetry-
 
 scenarios:
   kv:
-    run: otel-conformance-java run shared:couchbase:java-client:opentelemetry-javaagent io.opentelemetry.conformance.database.couchbase.CouchbaseScenario
+    run: otel-conformance-java run shared:couchbase:java-client:opentelemetry-javaagent CouchbaseJavaagentScenario

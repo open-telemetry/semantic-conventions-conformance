@@ -9,7 +9,6 @@ instrumentation_library: com.couchbase.client:tracing-opentelemetry
 scenario_contract: ../../../../contracts/couchbase.yaml
 
 env:
-  OTEL_SEMCONV_STABILITY_OPT_IN: database
   OTEL_LOGS_EXPORTER: none
 
 weaver:
@@ -28,8 +27,6 @@ scenarios:
           count: 1
           attributes:
             db.system: couchbase
-          instrumentation_scope:
-            name: com.couchbase.client.jvm
       - match:
           kind: CLIENT
           name: dispatch_to_server
@@ -41,8 +38,6 @@ scenarios:
             db.couchbase.scope: _default
             db.couchbase.collection: _default
             db.couchbase.document_id: conformance:kv
-          instrumentation_scope:
-            name: com.couchbase.client.jvm
       - match:
           kind: CLIENT
           name: upsert
@@ -57,8 +52,12 @@ scenarios:
             db.couchbase.document_id: conformance:kv
             db.operation: upsert
             db.couchbase.retries: 0
-          instrumentation_scope:
-            name: com.couchbase.client.jvm
+          semantic_conventions:
+            db.system.name: couchbase
+            db.namespace: conformance
+            db.collection.name: _default
+            db.operation.name: upsert
+            server.address: 127.0.0.1
       - match:
           kind: CLIENT
           name: get
@@ -73,5 +72,9 @@ scenarios:
             db.couchbase.document_id: conformance:kv
             db.operation: get
             db.couchbase.retries: 0
-          instrumentation_scope:
-            name: com.couchbase.client.jvm
+          semantic_conventions:
+            db.system.name: couchbase
+            db.namespace: conformance
+            db.collection.name: _default
+            db.operation.name: get
+            server.address: 127.0.0.1

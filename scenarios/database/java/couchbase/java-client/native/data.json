@@ -248,6 +248,76 @@
       }
     },
     {
+      "id": "contract_attribute_mismatch",
+      "message": "db.collection.name expected '_default' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.collection.name",
+        "match": {
+          "kind": "CLIENT",
+          "name": "get"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "kind": "CLIENT",
+          "name": "get"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'get' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "kind": "CLIENT",
+          "name": "get"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'couchbase' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "kind": "CLIENT",
+          "name": "get"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "get",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "kind": "CLIENT",
+          "name": "get"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
       "signal_type": "span",
@@ -334,6 +404,76 @@
         "attribute_key": "db.system",
         "deprecation_note": "Replaced by `db.system.name`.",
         "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.collection.name expected '_default' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.collection.name",
+        "match": {
+          "kind": "CLIENT",
+          "name": "upsert"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "kind": "CLIENT",
+          "name": "upsert"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'upsert' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "kind": "CLIENT",
+          "name": "upsert"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'couchbase' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "kind": "CLIENT",
+          "name": "upsert"
+        },
+        "scenario": "kv"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "upsert",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "kind": "CLIENT",
+          "name": "upsert"
+        },
+        "scenario": "kv"
       }
     }
   ]

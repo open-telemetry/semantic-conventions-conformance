@@ -15,11 +15,10 @@ import java.time.Duration;
 public final class CouchbaseScenario {
   private CouchbaseScenario() {}
 
-  public static void main(String[] args) {
-    run(
-        ClusterOptions.clusterOptions(
-            ScenarioEnvironment.require("DATABASE_USER"),
-            ScenarioEnvironment.require("DATABASE_PASSWORD")));
+  public static ClusterOptions options() {
+    return ClusterOptions.clusterOptions(
+        ScenarioEnvironment.require("DATABASE_USER"),
+        ScenarioEnvironment.require("DATABASE_PASSWORD"));
   }
 
   public static void run(ClusterOptions options) {
