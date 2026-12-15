@@ -4,7 +4,6 @@
  */
 package io.opentelemetry.conformance.rpc;
 
-import io.grpc.Channel;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import io.grpc.MethodDescriptor;
@@ -83,11 +82,10 @@ public final class GrpcWorkload {
     ManagedChannel channel =
         customize.apply(ManagedChannelBuilder.forAddress("127.0.0.1", port).usePlaintext()).build();
     try {
-      Channel timedChannel = channel;
       byte[] request = "hello".getBytes(StandardCharsets.UTF_8);
       byte[] response =
           ClientCalls.blockingUnaryCall(
-              timedChannel,
+              channel,
               SUCCESS,
               io.grpc.CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS),
               request);
@@ -96,7 +94,7 @@ public final class GrpcWorkload {
       }
       try {
         ClientCalls.blockingUnaryCall(
-            timedChannel,
+            channel,
             FAILURE,
             io.grpc.CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS),
             request);
