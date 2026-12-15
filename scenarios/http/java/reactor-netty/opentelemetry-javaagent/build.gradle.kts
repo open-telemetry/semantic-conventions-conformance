@@ -3,8 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.reactor.netty.http)
-    implementation(project(":http-test-client"))
-    implementation(project(":scenario-support"))
+    implementation(project(":reactor-netty:scenarios"))
     add("javaAgent", libs.opentelemetry.javaagent)
 }

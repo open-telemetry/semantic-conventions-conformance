@@ -3,13 +3,12 @@
 Java HTTP instrumentations, measured against
 [the shared HTTP contract](../../../tools/http/test-client/contract.yaml).
 
-Workloads shared by multiple instrumentation projects live in a sibling
-`<library>/scenarios` project. Agent-only client workloads live in their
-`opentelemetry-javaagent` project. The dependency versions are pinned in
-[`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+Each `<library>/scenarios` project contains the workload. Its sibling
+instrumentation projects launch that workload. The dependency versions are
+pinned in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
 `opentelemetry-javaagent` projects attach the full Java agent and launch the
-workload main directly.
+shared workload main directly.
 `opentelemetry-library` projects initialize the SDK and install one explicit
 library instrumentation. `obi` projects install nothing: they run the
 workload class itself, which waits at
@@ -36,6 +35,7 @@ otel-conformance scenarios/http/java/okhttp/opentelemetry-library/client
 otel-conformance scenarios/http/java/servlet/opentelemetry-library/server
 otel-conformance scenarios/http/java/helidon/native/server
 otel-conformance scenarios/http/java/tomcat/obi/server
+otel-conformance scenarios/http/java/okhttp/obi/client
 ```
 
 The Helidon `native` server uses Helidon WebServer's observe-tracing feature
@@ -47,7 +47,7 @@ For Armeria, choose the package and append the side you want to run:
 | --- | --- |
 | `armeria/opentelemetry-javaagent` | `client`, `server` |
 | `armeria/opentelemetry-library` | `client`, `server` |
-| `armeria/obi` | `server` |
+| `armeria/obi` | `client`, `server` |
 
 An `obi` package runs only on Linux with BTF, as root or with passwordless
 `sudo`; see [`otel-conformance-obi`](../../../tools/obi).
