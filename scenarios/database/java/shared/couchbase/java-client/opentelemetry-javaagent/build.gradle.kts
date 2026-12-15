@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":shared:couchbase:java-client:scenarios"))
     implementation(libs.couchbase)
-    implementation(project(":scenario-support"))
     add("javaAgent", libs.opentelemetry.javaagent)
 }
