@@ -11,4 +11,4 @@ setup: otel-conformance-obi install -- otel-conformance-java prepare netty:obi
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-obi run --exe '*/java' --args '*NettyClientScenario*' otel-conformance-java run netty:obi io.opentelemetry.conformance.http.netty.NettyClientScenario
+scenario_run: otel-conformance-obi run --exe '*/java' --args '*.netty.NettyClientScenario*' otel-conformance-java run netty:obi io.opentelemetry.conformance.http.netty.NettyClientScenario
