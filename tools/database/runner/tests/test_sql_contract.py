@@ -45,7 +45,7 @@ def test_sql_contract_metadata_matches_its_resource_and_runner() -> None:
         registration = _BACKEND_REGISTRY[backend]
         assert callable(registration.factory)
         assert registration.system
-        assert registration.client_span_type.endswith(".client")
+        assert registration.client_span_type.endswith(".client.operation")
         assert isinstance(document["description"], str)
         assert document["description"]
 
@@ -109,7 +109,7 @@ def test_mysql_native_reuses_actions_with_separate_expectations() -> None:
     )
     assert all(
         scenario.spans is not None
-        and scenario.spans[0].match.type == "db.mysql.client"
+        and scenario.spans[0].match.type == "mysql.client.operation"
         and scenario.metrics is None
         for scenario in native.scenarios.values()
     )

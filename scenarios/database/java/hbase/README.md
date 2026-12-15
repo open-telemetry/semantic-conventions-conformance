@@ -89,9 +89,7 @@ the workload.
 
 The [HBase telemetry contract](../../contracts/hbase.yaml) checks that the
 workload emits native telemetry. Weaver independently checks that telemetry
-against the semantic conventions. The runner's registry
-maps backend selector `hbase` to system `hbase` and client span type
-`db.hbase.client`.
+against the semantic conventions.
 
 Each scenario requires exactly one native CLIENT span for GET, PUT, SCAN, or
 BATCH on `conformance:items`, or a failed GET on `conformance:missing`. It checks
