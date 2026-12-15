@@ -1731,33 +1731,27 @@ def test_embeddings_survive_an_unusable_dimension_count(client):
     assert len(response.json["data"][0]["embedding"]) == 256
 
 
+@pytest.mark.parametrize("stream", [False, True], ids=["json", "sse"])
 @pytest.mark.parametrize(
-    "stream,requested,expected",
+    "requested,expected",
     [
-        (False, None, "default"),
-        (False, "auto", "default"),
-        (False, "flex", "flex"),
-        (True, "priority", "priority"),
+        (None, "default"),
+        ("auto", "default"),  # "auto" asks the API to choose a tier.
+        ("flex", "flex"),
+        ("priority", "priority"),
     ],
 )
 def test_chat_reports_the_service_tier_that_served_the_request(
     client, stream, requested, expected
 ):
-    response = client.post(
-        "/v1/chat/completions",
-        json={
-            "model": "gpt-4o-mini",
-            "messages": [{"role": "user", "content": "hi"}],
-            **({"service_tier": requested} if requested is not None else {}),
-            "stream": stream,
-        },
-    )
+    body = {"model": "gpt-4o-mini", "messages": [{"role": "user", "content": "hi"}]}
+    if requested is not None:
+        body["service_tier"] = requested
     if stream:
-        result = json.loads(
-            response.get_data(as_text=True).split("\n\n")[0].removeprefix("data: ")
-        )
-    else:
-        result = response.json
+        body["stream"] = True
+
+    response = client.post("/v1/chat/completions", json=body)
+    result = _chat_sse_chunks(response)[0] if stream else response.json
     assert result["service_tier"] == expected
 
 
@@ -3553,27 +3547,25 @@ def test_smolagents_gets_the_first_tool_before_any_observation(client):
     assert call["function"]["name"] == "get_weather"
 
 
-@pytest.mark.parametrize("stream", [False, True])
+@pytest.mark.parametrize("stream", [False, True], ids=["json", "sse"])
 def test_smolagents_gets_final_answer_after_an_observation(client, stream):
     body = _smolagents_request(
         {"role": "assistant", "content": [{"type": "text", "text": "Calling tools:\n[{'id': 'call_mock_001'}]"}]},
         {"role": "user", "content": [{"type": "text", "text": "Observation:\n70 degrees"}]},
     )
-    body["stream"] = stream
-
-    first = client.post("/v1/chat/completions", json=body)
-    second = client.post("/v1/chat/completions", json=body)
-
-    assert first.get_data() == second.get_data()
     if stream:
-        batches = [
-            json.loads(line[6:])["choices"][0]["delta"].get("tool_calls", [])
-            for line in first.get_data(as_text=True).splitlines()
-            if line.startswith("data: {")
-        ]
-        call = streamed_tool_calls(batches)[0]
+        body["stream"] = True
+    response = _post_deterministically(client, "/v1/chat/completions", body)
+
+    if stream:
+        calls = streamed_tool_calls(
+            chunk["choices"][0]["delta"].get("tool_calls", [])
+            for chunk in _chat_sse_chunks(response)
+        )
+        assert set(calls) == {0}
+        call = calls[0]
     else:
-        call = first.json["choices"][0]["message"]["tool_calls"][0]
+        [call] = response.json["choices"][0]["message"]["tool_calls"]
     assert call["function"]["name"] == "final_answer"
     assert json.loads(call["function"]["arguments"]) == {"answer": "mock-answer"}
     assert call["id"] == "call_mock_002"
