@@ -2462,31 +2462,30 @@ def test_mistral_fim_returns_a_completion_with_the_requested_model(client, model
     }
 
 
-@pytest.mark.parametrize(
-    ("inputs", "expected_tokens"),
-    [("one", 8), (["one", "two", "three"], 24)],
-    ids=["single", "batch"],
-)
-def test_mistral_embeddings_answer_one_vector_per_input(
-    client, inputs, expected_tokens
-):
-    response = client.post(
-        "/mistral/v1/embeddings",
-        json={
-            "model": "mistral-embed",
-            "input": inputs,
-            "output_dimension": 8,
-        },
-    )
-    assert response.status_code == 200
-    data = response.json["data"]
-    input_count = len(inputs) if isinstance(inputs, list) else 1
-    assert [entry["index"] for entry in data] == list(range(input_count))
-    assert all(len(entry["embedding"]) == 8 for entry in data)
-    assert response.json["usage"] == {
-        "prompt_tokens": expected_tokens,
-        "total_tokens": expected_tokens,
-    }
+def test_mistral_embedding_usage_scales_with_input_count_not_dimension(client):
+    def embed(inputs, *, dimension, expected_indices):
+        response = client.post(
+            "/mistral/v1/embeddings",
+            json={
+                "model": "codestral-embed",
+                "input": inputs,
+                "output_dimension": dimension,
+            },
+        )
+        assert response.status_code == 200
+        result = response.json
+        assert [entry["index"] for entry in result["data"]] == expected_indices
+        assert all(len(entry["embedding"]) == dimension for entry in result["data"])
+        usage = result["usage"]
+        assert usage["prompt_tokens"] > 0
+        assert usage["total_tokens"] == usage["prompt_tokens"]
+        return usage["prompt_tokens"]
+
+    single_tokens = embed("one", dimension=512, expected_indices=[0])
+    batch = ["one"] * 3
+    batch_tokens = embed(batch, dimension=512, expected_indices=[0, 1, 2])
+    assert batch_tokens == len(batch) * single_tokens
+    assert embed(batch, dimension=1024, expected_indices=[0, 1, 2]) == batch_tokens
 
 
 # Azure routes the same operation under a deployment path; instrumentations
