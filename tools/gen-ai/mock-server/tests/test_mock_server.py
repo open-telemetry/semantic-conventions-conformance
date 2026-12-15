@@ -2462,19 +2462,30 @@ def test_mistral_fim_returns_a_completion_with_the_requested_model(client, model
     }
 
 
-def test_mistral_embeddings_answer_one_vector_per_input(client):
-    response = client.post(
-        "/mistral/v1/embeddings",
-        json={
-            "model": "mistral-embed",
-            "input": ["one", "two", "three"],
-            "output_dimension": 8,
-        },
-    )
-    assert response.status_code == 200
-    data = response.json["data"]
-    assert [entry["index"] for entry in data] == [0, 1, 2]
-    assert all(len(entry["embedding"]) == 8 for entry in data)
+def test_mistral_embedding_usage_scales_with_input_count_not_dimension(client):
+    def embed(inputs, *, dimension, expected_indices):
+        response = client.post(
+            "/mistral/v1/embeddings",
+            json={
+                "model": "codestral-embed",
+                "input": inputs,
+                "output_dimension": dimension,
+            },
+        )
+        assert response.status_code == 200
+        result = response.json
+        assert [entry["index"] for entry in result["data"]] == expected_indices
+        assert all(len(entry["embedding"]) == dimension for entry in result["data"])
+        usage = result["usage"]
+        assert usage["prompt_tokens"] > 0
+        assert usage["total_tokens"] == usage["prompt_tokens"]
+        return usage["prompt_tokens"]
+
+    single_tokens = embed("one", dimension=512, expected_indices=[0])
+    batch = ["one"] * 3
+    batch_tokens = embed(batch, dimension=512, expected_indices=[0, 1, 2])
+    assert batch_tokens == len(batch) * single_tokens
+    assert embed(batch, dimension=1024, expected_indices=[0, 1, 2]) == batch_tokens
 
 
 # Azure routes the same operation under a deployment path; instrumentations
