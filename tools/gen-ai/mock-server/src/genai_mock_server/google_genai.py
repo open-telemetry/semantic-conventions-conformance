@@ -5,7 +5,7 @@ import json
 
 from flask import Blueprint, Response, request
 
-from ._common import mock_json_schema_value, mock_tool_arguments
+from ._common import mock_json_schema_value, mock_tool_arguments, sse
 
 bp = Blueprint("google_genai", __name__)
 
@@ -447,7 +447,7 @@ def _stream_sse():
     ``data: <json>\\n\\n`` framing.
     """
     for chunk in _stream_chunks():
-        yield f"data: {json.dumps(_with_traffic_type(chunk))}\n\n"
+        yield sse(_with_traffic_type(chunk))
 
 
 @bp.route("/v1/models/<path:model_action>", methods=["POST"])
