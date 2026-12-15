@@ -1,5 +1,15 @@
 {
-  "spans": {},
+  "spans": {
+    "mongodb.client.operation": [
+      "db.collection.name",
+      "db.namespace",
+      "db.operation.name",
+      "db.system.name",
+      "error.type",
+      "server.address",
+      "server.port"
+    ]
+  },
   "events": {},
   "metrics": {
     "db.client.operation.duration": [

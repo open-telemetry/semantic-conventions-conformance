@@ -1,5 +1,10 @@
 {
-  "spans": {},
+  "spans": {
+    "mysql.client.operation": [
+      "server.address",
+      "server.port"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {

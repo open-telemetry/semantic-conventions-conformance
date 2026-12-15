@@ -1,5 +1,17 @@
 {
-  "spans": {},
+  "spans": {
+    "oracle.db.client.operation": [
+      "db.operation.name",
+      "db.query.summary",
+      "db.query.text",
+      "db.system.name",
+      "oracle.db.instance.name",
+      "oracle.db.pdb",
+      "oracle.db.service",
+      "server.address",
+      "server.port"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {

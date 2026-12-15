@@ -1,5 +1,13 @@
 {
-  "spans": {},
+  "spans": {
+    "db.client.operation": [
+      "db.operation.name",
+      "db.query.text",
+      "db.system.name",
+      "server.address",
+      "server.port"
+    ]
+  },
   "events": {},
   "metrics": {
     "db.client.operation.duration": [

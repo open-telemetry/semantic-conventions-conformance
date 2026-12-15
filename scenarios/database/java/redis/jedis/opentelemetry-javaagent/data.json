@@ -1,5 +1,17 @@
 {
-  "spans": {},
+  "spans": {
+    "redis.client.operation": [
+      "db.namespace",
+      "db.operation.batch.size",
+      "db.operation.name",
+      "db.query.text",
+      "db.system.name",
+      "network.peer.address",
+      "network.peer.port",
+      "server.address",
+      "server.port"
+    ]
+  },
   "events": {},
   "metrics": {
     "db.client.operation.duration": [
@@ -64,7 +76,7 @@
           "attributes": {
             "db.operation.name": "LPUSH"
           },
-          "type": "db.redis.client"
+          "type": "redis.client.operation"
         },
         "scenario": "error"
       }

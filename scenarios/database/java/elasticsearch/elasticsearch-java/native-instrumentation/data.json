@@ -1,5 +1,14 @@
 {
-  "spans": {},
+  "spans": {
+    "elasticsearch.client.operation": [
+      "db.operation.name",
+      "db.system.name",
+      "http.request.method",
+      "server.address",
+      "server.port",
+      "url.full"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {
