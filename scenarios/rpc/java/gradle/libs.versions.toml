@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 
 [versions]
+armeria = "1.44.0"
 grpc = "1.86.0"
 opentelemetry = "1.68.0"
 opentelemetry-instrumentation = "2.34.0"
 opentelemetry-instrumentation-alpha = "2.34.0-alpha"
 
 [libraries]
+armeria-grpc = { module = "com.linecorp.armeria:armeria-grpc", version.ref = "armeria" }
 grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded", version.ref = "grpc" }
 grpc-stub = { module = "io.grpc:grpc-stub", version.ref = "grpc" }
 opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }

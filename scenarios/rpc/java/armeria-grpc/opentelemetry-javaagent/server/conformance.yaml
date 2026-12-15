@@ -1,0 +1,18 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: rpc-conformance
+instrumented_library: armeria-grpc
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../../grpc/contracts/server.yaml
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: rpc
+  # Measure the Armeria gRPC hooks without the underlying HTTP instrumentation.
+  OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED: "false"
+  OTEL_INSTRUMENTATION_ARMERIA_GRPC_ENABLED: "true"
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+setup: otel-conformance-java prepare armeria-grpc:opentelemetry-javaagent
+scenarios:
+  unary:
+    run: otel-conformance-java run armeria-grpc:opentelemetry-javaagent io.opentelemetry.conformance.rpc.armeria.ArmeriaGrpcScenario server
