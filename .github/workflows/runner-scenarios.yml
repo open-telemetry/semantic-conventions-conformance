@@ -146,7 +146,7 @@ jobs:
       # A Rust scenario compiles itself in its `setup:` before it runs.
       - name: Set up Rust
         if: matrix.language == 'rust'
-        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
+        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           rust-src-dir: ${{ matrix.scenario_roots }}
 
