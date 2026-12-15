@@ -3,8 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.jodd.http)
-    implementation(project(":http-test-client"))
-    implementation(project(":scenario-support"))
+    implementation(project(":jodd-http:scenarios"))
     add("javaAgent", libs.opentelemetry.javaagent)
 }

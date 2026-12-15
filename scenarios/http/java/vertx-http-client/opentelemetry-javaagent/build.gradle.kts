@@ -3,8 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.vertx.core)
-    implementation(project(":http-test-client"))
-    implementation(project(":scenario-support"))
+    implementation(project(":vertx-http-client:scenarios"))
     add("javaAgent", libs.opentelemetry.javaagent)
 }
