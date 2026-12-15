@@ -1,5 +1,20 @@
 {
-  "spans": {},
+  "spans": {
+    "http.server.request": [
+      "client.address",
+      "client.port",
+      "error.type",
+      "http.request.method",
+      "http.response.status_code",
+      "network.protocol.version",
+      "server.address",
+      "server.port",
+      "url.path",
+      "url.query",
+      "url.scheme",
+      "user_agent.original"
+    ]
+  },
   "events": {},
   "metrics": {
     "http.server.active_requests": [

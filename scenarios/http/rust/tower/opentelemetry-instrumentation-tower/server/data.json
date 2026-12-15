@@ -1,5 +1,13 @@
 {
-  "spans": {},
+  "spans": {
+    "http.server.request": [
+      "http.request.method",
+      "http.response.status_code",
+      "url.path",
+      "url.scheme",
+      "user_agent.original"
+    ]
+  },
   "events": {},
   "metrics": {
     "http.server.active_requests": [

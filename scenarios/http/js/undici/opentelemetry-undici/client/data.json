@@ -1,5 +1,20 @@
 {
-  "spans": {},
+  "spans": {
+    "http.client.request": [
+      "error.type",
+      "http.request.method",
+      "http.request.method_original",
+      "http.response.status_code",
+      "network.peer.address",
+      "network.peer.port",
+      "network.protocol.version",
+      "server.address",
+      "server.port",
+      "url.full",
+      "url.scheme",
+      "user_agent.original"
+    ]
+  },
   "events": {},
   "metrics": {
     "http.client.request.duration": [
