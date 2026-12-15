@@ -1,0 +1,21 @@
+pluginManagement {
+    includeBuild("../../../tools/java/gradle-plugins")
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+rootProject.name = "rpc-java-conformance"
+
+include("grpc:scenarios")
+include("grpc:opentelemetry-javaagent")
+include("grpc:opentelemetry-library")
+
+include("scenario-support", "scenario-sdk", "agent-control")
+project(":scenario-support").projectDir = file("../../../tools/java/scenario-support")
+project(":scenario-sdk").projectDir = file("../../../tools/java/scenario-sdk")
+project(":agent-control").projectDir = file("../../../tools/java/agent-control")

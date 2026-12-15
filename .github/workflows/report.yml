@@ -52,6 +52,7 @@ jobs:
           python -m pip install \
             -e tools/runner \
             -e tools/database/runner \
+            -e tools/rpc/runner \
             -e tools/gen-ai/mock-server \
             -e tools/gen-ai/runner \
             -e tools/http/mock-server \
