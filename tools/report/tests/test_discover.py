@@ -43,7 +43,7 @@ def test_the_side_segment_is_recognised(
     assert (target.domain, target.language, target.side) == (
         domain,
         "java",
-        identifier.split("/")[-1],
+        identifier.rsplit("/", 1)[-1],
     )
     assert target.library == identifier.split("/")[-3]
     assert target.instrumentation == identifier.split("/")[-2]
