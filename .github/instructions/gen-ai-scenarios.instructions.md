@@ -16,7 +16,7 @@ applyTo: "scenarios/gen-ai/**"
 
 - GenAI workloads get the response fields and behavior they depend on from `tools/gen-ai/mock-server`, without working around missing or incorrect mock responses.
 
-- A manual `tool_calling` workload fails if the first response contains no tool calls. The workload sends its own result for each returned call using its arguments and preserves the call ID when the result format supports it.
+- A manual `tool_calling` workload fails if the first response contains no tool calls. It sends its own result for each returned call using the returned arguments and call ID where supported. Don't substitute missing call data with defaults.
 
 - `inference` and `streaming` requests include each sampling option with a GenAI semantic convention attribute if the client API accepts it, and omit it otherwise. Use the SDK's parameter names.
 
