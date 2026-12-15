@@ -350,6 +350,9 @@ In the `tool_calling` scenario above, `distinct: 2` under `gen_ai.tool.name`
 requires the two `execute_tool` spans to name different tools, without
 pinning down which.
 
+Assert an attribute's expected value when the scenario determines it.
+Use `present: true` when you only need to check that the attribute is set.
+
 Use `expect.semantic_conventions` for attribute requirements that should become
 conformance findings:
 

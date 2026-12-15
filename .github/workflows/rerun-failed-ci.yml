@@ -9,6 +9,8 @@ permissions: {}
 
 jobs:
   rerun:
+    # On Renovate PRs, renovate-autofix.yml handles stale locks and coverage.
+    # Retrying the stale head can repeat the failure and restart autofix.
     if: >-
       (github.event.workflow_run.event != 'pull_request' ||
        github.event.workflow_run.actor.login != 'renovate[bot]') &&
