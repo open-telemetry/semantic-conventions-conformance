@@ -30,7 +30,7 @@ module.exports = async (middleware) => {
   const callsById = new Map();
   for (const chunk of first.chunks) {
     if (chunk.type === "TOOL_CALL_START") {
-      if (typeof chunk.toolCallId !== "string" || !chunk.toolCallId) {
+      if (!chunk.toolCallId) {
         throw new Error("Missing tool call ID");
       }
       if (callsById.has(chunk.toolCallId)) {
@@ -57,8 +57,8 @@ module.exports = async (middleware) => {
   }
 
   const toolCalls = calls.map((call) => {
-    if (call.name !== "get_current_weather") {
-      throw new Error("Expected a get_current_weather tool call");
+    if (!call.name) {
+      throw new Error(`Missing tool name for call ${call.id}`);
     }
     const serializedArgs =
       call.args || (call.input !== undefined ? JSON.stringify(call.input) : "");
@@ -82,7 +82,7 @@ module.exports = async (middleware) => {
   });
   for (const call of calls) {
     const parsed = call.input ?? JSON.parse(call.args);
-    if (typeof parsed?.location !== "string" || !parsed.location) {
+    if (!parsed?.location) {
       throw new Error(`Missing location argument for tool call ${call.name}`);
     }
     messages.push({

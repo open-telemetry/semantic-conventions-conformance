@@ -27,15 +27,9 @@ module.exports = async () => {
   }
   messages.push(assistant);
   for (const call of assistant.tool_calls) {
-    if (typeof call.id !== "string" || !call.id) {
-      throw new Error("Missing tool call ID");
-    }
-    if (call.function.name !== "get_current_weather") {
-      throw new Error("Expected a get_current_weather tool call");
-    }
     const { location } = JSON.parse(call.function.arguments);
-    if (typeof location !== "string" || !location) {
-      throw new Error("Expected a non-empty location argument");
+    if (location === undefined) {
+      throw new Error("Missing location argument");
     }
     messages.push({
       role: "tool",

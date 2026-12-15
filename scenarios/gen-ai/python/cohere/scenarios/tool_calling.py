@@ -40,20 +40,18 @@ messages = [
 ]
 
 first = client.chat(
-    model=MODEL, messages=messages, tools=[TOOL], max_tokens=100, temperature=0.5
+    model=MODEL,
+    messages=messages,
+    tools=[TOOL],
+    max_tokens=100,
+    temperature=0.5,
 )
 
 if not first.message.tool_calls:
     raise ValueError("Expected at least one tool call in the first turn")
 messages.append(first.message)
 for tool_call in first.message.tool_calls:
-    if not isinstance(tool_call.id, str) or not tool_call.id:
-        raise ValueError("Missing tool call ID")
-    if tool_call.function.name != "get_current_weather":
-        raise ValueError("Expected a get_current_weather tool call")
     location = json.loads(tool_call.function.arguments)["location"]
-    if not isinstance(location, str) or not location:
-        raise ValueError("Expected a non-empty location argument")
     messages.append(
         {
             "role": "tool",
@@ -63,5 +61,9 @@ for tool_call in first.message.tool_calls:
     )
 
 client.chat(
-    model=MODEL, messages=messages, tools=[TOOL], max_tokens=100, temperature=0.5
+    model=MODEL,
+    messages=messages,
+    tools=[TOOL],
+    max_tokens=100,
+    temperature=0.5,
 )

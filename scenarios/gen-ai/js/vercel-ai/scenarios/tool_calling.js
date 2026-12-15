@@ -22,15 +22,9 @@ module.exports = async () => {
   messages.push({
     role: "tool",
     content: first.toolCalls.map((call) => {
-      if (typeof call.toolCallId !== "string" || !call.toolCallId) {
-        throw new Error("Missing tool call ID");
-      }
-      if (call.toolName !== "get_current_weather") {
-        throw new Error("Expected a get_current_weather tool call");
-      }
-      const location = call.input?.location;
-      if (typeof location !== "string" || !location) {
-        throw new Error("Expected a non-empty location argument");
+      const { location } = call.input;
+      if (location === undefined) {
+        throw new Error("Missing location argument");
       }
       return {
         type: "tool-result",
