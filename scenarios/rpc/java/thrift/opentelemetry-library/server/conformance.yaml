@@ -4,7 +4,7 @@
 runner: rpc-conformance
 instrumented_library: apache-thrift
 instrumentation_library: io.opentelemetry.instrumentation:opentelemetry-thrift-0.13
-scenario_contract: ../../contracts/server.yaml
+scenario_contract: ../../contracts/server-library.yaml
 env:
   OTEL_SEMCONV_STABILITY_OPT_IN: rpc
 weaver:

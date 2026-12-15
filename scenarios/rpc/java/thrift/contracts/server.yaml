@@ -20,6 +20,7 @@ scenarios:
           semantic_conventions:
             rpc.system.name: apache_thrift
             rpc.method: io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure
-            error.type: _OTHER
+            rpc.status_code: "6"
+            error.type: "6"
     metrics:
       - rpc.server.call.duration

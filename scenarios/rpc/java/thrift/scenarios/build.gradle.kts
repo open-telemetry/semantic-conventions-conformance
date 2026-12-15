@@ -16,12 +16,29 @@ val generatedThriftDir = layout.buildDirectory.dir("generated/thrift/main")
 // The published compiler image stops at 0.22.0; its output compiles against libthrift 0.25.0.
 val thriftCompilerVersion = "0.22.0"
 val thriftGenerator = "java:generated_annotations=suppress"
+val dockerUser =
+    providers.provider {
+        val uid =
+            providers
+                .exec { commandLine("id", "-u") }
+                .standardOutput.asText
+                .get()
+                .trim()
+        val gid =
+            providers
+                .exec { commandLine("id", "-g") }
+                .standardOutput.asText
+                .get()
+                .trim()
+        "$uid:$gid"
+    }
 
 val generateThriftSources =
     tasks.register<Exec>("generateThriftSources") {
         inputs.file(thriftFile)
         inputs.property("thriftCompilerVersion", thriftCompilerVersion)
         inputs.property("thriftGenerator", thriftGenerator)
+        inputs.property("dockerUser", dockerUser)
         outputs.dir(generatedThriftDir)
 
         executable = "docker"
@@ -29,6 +46,8 @@ val generateThriftSources =
             "run",
             "--rm",
             "--platform=linux/amd64",
+            "--user",
+            dockerUser.get(),
             "-v",
             "${thriftFile.asFile.absolutePath}:/thrift/input/echo.thrift:ro",
             "-v",

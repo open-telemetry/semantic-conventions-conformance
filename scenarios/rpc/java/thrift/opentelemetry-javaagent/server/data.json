@@ -70,11 +70,25 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "error.type expected '_OTHER' on every span, saw [None]",
+      "message": "error.type expected '6' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure",
       "context": {
         "attribute_key": "error.type",
+        "match": {
+          "kind": "server",
+          "name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure"
+        },
+        "scenario": "unary"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.status_code expected '6' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure",
+      "context": {
+        "attribute_key": "rpc.status_code",
         "match": {
           "kind": "server",
           "name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure"

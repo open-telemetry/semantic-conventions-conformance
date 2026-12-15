@@ -44,23 +44,37 @@
   "findings": [
     {
       "id": "error_type_missing_on_error",
-      "message": "Span 'io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
+      "message": "Span '/failure' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
       "signal_type": "span",
-      "signal_name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure",
+      "signal_name": "/failure",
       "context": {
         "status_code": "error"
       }
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "error.type expected '_OTHER' on every span, saw [None]",
+      "message": "error.type expected '6' on every span, saw [None]",
       "signal_type": "span",
-      "signal_name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure",
+      "signal_name": "/failure",
       "context": {
         "attribute_key": "error.type",
         "match": {
           "kind": "server",
-          "name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure"
+          "name": "/failure"
+        },
+        "scenario": "unary"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.status_code expected '6' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "/failure",
+      "context": {
+        "attribute_key": "rpc.status_code",
+        "match": {
+          "kind": "server",
+          "name": "/failure"
         },
         "scenario": "unary"
       }
