@@ -29,24 +29,22 @@ def test_a_directory_with_no_reduction_is_not_a_target(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("identifier", "domain"),
+    ("domain", "library", "side"),
     [
-        ("http/java/okhttp/opentelemetry-javaagent/client", "http"),
-        ("rpc/java/grpc/opentelemetry-javaagent/server", "rpc"),
+        ("http", "okhttp", "client"),
+        ("rpc", "grpc", "server"),
     ],
 )
 def test_the_side_segment_is_recognised(
-    tmp_path: Path, identifier: str, domain: str
+    tmp_path: Path, domain: str, library: str, side: str
 ) -> None:
-    write_target(tmp_path, identifier)
-    (target,) = discover(tmp_path)
-    assert (target.domain, target.language, target.side) == (
-        domain,
-        "java",
-        identifier.rsplit("/", 1)[-1],
+    write_target(
+        tmp_path, f"{domain}/java/{library}/opentelemetry-javaagent/{side}"
     )
-    assert target.library == identifier.split("/")[-3]
-    assert target.instrumentation == identifier.split("/")[-2]
+    (target,) = discover(tmp_path)
+    assert (target.domain, target.language, target.side) == (domain, "java", side)
+    assert target.library == library
+    assert target.instrumentation == "opentelemetry-javaagent"
 
 
 @pytest.mark.parametrize(
