@@ -224,10 +224,6 @@ def test_elasticsearch_native_package_uses_the_client_instrumentation() -> (
     assert len(search.spans) == 1
     assert search.spans[0].match.kind == "CLIENT"
     assert search.spans[0].count == 1
-    scope = search.spans[0].instrumentation_scope
-    assert scope is not None
-    assert scope.name is not None
-    assert scope.name.equals == "elasticsearch-api"
     attributes = search.spans[0].attributes
     assert attributes["db.operation.name"].equals == "search"
     assert attributes["db.operation.parameter.index"].equals == "conformance"

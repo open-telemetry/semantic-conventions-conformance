@@ -91,12 +91,11 @@ The [HBase telemetry contract](../../contracts/hbase.yaml) checks that the
 workload emits native telemetry. Weaver independently checks that telemetry
 against the semantic conventions.
 
-Each scenario requires exactly one native CLIENT span for GET, PUT, SCAN, or
-BATCH on `conformance:items`, or a failed GET on `conformance:missing`. It checks
-the native `db.name=conformance` and
-`db.connection_string=127.0.0.1:16000`, plus scope `org.apache.hbase` with a
-version. The BATCH span must identify PUT operations. The batch contract also
-checks the stable operation name and batch size from the
+Each scenario requires exactly one CLIENT span for GET, PUT, SCAN, or BATCH on
+`conformance:items`, or a failed GET on `conformance:missing`. It checks the
+native `db.name=conformance` and `db.connection_string=127.0.0.1:16000`.
+The BATCH span must identify PUT operations. The batch contract also checks
+the stable operation name and batch size from the
 [HBase semantic conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/hbase.md)
 as semantic expectations. The missing-table contract does not require
 `db.response.status_code`.

@@ -22,8 +22,11 @@ module.exports = async () => {
     tool_choice: "auto",
   });
   const assistant = first.choices[0].message;
+  if (!assistant.tool_calls?.length) {
+    throw new Error("Expected at least one tool call in the first turn");
+  }
   messages.push(assistant);
-  for (const call of assistant.tool_calls ?? []) {
+  for (const call of assistant.tool_calls) {
     const { location } = JSON.parse(call.function.arguments);
     messages.push({
       role: "tool",

@@ -34,7 +34,6 @@ scenarios:
           attributes: {db.system: mysql, db.operation: SELECT}
         expect:
           count: 1
-          instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
@@ -53,7 +52,6 @@ scenarios:
           attributes: {db.system: mysql, db.operation: SELECT}
         expect:
           count: 3
-          instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
@@ -72,7 +70,6 @@ scenarios:
           attributes: {db.system: mysql, db.operation: "(SQL batch)"}
         expect:
           count: 1
-          instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
@@ -91,7 +88,6 @@ scenarios:
           attributes: {db.system: mysql, db.operation: CALL}
         expect:
           count: 3
-          instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance

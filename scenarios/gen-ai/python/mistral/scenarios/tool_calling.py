@@ -50,8 +50,10 @@ first = client.chat.complete(
 )
 
 assistant_message = first.choices[0].message
+if not assistant_message.tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
 messages.append(assistant_message)
-for tool_call in assistant_message.tool_calls or []:
+for tool_call in assistant_message.tool_calls:
     location = json.loads(tool_call.function.arguments)["location"]
     messages.append(
         {
