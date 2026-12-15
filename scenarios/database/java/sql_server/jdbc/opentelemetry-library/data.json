@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.sql_server.client": [
+    "microsoft.sql_server.client.operation": [
       "db.namespace",
       "db.operation.batch.size",
       "db.query.summary",

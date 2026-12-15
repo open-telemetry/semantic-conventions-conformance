@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.mongodb.client": [
+    "mongodb.client.operation": [
       "db.collection.name",
       "db.namespace",
       "db.operation.name",

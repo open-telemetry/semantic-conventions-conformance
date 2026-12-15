@@ -1,6 +1,6 @@
 {
   "spans": {
-    "http.server": [
+    "http.server.request": [
       "client.address",
       "http.request.body.size",
       "http.request.method",

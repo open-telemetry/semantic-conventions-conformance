@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.client": [
+    "db.client.operation": [
       "db.collection.name",
       "db.namespace",
       "db.operation.name",

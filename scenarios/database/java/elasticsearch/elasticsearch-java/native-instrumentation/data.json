@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.elasticsearch.client": [
+    "elasticsearch.client.operation": [
       "db.operation.name",
       "db.system.name",
       "http.request.method",
