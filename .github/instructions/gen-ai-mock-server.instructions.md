@@ -12,7 +12,7 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Provider tests reuse common assertions for shared behavior.
 
-- Keep provider-specific protocol assertions in single-provider test functions.
+- Keep provider-specific protocol checks, including response-envelope extraction, in single-provider test functions.
 
 - Exercise alternate triggers independently, even when they return the same response. Cover combinations only when the triggers interact in a client-visible way.
 
