@@ -6,9 +6,9 @@ applyTo: "scenarios/**"
 
 - Shared workloads exercise the library without selecting instrumentation or initializing OpenTelemetry. Any explicit setup belongs to the implementation-specific launcher or agent so the same workload can run unchanged under another implementation.
 
-- Leave instrumentation options at their defaults unless the workload can't run without them. Where an API requires a value that sets telemetry, such as a server name, pass its unset value, like `""`, so the scenario measures what the instrumentation derives.
+- Leave instrumentation options at their defaults unless needed to run the workload, activate the instrumentation under test, opt into a telemetry mode required by the scenario, or disable unrelated instrumentation that would otherwise run. Where an API requires a value that sets telemetry, such as a server name, pass its unset value, like `""`, so the scenario measures what the instrumentation derives.
 
-- Java-agent scenarios don't pin `instrumentation_scope`. Under the agent's defaults, which module emits the telemetry is up to the agent.
+- Scenario expectations don't assert `instrumentation_scope`. The semantic conventions don't define scope names or versions, so a pinned value only records an implementation choice. The repository's Weaver policies still check that each scope has a name and schema URL.
 
 - Keep telemetry configuration local to the components under test when possible. If the integration requires global configuration, or the scenario is testing global setup itself, run it in a dedicated process or page so unrelated code doesn't share that configuration.
 

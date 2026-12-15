@@ -7,6 +7,7 @@ package io.opentelemetry.conformance.http.helidon;
 import io.helidon.http.HeaderNames;
 import io.helidon.http.Status;
 import io.helidon.webserver.WebServer;
+import io.helidon.webserver.WebServerConfig;
 import io.helidon.webserver.http.HttpRouting;
 import io.helidon.webserver.http.ServerRequest;
 import io.helidon.webserver.http.ServerResponse;
@@ -25,6 +26,13 @@ public final class HelidonServerScenario {
   }
 
   public static void run(Consumer<HttpRouting.Builder> routingCustomizer) throws Exception {
+    run(routingCustomizer, builder -> {});
+  }
+
+  public static void run(
+      Consumer<HttpRouting.Builder> routingCustomizer,
+      Consumer<WebServerConfig.Builder> serverCustomizer)
+      throws Exception {
     HttpRouting.Builder routing =
         HttpRouting.builder()
             .get("/health", HelidonServerScenario::answer)
@@ -33,13 +41,13 @@ public final class HelidonServerScenario {
             .get("/status/{code}", HelidonServerScenario::answer);
     routingCustomizer.accept(routing);
 
-    WebServer server =
+    WebServerConfig.Builder serverBuilder =
         WebServer.builder()
             .host("127.0.0.1")
             .port(HttpServerWorkload.scenarioPort())
-            .routing(routing)
-            .build()
-            .start();
+            .routing(routing);
+    serverCustomizer.accept(serverBuilder);
+    WebServer server = serverBuilder.build().start();
 
     try {
       ScenarioLifecycle.waitForEof();

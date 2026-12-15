@@ -26,7 +26,7 @@ def _model():
 
 @pytest.mark.parametrize(
     ("kind", "span_type"),
-    [("client", "http.client"), ("server", "http.server")],
+    [("client", "http.client.request"), ("server", "http.server.request")],
 )
 def test_the_registry_declares_the_span_type_we_classify_as(
     model, kind: str, span_type: str
@@ -42,7 +42,7 @@ def test_the_registry_declares_the_span_type_we_classify_as(
 
 def test_the_registry_still_requires_what_the_policy_flags(model) -> None:
     """The policy hard-codes these; the registry is where they come from."""
-    levels = model["spans"]["http.server"]["attributes"]
+    levels = model["spans"]["http.server.request"]["attributes"]
 
     assert levels["http.request.method"] == "required"
     assert levels["url.path"] == "required"

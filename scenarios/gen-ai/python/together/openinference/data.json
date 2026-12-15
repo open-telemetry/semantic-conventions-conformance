@@ -14,6 +14,7 @@
       "gen_ai.request.stop_sequences",
       "gen_ai.request.stream",
       "gen_ai.request.temperature",
+      "gen_ai.request.top_k",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
       "gen_ai.response.id",
@@ -37,17 +38,6 @@
         "expected": {
           "present": true
         }
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-      "signal_type": "span",
-      "signal_name": "Completions",
-      "context": {
-        "attribute_key": "gen_ai.request.top_k",
-        "attribute_type": "double",
-        "expected": "int"
       }
     },
     {

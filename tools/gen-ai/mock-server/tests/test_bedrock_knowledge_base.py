@@ -4,6 +4,7 @@
 import pytest
 from aws_event_stream import aws_events
 from flask.testing import FlaskClient
+from stream_text import join_fragmented_text
 
 from genai_mock_server import app
 
@@ -13,16 +14,15 @@ def client() -> FlaskClient:
     return app.test_client()
 
 
-@pytest.mark.parametrize("limit,expected", [(1, 1), (2, 2), (5, 2)])
+@pytest.mark.parametrize("limit,expected", [(None, 2), (1, 1), (2, 2), (5, 2)])
 def test_retrieve_returns_ranked_documents(
-    client: FlaskClient, limit: int, expected: int
+    client: FlaskClient, limit: int | None, expected: int
 ) -> None:
-    body = {
-        "retrievalQuery": {"text": "What is the capital of France?"},
-        "retrievalConfiguration": {
+    body = {"retrievalQuery": {"text": "What is the capital of France?"}}
+    if limit is not None:
+        body["retrievalConfiguration"] = {
             "vectorSearchConfiguration": {"numberOfResults": limit}
-        },
-    }
+        }
     response = client.post("/knowledgebases/KB12345678/retrieve", json=body)
     assert response.status_code == 200
     assert (
@@ -43,14 +43,6 @@ def test_retrieve_returns_ranked_documents(
     assert [result["score"] for result in results] == sorted(
         [result["score"] for result in results], reverse=True
     )
-
-
-def test_retrieve_defaults_to_two_results(client: FlaskClient) -> None:
-    response = client.post(
-        "/knowledgebases/KB12345678/retrieve",
-        json={"retrievalQuery": {"text": "hi"}},
-    )
-    assert len(response.json["retrievalResults"]) == 2
 
 
 @pytest.mark.parametrize("session_id", [None, "existing-session"])
@@ -88,7 +80,4 @@ def test_retrieve_and_generate_stream_uses_output_events(
     events = aws_events(response)
     assert all(event_type == "output" for event_type, _ in events)
     pieces = [chunk["text"] for _, chunk in events]
-    assert sum(bool(piece) for piece in pieces) > 1
-    assert "".join(pieces) == (
-        "Paris is the capital of France."
-    )
+    assert join_fragmented_text(pieces) == "Paris is the capital of France."

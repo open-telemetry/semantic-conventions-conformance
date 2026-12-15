@@ -34,8 +34,12 @@ otel-conformance scenarios/http/java/okhttp/opentelemetry-javaagent/client
 otel-conformance scenarios/http/java/tomcat/opentelemetry-javaagent/server
 otel-conformance scenarios/http/java/okhttp/opentelemetry-library/client
 otel-conformance scenarios/http/java/servlet/opentelemetry-library/server
+otel-conformance scenarios/http/java/helidon/native/server
 otel-conformance scenarios/http/java/tomcat/obi/server
 ```
+
+The Helidon `native` server uses Helidon WebServer's observe-tracing feature
+and its OpenTelemetry tracing provider.
 
 For Armeria, choose the package and append the side you want to run:
 

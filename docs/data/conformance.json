@@ -3,12 +3,12 @@
   "domains": {
     "browser-conformance": {
       "registry_dir": "model",
-      "registry_ref": "v1.45.0",
+      "registry_ref": "v1.46.0",
       "registry_repo": "open-telemetry/semantic-conventions"
     },
     "database-conformance": {
       "registry_dir": "model",
-      "registry_ref": "v1.45.0",
+      "registry_ref": "v1.46.0",
       "registry_repo": "open-telemetry/semantic-conventions"
     },
     "genai-conformance": {
@@ -18,7 +18,7 @@
     },
     "http-conformance": {
       "registry_dir": "model",
-      "registry_ref": "v1.45.0",
+      "registry_ref": "v1.46.0",
       "registry_repo": "open-telemetry/semantic-conventions"
     }
   },
@@ -134,10 +134,24 @@
             "server.port": "conditionally_required_conditional"
           },
           "refinements": {}
+        },
+        "http.client.request.duration": {
+          "attributes": {
+            "error.type": "conditionally_required_conditional",
+            "http.request.method": "required",
+            "http.response.status_code": "conditionally_required_conditional",
+            "network.protocol.name": "conditionally_required_conditional",
+            "network.protocol.version": "recommended",
+            "server.address": "required",
+            "server.port": "required",
+            "url.scheme": "opt_in",
+            "url.template": "opt_in"
+          },
+          "refinements": {}
         }
       },
       "spans": {
-        "db.cassandra.client": {
+        "cassandra.client.operation": {
           "attributes": {
             "cassandra.consistency.level": "recommended",
             "cassandra.coordinator.dc": "recommended",
@@ -164,7 +178,266 @@
           "kind": "client",
           "refinements": {}
         },
-        "db.elasticsearch.client": {
+        "db.client.operation": {
+          "attributes": {
+            "db.collection.name": "conditionally_required_conditional",
+            "db.namespace": "conditionally_required_conditional",
+            "db.operation.batch.size": "recommended",
+            "db.operation.name": "conditionally_required_conditional",
+            "db.query.parameter": "opt_in",
+            "db.query.summary": "recommended_conditional",
+            "db.query.text": "recommended_conditional",
+            "db.response.returned_rows": "opt_in",
+            "db.response.status_code": "conditionally_required_conditional",
+            "db.stored_procedure.name": "recommended_conditional",
+            "db.system.name": "required",
+            "error.type": "conditionally_required_conditional",
+            "network.peer.address": "recommended_conditional",
+            "network.peer.port": "recommended_conditional",
+            "server.address": "recommended",
+            "server.port": "conditionally_required_conditional"
+          },
+          "kind": "client",
+          "refinements": {
+            "azure.cosmosdb.client.operation": {
+              "attributes": {
+                "azure.client.id": "recommended",
+                "azure.cosmosdb.connection.mode": "conditionally_required_conditional",
+                "azure.cosmosdb.consistency.level": "conditionally_required_conditional",
+                "azure.cosmosdb.operation.contacted_regions": "conditionally_required_conditional",
+                "azure.cosmosdb.operation.request_charge": "conditionally_required_conditional",
+                "azure.cosmosdb.request.body.size": "recommended",
+                "azure.cosmosdb.response.sub_status_code": "conditionally_required_conditional",
+                "azure.resource_provider.namespace": "recommended",
+                "db.collection.name": "conditionally_required_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "required",
+                "db.query.parameter": "opt_in",
+                "db.query.text": "recommended",
+                "db.response.returned_rows": "conditionally_required_conditional",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.stored_procedure.name": "recommended_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional",
+                "user_agent.original": "recommended"
+              }
+            },
+            "cassandra.client.operation": {
+              "attributes": {
+                "cassandra.consistency.level": "recommended",
+                "cassandra.coordinator.dc": "recommended",
+                "cassandra.coordinator.id": "recommended",
+                "cassandra.page.size": "recommended",
+                "cassandra.query.idempotent": "recommended",
+                "cassandra.speculative_execution.count": "recommended",
+                "db.collection.name": "conditionally_required_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "conditionally_required_conditional",
+                "db.query.parameter": "opt_in",
+                "db.query.summary": "recommended_conditional",
+                "db.query.text": "recommended_conditional",
+                "db.response.returned_rows": "recommended",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "network.peer.address": "recommended",
+                "network.peer.port": "recommended_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "couchdb.client.operation": {
+              "attributes": {
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "conditionally_required_conditional",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "db.client.sql.operation": {
+              "attributes": {
+                "db.collection.name": "recommended_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "recommended_conditional",
+                "db.query.parameter": "opt_in",
+                "db.query.summary": "recommended_conditional",
+                "db.query.text": "recommended_conditional",
+                "db.response.returned_rows": "opt_in",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.stored_procedure.name": "recommended_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "elasticsearch.client.operation": {
+              "attributes": {
+                "db.collection.name": "recommended",
+                "db.namespace": "recommended",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "required",
+                "db.operation.parameter": "conditionally_required_conditional",
+                "db.query.text": "recommended_conditional",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.system.name": "required",
+                "elasticsearch.node.name": "recommended",
+                "error.type": "conditionally_required_conditional",
+                "http.request.method": "required",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional",
+                "url.full": "required"
+              }
+            },
+            "hbase.client.operation": {
+              "attributes": {
+                "db.collection.name": "conditionally_required_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "required",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "mariadb.client.operation": {
+              "attributes": {
+                "db.collection.name": "recommended_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "recommended_conditional",
+                "db.query.parameter": "opt_in",
+                "db.query.summary": "recommended_conditional",
+                "db.query.text": "recommended_conditional",
+                "db.response.returned_rows": "opt_in",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.stored_procedure.name": "recommended_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "microsoft.sql_server.client.operation": {
+              "attributes": {
+                "db.collection.name": "recommended_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "recommended_conditional",
+                "db.query.parameter": "opt_in",
+                "db.query.summary": "recommended_conditional",
+                "db.query.text": "recommended_conditional",
+                "db.response.returned_rows": "opt_in",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.stored_procedure.name": "recommended_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "mongodb.client.operation": {
+              "attributes": {
+                "db.collection.name": "required",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "required",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "mysql.client.operation": {
+              "attributes": {
+                "db.collection.name": "recommended_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "recommended_conditional",
+                "db.query.parameter": "opt_in",
+                "db.query.summary": "recommended_conditional",
+                "db.query.text": "recommended_conditional",
+                "db.response.returned_rows": "opt_in",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.stored_procedure.name": "recommended_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "oracle.db.client.operation": {
+              "attributes": {
+                "db.collection.name": "recommended_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "recommended_conditional",
+                "db.query.parameter": "opt_in",
+                "db.query.summary": "recommended_conditional",
+                "db.query.text": "recommended_conditional",
+                "db.response.returned_rows": "opt_in",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.stored_procedure.name": "recommended_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "oracle.db.domain": "recommended",
+                "oracle.db.instance.name": "recommended",
+                "oracle.db.name": "recommended",
+                "oracle.db.pdb": "recommended",
+                "oracle.db.service": "recommended",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "postgresql.client.operation": {
+              "attributes": {
+                "db.collection.name": "recommended_conditional",
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "recommended_conditional",
+                "db.query.parameter": "opt_in",
+                "db.query.summary": "recommended_conditional",
+                "db.query.text": "recommended_conditional",
+                "db.response.returned_rows": "opt_in",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.stored_procedure.name": "recommended_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            },
+            "redis.client.operation": {
+              "attributes": {
+                "db.namespace": "conditionally_required_conditional",
+                "db.operation.batch.size": "recommended",
+                "db.operation.name": "required",
+                "db.query.text": "recommended",
+                "db.response.status_code": "conditionally_required_conditional",
+                "db.stored_procedure.name": "recommended_conditional",
+                "db.system.name": "required",
+                "error.type": "conditionally_required_conditional",
+                "network.peer.address": "recommended",
+                "network.peer.port": "recommended_conditional",
+                "server.address": "recommended",
+                "server.port": "conditionally_required_conditional"
+              }
+            }
+          }
+        },
+        "elasticsearch.client.operation": {
           "attributes": {
             "db.collection.name": "recommended",
             "db.namespace": "recommended",
@@ -184,7 +457,7 @@
           "kind": "client",
           "refinements": {}
         },
-        "db.mariadb.client": {
+        "mariadb.client.operation": {
           "attributes": {
             "db.collection.name": "recommended_conditional",
             "db.namespace": "conditionally_required_conditional",
@@ -204,7 +477,27 @@
           "kind": "client",
           "refinements": {}
         },
-        "db.mongodb.client": {
+        "microsoft.sql_server.client.operation": {
+          "attributes": {
+            "db.collection.name": "recommended_conditional",
+            "db.namespace": "conditionally_required_conditional",
+            "db.operation.batch.size": "recommended",
+            "db.operation.name": "recommended_conditional",
+            "db.query.parameter": "opt_in",
+            "db.query.summary": "recommended_conditional",
+            "db.query.text": "recommended_conditional",
+            "db.response.returned_rows": "opt_in",
+            "db.response.status_code": "conditionally_required_conditional",
+            "db.stored_procedure.name": "recommended_conditional",
+            "db.system.name": "required",
+            "error.type": "conditionally_required_conditional",
+            "server.address": "recommended",
+            "server.port": "conditionally_required_conditional"
+          },
+          "kind": "client",
+          "refinements": {}
+        },
+        "mongodb.client.operation": {
           "attributes": {
             "db.collection.name": "required",
             "db.namespace": "conditionally_required_conditional",
@@ -219,7 +512,7 @@
           "kind": "client",
           "refinements": {}
         },
-        "db.mysql.client": {
+        "mysql.client.operation": {
           "attributes": {
             "db.collection.name": "recommended_conditional",
             "db.namespace": "conditionally_required_conditional",
@@ -239,7 +532,7 @@
           "kind": "client",
           "refinements": {}
         },
-        "db.oracledb.client": {
+        "oracle.db.client.operation": {
           "attributes": {
             "db.collection.name": "recommended_conditional",
             "db.namespace": "conditionally_required_conditional",
@@ -264,7 +557,7 @@
           "kind": "client",
           "refinements": {}
         },
-        "db.postgresql.client": {
+        "postgresql.client.operation": {
           "attributes": {
             "db.collection.name": "recommended_conditional",
             "db.namespace": "conditionally_required_conditional",
@@ -284,7 +577,7 @@
           "kind": "client",
           "refinements": {}
         },
-        "db.redis.client": {
+        "redis.client.operation": {
           "attributes": {
             "db.namespace": "conditionally_required_conditional",
             "db.operation.batch.size": "recommended",
@@ -296,26 +589,6 @@
             "error.type": "conditionally_required_conditional",
             "network.peer.address": "recommended",
             "network.peer.port": "recommended_conditional",
-            "server.address": "recommended",
-            "server.port": "conditionally_required_conditional"
-          },
-          "kind": "client",
-          "refinements": {}
-        },
-        "db.sql_server.client": {
-          "attributes": {
-            "db.collection.name": "recommended_conditional",
-            "db.namespace": "conditionally_required_conditional",
-            "db.operation.batch.size": "recommended",
-            "db.operation.name": "recommended_conditional",
-            "db.query.parameter": "opt_in",
-            "db.query.summary": "recommended_conditional",
-            "db.query.text": "recommended_conditional",
-            "db.response.returned_rows": "opt_in",
-            "db.response.status_code": "conditionally_required_conditional",
-            "db.stored_procedure.name": "recommended_conditional",
-            "db.system.name": "required",
-            "error.type": "conditionally_required_conditional",
             "server.address": "recommended",
             "server.port": "conditionally_required_conditional"
           },
@@ -1049,6 +1322,18 @@
     },
     "http-conformance": {
       "entities": {
+        "cloud.resource": {
+          "description": {
+            "cloud.account.id": "recommended",
+            "cloud.availability_zone": "recommended",
+            "cloud.platform": "recommended",
+            "cloud.provider": "recommended",
+            "cloud.region": "recommended"
+          },
+          "identity": {
+            "cloud.resource_id": "required"
+          }
+        },
         "host": {
           "description": {
             "host.arch": "recommended",
@@ -1245,7 +1530,7 @@
         }
       },
       "spans": {
-        "http.client": {
+        "http.client.request": {
           "attributes": {
             "error.type": "conditionally_required_conditional",
             "http.request.body.content": "opt_in",
@@ -1276,7 +1561,7 @@
           "kind": "client",
           "refinements": {}
         },
-        "http.server": {
+        "http.server.request": {
           "attributes": {
             "client.address": "recommended",
             "client.port": "opt_in",
@@ -1390,10 +1675,87 @@
         },
         {
           "context": {
+            "attribute_key": "browser.web_vital.delta",
+            "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+            "deprecation_reason": "uncategorized"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'browser.web_vital.delta' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+          "signal_name": "browser.web_vital",
+          "signal_type": "log"
+        },
+        {
+          "context": {
+            "attribute_key": "browser.web_vital.id",
+            "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+            "deprecation_reason": "uncategorized"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'browser.web_vital.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+          "signal_name": "browser.web_vital",
+          "signal_type": "log"
+        },
+        {
+          "context": {
+            "attribute_key": "browser.web_vital.name",
+            "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+            "deprecation_reason": "uncategorized"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'browser.web_vital.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+          "signal_name": "browser.web_vital",
+          "signal_type": "log"
+        },
+        {
+          "context": {
             "attribute_key": "browser.web_vital.navigation_id"
           },
           "id": "missing_attribute",
           "message": "Attribute 'browser.web_vital.navigation_id' does not exist in the registry.",
+          "signal_name": "browser.web_vital",
+          "signal_type": "log"
+        },
+        {
+          "context": {
+            "attribute_key": "browser.web_vital.navigation_type",
+            "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+            "deprecation_reason": "uncategorized"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'browser.web_vital.navigation_type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+          "signal_name": "browser.web_vital",
+          "signal_type": "log"
+        },
+        {
+          "context": {
+            "attribute_key": "browser.web_vital.rating",
+            "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+            "deprecation_reason": "uncategorized"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'browser.web_vital.rating' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+          "signal_name": "browser.web_vital",
+          "signal_type": "log"
+        },
+        {
+          "context": {
+            "attribute_key": "browser.web_vital.value",
+            "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+            "deprecation_reason": "uncategorized"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'browser.web_vital.value' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+          "signal_name": "browser.web_vital",
+          "signal_type": "log"
+        },
+        {
+          "context": {
+            "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+            "deprecation_reason": "uncategorized",
+            "event_name": "browser.web_vital"
+          },
+          "id": "deprecated",
+          "message": "Event 'browser.web_vital' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
           "signal_name": "browser.web_vital",
           "signal_type": "log"
         }
@@ -1459,7 +1821,7 @@
         }
       ],
       "summary": {
-        "findings": 6,
+        "findings": 13,
         "recommended": {
           "declared": 4,
           "emitted": 3
@@ -1616,7 +1978,7 @@
             "db.response.returned_rows",
             "db.response.status_code"
           ],
-          "name": "db.cassandra.client",
+          "name": "cassandra.client.operation",
           "type": "span"
         },
         {
@@ -1804,7 +2166,7 @@
             "db.response.returned_rows",
             "db.response.status_code"
           ],
-          "name": "db.cassandra.client",
+          "name": "cassandra.client.operation",
           "type": "span"
         },
         {
@@ -1860,6 +2222,337 @@
         "required": {
           "declared": 2,
           "emitted": 2
+        }
+      }
+    },
+    {
+      "backend": "clickhouse",
+      "domain": "database",
+      "entities": {
+        "process.runtime": {
+          "description": [
+            "process.runtime.description"
+          ],
+          "identity": [
+            "process.runtime.name",
+            "process.runtime.version"
+          ]
+        },
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.distro": {
+          "description": [
+            "telemetry.distro.version"
+          ],
+          "identity": [
+            "telemetry.distro.name"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [],
+      "id": "database/java/clickhouse/client-v2/opentelemetry-javaagent",
+      "instrumentation_library": "io.opentelemetry.javaagent:opentelemetry-javaagent",
+      "instrumented_library": "clickhouse-client-v2",
+      "label": "opentelemetry-javaagent",
+      "language": "java",
+      "path": "scenarios/database/java/clickhouse/client-v2/opentelemetry-javaagent",
+      "runner": "database-conformance",
+      "scenario_classes": [
+        "0000"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 6,
+              "emitted": 2
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 2,
+              "emitted": 1
+            },
+            "recommended_conditional": {
+              "declared": 5,
+              "emitted": 4
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "db.namespace",
+            "db.query.summary",
+            "db.query.text",
+            "db.system.name",
+            "network.peer.address",
+            "network.peer.port",
+            "server.address",
+            "server.port"
+          ],
+          "identity": {
+            "attributes": [
+              "db.namespace",
+              "db.query.summary",
+              "db.query.text",
+              "db.system.name",
+              "network.peer.address",
+              "network.peer.port",
+              "server.address",
+              "server.port"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "db.collection.name",
+            "db.operation.batch.size",
+            "db.operation.name",
+            "db.query.parameter",
+            "db.response.returned_rows",
+            "db.response.status_code",
+            "db.stored_procedure.name",
+            "error.type"
+          ],
+          "name": "db.client.operation",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 6,
+              "emitted": 2
+            },
+            "opt_in": {
+              "declared": 1,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "recommended_conditional": {
+              "declared": 4,
+              "emitted": 3
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "db.namespace",
+            "db.query.summary",
+            "db.system.name",
+            "network.peer.address",
+            "network.peer.port",
+            "server.address",
+            "server.port"
+          ],
+          "missing": [
+            "db.collection.name",
+            "db.operation.name",
+            "db.query.text",
+            "db.response.status_code",
+            "db.stored_procedure.name",
+            "error.type"
+          ],
+          "name": "db.client.operation.duration",
+          "type": "metric"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 3,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 3,
+              "emitted": 3
+            }
+          },
+          "emitted": [
+            "http.request.method",
+            "http.response.status_code",
+            "network.protocol.version",
+            "server.address",
+            "server.port"
+          ],
+          "missing": [
+            "error.type",
+            "network.protocol.name",
+            "url.scheme",
+            "url.template"
+          ],
+          "name": "http.client.request.duration",
+          "type": "metric"
+        }
+      ],
+      "summary": {
+        "findings": 0,
+        "recommended": {
+          "declared": 4,
+          "emitted": 3
+        },
+        "required": {
+          "declared": 5,
+          "emitted": 5
+        }
+      }
+    },
+    {
+      "backend": "couchbase",
+      "domain": "database",
+      "entities": {
+        "process.runtime": {
+          "description": [
+            "process.runtime.description"
+          ],
+          "identity": [
+            "process.runtime.name",
+            "process.runtime.version"
+          ]
+        },
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.distro": {
+          "description": [
+            "telemetry.distro.version"
+          ],
+          "identity": [
+            "telemetry.distro.name"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [],
+      "id": "database/java/couchbase/java-client/opentelemetry-javaagent",
+      "instrumentation_library": "io.opentelemetry.javaagent:opentelemetry-javaagent",
+      "instrumented_library": "couchbase-java-client",
+      "label": "opentelemetry-javaagent",
+      "language": "java",
+      "path": "scenarios/database/java/couchbase/java-client/opentelemetry-javaagent",
+      "runner": "database-conformance",
+      "scenario_classes": [
+        "kv"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 6,
+              "emitted": 3
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 2,
+              "emitted": 1
+            },
+            "recommended_conditional": {
+              "declared": 5,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "db.collection.name",
+            "db.namespace",
+            "db.operation.name",
+            "db.system.name",
+            "server.address"
+          ],
+          "identity": {
+            "attributes": [
+              "db.collection.name",
+              "db.namespace",
+              "db.operation.name",
+              "db.system.name",
+              "server.address"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "db.operation.batch.size",
+            "db.query.parameter",
+            "db.query.summary",
+            "db.query.text",
+            "db.response.returned_rows",
+            "db.response.status_code",
+            "db.stored_procedure.name",
+            "error.type",
+            "network.peer.address",
+            "network.peer.port",
+            "server.port"
+          ],
+          "name": "db.client.operation",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 0,
+        "recommended": {
+          "declared": 2,
+          "emitted": 1
+        },
+        "required": {
+          "declared": 1,
+          "emitted": 1
         }
       }
     },
@@ -1950,7 +2643,7 @@
             "elasticsearch.node.name",
             "error.type"
           ],
-          "name": "db.elasticsearch.client",
+          "name": "elasticsearch.client.operation",
           "type": "span"
         }
       ],
@@ -3126,7 +3819,7 @@
             "db.response.status_code",
             "error.type"
           ],
-          "name": "db.mariadb.client",
+          "name": "mariadb.client.operation",
           "type": "span"
         },
         {
@@ -3281,7 +3974,7 @@
             "db.response.status_code",
             "error.type"
           ],
-          "name": "db.mariadb.client",
+          "name": "mariadb.client.operation",
           "type": "span"
         },
         {
@@ -3469,7 +4162,7 @@
             "db.operation.batch.size",
             "db.response.status_code"
           ],
-          "name": "db.mongodb.client",
+          "name": "mongodb.client.operation",
           "type": "span"
         },
         {
@@ -3628,7 +4321,7 @@
             "db.operation.batch.size",
             "db.response.status_code"
           ],
-          "name": "db.mongodb.client",
+          "name": "mongodb.client.operation",
           "type": "span"
         },
         {
@@ -3816,7 +4509,7 @@
             "db.operation.batch.size",
             "db.response.status_code"
           ],
-          "name": "db.mongodb.client",
+          "name": "mongodb.client.operation",
           "type": "span"
         },
         {
@@ -3975,7 +4668,7 @@
             "db.operation.batch.size",
             "db.response.status_code"
           ],
-          "name": "db.mongodb.client",
+          "name": "mongodb.client.operation",
           "type": "span"
         },
         {
@@ -5542,7 +6235,7 @@
             "db.system.name",
             "error.type"
           ],
-          "name": "db.mysql.client",
+          "name": "mysql.client.operation",
           "type": "span"
         }
       ],
@@ -5671,7 +6364,7 @@
             "db.response.status_code",
             "error.type"
           ],
-          "name": "db.mysql.client",
+          "name": "mysql.client.operation",
           "type": "span"
         },
         {
@@ -5826,7 +6519,7 @@
             "db.response.status_code",
             "error.type"
           ],
-          "name": "db.mysql.client",
+          "name": "mysql.client.operation",
           "type": "span"
         },
         {
@@ -5882,6 +6575,242 @@
         "required": {
           "declared": 2,
           "emitted": 2
+        }
+      }
+    },
+    {
+      "backend": "opensearch",
+      "domain": "database",
+      "entities": {
+        "process.runtime": {
+          "description": [
+            "process.runtime.description"
+          ],
+          "identity": [
+            "process.runtime.name",
+            "process.runtime.version"
+          ]
+        },
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.distro": {
+          "description": [
+            "telemetry.distro.version"
+          ],
+          "identity": [
+            "telemetry.distro.name"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [
+        {
+          "context": {
+            "attribute_key": "db.collection.name",
+            "match": {
+              "attributes": {
+                "http.request.method": null
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "search"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.collection.name expected 'conformance' on every span, saw [None]",
+          "signal_name": "POST 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "http.request.method": null
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "search"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'search' on every span, saw ['POST']",
+          "signal_name": "POST 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        }
+      ],
+      "id": "database/java/opensearch/opensearch-java/opentelemetry-javaagent",
+      "instrumentation_library": "io.opentelemetry.javaagent:opentelemetry-javaagent",
+      "instrumented_library": "opensearch-java",
+      "label": "opentelemetry-javaagent",
+      "language": "java",
+      "path": "scenarios/database/java/opensearch/opensearch-java/opentelemetry-javaagent",
+      "runner": "database-conformance",
+      "scenario_classes": [
+        "search"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 6,
+              "emitted": 2
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 2,
+              "emitted": 1
+            },
+            "recommended_conditional": {
+              "declared": 5,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "db.operation.name",
+            "db.query.text",
+            "db.system.name",
+            "server.address",
+            "server.port"
+          ],
+          "identity": {
+            "attributes": [
+              "db.operation.name",
+              "db.query.text",
+              "db.system.name",
+              "server.address",
+              "server.port"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "db.collection.name",
+            "db.namespace",
+            "db.operation.batch.size",
+            "db.query.parameter",
+            "db.query.summary",
+            "db.response.returned_rows",
+            "db.response.status_code",
+            "db.stored_procedure.name",
+            "error.type",
+            "network.peer.address",
+            "network.peer.port"
+          ],
+          "name": "db.client.operation",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 6,
+              "emitted": 2
+            },
+            "opt_in": {
+              "declared": 1,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "recommended_conditional": {
+              "declared": 4,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "db.operation.name",
+            "db.system.name",
+            "server.address",
+            "server.port"
+          ],
+          "missing": [
+            "db.collection.name",
+            "db.namespace",
+            "db.query.summary",
+            "db.query.text",
+            "db.response.status_code",
+            "db.stored_procedure.name",
+            "error.type",
+            "network.peer.address",
+            "network.peer.port"
+          ],
+          "name": "db.client.operation.duration",
+          "type": "metric"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 3,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 3,
+              "emitted": 3
+            }
+          },
+          "emitted": [
+            "http.request.method",
+            "http.response.status_code",
+            "network.protocol.version",
+            "server.address",
+            "server.port"
+          ],
+          "missing": [
+            "error.type",
+            "network.protocol.name",
+            "url.scheme",
+            "url.template"
+          ],
+          "name": "http.client.request.duration",
+          "type": "metric"
+        }
+      ],
+      "summary": {
+        "findings": 2,
+        "recommended": {
+          "declared": 4,
+          "emitted": 3
+        },
+        "required": {
+          "declared": 5,
+          "emitted": 5
         }
       }
     },
@@ -6064,7 +6993,7 @@
             "oracle.db.pdb",
             "oracle.db.service"
           ],
-          "name": "db.oracledb.client",
+          "name": "oracle.db.client.operation",
           "type": "span"
         },
         {
@@ -6285,7 +7214,7 @@
             "oracle.db.pdb",
             "oracle.db.service"
           ],
-          "name": "db.oracledb.client",
+          "name": "oracle.db.client.operation",
           "type": "span"
         },
         {
@@ -6682,7 +7611,7 @@
             "oracle.db.domain",
             "oracle.db.name"
           ],
-          "name": "db.oracledb.client",
+          "name": "oracle.db.client.operation",
           "type": "span"
         }
       ],
@@ -6811,7 +7740,7 @@
             "db.response.status_code",
             "error.type"
           ],
-          "name": "db.postgresql.client",
+          "name": "postgresql.client.operation",
           "type": "span"
         },
         {
@@ -6966,7 +7895,7 @@
             "db.response.status_code",
             "error.type"
           ],
-          "name": "db.postgresql.client",
+          "name": "postgresql.client.operation",
           "type": "span"
         },
         {
@@ -7156,7 +8085,7 @@
             "db.response.returned_rows",
             "db.response.status_code"
           ],
-          "name": "db.postgresql.client",
+          "name": "postgresql.client.operation",
           "type": "span"
         },
         {
@@ -7329,7 +8258,7 @@
             "db.response.returned_rows",
             "db.response.status_code"
           ],
-          "name": "db.postgresql.client",
+          "name": "postgresql.client.operation",
           "type": "span"
         },
         {
@@ -7513,7 +8442,7 @@
             "db.stored_procedure.name",
             "error.type"
           ],
-          "name": "db.postgresql.client",
+          "name": "postgresql.client.operation",
           "type": "span"
         },
         {
@@ -7623,7 +8552,7 @@
               "attributes": {
                 "db.operation.name": "LPUSH"
               },
-              "type": "db.redis.client"
+              "type": "redis.client.operation"
             },
             "scenario": "error"
           },
@@ -7696,7 +8625,7 @@
             "db.stored_procedure.name",
             "error.type"
           ],
-          "name": "db.redis.client",
+          "name": "redis.client.operation",
           "type": "span"
         },
         {
@@ -7806,7 +8735,7 @@
               "attributes": {
                 "db.operation.name": "LPUSH"
               },
-              "type": "db.redis.client"
+              "type": "redis.client.operation"
             },
             "scenario": "error"
           },
@@ -7878,7 +8807,7 @@
             "db.response.status_code",
             "db.stored_procedure.name"
           ],
-          "name": "db.redis.client",
+          "name": "redis.client.operation",
           "type": "span"
         },
         {
@@ -7971,7 +8900,7 @@
               "attributes": {
                 "db.operation.name": "LPUSH"
               },
-              "type": "db.redis.client"
+              "type": "redis.client.operation"
             },
             "scenario": "error"
           },
@@ -8043,7 +8972,7 @@
             "db.response.status_code",
             "db.stored_procedure.name"
           ],
-          "name": "db.redis.client",
+          "name": "redis.client.operation",
           "type": "span"
         },
         {
@@ -8153,7 +9082,7 @@
               "attributes": {
                 "db.operation.name": "LPUSH"
               },
-              "type": "db.redis.client"
+              "type": "redis.client.operation"
             },
             "scenario": "error"
           },
@@ -8225,7 +9154,7 @@
             "network.peer.address",
             "network.peer.port"
           ],
-          "name": "db.redis.client",
+          "name": "redis.client.operation",
           "type": "span"
         },
         {
@@ -8335,7 +9264,7 @@
               "attributes": {
                 "db.operation.name": "LPUSH"
               },
-              "type": "db.redis.client"
+              "type": "redis.client.operation"
             },
             "scenario": "error"
           },
@@ -8409,7 +9338,7 @@
             "db.response.status_code",
             "db.stored_procedure.name"
           ],
-          "name": "db.redis.client",
+          "name": "redis.client.operation",
           "type": "span"
         },
         {
@@ -8519,7 +9448,7 @@
               "attributes": {
                 "db.operation.name": "LPUSH"
               },
-              "type": "db.redis.client"
+              "type": "redis.client.operation"
             },
             "scenario": "error"
           },
@@ -8593,7 +9522,7 @@
             "db.response.status_code",
             "db.stored_procedure.name"
           ],
-          "name": "db.redis.client",
+          "name": "redis.client.operation",
           "type": "span"
         },
         {
@@ -8765,7 +9694,7 @@
             "db.response.status_code",
             "error.type"
           ],
-          "name": "db.sql_server.client",
+          "name": "microsoft.sql_server.client.operation",
           "type": "span"
         },
         {
@@ -8920,7 +9849,7 @@
             "db.response.status_code",
             "error.type"
           ],
-          "name": "db.sql_server.client",
+          "name": "microsoft.sql_server.client.operation",
           "type": "span"
         },
         {
@@ -11447,6 +12376,16 @@
         },
         {
           "context": {
+            "missing_attribute": "gen_ai.response.finish_reasons",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'OpenAIChat.invoke' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+          "signal_name": "OpenAIChat.invoke",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "missing_attribute": "gen_ai.response.id",
             "operation": "chat"
           },
@@ -12150,7 +13089,7 @@
         }
       ],
       "summary": {
-        "findings": 81,
+        "findings": 82,
         "recommended": {
           "declared": 12,
           "emitted": 5
@@ -13304,15 +14243,6 @@
         },
         {
           "context": {
-            "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
-          "signal_name": "beta.messages.create",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -13636,26 +14566,6 @@
           "id": "genai_span_name_format",
           "message": "chat span name should be 'chat claude-sonnet-4-20250514', got 'beta.messages.create'",
           "signal_name": "beta.messages.create",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "gen_ai.request.top_k",
-            "attribute_type": "double",
-            "expected": "int"
-          },
-          "id": "type_mismatch",
-          "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-          "signal_name": "messages.create",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
-          "signal_name": "messages.create",
           "signal_type": "span"
         },
         {
@@ -14176,17 +15086,6 @@
         },
         {
           "context": {
-            "attribute_key": "gen_ai.request.top_k",
-            "attribute_type": "double",
-            "expected": "int"
-          },
-          "id": "type_mismatch",
-          "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-          "signal_name": "messages.stream",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -14444,7 +15343,7 @@
           "coverage": {
             "conditionally_required_conditional": {
               "declared": 13,
-              "emitted": 2
+              "emitted": 3
             },
             "opt_in": {
               "declared": 9,
@@ -14456,7 +15355,7 @@
             },
             "recommended_conditional": {
               "declared": 16,
-              "emitted": 1
+              "emitted": 2
             },
             "required": {
               "declared": 2,
@@ -14473,12 +15372,14 @@
             "gen_ai.request.stop_sequences",
             "gen_ai.request.stream",
             "gen_ai.request.temperature",
+            "gen_ai.request.top_k",
             "gen_ai.request.top_p",
             "gen_ai.response.finish_reasons",
             "gen_ai.response.id",
             "gen_ai.response.model",
             "gen_ai.tool.definitions",
             "gen_ai.usage.cache_read.input_tokens",
+            "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.input_tokens",
             "gen_ai.usage.output_tokens"
           ],
@@ -14493,12 +15394,14 @@
               "gen_ai.request.stop_sequences",
               "gen_ai.request.stream",
               "gen_ai.request.temperature",
+              "gen_ai.request.top_k",
               "gen_ai.request.top_p",
               "gen_ai.response.finish_reasons",
               "gen_ai.response.id",
               "gen_ai.response.model",
               "gen_ai.tool.definitions",
               "gen_ai.usage.cache_read.input_tokens",
+              "gen_ai.usage.cache_write.input_tokens",
               "gen_ai.usage.input_tokens",
               "gen_ai.usage.output_tokens"
             ],
@@ -14521,7 +15424,6 @@
             "gen_ai.request.reasoning.level",
             "gen_ai.request.seed",
             "gen_ai.request.service_tier",
-            "gen_ai.request.top_k",
             "gen_ai.response.service_tier",
             "gen_ai.response.time_to_first_chunk",
             "gen_ai.system_instructions",
@@ -14530,7 +15432,6 @@
             "gen_ai.usage.audio.cache_read.input_tokens",
             "gen_ai.usage.audio.input_tokens",
             "gen_ai.usage.audio.output_tokens",
-            "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.image.cache_read.input_tokens",
             "gen_ai.usage.image.input_tokens",
             "gen_ai.usage.image.output_tokens",
@@ -14546,7 +15447,7 @@
         }
       ],
       "summary": {
-        "findings": 124,
+        "findings": 120,
         "recommended": {
           "declared": 12,
           "emitted": 9
@@ -15969,6 +16870,16 @@
         },
         {
           "context": {
+            "missing_attribute": "gen_ai.response.finish_reasons",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'OpenAIChatCompletionClient.create' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+          "signal_name": "OpenAIChatCompletionClient.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "missing_attribute": "gen_ai.response.id",
             "operation": "chat"
           },
@@ -16421,7 +17332,7 @@
         }
       ],
       "summary": {
-        "findings": 49,
+        "findings": 50,
         "recommended": {
           "declared": 12,
           "emitted": 3
@@ -22561,17 +23472,6 @@
         },
         {
           "context": {
-            "attribute_key": "gen_ai.request.top_k",
-            "attribute_type": "double",
-            "expected": "int"
-          },
-          "id": "type_mismatch",
-          "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-          "signal_name": "GenerateContent",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "attribute": "gen_ai.tool.definitions",
             "errors": "{\"google_search\":{}} is not valid under any of the schemas listed in the 'anyOf' keyword"
           },
@@ -23001,17 +23901,6 @@
         },
         {
           "context": {
-            "attribute_key": "gen_ai.request.top_k",
-            "attribute_type": "double",
-            "expected": "int"
-          },
-          "id": "type_mismatch",
-          "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-          "signal_name": "GenerateContentStream",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -23287,7 +24176,7 @@
           "coverage": {
             "conditionally_required_conditional": {
               "declared": 13,
-              "emitted": 2
+              "emitted": 3
             },
             "opt_in": {
               "declared": 9,
@@ -23318,6 +24207,7 @@
             "gen_ai.request.seed",
             "gen_ai.request.stop_sequences",
             "gen_ai.request.temperature",
+            "gen_ai.request.top_k",
             "gen_ai.request.top_p",
             "gen_ai.response.finish_reasons",
             "gen_ai.tool.definitions",
@@ -23338,6 +24228,7 @@
               "gen_ai.request.seed",
               "gen_ai.request.stop_sequences",
               "gen_ai.request.temperature",
+              "gen_ai.request.top_k",
               "gen_ai.request.top_p",
               "gen_ai.response.finish_reasons",
               "gen_ai.tool.definitions",
@@ -23362,7 +24253,6 @@
             "gen_ai.request.reasoning.level",
             "gen_ai.request.service_tier",
             "gen_ai.request.stream",
-            "gen_ai.request.top_k",
             "gen_ai.response.id",
             "gen_ai.response.model",
             "gen_ai.response.service_tier",
@@ -23389,7 +24279,7 @@
         }
       ],
       "summary": {
-        "findings": 85,
+        "findings": 83,
         "recommended": {
           "declared": 17,
           "emitted": 10
@@ -25646,6 +26536,16 @@
         },
         {
           "context": {
+            "missing_attribute": "gen_ai.response.finish_reasons",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'OpenAIChatGenerator.run' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+          "signal_name": "OpenAIChatGenerator.run",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "missing_attribute": "gen_ai.response.id",
             "operation": "chat"
           },
@@ -25775,7 +26675,7 @@
             },
             "recommended": {
               "declared": 12,
-              "emitted": 3
+              "emitted": 2
             },
             "recommended_conditional": {
               "declared": 16,
@@ -25792,7 +26692,6 @@
             "gen_ai.output.messages",
             "gen_ai.provider.name",
             "gen_ai.request.model",
-            "gen_ai.response.finish_reasons",
             "gen_ai.usage.input_tokens",
             "gen_ai.usage.output_tokens"
           ],
@@ -25803,7 +26702,6 @@
               "gen_ai.output.messages",
               "gen_ai.provider.name",
               "gen_ai.request.model",
-              "gen_ai.response.finish_reasons",
               "gen_ai.usage.input_tokens",
               "gen_ai.usage.output_tokens"
             ],
@@ -25832,6 +26730,7 @@
             "gen_ai.request.temperature",
             "gen_ai.request.top_k",
             "gen_ai.request.top_p",
+            "gen_ai.response.finish_reasons",
             "gen_ai.response.id",
             "gen_ai.response.model",
             "gen_ai.response.service_tier",
@@ -25860,10 +26759,10 @@
         }
       ],
       "summary": {
-        "findings": 41,
+        "findings": 42,
         "recommended": {
           "declared": 12,
-          "emitted": 3
+          "emitted": 2
         },
         "required": {
           "declared": 2,
@@ -38623,15 +39522,6 @@
         },
         {
           "context": {
-            "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
-          "signal_name": "Response",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -38963,7 +39853,7 @@
             },
             "recommended_conditional": {
               "declared": 16,
-              "emitted": 1
+              "emitted": 2
             },
             "required": {
               "declared": 2,
@@ -38990,6 +39880,7 @@
             "gen_ai.response.model",
             "gen_ai.tool.definitions",
             "gen_ai.usage.cache_read.input_tokens",
+            "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.input_tokens",
             "gen_ai.usage.output_tokens"
           ],
@@ -39014,6 +39905,7 @@
               "gen_ai.response.model",
               "gen_ai.tool.definitions",
               "gen_ai.usage.cache_read.input_tokens",
+              "gen_ai.usage.cache_write.input_tokens",
               "gen_ai.usage.input_tokens",
               "gen_ai.usage.output_tokens"
             ],
@@ -39041,7 +39933,6 @@
             "gen_ai.usage.audio.cache_read.input_tokens",
             "gen_ai.usage.audio.input_tokens",
             "gen_ai.usage.audio.output_tokens",
-            "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.image.cache_read.input_tokens",
             "gen_ai.usage.image.input_tokens",
             "gen_ai.usage.image.output_tokens",
@@ -39057,7 +39948,7 @@
         }
       ],
       "summary": {
-        "findings": 87,
+        "findings": 86,
         "recommended": {
           "declared": 17,
           "emitted": 14
@@ -40608,15 +41499,6 @@
         },
         {
           "context": {
-            "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
-          "signal_name": "response",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -41076,7 +41958,7 @@
             },
             "recommended_conditional": {
               "declared": 16,
-              "emitted": 1
+              "emitted": 2
             },
             "required": {
               "declared": 2,
@@ -41094,6 +41976,7 @@
             "gen_ai.response.model",
             "gen_ai.tool.definitions",
             "gen_ai.usage.cache_read.input_tokens",
+            "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.input_tokens",
             "gen_ai.usage.output_tokens"
           ],
@@ -41109,6 +41992,7 @@
               "gen_ai.response.model",
               "gen_ai.tool.definitions",
               "gen_ai.usage.cache_read.input_tokens",
+              "gen_ai.usage.cache_write.input_tokens",
               "gen_ai.usage.input_tokens",
               "gen_ai.usage.output_tokens"
             ],
@@ -41145,7 +42029,6 @@
             "gen_ai.usage.audio.cache_read.input_tokens",
             "gen_ai.usage.audio.input_tokens",
             "gen_ai.usage.audio.output_tokens",
-            "gen_ai.usage.cache_write.input_tokens",
             "gen_ai.usage.image.cache_read.input_tokens",
             "gen_ai.usage.image.input_tokens",
             "gen_ai.usage.image.output_tokens",
@@ -41269,7 +42152,7 @@
         }
       ],
       "summary": {
-        "findings": 64,
+        "findings": 63,
         "recommended": {
           "declared": 12,
           "emitted": 5
@@ -45790,17 +46673,6 @@
         },
         {
           "context": {
-            "attribute_key": "gen_ai.request.top_k",
-            "attribute_type": "double",
-            "expected": "int"
-          },
-          "id": "type_mismatch",
-          "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-          "signal_name": "Completions",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -46208,7 +47080,7 @@
           "coverage": {
             "conditionally_required_conditional": {
               "declared": 13,
-              "emitted": 4
+              "emitted": 5
             },
             "opt_in": {
               "declared": 9,
@@ -46241,6 +47113,7 @@
             "gen_ai.request.stop_sequences",
             "gen_ai.request.stream",
             "gen_ai.request.temperature",
+            "gen_ai.request.top_k",
             "gen_ai.request.top_p",
             "gen_ai.response.finish_reasons",
             "gen_ai.response.id",
@@ -46264,6 +47137,7 @@
               "gen_ai.request.stop_sequences",
               "gen_ai.request.stream",
               "gen_ai.request.temperature",
+              "gen_ai.request.top_k",
               "gen_ai.request.top_p",
               "gen_ai.response.finish_reasons",
               "gen_ai.response.id",
@@ -46287,7 +47161,6 @@
             "gen_ai.request.previous_response.id",
             "gen_ai.request.reasoning.level",
             "gen_ai.request.service_tier",
-            "gen_ai.request.top_k",
             "gen_ai.response.service_tier",
             "gen_ai.response.time_to_first_chunk",
             "gen_ai.system_instructions",
@@ -46313,7 +47186,7 @@
         }
       ],
       "summary": {
-        "findings": 44,
+        "findings": 43,
         "recommended": {
           "declared": 12,
           "emitted": 11
@@ -46457,7 +47330,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -46663,7 +47536,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -46918,7 +47791,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -47046,6 +47919,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -47259,7 +48142,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -47387,6 +48270,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -47621,7 +48514,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -47875,7 +48768,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -48003,6 +48896,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -48216,7 +49119,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -48461,7 +49364,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -48589,6 +49492,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -48823,7 +49736,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -49070,7 +49983,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -49198,6 +50111,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -49431,7 +50354,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -49556,6 +50479,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -49790,7 +50723,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -50028,7 +50961,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -50249,7 +51182,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -50305,6 +51238,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -50500,7 +51443,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -50755,7 +51698,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -50931,7 +51874,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -51106,7 +52049,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -51264,7 +52207,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -51319,6 +52262,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -51514,7 +52467,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -51764,7 +52717,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -51946,7 +52899,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -52107,7 +53060,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -52272,7 +53225,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -52450,7 +53403,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -52505,6 +53458,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -52700,7 +53663,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -52979,7 +53942,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -53035,6 +53998,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -53230,7 +54203,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -53534,7 +54507,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -53700,7 +54673,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -53876,7 +54849,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -54051,7 +55024,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -54209,7 +55182,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -54264,6 +55237,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -54459,7 +55442,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -54714,7 +55697,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -54880,7 +55863,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -55062,7 +56045,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -55238,7 +56221,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -55396,7 +56379,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -55571,7 +56554,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -55626,6 +56609,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -55821,7 +56814,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -56076,7 +57069,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -56235,7 +57228,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -56399,7 +57392,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -56455,6 +57448,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -56650,7 +57653,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -56900,7 +57903,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -57081,7 +58084,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -57242,7 +58245,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -57406,7 +58409,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -57584,7 +58587,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -57744,7 +58747,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -57799,6 +58802,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -57994,7 +59007,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -58249,7 +59262,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -58305,6 +59318,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -58500,7 +59523,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -58748,7 +59771,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -58930,7 +59953,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -59109,7 +60132,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -59312,7 +60335,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -59490,7 +60513,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -59545,6 +60568,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -59740,7 +60773,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -60020,7 +61053,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -60186,7 +61219,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -60418,7 +61451,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -60583,7 +61616,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -60762,7 +61795,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -60817,6 +61850,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -61013,7 +62056,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -61261,7 +62304,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -61480,7 +62523,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -61659,7 +62702,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -61864,7 +62907,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -61920,6 +62963,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -62116,7 +63169,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -62354,7 +63407,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -62410,6 +63463,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -62605,7 +63668,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -62909,7 +63972,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -62965,6 +64028,16 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "cloud.resource": {
+          "description": [
+            "cloud.platform",
+            "cloud.provider",
+            "cloud.region"
+          ],
+          "identity": [
+            "cloud.resource_id"
+          ]
+        },
         "host": {
           "description": [
             "host.name",
@@ -63160,7 +64233,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -63451,7 +64524,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -63629,7 +64702,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -63773,7 +64846,7 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'express.name' does not exist in the registry.",
-          "signal_name": "request handler - /health",
+          "signal_name": "request handler",
           "signal_type": "span"
         },
         {
@@ -63782,61 +64855,7 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'express.type' does not exist in the registry.",
-          "signal_name": "request handler - /health",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "express.name"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'express.name' does not exist in the registry.",
-          "signal_name": "request handler - /items",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "express.type"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'express.type' does not exist in the registry.",
-          "signal_name": "request handler - /items",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "express.name"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'express.name' does not exist in the registry.",
-          "signal_name": "request handler - /status/:code",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "express.type"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'express.type' does not exist in the registry.",
-          "signal_name": "request handler - /status/:code",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "express.name"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'express.name' does not exist in the registry.",
-          "signal_name": "request handler - /users/:userId",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "attribute_key": "express.type"
-          },
-          "id": "missing_attribute",
-          "message": "Attribute 'express.type' does not exist in the registry.",
-          "signal_name": "request handler - /users/:userId",
+          "signal_name": "request handler",
           "signal_type": "span"
         }
       ],
@@ -63927,7 +64946,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -63968,7 +64987,7 @@
         }
       ],
       "summary": {
-        "findings": 12,
+        "findings": 6,
         "recommended": {
           "declared": 6,
           "emitted": 6
@@ -64112,7 +65131,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -64261,7 +65280,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -64418,7 +65437,7 @@
             "url.template",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -64613,7 +65632,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -64808,7 +65827,7 @@
             "url.template",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -64992,7 +66011,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -65141,7 +66160,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -65428,7 +66447,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -65676,7 +66695,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -65881,7 +66900,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -66076,7 +67095,7 @@
             "url.template",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -66327,7 +67346,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -66553,7 +67572,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -66748,7 +67767,7 @@
             "url.template",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -66889,7 +67908,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -67215,7 +68234,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -67430,7 +68449,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -67659,7 +68678,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -68052,7 +69071,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -68376,7 +69395,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -68519,7 +69538,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -68722,7 +69741,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -69077,7 +70096,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -69336,7 +70355,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -69570,7 +70589,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -69830,7 +70849,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -70089,7 +71108,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -70272,7 +71291,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -70477,7 +71496,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -70661,7 +71680,7 @@
             "url.template",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -70898,7 +71917,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -71242,7 +72261,7 @@
             "server.port",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -71629,7 +72648,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -71915,7 +72934,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -72209,7 +73228,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -72449,7 +73468,7 @@
             "user_agent.original",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         },
         {
@@ -72653,7 +73672,7 @@
             "server.port",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         }
       ],
@@ -72786,7 +73805,7 @@
             "network.transport",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -73077,7 +74096,7 @@
             "url.template",
             "user_agent.synthetic.type"
           ],
-          "name": "http.client",
+          "name": "http.client.request",
           "type": "span"
         }
       ],
@@ -73345,7 +74364,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {
@@ -73682,7 +74701,7 @@
             "url.query",
             "user_agent.synthetic.type"
           ],
-          "name": "http.server",
+          "name": "http.server.request",
           "type": "span"
         },
         {

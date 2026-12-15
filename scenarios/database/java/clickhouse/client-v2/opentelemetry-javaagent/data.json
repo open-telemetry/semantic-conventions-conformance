@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.client": [
+    "db.client.operation": [
       "db.namespace",
       "db.query.summary",
       "db.query.text",
