@@ -4,6 +4,7 @@
 runner: rpc-conformance
 instrumented_library: grpc-java
 instrumentation_library: io.opentelemetry.instrumentation:opentelemetry-grpc-1.6
+scenario_contract: ../../contracts/client.yaml
 env:
   OTEL_SEMCONV_STABILITY_OPT_IN: rpc
 weaver:
@@ -12,21 +13,3 @@ setup: otel-conformance-java prepare grpc:opentelemetry-library
 scenarios:
   unary:
     run: otel-conformance-java run grpc:opentelemetry-library GrpcLibraryScenario client
-    spans:
-      - match: {kind: client, name: "conformance.Echo/Success"}
-        expect:
-          count: 1
-          semantic_conventions:
-            rpc.system.name: grpc
-            rpc.method: conformance.Echo/Success
-            rpc.status_code: OK
-      - match: {kind: client, name: "conformance.Echo/Failure"}
-        expect:
-          count: 1
-          semantic_conventions:
-            rpc.system.name: grpc
-            rpc.method: conformance.Echo/Failure
-            rpc.status_code: INVALID_ARGUMENT
-            error.type: INVALID_ARGUMENT
-    metrics:
-      - rpc.client.call.duration
