@@ -8,9 +8,7 @@ const { runScenario } = require("@otel-conformance/scenario-sdk");
 
 runScenario(
   {
-    instrumentations: [
-      new HttpInstrumentation({ disableOutgoingRequestInstrumentation: true }),
-    ],
+    instrumentations: [new HttpInstrumentation()],
   },
   () => require("@otel-conformance/node-http-scenarios/server").serve(),
 );

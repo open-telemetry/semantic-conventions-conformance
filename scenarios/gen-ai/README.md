@@ -84,7 +84,7 @@ exchange, and the sampling attributes are already covered.
 | `inference` | llm client | one non-streaming call | request, response and usage attributes, and both metrics |
 | `streaming` | llm client | the same call, streamed, consumed to the end | what an instrumentation can only report once the last chunk lands |
 | `structured_output` | llm client | one call naming a JSON schema | `gen_ai.output.type` |
-| `multimodal` | llm client | one call per non-text content kind the API takes | the *shape* of recorded content, per-modality token counts |
+| `multimodal` | llm client | one call per non-text content kind the client, provider endpoint, and model support together | the *shape* of recorded content, per-modality token counts |
 | `embeddings` | llm client | one batched call with an explicit encoding format and dimension count | the embeddings span type |
 | `tool_calling` | llm client | two round trips: tool definitions and the requested call, then the tool result travelling back as input | tool definitions and calls on both sides of the exchange |
 | `server_tool_calling` | llm client | one call enabling the provider's hosted web search; the provider runs it and returns the call and, where the API exposes one, its result | server tool call and result message parts, with no `execute_tool` span |
@@ -188,11 +188,11 @@ directory compares with the ones beside it.
 
 ## Content capture
 
-Every directory turns content capture on, so one run covers content on spans
-and the `gen_ai.client.inference.operation.details` event. The OpenTelemetry
+Each directory measures with content capture enabled, by default or through
+an opt-in. This lets one run measure content on spans and, where emitted, in
+the `gen_ai.client.inference.operation.details` event. OpenTelemetry
 instrumentations read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`;
-third-party and native ones come with their own configuration options, or
-record content unconditionally.
+third-party and native ones use their own settings when needed.
 
 `a2a-sdk/native` is the exception: the A2A plugin records no message
 content, so there is nothing to turn on.

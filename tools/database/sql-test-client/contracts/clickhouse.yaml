@@ -1,0 +1,35 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+backend: clickhouse
+description: A deterministic direct query against ClickHouse.
+
+scenarios:
+  - description: Runs a direct query.
+    action:
+      kind: query
+      sql: SELECT 1 AS result
+    expect:
+      spans:
+        - match:
+            attributes:
+              db.system.name: clickhouse
+          expect:
+            count: 1
+            semantic_conventions:
+              db.system.name: clickhouse
+              db.namespace: conformance
+              db.query.summary: SELECT
+              db.query.text: SELECT ? AS result
+              server.address: 127.0.0.1
+              server.port:
+                present: true
+        - match:
+            name: POST
+            kind: CLIENT
+            attributes:
+              http.request.method: POST
+      metrics:
+        - db.client.operation.duration
+        - http.client.request.duration
+      events: []

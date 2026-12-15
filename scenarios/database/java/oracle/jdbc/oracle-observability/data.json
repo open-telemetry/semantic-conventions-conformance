@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.oracledb.client": [
+    "oracle.db.client.operation": [
       "db.operation.name",
       "db.query.summary",
       "db.query.text",

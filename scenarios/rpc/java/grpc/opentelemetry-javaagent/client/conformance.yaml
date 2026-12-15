@@ -1,0 +1,16 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: rpc-conformance
+instrumented_library: grpc-java
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../contracts/client.yaml
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: rpc
+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+setup: otel-conformance-java prepare grpc:opentelemetry-javaagent
+scenarios:
+  unary:
+    run: otel-conformance-java run grpc:opentelemetry-javaagent io.opentelemetry.conformance.rpc.GrpcScenario client

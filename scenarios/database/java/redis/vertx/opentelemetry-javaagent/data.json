@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.redis.client": [
+    "redis.client.operation": [
       "db.namespace",
       "db.operation.batch.size",
       "db.operation.name",
@@ -78,7 +78,7 @@
           "attributes": {
             "db.operation.name": "LPUSH"
           },
-          "type": "db.redis.client"
+          "type": "redis.client.operation"
         },
         "scenario": "error"
       }

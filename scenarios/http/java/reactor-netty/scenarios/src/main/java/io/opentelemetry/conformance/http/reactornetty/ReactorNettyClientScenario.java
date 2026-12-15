@@ -15,7 +15,7 @@ import reactor.netty.http.client.HttpClient;
 public final class ReactorNettyClientScenario {
   private ReactorNettyClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     HttpClient client =
         HttpClient.create().headers(headers -> headers.set("user-agent", HttpContract.USER_AGENT));
 

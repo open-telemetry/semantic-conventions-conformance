@@ -1,6 +1,6 @@
 {
   "spans": {
-    "http.client": [
+    "http.client.request": [
       "error.type",
       "http.request.body.size",
       "http.request.method",
@@ -42,6 +42,16 @@
     ]
   },
   "entities": {
+    "cloud.resource": {
+      "identity": [
+        "cloud.resource_id"
+      ],
+      "description": [
+        "cloud.platform",
+        "cloud.provider",
+        "cloud.region"
+      ]
+    },
     "host": {
       "identity": [
         "host.id"

@@ -18,6 +18,7 @@
       "gen_ai.request.seed",
       "gen_ai.request.stop_sequences",
       "gen_ai.request.temperature",
+      "gen_ai.request.top_k",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
       "gen_ai.tool.definitions",
@@ -150,17 +151,6 @@
         "expected_form": "embeddings text-embedding-004",
         "keyed_attr": "gen_ai.request.model",
         "operation": "embeddings"
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-      "signal_type": "span",
-      "signal_name": "GenerateContent",
-      "context": {
-        "attribute_key": "gen_ai.request.top_k",
-        "attribute_type": "double",
-        "expected": "int"
       }
     },
     {
@@ -333,6 +323,15 @@
       "signal_name": "GenerateContent",
       "context": {
         "attribute_key": "llm.input_messages.3.message.role"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.3.message.tool_call_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "GenerateContent",
+      "context": {
+        "attribute_key": "llm.input_messages.3.message.tool_call_id"
       }
     },
     {
@@ -590,17 +589,6 @@
         "expected_form": "chat gemini-2.0-flash",
         "keyed_attr": "gen_ai.request.model",
         "operation": "chat"
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-      "signal_type": "span",
-      "signal_name": "GenerateContentStream",
-      "context": {
-        "attribute_key": "gen_ai.request.top_k",
-        "attribute_type": "double",
-        "expected": "int"
       }
     },
     {

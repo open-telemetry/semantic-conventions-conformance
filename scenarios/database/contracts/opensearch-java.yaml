@@ -1,0 +1,29 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+scenarios:
+  search:
+    spans:
+      - match:
+          kind: CLIENT
+          attributes:
+            http.request.method: null
+        expect:
+          count: 1
+          semantic_conventions:
+            db.system.name: opensearch
+            db.operation.name: search
+            db.collection.name: conformance
+            db.query.text: '{"query":{"term":{"category":{"value":"?"}}}}'
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          kind: CLIENT
+          attributes:
+            http.request.method: POST
+        expect:
+          count: 1
+    metrics:
+      - db.client.operation.duration
+      - http.client.request.duration
+    events: []

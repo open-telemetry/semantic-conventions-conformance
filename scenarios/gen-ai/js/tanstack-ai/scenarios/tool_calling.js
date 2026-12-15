@@ -10,10 +10,11 @@ const {
 } = require("./common");
 
 module.exports = async (middleware) => {
-  const { chat, toolDefinition } = await import("@tanstack/ai");
+  const { chat, maxIterations, toolDefinition } = await import("@tanstack/ai");
   const getCurrentWeather = toolDefinition(weatherToolConfig);
   const adapter = await chatCompletionsAdapter();
-  const req = request();
+  // Even a definition without an executor can trigger an automatic error turn.
+  const req = { ...request(), agentLoopStrategy: maxIterations(1) };
   const messages = [
     { role: "user", content: "What's the weather in Seattle today?" },
   ];
@@ -29,6 +30,9 @@ module.exports = async (middleware) => {
   const callsById = new Map();
   for (const chunk of first.chunks) {
     if (chunk.type === "TOOL_CALL_START") {
+      if (!chunk.toolCallId) {
+        throw new Error("Missing tool call ID");
+      }
       callsById.set(chunk.toolCallId, {
         id: chunk.toolCallId,
         name: chunk.toolCallName ?? chunk.toolName,

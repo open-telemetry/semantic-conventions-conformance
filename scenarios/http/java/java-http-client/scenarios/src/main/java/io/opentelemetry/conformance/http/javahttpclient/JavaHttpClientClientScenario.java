@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 public final class JavaHttpClientClientScenario {
   private JavaHttpClientClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     run(() -> HttpClient.newBuilder().build());
   }
 

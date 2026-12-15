@@ -9,12 +9,15 @@ from dataclasses import dataclass
 from typing import Callable
 
 from ._cassandra import Cassandra
+from ._clickhouse import ClickHouse
 from ._container import DatabaseContainer
+from ._couchbase import Couchbase
 from ._elasticsearch import Elasticsearch
 from ._hbase import HBase
 from ._mariadb import MariaDB
 from ._mongodb import MongoDB
 from ._mysql import MySQL
+from ._opensearch import OpenSearch
 from ._oracle import Oracle
 from ._postgres import Postgres
 from ._redis import Redis
@@ -29,20 +32,25 @@ class BackendRegistration:
 
 
 BACKENDS = {
-    "cassandra": BackendRegistration(Cassandra, "cassandra", "db.cassandra.client"),
+    "cassandra": BackendRegistration(Cassandra, "cassandra", "cassandra.client.operation"),
+    "clickhouse": BackendRegistration(
+        ClickHouse, "clickhouse", "db.client.operation"
+    ),
+    "couchbase": BackendRegistration(Couchbase, "couchbase", "db.client.operation"),
     "elasticsearch": BackendRegistration(
-        Elasticsearch, "elasticsearch", "db.elasticsearch.client"
+        Elasticsearch, "elasticsearch", "elasticsearch.client.operation"
     ),
-    "hbase": BackendRegistration(HBase, "hbase", "db.hbase.client"),
-    "mariadb": BackendRegistration(MariaDB, "mariadb", "db.mariadb.client"),
-    "mongodb": BackendRegistration(MongoDB, "mongodb", "db.mongodb.client"),
-    "mysql": BackendRegistration(MySQL, "mysql", "db.mysql.client"),
-    "oracle": BackendRegistration(Oracle, "oracle.db", "db.oracledb.client"),
+    "hbase": BackendRegistration(HBase, "hbase", "hbase.client.operation"),
+    "mariadb": BackendRegistration(MariaDB, "mariadb", "mariadb.client.operation"),
+    "mongodb": BackendRegistration(MongoDB, "mongodb", "mongodb.client.operation"),
+    "mysql": BackendRegistration(MySQL, "mysql", "mysql.client.operation"),
+    "opensearch": BackendRegistration(OpenSearch, "opensearch", "db.client.operation"),
+    "oracle": BackendRegistration(Oracle, "oracle.db", "oracle.db.client.operation"),
     "postgresql": BackendRegistration(
-        Postgres, "postgresql", "db.postgresql.client"
+        Postgres, "postgresql", "postgresql.client.operation"
     ),
-    "redis": BackendRegistration(Redis, "redis", "db.redis.client"),
+    "redis": BackendRegistration(Redis, "redis", "redis.client.operation"),
     "sql_server": BackendRegistration(
-        SQLServer, "microsoft.sql_server", "db.sql_server.client"
+        SQLServer, "microsoft.sql_server", "microsoft.sql_server.client.operation"
     ),
 }

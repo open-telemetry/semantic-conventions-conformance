@@ -30,7 +30,7 @@ def classify_span(
     if attributes.get(_IDENTIFYING_ATTRIBUTE) is None:
         return set()
     kind = span_kind.upper().removeprefix("SPAN_KIND_")
-    return {f"http.{kind.lower()}"} if kind in _KINDS else set()
+    return {f"http.{kind.lower()}.request"} if kind in _KINDS else set()
 
 
 def classifier(

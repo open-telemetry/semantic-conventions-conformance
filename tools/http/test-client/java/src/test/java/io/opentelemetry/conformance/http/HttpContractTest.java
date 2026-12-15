@@ -74,13 +74,12 @@ class HttpContractTest {
   }
 
   @Test
-  void aQueryStringDoesNotChangeWhichExchangeAnswers() {
+  void lookupIgnoresQueriesOnTheTargetAndExchangePath() {
     Exchange plain = HttpContract.exchange("GET", "/users/456").orElseThrow();
-    Exchange withQuery =
-        HttpContract.exchange("GET", "/users/456?fields=name&verbose=true").orElseThrow();
+    Exchange withQuery = HttpContract.exchange("GET", "/users/456?fields=other").orElseThrow();
 
-    assertEquals(plain.status(), withQuery.status());
-    assertEquals(plain.responseBody(), withQuery.responseBody());
+    assertEquals("/users/456?fields=name&verbose=true", plain.path());
+    assertEquals("/users/456?fields=name&verbose=true", withQuery.path());
   }
 
   @Test

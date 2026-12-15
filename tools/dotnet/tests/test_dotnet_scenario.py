@@ -31,7 +31,7 @@ def root(tmp_path: Path) -> Path:
 @pytest.fixture
 def scenario(root: Path) -> Path:
     """A scenario directory, inside the project that produces it."""
-    directory = root / "aspnetcore" / "opentelemetry-aspnetcore"
+    directory = root / "aspnetcore" / "native"
     (directory / "server").mkdir(parents=True)
     (directory / f"{PROJECT}.csproj").write_text("", encoding="utf-8")
     return directory / "server"

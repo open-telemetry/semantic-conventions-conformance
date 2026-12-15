@@ -297,6 +297,16 @@
     },
     {
       "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIChat.invoke' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "OpenAIChat.invoke",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
       "message": "Span 'OpenAIChat.invoke' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
       "signal_name": "OpenAIChat.invoke",
