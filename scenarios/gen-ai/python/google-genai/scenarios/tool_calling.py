@@ -53,19 +53,23 @@ first = client.models.generate_content(
     model=MODEL, contents=contents, config=CONFIG
 )
 
-if not first.function_calls:
+tool_calls = first.function_calls
+if not tool_calls:
     raise ValueError("Expected at least one tool call in the first turn")
 parts = []
-for call in first.function_calls:
+for call in tool_calls:
     if call.name != "get_current_weather":
         raise ValueError("Expected a get_current_weather tool call")
     location = call.args["location"]
     if not isinstance(location, str) or not location:
         raise ValueError("Expected a non-empty location argument")
     parts.append(
-        types.Part.from_function_response(
-            name=call.name,
-            response={"weather": f"70 degrees and sunny in {location}"},
+        types.Part(
+            function_response=types.FunctionResponse(
+                id=call.id,
+                name=call.name,
+                response={"weather": f"70 degrees and sunny in {location}"},
+            ),
         )
     )
 
