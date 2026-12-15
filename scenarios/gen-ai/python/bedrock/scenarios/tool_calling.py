@@ -51,25 +51,34 @@ first = client.converse(
 )
 
 answer = first["output"]["message"]
+tool_calls = [
+    block["toolUse"] for block in answer["content"] if "toolUse" in block
+]
+if not tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
+results = []
+for call in tool_calls:
+    if not isinstance(call["toolUseId"], str) or not call["toolUseId"]:
+        raise ValueError("Missing tool call ID")
+    if call["name"] != "get_current_weather":
+        raise ValueError("Expected a get_current_weather tool call")
+    location = call["input"]["location"]
+    if not isinstance(location, str) or not location:
+        raise ValueError("Expected a non-empty location argument")
+    results.append(
+        {
+            "toolResult": {
+                "toolUseId": call["toolUseId"],
+                "content": [{"text": f"70 degrees and sunny in {location}"}],
+            }
+        }
+    )
+
 messages.append(answer)
 messages.append(
     {
         "role": "user",
-        "content": [
-            {
-                "toolResult": {
-                    "toolUseId": block["toolUse"]["toolUseId"],
-                    "content": [
-                        {
-                            "text": "70 degrees and sunny in "
-                            + block["toolUse"]["input"]["location"]
-                        }
-                    ],
-                }
-            }
-            for block in answer["content"]
-            if "toolUse" in block
-        ],
+        "content": results,
     }
 )
 

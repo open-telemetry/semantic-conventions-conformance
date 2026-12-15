@@ -38,9 +38,15 @@ messages = [
 
 first = chat(model=MODEL, messages=messages, tools=[TOOL], options=OPTIONS)
 
+if not first.message.tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
 messages.append(first.message)
-for tool_call in first.message.tool_calls or []:
+for tool_call in first.message.tool_calls:
+    if tool_call.function.name != "get_current_weather":
+        raise ValueError("Expected a get_current_weather tool call")
     location = tool_call.function.arguments["location"]
+    if not isinstance(location, str) or not location:
+        raise ValueError("Expected a non-empty location argument")
     messages.append(
         {
             "role": "tool",

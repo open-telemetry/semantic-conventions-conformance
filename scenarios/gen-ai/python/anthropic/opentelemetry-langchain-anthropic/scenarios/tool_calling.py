@@ -41,11 +41,20 @@ messages = [
 ]
 
 answer = with_tools.invoke(messages)
+if not answer.tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
 messages.append(answer)
 for call in answer.tool_calls:
+    if not isinstance(call["id"], str) or not call["id"]:
+        raise ValueError("Missing tool call ID")
+    if call["name"] != "get_current_weather":
+        raise ValueError("Expected a get_current_weather tool call")
+    location = call["args"]["location"]
+    if not isinstance(location, str) or not location:
+        raise ValueError("Expected a non-empty location argument")
     messages.append(
         ToolMessage(
-            content=f"70 degrees and sunny in {call['args']['location']}",
+            content=f"70 degrees and sunny in {location}",
             tool_call_id=call["id"],
         )
     )

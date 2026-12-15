@@ -15,18 +15,33 @@ module.exports = async () => {
     tools: { get_current_weather: weatherTool() },
   };
   const first = await generateText({ ...options, messages });
+  if (!first.toolCalls?.length) {
+    throw new Error("Expected at least one tool call in the first turn");
+  }
   messages.push(...first.response.messages);
   messages.push({
     role: "tool",
-    content: first.toolCalls.map((call) => ({
-      type: "tool-result",
-      toolCallId: call.toolCallId,
-      toolName: call.toolName,
-      output: {
-        type: "text",
-        value: `70 degrees and sunny in ${call.input.location}`,
-      },
-    })),
+    content: first.toolCalls.map((call) => {
+      if (typeof call.toolCallId !== "string" || !call.toolCallId) {
+        throw new Error("Missing tool call ID");
+      }
+      if (call.toolName !== "get_current_weather") {
+        throw new Error("Expected a get_current_weather tool call");
+      }
+      const location = call.input?.location;
+      if (typeof location !== "string" || !location) {
+        throw new Error("Expected a non-empty location argument");
+      }
+      return {
+        type: "tool-result",
+        toolCallId: call.toolCallId,
+        toolName: call.toolName,
+        output: {
+          type: "text",
+          value: `70 degrees and sunny in ${location}`,
+        },
+      };
+    }),
   });
   await generateText({ ...options, messages });
 };

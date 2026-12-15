@@ -51,9 +51,17 @@ def run() -> None:
     )
 
     assistant_message = first.choices[0].message
+    if not assistant_message.tool_calls:
+        raise ValueError("Expected at least one tool call in the first turn")
     messages.append(assistant_message.model_dump(exclude_none=True))
-    for tool_call in assistant_message.tool_calls or []:
+    for tool_call in assistant_message.tool_calls:
+        if not isinstance(tool_call.id, str) or not tool_call.id:
+            raise ValueError("Missing tool call ID")
+        if tool_call.function.name != "get_current_weather":
+            raise ValueError("Expected a get_current_weather tool call")
         location = json.loads(tool_call.function.arguments)["location"]
+        if not isinstance(location, str) or not location:
+            raise ValueError("Expected a non-empty location argument")
         messages.append(
             {
                 "role": "tool",
