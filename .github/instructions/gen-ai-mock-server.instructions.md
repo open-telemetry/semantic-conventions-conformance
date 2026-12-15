@@ -6,7 +6,7 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.
 
-- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Use inputs and assertions that catch a broken behavior, including when the mock ignores a request option or value that should change the response. Check what clients or scenarios rely on, including stream framing, without pinning incidental details such as exact delta counts. Use inputs or state that make the test fail if the behavior is missing or its trigger is ignored. For example, test valid requests with and without the trigger.
+- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Choose inputs, state, and assertions that make the test fail if the behavior is missing or its trigger is ignored. For example, test valid requests with and without the trigger. Check what clients or scenarios rely on, including stream framing, without pinning incidental details such as exact delta counts.
 
 - Variants of the same behavior share a test, with separate cases or parameters as needed.
 
