@@ -1,0 +1,19 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: clickhouse
+instrumented_library: clickhouse-client-v2
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/clickhouse.yaml
+scenario_run: otel-conformance-java run shared:clickhouse:client-v2:opentelemetry-javaagent ClickHouseJavaagentScenario
+
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: database
+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:clickhouse:client-v2:opentelemetry-javaagent

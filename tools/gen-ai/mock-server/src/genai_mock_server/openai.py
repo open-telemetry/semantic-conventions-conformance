@@ -227,6 +227,10 @@ RESPONSES_RESPONSE = {
         "input_tokens_details": {
             "cached_tokens": 5,
             "cache_write_tokens": 8,
+            "cache_write_tokens_details": {
+                "ttl_30m_tokens": 5,
+                "ttl_12h_tokens": 3,
+            },
         },
         "output_tokens": 12,
         "output_tokens_details": {
@@ -266,6 +270,10 @@ RESPONSES_INCOMPLETE_RESPONSE = {
         "input_tokens_details": {
             "cached_tokens": 5,
             "cache_write_tokens": 8,
+            "cache_write_tokens_details": {
+                "ttl_30m_tokens": 5,
+                "ttl_12h_tokens": 3,
+            },
         },
         "output_tokens": 12,
         "output_tokens_details": {
@@ -662,21 +670,21 @@ def _stream_chat(body):
         and (body.get("response_format") or {}).get("type") == "json_schema"
     ):
         content = _mock_chat_content(body, message_text)
-    words = (
-        []
-        if empty
-        else [content]
-        if content
-        else ["This ", "is ", "a ", "mock ", "streamed ", "response."]
-    )
-    for word in words:
+    if empty:
+        pieces = []
+    elif content:
+        chunk_size = (len(content) + 1) // 2
+        pieces = [content[i : i + chunk_size] for i in range(0, len(content), chunk_size)]
+    else:
+        pieces = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
+    for piece in pieces:
         yield sse(
             {
                 "id": chunk_id,
                 "object": "chat.completion.chunk",
                 "created": 1700000000,
                 "model": model,
-                "choices": [{"index": 0, "delta": {"content": word}, "finish_reason": None}],
+                "choices": [{"index": 0, "delta": {"content": piece}, "finish_reason": None}],
             }
         )
 

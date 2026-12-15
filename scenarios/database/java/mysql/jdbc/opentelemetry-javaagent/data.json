@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.mysql.client": [
+    "mysql.client.operation": [
       "db.namespace",
       "db.operation.batch.size",
       "db.query.summary",

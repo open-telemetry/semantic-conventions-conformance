@@ -1,0 +1,108 @@
+{
+  "spans": {
+    "db.client.operation": [
+      "db.namespace",
+      "db.query.text",
+      "db.response.returned_rows",
+      "db.system.name",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'com.clickhouse.client' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "com.clickhouse.client",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'clickhouse.query_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "QUERY conformance",
+      "context": {
+        "attribute_key": "clickhouse.query_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'clickhouse.response.read_bytes' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "QUERY conformance",
+      "context": {
+        "attribute_key": "clickhouse.response.read_bytes"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'clickhouse.response.read_rows' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "QUERY conformance",
+      "context": {
+        "attribute_key": "clickhouse.response.read_rows"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'SELECT' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "QUERY conformance",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "attributes": {
+            "db.system.name": "clickhouse"
+          }
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'SELECT ? AS result' on every span, saw ['SELECT 1 AS result']",
+      "signal_type": "span",
+      "signal_name": "QUERY conformance",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.system.name": "clickhouse"
+          }
+        },
+        "scenario": "0000"
+      }
+    }
+  ]
+}

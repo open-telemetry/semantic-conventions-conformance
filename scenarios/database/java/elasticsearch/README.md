@@ -15,10 +15,10 @@ No Java agent or external instrumentation library is attached.
 
 `OTEL_SEMCONV_STABILITY_OPT_IN=database` enables the client's stable path
 parameter attributes. The [search contract](../../contracts/elasticsearch-elasticsearch-java.yaml)
-requires one `CLIENT` span from the `elasticsearch-api` instrumentation scope,
-with `db.system.name=elasticsearch`, `db.operation.name=search`, and
-`db.operation.parameter.index=conformance`. It also checks the HTTP method,
-full URL, and server connection attributes on that span.
+requires one `CLIENT` span with `db.system.name=elasticsearch`,
+`db.operation.name=search`, and `db.operation.parameter.index=conformance`.
+It also checks the HTTP method, full URL, and server connection attributes on
+that span.
 The contract does not require `http.response.status_code` or forbid extra HTTP
 attributes.
 

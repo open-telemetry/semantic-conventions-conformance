@@ -15,6 +15,9 @@ module.exports = async () => {
     tools: { get_current_weather: weatherTool() },
   };
   const first = await generateText({ ...options, messages });
+  if (!first.toolCalls?.length) {
+    throw new Error("Expected at least one tool call in the first turn");
+  }
   messages.push(...first.response.messages);
   messages.push({
     role: "tool",

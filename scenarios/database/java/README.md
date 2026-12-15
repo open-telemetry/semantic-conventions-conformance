@@ -25,11 +25,7 @@ operations and separate PostgreSQL telemetry contract.
 
 Vert.x SQL uses a shared asynchronous workload and Java-agent launcher. The
 PostgreSQL package uses the latest Vert.x PostgreSQL client and exercises a
-direct query and a prepared query against the PostgreSQL fixture:
-
-```sh
-otel-conformance scenarios/database/java/postgresql/vertx-sql/opentelemetry-javaagent
-```
+direct query and a prepared query against the PostgreSQL fixture.
 
 Redis clients reuse a common workload and can be run with Java-agent or supported
 library instrumentation. The
@@ -47,6 +43,10 @@ Java API Client, its native instrumentation, and its search workload.
 MySQL's container setup and Connector/J telemetry settings are documented in its
 [scenario notes](mysql/README.md).
 
+The [ClickHouse Java Client v2 packages](clickhouse/client-v2) use the pinned
+client version with either the Java agent or the client's native OpenTelemetry
+span recorder.
+
 HBase's shared workload exercises the latest stable client's native telemetry,
 without the Java agent. Its [scenario notes](hbase/README.md) link to recorded
 results and cover SDK integration, Java toolchains, and fixture requirements.
@@ -59,6 +59,10 @@ with both Java-agent and published standalone library instrumentation. Its
 [backend notes](mongodb/README.md) describe commands, connection settings, and
 bootstrap.
 
+The [Couchbase package](couchbase/java-client/opentelemetry-javaagent) uses the
+Java agent in v3 preview mode. Its fixture requires free loopback ports 8091,
+8092, and 11210.
+
 ## Running a package
 
 Set `JAVA_HOME` to a JDK 25 installation, install the
@@ -70,6 +74,7 @@ root:
 
 ```sh
 pip install -e tools/runner -e tools/database/runner -e tools/java
-otel-conformance scenarios/database/java/postgresql/jdbc/opentelemetry-javaagent
-otel-conformance scenarios/database/java/mongodb/sync/opentelemetry-javaagent --report-only
+otel-conformance path/to/package
 ```
+
+Replace `path/to/package` with the directory containing `conformance.yaml`.
