@@ -2353,11 +2353,9 @@ def test_mistral_chat_streams_the_same_answer_it_would_return(client):
     assert text.strip() == choice["message"]["content"]
 
 
-@pytest.mark.parametrize("provider,path,model", [
-    ("mistral", "/mistral/v1/chat/completions", "mistral-small-latest"),
-    ("ollama", "/api/chat", "llama3.2"),
-])
-def test_tool_call_stream_matches_non_streaming_response(client, provider, path, model):
+def test_mistral_tool_call_stream_matches_non_streaming_response(client):
+    path = "/mistral/v1/chat/completions"
+    model = "mistral-small-latest"
     body = {
         "model": model, "messages": [{"role": "user", "content": "weather?"}],
         "tools": [{"type": "function", "function": {
@@ -2369,39 +2367,22 @@ def test_tool_call_stream_matches_non_streaming_response(client, provider, path,
     }
     complete = _post_deterministically(client, path, {**body, "stream": False}).json
     streamed = _post_deterministically(client, path, {**body, "stream": True})
-    if provider == "mistral":
-        events = _chat_sse_chunks(streamed)
-        assert all(event["model"] == model for event in events)
-        deltas = _chat_deltas(
-            events,
-            finish_reason="tool_calls",
-            usage={"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
-        )
-        message = complete["choices"][0]["message"]
-        content = "".join(delta.get("content") or "" for delta in deltas)
-        assert content == message["content"]
-        calls = streamed_tool_calls(delta.get("tool_calls") or [] for delta in deltas)
-        indexed_calls = [{"index": index, **call} for index, call in calls.items()]
-        assert indexed_calls == message["tool_calls"]
-        assert calls[0]["id"] == "callmock1"
-        assert calls[0]["function"]["name"] == "get_weather"
-        assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
-    else:
-        events = _ollama_chat_events(streamed)
-        assert all(event["model"] == model for event in events)
-        assert all(event["message"]["role"] == "assistant" for event in events)
-        assert "".join(event["message"]["content"] for event in events) == complete["message"]["content"]
-        calls = [
-            call for event in events
-            for call in event["message"].get("tool_calls", [])
-        ]
-        assert calls == complete["message"]["tool_calls"]
-        assert calls == [{
-            "function": {"name": "get_weather", "arguments": {"location": "Seattle"}},
-        }]
-        assert events[-1] == {**complete, "message": {"role": "assistant", "content": ""}}
-        assert events[-1]["prompt_eval_count"] == 50
-        assert events[-1]["eval_count"] == 20
+    events = _chat_sse_chunks(streamed)
+    assert all(event["model"] == model for event in events)
+    deltas = _chat_deltas(
+        events,
+        finish_reason="tool_calls",
+        usage={"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+    )
+    message = complete["choices"][0]["message"]
+    content = "".join(delta.get("content") or "" for delta in deltas)
+    assert content == message["content"]
+    calls = streamed_tool_calls(delta.get("tool_calls") or [] for delta in deltas)
+    indexed_calls = [{"index": index, **call} for index, call in calls.items()]
+    assert indexed_calls == message["tool_calls"]
+    assert calls[0]["id"] == "callmock1"
+    assert calls[0]["function"]["name"] == "get_weather"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
 
 
 @pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
@@ -3206,6 +3187,37 @@ def test_ollama_streams_newline_delimited_json(client, stream_option):
         {"model": model, "messages": [{"role": "user", "content": "hi"}], **stream_option},
     )
     assert _ollama_streamed_text(response, model).strip() == "This is a response from the mock server."
+
+
+def test_ollama_tool_call_stream_matches_non_streaming_response(client):
+    path = "/api/chat"
+    model = "llama3.2"
+    body = {
+        "model": model, "messages": [{"role": "user", "content": "weather?"}],
+        "tools": [{"type": "function", "function": {
+            "name": "get_weather", "parameters": {
+                "type": "object", "properties": {"location": {"type": "string"}},
+                "required": ["location"],
+            },
+        }}],
+    }
+    complete = _post_deterministically(client, path, {**body, "stream": False}).json
+    streamed = _post_deterministically(client, path, {**body, "stream": True})
+    events = _ollama_chat_events(streamed)
+    assert all(event["model"] == model for event in events)
+    assert all(event["message"]["role"] == "assistant" for event in events)
+    assert "".join(event["message"]["content"] for event in events) == complete["message"]["content"]
+    calls = [
+        call for event in events
+        for call in event["message"].get("tool_calls", [])
+    ]
+    assert calls == complete["message"]["tool_calls"]
+    assert calls == [{
+        "function": {"name": "get_weather", "arguments": {"location": "Seattle"}},
+    }]
+    assert events[-1] == {**complete, "message": {"role": "assistant", "content": ""}}
+    assert events[-1]["prompt_eval_count"] == 50
+    assert events[-1]["eval_count"] == 20
 
 
 @pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
