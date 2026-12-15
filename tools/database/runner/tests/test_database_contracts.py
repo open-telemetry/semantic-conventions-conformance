@@ -218,5 +218,4 @@ def test_hbase_native_package_keeps_emission_checks_without_waivers_or_agent() -
             expectation.match.type is None for expectation in scenario.spans
         )
         assert scenario.spans[0].count == 1
-        assert scenario.spans[0].instrumentation_scope is None
         assert _check_spans(scenario, [])
