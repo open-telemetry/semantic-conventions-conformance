@@ -1,0 +1,33 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+scenarios:
+  kv:
+    # The OpenTelemetry Java agent reports only the bucket name as db.namespace.
+    # The generic database guidance could also suggest bucket|scope, but the
+    # semantic conventions do not define a Couchbase-specific format.
+    spans:
+      - match:
+          kind: CLIENT
+          name: upsert _default
+        expect:
+          count: 1
+          semantic_conventions:
+            db.system.name: couchbase
+            db.namespace: conformance
+            db.collection.name: _default
+            db.operation.name: upsert
+            server.address: 127.0.0.1
+      - match:
+          kind: CLIENT
+          name: get _default
+        expect:
+          count: 1
+          semantic_conventions:
+            db.system.name: couchbase
+            db.namespace: conformance
+            db.collection.name: _default
+            db.operation.name: get
+            server.address: 127.0.0.1
+    metrics: []
+    events: []

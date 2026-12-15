@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":async-http-client:scenarios"))
+    implementation(libs.async.http.client)
+    implementation(project(":http-test-client"))
+    implementation(project(":scenario-support"))
     add("javaAgent", libs.opentelemetry.javaagent)
 }

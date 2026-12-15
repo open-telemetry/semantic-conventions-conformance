@@ -9,12 +9,15 @@ from dataclasses import dataclass
 from typing import Callable
 
 from ._cassandra import Cassandra
+from ._clickhouse import ClickHouse
 from ._container import DatabaseContainer
+from ._couchbase import Couchbase
 from ._elasticsearch import Elasticsearch
 from ._hbase import HBase
 from ._mariadb import MariaDB
 from ._mongodb import MongoDB
 from ._mysql import MySQL
+from ._opensearch import OpenSearch
 from ._oracle import Oracle
 from ._postgres import Postgres
 from ._redis import Redis
@@ -30,6 +33,10 @@ class BackendRegistration:
 
 BACKENDS = {
     "cassandra": BackendRegistration(Cassandra, "cassandra", "db.cassandra.client"),
+    "clickhouse": BackendRegistration(
+        ClickHouse, "clickhouse", "db.client"
+    ),
+    "couchbase": BackendRegistration(Couchbase, "couchbase", "db.client"),
     "elasticsearch": BackendRegistration(
         Elasticsearch, "elasticsearch", "db.elasticsearch.client"
     ),
@@ -37,6 +44,7 @@ BACKENDS = {
     "mariadb": BackendRegistration(MariaDB, "mariadb", "db.mariadb.client"),
     "mongodb": BackendRegistration(MongoDB, "mongodb", "db.mongodb.client"),
     "mysql": BackendRegistration(MySQL, "mysql", "db.mysql.client"),
+    "opensearch": BackendRegistration(OpenSearch, "opensearch", "db.client"),
     "oracle": BackendRegistration(Oracle, "oracle.db", "db.oracledb.client"),
     "postgresql": BackendRegistration(
         Postgres, "postgresql", "db.postgresql.client"

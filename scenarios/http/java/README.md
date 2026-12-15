@@ -3,12 +3,13 @@
 Java HTTP instrumentations, measured against
 [the shared HTTP contract](../../../tools/http/test-client/contract.yaml).
 
-Each `<library>/scenarios` project contains the workload. Its sibling
-instrumentation projects launch that workload. The dependency versions are
-pinned in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+Workloads shared by multiple instrumentation projects live in a sibling
+`<library>/scenarios` project. Agent-only client workloads live in their
+`opentelemetry-javaagent` project. The dependency versions are pinned in
+[`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
 `opentelemetry-javaagent` projects attach the full Java agent and launch the
-shared workload main directly.
+workload main directly.
 `opentelemetry-library` projects initialize the SDK and install one explicit
 library instrumentation. `obi` projects install nothing: they run the
 workload class itself, which waits at
@@ -50,10 +51,11 @@ Servlet has no `obi` package because OBI's Java agent injection can deadlock
 at startup ([open-telemetry/opentelemetry-ebpf-instrumentation#4244](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/issues/4244)).
 
 Every Java package is built and started the same way, so
-[`otel-conformance-java`](../../../tools/java) holds the toolchain and a
-`conformance.yaml` names its Gradle launch project and main class, plus whether
-the JVM should attach an agent. A mechanism only needs packages for the
-capabilities it supports; it does not need a dual-mode executable.
+[`otel-conformance-java`](../../../tools/java) holds the toolchain.
+
+Register each side you measure in `client/conformance.yaml` or
+`server/conformance.yaml`. Specify the Gradle launch project and main class there.
+CI discovers those files, not the classes Gradle builds.
 
 `otel-conformance-java prepare` uses the committed wrapper and version-pinned
 dependency declarations to copy the resolved classpath and Java agent into

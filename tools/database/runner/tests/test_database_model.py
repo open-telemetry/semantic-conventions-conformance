@@ -21,6 +21,7 @@ def _model():
     ("system", "span_type"),
     [
         ("cassandra", "db.cassandra.client"),
+        ("clickhouse", "db.client"),
         ("elasticsearch", "db.elasticsearch.client"),
         ("hbase", "db.hbase.client"),
         ("mariadb", "db.mariadb.client"),
@@ -28,6 +29,7 @@ def _model():
         ("mongodb", "db.mongodb.client"),
         ("oracle.db", "db.oracledb.client"),
         ("mysql", "db.mysql.client"),
+        ("opensearch", "db.client"),
         ("postgresql", "db.postgresql.client"),
         ("redis", "db.redis.client"),
     ],
