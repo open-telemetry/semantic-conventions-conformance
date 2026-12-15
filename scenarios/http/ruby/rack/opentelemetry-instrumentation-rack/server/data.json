@@ -1,16 +1,5 @@
 {
-  "spans": {
-    "http.server": [
-      "client.address",
-      "http.request.method",
-      "http.response.status_code",
-      "server.address",
-      "url.path",
-      "url.query",
-      "url.scheme",
-      "user_agent.original"
-    ]
-  },
+  "spans": {},
   "events": {},
   "metrics": {},
   "entities": {

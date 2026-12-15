@@ -1,11 +1,5 @@
 {
-  "spans": {
-    "http.client": [
-      "http.request.method",
-      "http.response.status_code",
-      "url.full"
-    ]
-  },
+  "spans": {},
   "events": {},
   "metrics": {},
   "entities": {

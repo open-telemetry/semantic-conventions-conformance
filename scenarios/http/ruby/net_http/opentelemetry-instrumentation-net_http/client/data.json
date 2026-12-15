@@ -1,13 +1,5 @@
 {
-  "spans": {
-    "http.client": [
-      "http.request.method",
-      "http.response.status_code",
-      "server.address",
-      "server.port",
-      "url.scheme"
-    ]
-  },
+  "spans": {},
   "events": {},
   "metrics": {
     "http.client.request.duration": [

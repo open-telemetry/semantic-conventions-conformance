@@ -1,10 +1,5 @@
 {
-  "spans": {
-    "db.mysql.client": [
-      "server.address",
-      "server.port"
-    ]
-  },
+  "spans": {},
   "events": {},
   "metrics": {},
   "entities": {

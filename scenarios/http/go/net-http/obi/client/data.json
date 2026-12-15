@@ -1,19 +1,5 @@
 {
-  "spans": {
-    "http.client": [
-      "error.type",
-      "http.request.body.size",
-      "http.request.method",
-      "http.response.body.size",
-      "http.response.status_code",
-      "network.peer.address",
-      "network.peer.port",
-      "server.address",
-      "server.port",
-      "url.full",
-      "url.scheme"
-    ]
-  },
+  "spans": {},
   "events": {},
   "metrics": {
     "http.client.request.body.size": [
@@ -42,6 +28,16 @@
     ]
   },
   "entities": {
+    "cloud.resource": {
+      "identity": [
+        "cloud.resource_id"
+      ],
+      "description": [
+        "cloud.platform",
+        "cloud.provider",
+        "cloud.region"
+      ]
+    },
     "host": {
       "identity": [
         "host.id"

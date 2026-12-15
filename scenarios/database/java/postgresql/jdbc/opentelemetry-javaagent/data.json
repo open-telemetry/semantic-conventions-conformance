@@ -1,16 +1,5 @@
 {
-  "spans": {
-    "db.postgresql.client": [
-      "db.namespace",
-      "db.operation.batch.size",
-      "db.query.summary",
-      "db.query.text",
-      "db.stored_procedure.name",
-      "db.system.name",
-      "server.address",
-      "server.port"
-    ]
-  },
+  "spans": {},
   "events": {},
   "metrics": {
     "db.client.operation.duration": [

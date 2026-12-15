@@ -1,13 +1,5 @@
 {
-  "spans": {
-    "db.client": [
-      "db.collection.name",
-      "db.namespace",
-      "db.operation.name",
-      "db.system.name",
-      "server.address"
-    ]
-  },
+  "spans": {},
   "events": {},
   "metrics": {},
   "entities": {
