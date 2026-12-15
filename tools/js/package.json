@@ -1,0 +1,10 @@
+{
+  "name": "@otel-conformance/js-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test entry point for shared JavaScript conformance helpers.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "npm ci --ignore-scripts --prefix ../http/test-client/js && npm --prefix ../http/test-client/js test && npm --prefix scenario-sdk test && npm ci --ignore-scripts --prefix browser-runner && npm --prefix browser-runner test"
+  }
+}

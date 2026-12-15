@@ -20,21 +20,14 @@ import java.util.function.Function;
 public final class ArmeriaClientScenario {
   private ArmeriaClientScenario() {}
 
-  public static void main(String[] args) throws Exception {
-    run();
-  }
-
   /** Runs it through a plain client, for a scenario whose instrumentation attaches itself. */
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     run(WebClient::of);
   }
 
   public static void run(Function<String, WebClient> clientFactory) throws Exception {
     String baseUrl = ScenarioEnvironment.require("MOCK_SERVER_URL");
     URI mockServerUri = URI.create(baseUrl);
-    if (!"http".equals(mockServerUri.getScheme()) || mockServerUri.getRawAuthority() == null) {
-      throw new IllegalArgumentException("MOCK_SERVER_URL must be an http:// URL: " + baseUrl);
-    }
     WebClient client = clientFactory.apply("h1c://" + mockServerUri.getRawAuthority());
 
     HttpClientWorkload.drive(

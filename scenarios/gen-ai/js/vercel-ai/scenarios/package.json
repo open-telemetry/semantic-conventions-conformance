@@ -4,7 +4,7 @@
   "private": true,
   "license": "Apache-2.0",
   "dependencies": {
-    "ai": "7.0.165",
-    "@ai-sdk/openai": "4.0.111"
+    "ai": "7.1.1",
+    "@ai-sdk/openai": "4.0.130"
   }
 }

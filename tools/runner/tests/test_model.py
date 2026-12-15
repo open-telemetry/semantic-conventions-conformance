@@ -1093,9 +1093,6 @@ def test_a_processs_models_are_removed_when_it_exits(
     assert not directory.exists()
 
 
-@pytest.mark.skipif(
-    shutil.which("weaver") is None, reason="weaver not installed"
-)
 def test_resolved_model_keeps_span_and_metric_refinements(tmp_path):
     registry = tmp_path / "registry"
     registry.mkdir()
@@ -1169,9 +1166,6 @@ metric_refinements:
     assert list(model["metrics"]) == ["demo.duration"]
 
 
-@pytest.mark.skipif(
-    shutil.which("weaver") is None, reason="weaver not installed"
-)
 def test_a_weaver_toml_above_the_working_directory_leaves_the_model_alone(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

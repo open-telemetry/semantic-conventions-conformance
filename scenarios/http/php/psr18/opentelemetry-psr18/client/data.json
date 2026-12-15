@@ -1,6 +1,6 @@
 {
   "spans": {
-    "http.client": [
+    "http.client.request": [
       "http.request.method",
       "http.response.status_code",
       "network.protocol.version",

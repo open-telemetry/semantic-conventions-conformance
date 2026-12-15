@@ -9,14 +9,53 @@ cassette replay — so each case asserts the shape a scenario reads, not just a
 """
 
 import base64
+import io
 import json
 import re
-import struct
+import wave
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, time
+from email.utils import parseaddr
+from threading import Barrier
+from urllib.parse import urlparse
+from uuid import UUID
 
 import pytest
+from aws_event_stream import aws_events
 from flask.testing import FlaskClient
+from stream_text import join_fragmented_text
+from tool_call_stream import streamed_tool_calls
 
-from genai_mock_server import app
+from genai_mock_server import (
+    anthropic_agents,
+    app,
+    bedrock_agent,
+    mistral_agents,
+    openai,
+)
+
+with io.BytesIO() as audio_buffer:
+    with wave.open(audio_buffer, "wb") as audio_file:
+        audio_file.setnchannels(1)
+        audio_file.setsampwidth(2)
+        audio_file.setframerate(16000)
+        audio_file.writeframes(b"\x00\x00" * 16000)
+    WAV_AUDIO = base64.b64encode(audio_buffer.getvalue()).decode("ascii")
+
+PNG_IMAGE = (
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg"
+    "YGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC"
+)
+GEMINI_EMBEDDING_MODEL = "models/gemini-embedding-001"
+PORTLAND_FORECAST_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "location": {"type": "string", "enum": ["Portland"]},
+        "temperature": {"type": "integer", "enum": [17]},
+    },
+    "required": ["location", "temperature"],
+    "additionalProperties": False,
+}
 
 # Inference-style endpoints: same request in, same bytes out.
 ENDPOINTS = [
@@ -98,6 +137,7 @@ ENDPOINTS = [
         "/v1/messages",
         {
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [{"role": "user", "content": "hi"}],
         },
     ),
@@ -153,8 +193,12 @@ ENDPOINTS = [
     (
         "bedrock-invoke-anthropic",
         "post",
-        "/model/anthropic.claude-v2/invoke",
-        {"messages": [{"role": "user", "content": "hi"}]},
+        "/model/anthropic.claude-3-5-sonnet-20240620-v1:0/invoke",
+        {
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 32,
+            "messages": [{"role": "user", "content": "hi"}],
+        },
     ),
     (
         "bedrock-invoke-embeddings",
@@ -178,7 +222,12 @@ ENDPOINTS = [
         "cohere-embed",
         "post",
         "/v2/embed",
-        {"model": "embed-v4.0", "texts": ["hi", "there"], "input_type": "search_document"},
+        {
+            "model": "embed-v4.0",
+            "texts": ["hi", "there"],
+            "input_type": "search_document",
+            "embedding_types": ["float"],
+        },
     ),
     (
         "mistral-chat",
@@ -190,16 +239,10 @@ ENDPOINTS = [
         },
     ),
     (
-        "mistral-fim",
-        "post",
-        "/mistral/v1/fim/completions",
-        {"model": "codestral-latest", "prompt": "def add(a, b):"},
-    ),
-    (
         "mistral-embeddings",
         "post",
         "/mistral/v1/embeddings",
-        {"model": "mistral-embed", "inputs": ["hi", "there"]},
+        {"model": "mistral-embed", "input": ["hi", "there"]},
     ),
     (
         "ollama-chat",
@@ -238,12 +281,15 @@ ENDPOINTS = [
 # Resource-creating endpoints mint a fresh id per call, so only the shape is
 # stable. Kept separate rather than loosening the assertion above.
 CREATE_ENDPOINTS = [
-    ("anthropic-agents", "post", "/v1/agents", {"model": "claude-sonnet-4-20250514"}),
     ("bedrock-agent", "put", "/agents/", {"agentName": "mock-agent"}),
-    ("bedrock-agentcore", "post", "/memories/create", {"name": "mock-memory"}),
+    (
+        "bedrock-agentcore",
+        "post",
+        "/memories/create",
+        {"name": "mock_memory", "eventExpiryDuration": 30},
+    ),
     ("openai-assistants", "post", "/v1/assistants", {"model": "gpt-4o-mini"}),
     ("openai-assistants-list-runs", "get", "/v1/threads/thread-mock-001/runs", None),
-    ("mistral-agents", "post", "/mistral/v1/agents", {"model": "mistral-medium-latest"}),
 ]
 
 
@@ -282,6 +328,92 @@ def test_create_endpoint_answers_with_a_stable_shape(client, method, path, body)
     second = getattr(client, method)(path, json=body)
     assert second.status_code == first.status_code
     assert first.json.keys() == second.json.keys()
+
+
+def _replay_agent_creates(client, monkeypatch, provider, path, *bodies):
+    def create():
+        monkeypatch.setattr(provider, "_AGENTS", {})
+        responses = [client.post(path, json=body) for body in bodies]
+        assert all(response.status_code == 200 for response in responses)
+        return responses
+
+    responses = create()
+    assert [response.data for response in responses] == [response.data for response in create()]
+    return [response.json for response in responses]
+
+
+def test_mistral_agent_creation_preserves_configuration_and_increments_ids(client, monkeypatch):
+    body = {
+        "name": "weather-agent",
+        "model": "mistral-medium-latest",
+        "instructions": "Report the weather.",
+        "description": "Weather assistant",
+        "tools": [{"type": "web_search"}],
+        "completion_args": {"temperature": 0.2},
+        "handoffs": ["weather-specialist"],
+        "metadata": {"purpose": "test"},
+    }
+    agents = _replay_agent_creates(
+        client, monkeypatch, mistral_agents, "/mistral/v1/agents",
+        {"model": body["model"]}, body, body,
+    )
+    assert [agent["id"] for agent in agents] == ["ag_mock_001", "ag_mock_002", "ag_mock_003"]
+    for agent in agents:
+        assert agent["object"] == "agent"
+        assert agent["version"] == 0
+        assert agent["versions"] == [0]
+    default, *configured = agents
+    assert default["model"] == body["model"]
+    assert default["name"] == "unnamed-agent"
+    assert default["tools"] == []
+    for key in ("instructions", "description", "completion_args", "handoffs", "metadata"):
+        assert default[key] is None
+    for agent in configured:
+        assert {key: agent[key] for key in body} == body
+
+
+@pytest.mark.parametrize(
+    "model",
+    ["claude-sonnet-4-20250514", {"id": "claude-sonnet-4-20250514", "temperature": 0.2}],
+    ids=["scalar-model", "dictionary-model"],
+)
+def test_anthropic_agent_creation_preserves_configuration_and_increments_ids(client, monkeypatch, model):
+    body = {
+        "name": "weather-agent",
+        "model": model,
+        "description": "Weather assistant",
+        "system": "Report the weather.",
+        "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
+        "skills": [{"id": "weather-skill"}],
+        "mcp_servers": [{"name": "weather-server"}],
+        "metadata": {"purpose": "test"},
+    }
+    expected = {**body, "model": model if isinstance(model, dict) else {"id": model}}
+    agents = _replay_agent_creates(
+        client, monkeypatch, anthropic_agents, "/v1/agents",
+        {"model": model}, body, body,
+    )
+    assert [agent["id"] for agent in agents] == ["agent_mock_001", "agent_mock_002", "agent_mock_003"]
+    for agent in agents:
+        assert agent["type"] == "agent"
+        assert agent["version"] == 1
+    default, *configured = agents
+    assert default["model"] == expected["model"]
+    assert default["name"] == "unnamed-agent"
+    assert default["description"] is None
+    assert default["system"] is None
+    assert default["metadata"] == {}
+    for key in ("tools", "skills", "mcp_servers"):
+        assert default[key] == []
+    for agent in configured:
+        assert {key: agent[key] for key in body} == expected
+
+
+def _post_deterministically(client, path, body, *, headers=None):
+    response = client.post(path, json=body, headers=headers)
+    assert response.status_code == 200
+    assert client.post(path, json=body, headers=headers).data == response.data
+    return response
 
 
 def _openai_tool(name):
@@ -417,17 +549,8 @@ def test_chat_calls_the_same_tool_again_in_a_later_turn(client, optional_fields)
     assert call["id"] == "call_mock_002"
 
 
-@pytest.mark.parametrize(
-    "path",
-    [
-        "/mistral/v1/chat/completions",
-        "/v2/chat",
-        "/api/chat",
-    ],
-)
-def test_every_openai_shaped_provider_calls_a_tool_again_in_a_later_turn(client, path):
-    """The turn rule is shared, so Mistral, Cohere and Ollama behave like OpenAI."""
-    response = client.post(
+def _later_turn_tool_response(client, path):
+    return client.post(
         path,
         json={
             "model": "mock-model",
@@ -436,9 +559,21 @@ def test_every_openai_shaped_provider_calls_a_tool_again_in_a_later_turn(client,
             "stream": False,
         },
     )
-    body = response.json
-    message = body.get("message") or body["choices"][0]["message"]
-    assert message["tool_calls"]
+
+
+def test_mistral_calls_a_tool_again_in_a_later_turn(client):
+    response = _later_turn_tool_response(client, "/mistral/v1/chat/completions")
+    assert response.json["choices"][0]["message"]["tool_calls"]
+
+
+def test_cohere_calls_a_tool_again_in_a_later_turn(client):
+    response = _later_turn_tool_response(client, "/v2/chat")
+    assert response.json["message"]["tool_calls"]
+
+
+def test_ollama_calls_a_tool_again_in_a_later_turn(client):
+    response = _later_turn_tool_response(client, "/api/chat")
+    assert response.json["message"]["tool_calls"]
 
 
 def test_responses_calls_the_same_tool_again_in_a_later_turn(client):
@@ -472,11 +607,506 @@ def test_responses_calls_the_same_tool_again_in_a_later_turn(client):
     assert call["call_id"] == "call_mock_002"
 
 
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+def test_responses_preserve_instructions_on_creation_and_retrieval(client, endpoint):
+    body = {"model": "gpt-4o-mini", "input": "weather in Seattle?"}
+    responses = []
+    for instructions in (
+        "Report temperatures in Celsius and answer in French.",
+        "Report temperatures in Fahrenheit and answer in English.",
+    ):
+        response = _post_deterministically(
+            client, endpoint, {**body, "instructions": instructions},
+        ).json
+        assert response["instructions"] == instructions
+        responses.append(response)
+
+    first, second = responses
+    assert first["id"] != second["id"]
+    for response in responses:
+        retrieved = client.get(f"{endpoint}/{response['id']}")
+        assert retrieved.status_code == 200
+        assert retrieved.json["instructions"] == response["instructions"]
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+@pytest.mark.parametrize("tool_called", [False, True])
+@pytest.mark.parametrize(
+    "store_option", [{}, {"store": True}], ids=["default", "explicit"]
+)
+def test_responses_preserve_stored_tools(client, endpoint, tool_called, store_option):
+    tools = [
+        {
+            "type": "function",
+            "name": "get_weather",
+            "description": "Get the weather for a location.",
+            "parameters": {
+                "type": "object",
+                "properties": {"location": {"type": "string"}},
+                "required": ["location"],
+                "additionalProperties": False,
+            },
+            "strict": True,
+        },
+        {"type": "function", "name": "get_time", "parameters": {"type": "object"}},
+    ]
+    request_input = [{"role": "user", "content": "weather in Seattle?"}]
+    if tool_called:
+        request_input += [
+            {
+                "type": "function_call",
+                "name": "get_weather",
+                "call_id": "call_mock_001",
+                "arguments": '{"location": "Seattle"}',
+            },
+            {
+                "type": "function_call_output",
+                "call_id": "call_mock_001",
+                "output": "70 degrees",
+            },
+        ]
+    body = {
+        "model": "gpt-4.1",
+        "input": request_input,
+        "tools": tools,
+        **store_option,
+    }
+    response = client.post(endpoint, json=body)
+    assert response.status_code == 200
+    result = response.json
+    assert result["tools"] == tools
+    assert result["model"] == "gpt-4.1"
+    assert result["output"][0]["type"] == ("message" if tool_called else "function_call")
+    if not tool_called:
+        assert result["output"][0]["name"] == "get_weather"
+    other = client.post(endpoint, json={**body, "tools": []})
+    assert other.status_code == 200
+    assert result["id"] != other.json["id"]
+    retrieved = client.get(f"{endpoint}/{result['id']}")
+    assert retrieved.status_code == 200
+    assert retrieved.json == result
+    assert client.get(f"{endpoint}/{other.json['id']}").json == other.json
+    assert response.data == client.post(endpoint, json=body).data
+
+
+@pytest.mark.parametrize(
+    "other_request",
+    [
+        {"tools": [{"type": "function", "name": "get_time"}]},
+        {"model": "gpt-4.1"},
+        {"input": "weather in Portland?"},
+    ],
+)
+def test_stored_function_responses_do_not_overwrite_each_other(client, other_request):
+    body = {
+        "model": "gpt-4o-mini",
+        "input": "weather in Seattle?",
+        "tools": [{"type": "function", "name": "get_weather"}],
+        "store": True,
+    }
+    other_body = {**body, **other_request}
+    first = client.post("/v1/responses", json=body)
+    second = client.post("/v1/responses", json=other_body)
+    assert first.status_code == second.status_code == 200
+    assert first.json["id"] != second.json["id"]
+    for response in (first, second):
+        retrieved = client.get(f"/v1/responses/{response.json['id']}")
+        assert retrieved.status_code == 200
+        assert retrieved.json == response.json
+    assert first.data == client.post(
+        "/v1/responses",
+        data=json.dumps(body),
+        content_type="application/json",
+    ).data
+    assert second.data == client.post("/v1/responses", json=other_body).data
+
+
+def test_stored_function_responses_preserve_argument_order(client):
+    responses = []
+    for property_names in (["location", "unit"], ["unit", "location"]):
+        body = {
+            "model": "gpt-4o-mini",
+            "input": "weather in Seattle?",
+            "tools": [
+                {
+                    "type": "function",
+                    "name": "get_weather",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            name: {"type": "string"} for name in property_names
+                        },
+                    },
+                }
+            ],
+            "store": True,
+        }
+        response = client.post(
+            "/v1/responses",
+            data=json.dumps(body),
+            content_type="application/json",
+        )
+        assert response.status_code == 200
+        assert response.data == client.post(
+            "/v1/responses",
+            data=json.dumps(body),
+            content_type="application/json",
+        ).data
+        responses.append(response)
+    first, second = responses
+    assert first.json["output"][0]["arguments"] != second.json["output"][0]["arguments"]
+    assert first.json["id"] != second.json["id"]
+    for response in responses:
+        retrieved = client.get(f"/v1/responses/{response.json['id']}")
+        assert retrieved.status_code == 200
+        assert retrieved.json == response.json
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+@pytest.mark.parametrize(
+    ("request_input", "status", "expected_text"),
+    [
+        ("hi", "completed", "This is a response from the mock server."),
+        (
+            "[MOCK_INCOMPLETE] hi",
+            "incomplete",
+            "This is a partial response from the mock server.",
+        ),
+    ],
+    ids=["completed", "incomplete"],
+)
+def test_responses_stream_message_lifecycle(
+    client, endpoint, request_input, status, expected_text
+):
+    response = _post_deterministically(client, endpoint, {
+        "model": "gpt-4o-mini", "input": request_input, "stream": True, "store": False,
+    })
+    events = [
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(response)
+    ]
+    (
+        created, in_progress, item_added, part_added, *deltas,
+        text_done, part_done, item_done, finished,
+    ) = events
+    assert [event["type"] for event in events] == [
+        "response.created",
+        "response.in_progress",
+        "response.output_item.added",
+        "response.content_part.added",
+        *["response.output_text.delta"] * len(deltas),
+        "response.output_text.done",
+        "response.content_part.done",
+        "response.output_item.done",
+        f"response.{status}",
+    ]
+    assert [event["sequence_number"] for event in events] == list(range(len(events)))
+
+    terminal = finished["response"]
+    assert terminal["id"]
+    assert terminal["status"] == status
+    usage = terminal["usage"]
+    assert usage["input_tokens"] > 0
+    assert usage["output_tokens"] > 0
+    assert usage["total_tokens"] == usage["input_tokens"] + usage["output_tokens"]
+    (item,) = terminal["output"]
+    assert item["id"]
+    assert item["type"] == "message"
+    assert item["role"] == "assistant"
+    assert item["status"] == status
+    part = {"type": "output_text", "text": expected_text, "annotations": []}
+    assert item["content"] == [part]
+
+    for event in (created, in_progress):
+        snapshot = event["response"]
+        assert snapshot["id"] == terminal["id"]
+        assert snapshot["status"] == "in_progress"
+        assert snapshot["output"] == []
+        assert snapshot["usage"] is None
+    assert item_added["output_index"] == 0
+    assert item_added["item"] == {**item, "status": "in_progress", "content": []}
+    for event in (part_added, *deltas, text_done, part_done):
+        assert event["item_id"] == item["id"]
+        assert event["output_index"] == 0
+        assert event["content_index"] == 0
+    assert part_added["part"] == {**part, "text": ""}
+    # The mock's last word delta may carry a trailing space.
+    assert join_fragmented_text(
+        [event["delta"] for event in deltas]
+    ).removesuffix(" ") == expected_text
+    assert text_done["text"] == expected_text
+    assert part_done["part"] == part
+    assert item_done["output_index"] == 0
+    assert item_done["item"] == item
+
+
+@pytest.mark.parametrize("background", [False, True])
+@pytest.mark.parametrize(
+    "store_option", [{}, {"store": True}], ids=["default", "explicit"]
+)
+def test_responses_streams_preserve_stored_tools(client, background, store_option):
+    tools = [{"type": "function", "name": "get_weather"}]
+    response = client.post(
+        "/v1/responses",
+        json={
+            "model": "gpt-4o-mini",
+            "input": [
+                {"role": "user", "content": "weather?"},
+                {
+                    "type": "function_call",
+                    "name": "get_weather",
+                    "call_id": "call_mock_001",
+                    "arguments": "{}",
+                },
+                {
+                    "type": "function_call_output",
+                    "call_id": "call_mock_001",
+                    "output": "70 degrees",
+                },
+            ],
+            "tools": tools,
+            "stream": True,
+            "background": background,
+            **store_option,
+        },
+    )
+    assert response.status_code == 200
+    assert response.mimetype == "text/event-stream"
+    events = [
+        json.loads(line[len("data: ") :])
+        for line in response.get_data(as_text=True).splitlines()
+        if line.startswith("data: ")
+    ]
+    created = events[0]["response"]
+    assert created["tools"] == tools
+    other = client.post(
+        "/v1/responses",
+        json={"model": "gpt-4o-mini", "input": "hi", "tools": [], "store": True},
+    )
+    assert other.status_code == 200
+    assert created["id"] != other.json["id"]
+    retrieved = client.get(f"/v1/responses/{created['id']}")
+    assert retrieved.status_code == 200
+    assert retrieved.json["tools"] == tools
+    assert client.get(f"/v1/responses/{other.json['id']}").json == other.json
+    if background:
+        assert events[-1]["type"] == "response.in_progress"
+        resumed = client.get(
+            f"/v1/responses/{created['id']}?stream=true&starting_after=1"
+        )
+        assert resumed.status_code == 200
+        completed = json.loads(resumed.get_data(as_text=True).splitlines()[0][len("data: ") :])
+        assert completed["type"] == "response.completed"
+        assert completed["sequence_number"] == 2
+        assert completed["response"] == retrieved.json
+    else:
+        assert events[-1]["type"] == "response.completed"
+        assert events[-1]["response"] == retrieved.json
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"tools": [{"type": "function", "name": "get_weather"}]},
+        {"tools": [{"type": "web_search"}]},
+        {},
+        {"stream": True},
+    ],
+    ids=["function-call", "web-search", "message", "stream"],
+)
+def test_responses_can_opt_out_of_storage(client, options):
+    response = client.post(
+        "/v1/responses",
+        json={"model": "gpt-4.1", "input": "hi", "store": False, **options},
+    )
+    assert response.status_code == 200
+    if options.get("stream"):
+        event = json.loads(response.data.splitlines()[0].removeprefix(b"data: "))
+        created = event["response"]
+    else:
+        created = response.json
+    assert created["model"] == "gpt-4.1"
+    assert created["tools"] == options.get("tools", [])
+
+    url = f"/v1/responses/{created['id']}"
+    retrieved = client.get(url)
+    assert retrieved.status_code == 200
+    assert retrieved.json["id"] == created["id"]
+    assert retrieved.json["model"] == "gpt-4o-mini"
+    assert retrieved.json["tools"] == []
+
+
+@pytest.mark.parametrize("store", [True, False], ids=["store-true", "store-false"])
+@pytest.mark.parametrize(
+    ("cursor", "sequence_number"),
+    [({}, 0), ({"starting_after": 1}, 2)],
+    ids=["no-cursor", "after-in-progress"],
+)
+def test_background_stream_resumes_with_a_first_turn_function_call(
+    client, monkeypatch, store, cursor, sequence_number
+):
+    monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
+    monkeypatch.setattr(openai, "_RESUMABLE_RESPONSES", set())
+    body = {
+        "model": "gpt-4o-mini",
+        "input": "weather?",
+        "tools": [{"type": "function", "name": "get_weather"}],
+        "background": True,
+        "stream": True,
+        "store": store,
+    }
+    response = _post_deterministically(client, "/v1/responses", body)
+    created, in_progress = [
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(response)
+    ]
+    assert created["type"] == "response.created"
+    assert in_progress["type"] == "response.in_progress"
+    assert in_progress["sequence_number"] == 1
+
+    response_id = created["response"]["id"]
+    url = f"/v1/responses/{response_id}"
+    query = {"stream": "true", **cursor}
+    resumed = client.get(url, query_string=query)
+    assert resumed.status_code == 200
+    (completed,) = [
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(resumed)
+    ]
+    assert completed["type"] == "response.completed"
+    assert completed["sequence_number"] == sequence_number
+    result = completed["response"]
+    assert result["id"] == response_id
+    assert result["status"] == "completed"
+    assert result["tools"] == body["tools"]
+    assert result["output"][0]["type"] == "function_call"
+    assert result["output"][0]["name"] == "get_weather"
+    assert result["usage"]["total_tokens"] > 0
+    assert client.get(url).json == result
+    assert client.get(url, query_string=query).data == resumed.data
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+@pytest.mark.parametrize(
+    ("cursor", "sequence_number"),
+    [({}, 0), ({"starting_after": 0}, 1), ({"starting_after": 1}, 2)],
+    ids=["no-cursor", "after-created", "after-in-progress"],
+)
+def test_background_stream_resumes_with_an_incomplete_message(
+    client, monkeypatch, endpoint, cursor, sequence_number
+):
+    monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
+    monkeypatch.setattr(openai, "_RESUMABLE_RESPONSES", set())
+    response = _post_deterministically(client, endpoint, {
+        "model": "gpt-4o-mini",
+        "input": "[MOCK_INCOMPLETE] Tell me a long story",
+        "background": True,
+        "stream": True,
+    })
+    events = [
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(response)
+    ]
+    assert [event["type"] for event in events] == [
+        "response.created", "response.in_progress",
+    ]
+    assert [event["sequence_number"] for event in events] == [0, 1]
+    response_id = events[0]["response"]["id"]
+    for event in events:
+        snapshot = event["response"]
+        assert snapshot["id"] == response_id
+        assert snapshot["status"] == "in_progress"
+        assert snapshot["output"] == []
+        assert snapshot["usage"] is None
+        assert "incomplete_details" not in snapshot
+
+    url = f"{endpoint}/{response_id}"
+    query = {"stream": "true", **cursor}
+    resumed = client.get(url, query_string=query)
+    assert resumed.status_code == 200
+    (terminal,) = [
+        json.loads(_sse_value(block, "data")) for block in _sse_blocks(resumed)
+    ]
+    assert terminal["type"] == "response.incomplete"
+    assert terminal["sequence_number"] == sequence_number
+    result = terminal["response"]
+    assert result["id"] == response_id
+    assert result["status"] == "incomplete"
+    assert result["incomplete_details"] == {"reason": "max_output_tokens"}
+    (item,) = result["output"]
+    assert item["type"] == "message"
+    assert item["role"] == "assistant"
+    assert item["status"] == "incomplete"
+    assert item["content"] == [{
+        "type": "output_text",
+        "text": "This is a partial response from the mock server.",
+        "annotations": [],
+    }]
+    assert client.get(url).json == result
+    assert client.get(url, query_string=query).data == resumed.data
+
+
+@pytest.mark.parametrize("store", [True, False], ids=["store-true", "store-false"])
+def test_background_streams_preserve_tool_property_order(client, store):
+    endpoint = "/v1/responses"
+    parameters = {"type": "object"}
+    body = {
+        "model": "gpt-4o-mini",
+        "input": [
+            {"role": "user", "content": "weather?"},
+            {
+                "type": "function_call",
+                "name": "get_weather",
+                "call_id": "call_mock_001",
+                "arguments": "{}",
+            },
+            {
+                "type": "function_call_output",
+                "call_id": "call_mock_001",
+                "output": "70 degrees",
+            },
+        ],
+        "tools": [
+            {"type": "function", "name": "get_weather", "parameters": parameters}
+        ],
+        "store": store,
+        "stream": True,
+        "background": True,
+    }
+
+    replays = {}
+    for property_names in (["location", "unit"], ["unit", "location"]):
+        parameters["properties"] = {
+            name: {"type": "string"} for name in property_names
+        }
+        # Flask's json= test client argument sorts keys.
+        options = {"data": json.dumps(body), "content_type": "application/json"}
+        response = client.post(endpoint, **options)
+        assert response.status_code == 200
+        assert response.mimetype == "text/event-stream"
+        assert response.data == client.post(endpoint, **options).data
+
+        created = json.loads(response.data.splitlines()[0].removeprefix(b"data: "))
+        response_id = created["response"]["id"]
+        assert response_id not in replays
+        resumed = client.get(f"{endpoint}/{response_id}?stream=true&starting_after=1")
+        assert resumed.status_code == 200
+        completed = json.loads(resumed.data.splitlines()[0].removeprefix(b"data: "))
+        assert completed["type"] == "response.completed"
+        assert completed["sequence_number"] == 2
+        properties = completed["response"]["tools"][0]["parameters"]["properties"]
+        assert list(properties) == property_names
+        assert client.get(f"{endpoint}/{response_id}").json == completed["response"]
+        replays[response_id] = resumed.data
+
+    for response_id, replay in replays.items():
+        resumed = client.get(f"{endpoint}/{response_id}?stream=true&starting_after=1")
+        assert resumed.status_code == 200
+        assert resumed.data == replay
+
+
 def test_anthropic_numbers_tool_calls_across_turns(client):
     first = client.post(
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [{"role": "user", "content": "weather?"}],
             "tools": [{"name": "transfer_agent", "input_schema": {"type": "object"}}],
         },
@@ -503,6 +1133,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": handoff,
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
@@ -528,11 +1159,14 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": answered,
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
     )
-    assert third.json["content"][0]["type"] == "text"
+    assert third.json["content"] == [{
+        "type": "text", "text": "This is a response from the mock server.",
+    }]
     assert third.json["stop_reason"] == "end_turn"
 
 
@@ -541,6 +1175,7 @@ def test_anthropic_calls_the_same_tool_again_in_a_later_turn(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
                 {
@@ -574,6 +1209,7 @@ def test_anthropic_calls_the_same_tool_again_in_a_later_turn(client):
     assert block["type"] == "tool_use"
     assert block["name"] == "get_weather"
     assert block["id"] == "toolu_mock_002"
+    assert response.json["usage"]["output_tokens_details"] == {"thinking_tokens": 4}
 
 
 def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
@@ -582,6 +1218,7 @@ def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
         "/v1/messages",
         json={
             "model": "claude-sonnet-4-20250514",
+            "max_tokens": 1024,
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
                 {
@@ -598,8 +1235,158 @@ def test_anthropic_answers_when_a_tool_result_has_no_matching_call(client):
             "tools": [{"name": "get_weather", "input_schema": {"type": "object"}}],
         },
     )
-    assert response.json["content"][0]["type"] == "text"
+    assert response.json["content"] == [{
+        "type": "text", "text": "This is a response from the mock server.",
+    }]
+    assert response.json["usage"]["output_tokens_details"] == {"thinking_tokens": 4}
     assert response.json["stop_reason"] == "end_turn"
+
+
+def _sse_blocks(response):
+    assert response.mimetype == "text/event-stream"
+    text = response.get_data(as_text=True)
+    *blocks, tail = text.replace("\r\n", "\n").replace("\r", "\n").split("\n\n")
+    assert not tail, "SSE events must be delimited by a blank line"
+    return blocks
+
+
+def _sse_value(line, field):
+    prefix = f"{field}:"
+    assert line.startswith(prefix)
+    return line.removeprefix(prefix).removeprefix(" ")
+
+
+def _chat_sse_chunks(response):
+    *blocks, terminal = _sse_blocks(response)
+    assert _sse_value(terminal, "data") == "[DONE]"
+    return [json.loads(_sse_value(block, "data")) for block in blocks]
+
+
+def _chat_deltas(chunks, *, finish_reason, usage):
+    assert chunks[-1]["usage"] == usage
+    # OpenAI can report usage in a separate chunk with no choices.
+    choice_chunks = chunks if chunks[-1]["choices"] else chunks[:-1]
+    choices = []
+    for chunk in choice_chunks:
+        [choice] = chunk["choices"]
+        assert choice["index"] == 0
+        choices.append(choice)
+    assert choices[0]["delta"]["role"] == "assistant"
+    assert all(choice["finish_reason"] is None for choice in choices[:-1])
+    assert choices[-1]["finish_reason"] == finish_reason
+    return [choice["delta"] for choice in choices]
+
+
+def _assert_chat_streamed_answer(response):
+    deltas = _chat_deltas(
+        _chat_sse_chunks(response),
+        finish_reason="stop",
+        usage={"prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31},
+    )
+    pieces = [delta.get("content") or "" for delta in deltas]
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
+    assert not any(delta.get("tool_calls") for delta in deltas)
+
+
+def _named_sse_events(response):
+    events = []
+    for block in _sse_blocks(response):
+        lines = block.split("\n")
+        (name,) = (line for line in lines if line.startswith("event:"))
+        data = "\n".join(
+            _sse_value(line, "data") for line in lines if line.startswith("data:")
+        )
+        event = json.loads(data)
+        assert _sse_value(name, "event") == event["type"]
+        events.append(event)
+    return events
+
+
+def _ollama_chat_events(response):
+    assert response.mimetype == "application/x-ndjson"
+    *lines, tail = response.get_data(as_text=True).split("\n")
+    assert not tail, "NDJSON records must end with a newline"
+    events = [json.loads(line) for line in lines]
+    assert events
+    assert all(event["done"] is False for event in events[:-1])
+    assert events[-1]["done"] is True
+    return events
+
+
+def test_anthropic_text_stream_events(client):
+    model = "claude-sonnet-4-6"
+    response = _post_deterministically(client, "/v1/messages", {
+        "model": model, "max_tokens": 1024, "stream": True,
+        "messages": [{"role": "user", "content": "hi"}],
+    })
+    start, block_start, *deltas, block_stop, end, stop = _named_sse_events(response)
+    assert start["type"] == "message_start"
+    message = start["message"]
+    assert message["id"]
+    assert message["type"] == "message"
+    assert message["model"] == model
+    assert message["role"] == "assistant"
+    assert message["content"] == []
+    assert message["stop_reason"] is None
+    assert message["usage"] == {"input_tokens": 25, "output_tokens": 0}
+    assert block_start == {
+        "type": "content_block_start", "index": 0,
+        "content_block": {"type": "text", "text": ""},
+    }
+    for event in deltas:
+        assert event["type"] == "content_block_delta"
+        assert event["index"] == 0
+        assert event["delta"]["type"] == "text_delta"
+    pieces = [event["delta"]["text"] for event in deltas]
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
+    assert block_stop == {"type": "content_block_stop", "index": 0}
+    assert end == {
+        "type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
+        "usage": {"output_tokens": 6, "output_tokens_details": {"thinking_tokens": 2}},
+    }
+    assert stop == {"type": "message_stop"}
+
+
+def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):
+    response = _post_deterministically(client, "/v1/messages", {
+        "model": "claude-sonnet-4-20250514", "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "hi"}],
+    })
+    assert response.json["content"] == [{
+        "type": "text", "text": "This is a response from the mock server.",
+    }]
+    usage = response.json["usage"]
+    assert usage["output_tokens"] == 12
+    assert usage["output_tokens_details"] == {"thinking_tokens": 4}
+
+
+def test_anthropic_compaction_response(client):
+    model = "claude-opus-4-6"
+    response = _post_deterministically(
+        client,
+        "/v1/messages",
+        {
+            "model": model,
+            "max_tokens": 1024,
+            "messages": [{"role": "user", "content": "compact"}],
+            "context_management": {
+                "edits": [{"type": "compact_20260112", "pause_after_compaction": True}],
+            },
+        },
+        headers={"anthropic-beta": "compact-2026-01-12"},
+    )
+    assert response.json["model"] == model
+    assert response.json["stop_reason"] == "compaction"
+    assert response.json["content"] == [{
+        "type": "compaction", "encrypted_content": "opaque encrypted compaction state",
+    }]
+    assert response.json["usage"] == {
+        "input_tokens": 25, "output_tokens": 8,
+        "iterations": [{
+            "type": "compaction", "input_tokens": 80, "output_tokens": 8,
+            "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
+        }],
+    }
 
 
 def test_chat_echoes_the_requested_model(client):
@@ -661,14 +1448,21 @@ def test_bedrock_converse_returns_a_tool_use_when_tools_are_offered(client):
             ]
         },
     }
-    response = client.post("/model/anthropic.claude-v2/converse", json=body)
+    path = "/model/anthropic.claude-3-5-sonnet-20240620-v1:0/converse"
+    response = client.post(path, json=body)
+    assert response.status_code == 200
     assert response.json["stopReason"] == "tool_use"
-    tool_use = response.json["output"]["message"]["content"][0]["toolUse"]
+    message = response.json["output"]["message"]
+    assert message["role"] == "assistant"
+    (block,) = message["content"]
+    tool_use = block["toolUse"]
+    assert tool_use["toolUseId"]
     assert tool_use["name"] == "get_current_weather"
     assert tool_use["input"] == {"location": "Seattle"}
 
     # Once the result comes back the model answers instead of calling again.
-    body["messages"].append(
+    body["messages"].extend([
+        message,
         {
             "role": "user",
             "content": [
@@ -679,10 +1473,15 @@ def test_bedrock_converse_returns_a_tool_use_when_tools_are_offered(client):
                     }
                 }
             ],
-        }
-    )
-    answer = client.post("/model/anthropic.claude-v2/converse", json=body)
+        },
+    ])
+    answer = client.post(path, json=body)
+    assert answer.status_code == 200
     assert answer.json["stopReason"] == "end_turn"
+    assert answer.json["output"]["message"] == {
+        "role": "assistant",
+        "content": [{"text": "This is a response from the mock server."}],
+    }
 
 
 def test_bedrock_converse_calls_the_tool_the_request_chose(client):
@@ -709,25 +1508,114 @@ def test_bedrock_converse_calls_the_tool_the_request_chose(client):
 def test_bedrock_converse_answers_when_no_tool_is_offered(client):
     # Inventing a call would hand the client a tool it does not have.
     response = client.post(
-        "/model/anthropic.claude-v2/converse",
-        json={
-            "messages": [{"role": "user", "content": [{"text": "hi"}]}],
-            "toolConfig": {"tools": []},
-        },
+        "/model/anthropic.claude-3-5-sonnet-20240620-v1:0/converse",
+        json={"messages": [{"role": "user", "content": [{"text": "hi"}]}]},
     )
+    assert response.status_code == 200
     assert response.json["stopReason"] == "end_turn"
+    assert response.json["output"]["message"] == {
+        "role": "assistant",
+        "content": [{"text": "This is a response from the mock server."}],
+    }
 
 
-def _event_stream_chunks(data):
+def test_bedrock_converse_stream_events(client):
+    response = _post_deterministically(client, "/model/amazon.titan-text-express-v1/converse-stream", {
+        "messages": [{"role": "user", "content": [{"text": "hi"}]}],
+    })
+    start, *deltas, block_stop, stop, metadata = aws_events(response)
+    assert start == ("messageStart", {"role": "assistant"})
+    assert all(
+        name == "contentBlockDelta" and event["contentBlockIndex"] == 0
+        for name, event in deltas
+    )
+    pieces = [event["delta"]["text"] for _, event in deltas]
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
+    assert block_stop == ("contentBlockStop", {"contentBlockIndex": 0})
+    assert stop == ("messageStop", {"stopReason": "end_turn"})
+    assert metadata == ("metadata", {
+        "usage": {"inputTokens": 25, "outputTokens": 6, "totalTokens": 31},
+        "metrics": {"latencyMs": 100},
+    })
+
+
+def test_bedrock_agent_creation_preserves_configuration_and_reports_status(client, monkeypatch):
+    monkeypatch.setattr(bedrock_agent, "_AGENT_COUNTER", 0)
+    body = {
+        "agentName": "test-agent",
+        "foundationModel": "anthropic.claude-3-haiku-20240307-v1:0",
+        "instruction": "Report the weather using temperatures in Celsius.",
+        "description": "A weather assistant for conformance tests.",
+        "idleSessionTTLInSeconds": 1200,
+        "agentResourceRoleArn": "arn:aws:iam::123456789012:role/WeatherAgentRole",
+    }
+    response = client.put("/agents/", json=body)
+    assert response.status_code == 202
+    agent = response.json["agent"]
+    assert agent["agentId"]
+    assert agent["agentArn"].endswith(f":agent/{agent['agentId']}")
+    for key, value in body.items():
+        assert agent[key] == value
+    assert agent["agentStatus"] == "CREATING"
+    assert agent["agentVersion"] == "DRAFT"
+
+    second = client.put("/agents/", json=body)
+    assert second.status_code == 202
+    second_id = second.json["agent"]["agentId"]
+    assert second_id
+    assert second_id != agent["agentId"]
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param({}, id="default"),
+        pytest.param({"enableTrace": False}, id="trace-disabled"),
+        pytest.param({"enableTrace": True}, id="trace-enabled"),
+        pytest.param({"streamingConfigurations": {"streamFinalResponse": False}}, id="stream-disabled"),
+        pytest.param({"streamingConfigurations": {"streamFinalResponse": True}}, id="stream-enabled"),
+    ],
+)
+def test_bedrock_agent_invocation_events(client, options):
+    path = "/agents/AGENT00001/agentAliases/ALIAS00001/sessions/session-test/text"
+    response = _post_deterministically(client, path, {"inputText": "hi", **options})
+    assert response.headers["x-amzn-bedrock-agent-session-id"] == "session-test"
+    assert response.headers["x-amz-bedrock-agent-content-type"] == "application/json"
+    events = aws_events(response)
+    assert all(name in {"chunk", "trace"} for name, _ in events)
+    pieces = [
+        base64.b64decode(event["bytes"]).decode("utf-8")
+        for name, event in events
+        if name == "chunk"
+    ]
+    if options.get("streamingConfigurations", {}).get("streamFinalResponse"):
+        text = join_fragmented_text(pieces)
+    else:
+        (text,) = pieces
+    assert text == "This is a response from the mock server."
+    traces = [event for name, event in events if name == "trace"]
+    if options.get("enableTrace"):
+        assert traces == [{
+            "agentId": "AGENT00001",
+            "agentAliasId": "ALIAS00001",
+            "agentVersion": "1",
+            "sessionId": "session-test",
+            "eventTime": "2026-04-08T00:00:00Z",
+            "trace": {"customOrchestrationTrace": {
+                "traceId": "trace-mock-001",
+                "event": {"text": "Mock orchestration trace"},
+            }},
+        }]
+    else:
+        assert traces == []
+
+
+def _event_stream_chunks(response):
     """Decode the model payloads out of a Bedrock binary event stream."""
     chunks = []
-    offset = 0
-    while offset < len(data):
-        total_length, headers_length = struct.unpack_from("!II", data, offset)
-        payload = data[offset + 12 + headers_length : offset + total_length - 4]
-        frame = json.loads(payload.decode("utf-8"))
+    for event_type, frame in aws_events(response):
+        assert event_type == "chunk"
         chunks.append(json.loads(base64.b64decode(frame["bytes"]).decode("utf-8")))
-        offset += total_length
     return chunks
 
 
@@ -748,20 +1636,30 @@ def test_bedrock_invoke_answers_in_the_model_family_shape(client):
         "/model/amazon.titan-text-express-v1/invoke", json={"inputText": "hi"}
     ).json
     claude = client.post(
-        "/model/anthropic.claude-v2/invoke",
-        json={"messages": [{"role": "user", "content": "hi"}]},
+        "/model/anthropic.claude-3-5-sonnet-20240620-v1:0/invoke",
+        json={
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 32,
+            "messages": [{"role": "user", "content": "hi"}],
+        },
     ).json
     assert titan["results"][0]["outputText"]
     assert claude["content"][0]["text"]
     assert claude["usage"]["output_tokens"] == 10
 
 
-def test_bedrock_invoke_embeddings_report_input_tokens(client):
+def test_bedrock_invoke_embeddings_return_a_vector_and_input_tokens(client):
     response = client.post(
         "/model/amazon.titan-embed-text-v1/invoke", json={"inputText": "hi"}
     )
+    assert response.status_code == 200
     assert response.headers["x-amzn-bedrock-input-token-count"] == "8"
-    assert response.json["inputTextTokenCount"] == 8
+    payload = response.json
+    assert payload["inputTextTokenCount"] == 8
+    embedding = payload["embedding"]
+    assert isinstance(embedding, list)
+    assert len(embedding) == 256
+    assert all(type(value) in (int, float) for value in embedding)
 
 
 def test_bedrock_invoke_stream_frames_titan_chunks(client):
@@ -769,35 +1667,43 @@ def test_bedrock_invoke_stream_frames_titan_chunks(client):
         "/model/amazon.titan-text-express-v1/invoke-with-response-stream",
         json={"inputText": "hi"},
     )
-    assert response.mimetype == "application/vnd.amazon.eventstream"
+    assert response.status_code == 200
     assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
 
-    chunks = _event_stream_chunks(response.data)
-    assert [chunk["outputText"] for chunk in chunks] == ["This is ", "a test"]
+    chunks = _event_stream_chunks(response)
+    *deltas, end = chunks
+    pieces = [chunk["outputText"] for chunk in chunks]
+    assert join_fragmented_text(pieces) == "This is a test"
     # Titan only fills the running token count on the last chunk.
-    assert chunks[0]["totalOutputTextTokenCount"] is None
-    assert chunks[1]["totalOutputTextTokenCount"] == 10
-    assert chunks[1]["completionReason"] == "FINISH"
-    assert chunks[1]["amazon-bedrock-invocationMetrics"]["outputTokenCount"] == 10
+    assert all(chunk["totalOutputTextTokenCount"] is None for chunk in deltas)
+    assert end["totalOutputTextTokenCount"] == 10
+    assert end["completionReason"] == "FINISH"
+    assert end["amazon-bedrock-invocationMetrics"]["outputTokenCount"] == 10
 
 
 def test_bedrock_invoke_stream_frames_anthropic_events(client):
+    model_id = "anthropic.claude-3-5-sonnet-20240620-v1:0"
     response = client.post(
-        "/model/anthropic.claude-v2/invoke-with-response-stream",
-        json={"messages": [{"role": "user", "content": "hi"}]},
+        f"/model/{model_id}/invoke-with-response-stream",
+        json={
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 32,
+            "messages": [{"role": "user", "content": "hi"}],
+        },
     )
-    chunks = _event_stream_chunks(response.data)
-    assert [chunk["type"] for chunk in chunks][:2] == [
-        "message_start",
-        "content_block_start",
-    ]
-    assert chunks[-1]["type"] == "message_stop"
-    text = "".join(
-        chunk["delta"]["text"]
-        for chunk in chunks
-        if chunk["type"] == "content_block_delta"
-    )
-    assert text == "This is a test"
+    assert response.status_code == 200
+    assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
+    start, block_start, *deltas, block_stop, end, stop = _event_stream_chunks(response)
+    assert start["type"] == "message_start"
+    assert block_start["type"] == "content_block_start"
+    assert all(chunk["type"] == "content_block_delta" for chunk in deltas)
+    pieces = [chunk["delta"]["text"] for chunk in deltas]
+    assert join_fragmented_text(pieces) == "This is a test"
+    assert block_stop["type"] == "content_block_stop"
+    assert end["type"] == "message_delta"
+    assert end["delta"]["stop_reason"] == "end_turn"
+    assert end["usage"]["output_tokens"] == 10
+    assert stop["type"] == "message_stop"
 
 
 def test_embeddings_treat_token_ids_as_one_input(client):
@@ -828,38 +1734,62 @@ def test_embeddings_survive_an_unusable_dimension_count(client):
     assert len(response.json["data"][0]["embedding"]) == 256
 
 
-def test_chat_reports_the_service_tier_that_served_the_request(client):
-    def tier(requested):
-        response = client.post(
-            "/v1/chat/completions",
-            json={
-                "model": "gpt-4o-mini",
-                "messages": [{"role": "user", "content": "hi"}],
-                **({"service_tier": requested} if requested else {}),
+@pytest.mark.parametrize("stream", [False, True], ids=["json", "sse"])
+@pytest.mark.parametrize(
+    "requested,expected",
+    [
+        (None, "default"),
+        ("auto", "default"),  # "auto" asks the API to choose a tier.
+        ("flex", "flex"),
+        ("priority", "priority"),
+    ],
+)
+def test_chat_reports_the_service_tier_that_served_the_request(
+    client, stream, requested, expected
+):
+    body = {"model": "gpt-4o-mini", "messages": [{"role": "user", "content": "hi"}]}
+    if requested is not None:
+        body["service_tier"] = requested
+    if stream:
+        body["stream"] = True
+
+    response = client.post("/v1/chat/completions", json=body)
+    result = _chat_sse_chunks(response)[0] if stream else response.json
+    assert result["service_tier"] == expected
+
+
+@pytest.mark.parametrize(
+    ("string_format", "parse", "expected"),
+    [
+        ("date", date.fromisoformat, date(2023, 11, 14)),
+        ("time", time.fromisoformat, time(22, 13, 20)),
+        ("uuid", UUID, UUID("00000000-0000-4000-8000-000000000000")),
+        ("email", parseaddr, ("", "mock@example.com")),
+        ("uri", urlparse, urlparse("https://example.com/mock")),
+    ],
+    ids=["date", "time", "uuid", "email", "uri"],
+)
+def test_json_schema_string_formats_are_parseable(client, string_format, parse, expected):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "user", "content": "return a formatted value"}],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "formatted_value",
+                # The strict subset does not support the uri format.
+                "schema": {
+                    "type": "object",
+                    "properties": {"value": {"type": "string", "format": string_format}},
+                    "required": ["value"],
+                    "additionalProperties": False,
+                },
             },
-        )
-        return response.json["service_tier"]
-
-    assert tier(None) == "default"
-    # "auto" is a request for the API to choose, never the tier it answers on.
-    assert tier("auto") == "default"
-    assert tier("flex") == "flex"
-
-
-def test_streaming_chat_reports_the_service_tier(client):
-    response = client.post(
-        "/v1/chat/completions",
-        json={
-            "model": "gpt-4o-mini",
-            "messages": [{"role": "user", "content": "hi"}],
-            "service_tier": "priority",
-            "stream": True,
         },
-    )
-    first = json.loads(
-        response.get_data(as_text=True).split("\n\n")[0].removeprefix("data: ")
-    )
-    assert first["service_tier"] == "priority"
+    })
+    value = json.loads(response.json["choices"][0]["message"]["content"])["value"]
+    assert isinstance(value, str)
+    assert parse(value) == expected
 
 
 def test_json_schema_follows_refs_and_skips_null_branches(client):
@@ -907,6 +1837,45 @@ def test_json_schema_follows_refs_and_skips_null_branches(client):
     }
 
 
+@pytest.mark.parametrize(
+    ("schema", "expected"),
+    [
+        (
+            {"oneOf": [{"type": "null"}, {"type": "integer"}, {"type": "string"}]},
+            1,
+        ),
+        (
+            {
+                "properties": {"label": {"type": "string"}},
+                "allOf": [
+                    {"type": "object", "properties": {"count": {"type": "integer"}}},
+                    {"properties": {"enabled": {"type": "boolean"}}},
+                ],
+            },
+            {"label": "mock-label", "count": 1, "enabled": True},
+        ),
+        ({"type": "boolean", "const": False}, False),
+        ({"type": ["null", "integer"]}, 1),
+    ],
+    ids=["one-of", "all-of", "const", "nullable-type-list"],
+)
+def test_json_schema_composition_and_literal_values(client, schema, expected):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "user", "content": "hi"}],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "result",
+                "schema": {"type": "object", "properties": {"result": schema}},
+            },
+        },
+    })
+    answer = json.loads(response.json["choices"][0]["message"]["content"])
+    assert answer == {"result": expected}
+    assert type(answer["result"]) is type(expected)
+
+
 def test_json_schema_cuts_off_a_self_referencing_model(client):
     response = client.post(
         "/v1/chat/completions",
@@ -931,20 +1900,42 @@ def test_json_schema_cuts_off_a_self_referencing_model(client):
             },
         },
     )
-    # Only that it terminates matters, not the depth it stops at.
     assert response.status_code == 200
-    json.loads(response.json["choices"][0]["message"]["content"])
+    answer = json.loads(response.json["choices"][0]["message"]["content"])
+    assert isinstance(answer, dict)
+    assert set(answer) == {"root"}
+    node = answer["root"]
+    for depth in range(100):
+        assert isinstance(node, dict)
+        if not node:
+            assert depth >= 2, "Expected the schema's child reference to repeat"
+            break
+        assert set(node) == {"child"}
+        node = node["child"]
+    else:
+        pytest.fail("Self-referencing output must terminate within 100 nodes")
 
 
-def test_google_answers_a_response_schema_with_matching_json(client):
+@pytest.mark.parametrize(
+    ("config_key", "schema_key", "mime_key"),
+    [
+        ("generationConfig", "responseSchema", "responseMimeType"),
+        ("generation_config", "responseSchema", "responseMimeType"),
+        ("generationConfig", "response_schema", "responseMimeType"),
+        ("generationConfig", "responseSchema", "response_mime_type"),
+    ],
+)
+def test_google_answers_a_response_schema_with_matching_json(
+    client, config_key, schema_key, mime_key
+):
     response = client.post(
         "/v1beta/models/gemini-2.0-flash:generateContent",
         json={
             "contents": [{"role": "user", "parts": [{"text": "weather?"}]}],
-            "generationConfig": {
-                "responseMimeType": "application/json",
+            config_key: {
+                mime_key: "application/json",
                 # Gemini spells its schema in upper-case enum names.
-                "responseSchema": {
+                schema_key: {
                     "type": "OBJECT",
                     "properties": {
                         "location": {"type": "STRING"},
@@ -954,6 +1945,7 @@ def test_google_answers_a_response_schema_with_matching_json(client):
             },
         },
     )
+    assert response.status_code == 200
     text = response.json["candidates"][0]["content"]["parts"][0]["text"]
     assert json.loads(text) == {"location": "Seattle", "temperature": 1}
 
@@ -973,8 +1965,15 @@ def test_google_answers_a_response_schema_with_matching_json(client):
         ),
         (
             "post",
-            "/models/text-embedding-004:batchEmbedContents",
-            {"requests": [{"content": {"parts": [{"text": "one"}]}}]},
+            f"/{GEMINI_EMBEDDING_MODEL}:batchEmbedContents",
+            {
+                "requests": [
+                    {
+                        "model": GEMINI_EMBEDDING_MODEL,
+                        "content": {"parts": [{"text": "one"}]},
+                    },
+                ],
+            },
         ),
         ("post", "/interactions", {"model": "gemini-2.5-flash", "input": "hi"}),
         ("get", "/interactions/interaction-fetch-1?stream=false", None),
@@ -997,18 +1996,55 @@ def test_v1_agents_stays_anthropic(client):
     assert response.json["model"] == {"id": "claude-sonnet-4-20250514"}
 
 
+@pytest.mark.parametrize("body,expected", [
+    ({}, {"name": "agents/mock-agent-123", "displayName": "test-agent"}),
+    ({"name": "custom-agent", "display_name": "Custom"},
+     {"name": "agents/custom-agent", "displayName": "Custom"}),
+])
+def test_google_agent_creation(client, body, expected):
+    assert _post_deterministically(client, "/v1beta/agents", body).json == expected
+
+
 def test_google_batch_embeddings_answer_one_vector_per_request(client):
     response = client.post(
-        "/v1beta/models/text-embedding-004:batchEmbedContents",
+        f"/v1beta/{GEMINI_EMBEDDING_MODEL}:batchEmbedContents",
         json={
             "requests": [
-                {"content": {"parts": [{"text": "one"}]}},
-                {"content": {"parts": [{"text": "two"}]}},
+                {
+                    "model": GEMINI_EMBEDDING_MODEL,
+                    "content": {"parts": [{"text": "one"}]},
+                },
+                {
+                    "model": GEMINI_EMBEDDING_MODEL,
+                    "content": {"parts": [{"text": "two"}]},
+                },
             ]
         },
     )
     assert len(response.json["embeddings"]) == 2
     assert response.json["usageMetadata"]["promptTokenCount"] == 16
+
+
+def test_google_single_embedding_response(client):
+    response = _post_deterministically(client, "/v1beta/models/text-embedding-004:embedContent", {
+        "content": {"parts": [{"text": "hi"}]},
+    })
+    assert response.json == {
+        "embedding": {"values": [0.001] * 256},
+        "usageMetadata": {"promptTokenCount": 8},
+    }
+
+
+@pytest.mark.parametrize("instances", [[], [{"content": "hi"}], [{"content": "hi"}, {"content": "there"}]])
+def test_vertex_predict_embeddings(client, instances):
+    response = _post_deterministically(client,
+        "/v1/projects/test/locations/us-central1/publishers/google/models/text-embedding-004:predict",
+        {"instances": instances},
+    )
+    assert response.json == {
+        "predictions": [{"embeddings": {"values": [0.001] * 256}} for _ in instances],
+        "metadata": {"billableCharacterCount": 13},
+    }
 
 
 def test_embeddings_answer_one_vector_per_input(client):
@@ -1039,15 +2075,18 @@ def test_chat_answers_a_json_schema_with_a_matching_object(client):
                     "strict": True,
                     "schema": {
                         "type": "object",
+                        "additionalProperties": False,
                         "properties": {
                             "location": {"type": "string"},
                             "temperature": {"type": "integer"},
-                            "conditions": {"enum": ["sunny", "rainy"]},
+                            "conditions": {"type": "string", "enum": ["sunny", "rainy"]},
                             "days": {
                                 "type": "array",
                                 "items": {
                                     "type": "object",
                                     "properties": {"summary": {"type": "string"}},
+                                    "additionalProperties": False,
+                                    "required": ["summary"],
                                 },
                             },
                         },
@@ -1066,6 +2105,89 @@ def test_chat_answers_a_json_schema_with_a_matching_object(client):
     }
 
 
+@pytest.mark.parametrize("prompt,count", [
+    ("Format your final answer according to the following OpenAPI schema", 1),
+    ("Task Execution Planner", 1),
+    ("Task Execution Planner: Task Number 1 - first; Task Number 2 - second", 2),
+])
+def test_openai_planner_responses(client, prompt, count):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "test-model", "messages": [{"role": "system", "content": prompt}],
+    })
+    assert response.json["model"] == "test-model"
+    assert response.json["choices"][0]["finish_reason"] == "stop"
+    plans = json.loads(response.json["choices"][0]["message"]["content"])
+    assert plans == {"list_of_plans_per_task": [
+        {
+            "task_number": index, "task": f"task {index}",
+            "plan": f"Step 1: Identify the inputs required for task {index}. Step 2: Run the appropriate tool. Step 3: Summarize the result.",
+        }
+        for index in range(1, count + 1)
+    ]}
+
+
+def test_openai_end_of_plan_response(client):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "system", "content": "End the plan with <END_OF_PLAN>"}],
+    })
+    assert response.json["choices"][0]["message"]["content"] == (
+        "Plan:\n1. Identify the inputs required to answer the question.\n"
+        "2. Look up the relevant facts.\n"
+        "3. Given the above steps taken, please respond to the users original question.\n"
+        "<END_OF_PLAN>"
+    )
+
+
+@pytest.mark.parametrize("prompt,explanation", [
+    ("Relevance-Judge", "The response directly answers the user's question and stays fully on topic."),
+    ("Relevance Evaluator", "The response directly answers the user's question and stays fully on topic."),
+    ("Evaluate this answer", "The response satisfies the evaluator request."),
+])
+def test_openai_json_object_evaluator_response(client, prompt, explanation):
+    response = _post_deterministically(client, "/v1/chat/completions", {
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "system", "content": f"{prompt}\nReturn a JSON object."}],
+        "response_format": {"type": "json_object"},
+    })
+    assert json.loads(response.json["choices"][0]["message"]["content"]) == {
+        "explanation": explanation, "score": 5,
+    }
+
+
+def test_openai_planner_retry_responses(client):
+    model = "gpt-4.1-mini"
+    body = {
+        "model": model,
+        "messages": [{"role": "system", "content": "Task Execution Planner [FORCE_PLANNER_MULTI_CALL]"}],
+    }
+    refused = _post_deterministically(client, "/v1/chat/completions", {
+        **body,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "plan", "schema": {"type": "object"}},
+        },
+    }).json
+    assert refused["model"] == model
+    assert refused["choices"][0]["finish_reason"] == "stop"
+    assert refused["choices"][0]["message"]["refusal"] == "I am unable to produce structured output for that request."
+    assert refused["choices"][0]["message"]["content"] is None
+    invalid = _post_deterministically(client, "/v1/chat/completions", body).json
+    assert invalid["model"] == model
+    assert invalid["choices"][0]["message"]["content"] == "I drafted this plan but it is not in the requested schema."
+    with pytest.raises(json.JSONDecodeError):
+        json.loads(invalid["choices"][0]["message"]["content"])
+    converted = _post_deterministically(client, "/v1/chat/completions", {
+        **body,
+        "messages": [{
+            "role": "system",
+            "content": "Format your final answer according to the following OpenAPI schema",
+        }],
+    }).json
+    plans = json.loads(converted["choices"][0]["message"]["content"])
+    assert plans["list_of_plans_per_task"][0]["task_number"] == 1
+
+
 def test_chat_streams_when_asked(client):
     response = client.post(
         "/v1/chat/completions",
@@ -1073,11 +2195,10 @@ def test_chat_streams_when_asked(client):
             "model": "gpt-4o-mini",
             "messages": [{"role": "user", "content": "hi"}],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
-    chunks = response.get_data(as_text=True)
-    assert chunks.startswith("data: ")
-    assert chunks.rstrip().endswith("data: [DONE]")
+    _assert_chat_streamed_answer(response)
 
 
 def test_streaming_chat_calls_an_offered_tool(client):
@@ -1099,26 +2220,23 @@ def test_streaming_chat_calls_an_offered_tool(client):
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
             "tools": [tool],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
-    deltas = [
-        json.loads(line[len("data: ") :])
-        for line in response.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-    ]
-    calls = [
-        call
-        for chunk in deltas
-        for call in chunk["choices"][0]["delta"].get("tool_calls", [])
-    ]
-    assert [call["function"].get("name") for call in calls] == [
-        "get_current_weather",
-        None,
-    ]
-    assert json.loads("".join(call["function"]["arguments"] for call in calls)) == {
-        "location": "Seattle"
-    }
-    assert deltas[-1]["choices"][0]["finish_reason"] == "tool_calls"
+    deltas = _chat_deltas(
+        _chat_sse_chunks(response),
+        finish_reason="tool_calls",
+        usage={"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+    )
+    calls = streamed_tool_calls(
+        (delta.get("tool_calls") or [] for delta in deltas),
+        require_argument_continuation=True,
+    )
+    assert set(calls) == {0}
+    assert calls[0]["id"] == "call_mock_001"
+    assert calls[0]["type"] == "function"
+    assert calls[0]["function"]["name"] == "get_current_weather"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
 
 
 def test_streaming_chat_answers_once_the_tool_has_replied(client):
@@ -1129,16 +2247,25 @@ def test_streaming_chat_answers_once_the_tool_has_replied(client):
             "model": "gpt-4o-mini",
             "messages": [
                 {"role": "user", "content": "weather in Seattle?"},
-                {"role": "assistant", "tool_calls": []},
+                {
+                    "role": "assistant",
+                    "tool_calls": [{
+                        "id": "call_mock_001",
+                        "type": "function",
+                        "function": {
+                            "name": "get_current_weather",
+                            "arguments": '{"location": "Seattle"}',
+                        },
+                    }],
+                },
                 {"role": "tool", "content": "70 degrees", "tool_call_id": "call_mock_001"},
             ],
-            "tools": [{"type": "function", "function": {"name": "get_current_weather"}}],
+            "tools": [_openai_tool("get_current_weather")],
             "stream": True,
+            "stream_options": {"include_usage": True},
         },
     )
-    body = response.get_data(as_text=True)
-    assert "tool_calls" not in body
-    assert '"finish_reason": "stop"' in body
+    _assert_chat_streamed_answer(response)
 
 
 def test_mistral_chat_calls_an_offered_tool(client):
@@ -1202,7 +2329,7 @@ def test_mistral_chat_meters_audio_input_in_seconds(client):
                     "role": "user",
                     "content": [
                         {"type": "text", "text": "what do you hear?"},
-                        {"type": "input_audio", "input_audio": "bW9jaw=="},
+                        {"type": "input_audio", "input_audio": WAV_AUDIO},
                     ],
                 }
             ],
@@ -1219,57 +2346,120 @@ def test_mistral_chat_streams_the_same_answer_it_would_return(client):
     }
     complete = client.post("/mistral/v1/chat/completions", json=body)
     streamed = client.post("/mistral/v1/chat/completions", json={**body, "stream": True})
-    chunks = [
-        json.loads(line[len("data: ") :])
-        for line in streamed.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-    ]
-    content = "".join(
-        chunk["choices"][0]["delta"].get("content", "") for chunk in chunks
+    [choice] = complete.json["choices"]
+    deltas = _chat_deltas(
+        _chat_sse_chunks(streamed),
+        finish_reason=choice["finish_reason"],
+        usage=complete.json["usage"],
     )
-    assert content.strip() == complete.json["choices"][0]["message"]["content"]
-    assert chunks[-1]["usage"] == complete.json["usage"]
-    assert streamed.get_data(as_text=True).rstrip().endswith("data: [DONE]")
+    text = join_fragmented_text([delta.get("content") or "" for delta in deltas])
+    assert text.strip() == choice["message"]["content"]
 
 
-def test_mistral_answers_a_json_schema_request_with_that_schema(client):
-    response = client.post(
+def test_mistral_tool_call_stream_matches_non_streaming_response(client):
+    path = "/mistral/v1/chat/completions"
+    model = "mistral-small-latest"
+    body = {
+        "model": model, "messages": [{"role": "user", "content": "weather?"}],
+        "tools": [{"type": "function", "function": {
+            "name": "get_weather", "parameters": {
+                "type": "object", "properties": {"location": {"type": "string"}},
+                "required": ["location"],
+            },
+        }}],
+    }
+    complete = _post_deterministically(client, path, {**body, "stream": False}).json
+    streamed = _post_deterministically(client, path, {**body, "stream": True})
+    events = _chat_sse_chunks(streamed)
+    assert all(event["model"] == model for event in events)
+    deltas = _chat_deltas(
+        events,
+        finish_reason="tool_calls",
+        usage={"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+    )
+    message = complete["choices"][0]["message"]
+    content = "".join(delta.get("content") or "" for delta in deltas)
+    assert content == message["content"]
+    calls = streamed_tool_calls(delta.get("tool_calls") or [] for delta in deltas)
+    indexed_calls = [{"index": index, **call} for index, call in calls.items()]
+    assert indexed_calls == message["tool_calls"]
+    assert calls[0]["id"] == "callmock1"
+    assert calls[0]["function"]["name"] == "get_weather"
+    assert json.loads(calls[0]["function"]["arguments"]) == {"location": "Seattle"}
+
+
+@pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
+def test_mistral_answers_a_json_schema_request_with_that_schema(client, stream):
+    response = _post_deterministically(
+        client,
         "/mistral/v1/chat/completions",
-        json={
+        {
             "model": "mistral-small-latest",
-            "messages": [{"role": "user", "content": "weather?"}],
+            "messages": [{"role": "user", "content": "weather in Portland?"}],
+            "stream": stream,
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {
-                    "name": "forecast",
-                    "schema": {
-                        "type": "object",
-                        "properties": {
-                            "location": {"type": "string"},
-                            "temperature": {"type": "integer"},
-                        },
-                        "required": ["location", "temperature"],
-                    },
-                },
+                "json_schema": {"name": "forecast", "schema": PORTLAND_FORECAST_SCHEMA},
             },
         },
     )
-    answer = json.loads(response.json["choices"][0]["message"]["content"])
-    assert answer == {"location": "Seattle", "temperature": 1}
+    if stream:
+        deltas = _chat_deltas(
+            _chat_sse_chunks(response),
+            finish_reason="stop",
+            usage={"prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37},
+        )
+        content = join_fragmented_text([delta.get("content") or "" for delta in deltas])
+    else:
+        content = response.json["choices"][0]["message"]["content"]
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
-def test_mistral_embeddings_answer_one_vector_per_input(client):
-    response = client.post(
-        "/mistral/v1/embeddings",
-        json={
-            "model": "mistral-embed",
-            "inputs": ["one", "two", "three"],
-            "output_dimension": 8,
+@pytest.mark.parametrize("model", [None, "test-codestral"], ids=["default-model", "requested-model"])
+def test_mistral_fim_returns_a_completion_with_the_requested_model(client, model):
+    body = {"prompt": "def add(a, b):", "suffix": "\n"}
+    if model is not None:
+        body["model"] = model
+    response = _post_deterministically(client, "/mistral/v1/fim/completions", body)
+    assert response.json["id"] == "mistral-mock-fim-001"
+    assert response.json["object"] == "chat.completion"
+    assert response.json["model"] == (model or "codestral-latest")
+    assert response.json["choices"] == [{
+        "index": 0,
+        "message": {
+            "role": "assistant", "content": "    return a + b\n", "tool_calls": None,
         },
-    )
-    data = response.json["data"]
-    assert [entry["index"] for entry in data] == [0, 1, 2]
-    assert all(len(entry["embedding"]) == 8 for entry in data)
+        "finish_reason": "stop",
+    }]
+    assert response.json["usage"] == {
+        "prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37,
+    }
+
+
+def test_mistral_embedding_usage_scales_with_input_count_not_dimension(client):
+    def embed(inputs, *, dimension, expected_indices):
+        response = client.post(
+            "/mistral/v1/embeddings",
+            json={
+                "model": "codestral-embed",
+                "input": inputs,
+                "output_dimension": dimension,
+            },
+        )
+        assert response.status_code == 200
+        result = response.json
+        assert [entry["index"] for entry in result["data"]] == expected_indices
+        assert all(len(entry["embedding"]) == dimension for entry in result["data"])
+        usage = result["usage"]
+        assert usage["prompt_tokens"] > 0
+        assert usage["total_tokens"] == usage["prompt_tokens"]
+        return usage["prompt_tokens"]
+
+    single_tokens = embed("one", dimension=512, expected_indices=[0])
+    batch = ["one"] * 3
+    batch_tokens = embed(batch, dimension=512, expected_indices=[0, 1, 2])
+    assert batch_tokens == len(batch) * single_tokens
+    assert embed(batch, dimension=1024, expected_indices=[0, 1, 2]) == batch_tokens
 
 
 # Azure routes the same operation under a deployment path; instrumentations
@@ -1286,6 +2476,30 @@ def test_azure_deployment_path_matches_the_plain_one(client):
 # ─── Behaviours a scenario elsewhere depends on ─────────────────────────────
 
 
+def test_azure_agent_version_creation_and_deletion(client):
+    body = {
+        "definition": {"kind": "prompt", "model": "test-model"},
+        "description": "test description",
+        "metadata": {"purpose": "test"},
+    }
+    response = _post_deterministically(client, "/agents/test-agent/versions", body)
+    assert response.json == {
+        "object": "agent.version",
+        "id": "agent-version-mock-001",
+        "name": "test-agent",
+        "version": "1",
+        "created_at": "2026-04-08T00:00:00Z",
+        **body,
+    }
+    deleted = client.delete("/agents/test-agent/versions/1")
+    assert deleted.status_code == 200
+    assert deleted.json == {
+        "object": "agent.version.deleted", "name": "test-agent",
+        "version": "1", "deleted": True,
+    }
+    assert client.delete("/agents/test-agent/versions/1").data == deleted.data
+
+
 def test_responses_report_a_terminal_status(client):
     """Instrumentation reads `status` to know the response finished."""
     response = client.post(
@@ -1295,51 +2509,313 @@ def test_responses_report_a_terminal_status(client):
     assert response.json["status"] == "completed"
 
 
+def test_responses_agent_reference_suppresses_client_function_calls(client):
+    body = {
+        "model": "gpt-4o-mini",
+        "input": "weather?",
+        "tools": [{"type": "function", "name": "get_weather"}],
+        "store": False,
+    }
+    direct = _post_deterministically(client, "/v1/responses", body).json
+    assert [item["type"] for item in direct["output"]] == ["function_call"]
+    assert direct["output"][0]["name"] == "get_weather"
+    hosted = _post_deterministically(client, "/v1/responses", {
+        **body, "agent_reference": {"name": "weather-agent", "version": "1"},
+    }).json
+    assert hosted["tools"] == body["tools"]
+    assert hosted["status"] == "completed"
+    assert [item["type"] for item in hosted["output"]] == ["message"]
+    assert hosted["output"][0]["role"] == "assistant"
+    assert hosted["output"][0]["content"][0]["type"] == "output_text"
+    assert hosted["output"][0]["content"][0]["text"] == "This is a response from the mock server."
+
+
+def test_openai_compaction_output_is_stored(client, monkeypatch):
+    monkeypatch.setattr(openai, "_STORED_RESPONSES", {})
+    body = {
+        "model": "test-model", "input": "compact",
+        "context_management": [{"type": "compaction"}],
+    }
+    response = _post_deterministically(client, "/v1/responses", body)
+    result = response.json
+    assert result["status"] == "completed"
+    assert result["model"] == "test-model"
+    assert result["output"][0]["content"][0]["text"] == "Great question. Here is Jevons Paradox in simple terms."
+    assert result["output"][1] == {
+        "type": "compaction", "id": "cmp-mock-001",
+        "encrypted_content": "opaque encrypted compaction state from a prior turn",
+        "created_by": "server",
+    }
+    fetched = client.get(f"/v1/responses/{result['id']}")
+    assert fetched.status_code == 200
+    assert fetched.json == result
+
+
+def test_openai_failed_fetched_response(client):
+    path = "/v1/responses/resp-failed-test"
+    response = client.get(path)
+    assert response.status_code == 200
+    assert client.get(path).data == response.data
+    assert response.json["id"] == "resp-failed-test"
+    assert response.json["status"] == "failed"
+    assert response.json["output"] == []
+    assert response.json["usage"] is None
+    assert response.json["error"] == {
+        "code": "server_error", "message": "The model failed to generate a response.",
+    }
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+def test_background_responses_complete_after_the_first_fetch(client, endpoint):
+    """Polling a background response finds it running, then completed."""
+    body = {
+        "model": "gpt-4o-mini",
+        "input": "hi",
+        "background": True,
+    }
+    created = client.post(endpoint, json=body)
+    assert created.status_code == 200
+    queued = created.json
+    assert queued["status"] == "queued"
+    assert queued["output"] == []
+    assert queued["usage"] is None
+
+    url = f"{endpoint}/{queued['id']}"
+    head = client.head(url)
+    assert head.status_code == 200
+    assert head.data == b""
+
+    fetches = [client.get(url) for _ in range(3)]
+    assert [fetch.status_code for fetch in fetches] == [200, 200, 200]
+    running, completed = fetches[0].json, fetches[1].json
+    assert running["id"] == completed["id"] == queued["id"]
+    assert running["status"] == "in_progress"
+    assert running["output"] == []
+    assert running["usage"] is None
+    foreground = client.post(endpoint, json={**body, "background": False}).json
+    assert completed["status"] == "completed"
+    assert completed["output"] == foreground["output"]
+    assert completed["usage"] == foreground["usage"]
+    assert fetches[2].data == fetches[1].data
+
+    recreated = client.post(endpoint, json=body)
+    assert recreated.status_code == 200
+    assert recreated.json["id"] != queued["id"]
+    assert {**recreated.json, "id": queued["id"]} == queued
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+def test_identical_background_creates_poll_independently(client, endpoint):
+    body = {
+        "model": "gpt-4o-mini",
+        "input": "identical background creates",
+        "background": True,
+    }
+    first, second = [client.post(endpoint, json=body) for _ in range(2)]
+    assert first.status_code == second.status_code == 200
+    assert first.json["status"] == second.json["status"] == "queued"
+    first_id, second_id = first.json["id"], second.json["id"]
+    assert first_id != second_id
+    urls = [f"{endpoint}/{response_id}" for response_id in (first_id, second_id)]
+
+    for url in urls:
+        assert client.get(url).json["status"] == "in_progress"
+    completed = [client.get(url) for url in urls]
+    assert [fetch.json["status"] for fetch in completed] == ["completed", "completed"]
+
+    third = client.post(endpoint, json=body)
+    assert third.status_code == 200
+    assert third.json["status"] == "queued"
+    assert third.json["id"] not in (first_id, second_id)
+    assert [client.get(url).data for url in urls] == [fetch.data for fetch in completed]
+    assert client.get(f"{endpoint}/{third.json['id']}").json["status"] == "in_progress"
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+@pytest.mark.parametrize(
+    ("stream", "background"), [(False, False), (True, False), (True, True)]
+)
+def test_stored_responses_do_not_share_pending_poll_state(
+    client, endpoint, stream, background
+):
+    body = {
+        "model": "gpt-4o-mini",
+        "input": "background request",
+        "store": True,
+        "background": True,
+    }
+    queued = client.post(endpoint, json=body)
+    assert queued.status_code == 200
+    assert queued.json["status"] == "queued"
+
+    other = client.post(
+        endpoint,
+        json={
+            **body,
+            "stream": stream,
+            "background": background,
+        },
+    )
+    assert other.status_code == 200
+    if stream:
+        event = json.loads(other.data.splitlines()[0].removeprefix(b"data: "))
+        response_id = event["response"]["id"]
+    else:
+        assert other.json["status"] == "completed"
+        response_id = other.json["id"]
+
+    assert response_id != queued.json["id"]
+    fetched = client.get(f"{endpoint}/{response_id}")
+    assert fetched.status_code == 200
+    assert fetched.json["status"] == "completed"
+    assert fetched.json["output"]
+    assert fetched.json["usage"] is not None
+
+    polling_url = f"{endpoint}/{queued.json['id']}"
+    rejected = client.get(f"{polling_url}?stream=true")
+    assert rejected.status_code == 400
+    assert rejected.json == {
+        "error": {
+            "type": "invalid_request_error",
+            "message": "No resumable background stream for this response.",
+        },
+    }
+    assert client.get(polling_url).json["status"] == "in_progress"
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
+def test_unstored_background_response_is_not_queued(client, endpoint):
+    body = {
+        "model": "gpt-4o-mini",
+        "input": "background request",
+        "store": True,
+        "background": True,
+    }
+    queued = client.post(endpoint, json=body)
+    assert queued.status_code == 200
+    assert queued.json["status"] == "queued"
+
+    unstored = client.post(endpoint, json={**body, "store": False})
+    assert unstored.status_code == 200
+    assert unstored.json["status"] == "completed"
+
+    url = f"{endpoint}/{queued.json['id']}"
+    fetched = client.get(url)
+    assert fetched.status_code == 200
+    assert fetched.json["status"] == "in_progress"
+    assert fetched.json["usage"] is None
+    assert client.get(url).json["status"] == "completed"
+
+
+def test_only_one_concurrent_get_observes_a_running_response(client):
+    created = client.post(
+        "/v1/responses",
+        json={"model": "gpt-4o-mini", "input": "concurrent polling", "background": True},
+    )
+    assert created.status_code == 200
+    assert created.json["status"] == "queued"
+    url = f"/v1/responses/{created.json['id']}"
+    start = Barrier(2, timeout=5)
+
+    def fetch():
+        start.wait()
+        return app.test_client().get(url)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(fetch)
+        second = pool.submit(fetch)
+        fetches = [first.result(), second.result()]
+
+    assert all(fetch.status_code == 200 for fetch in fetches)
+    assert sorted(fetch.json["status"] for fetch in fetches) == [
+        "completed",
+        "in_progress",
+    ]
+
+
 # qwen-agent and other Hermes/Nous-protocol clients advertise tools inside a
 # <tools> block in the system prompt and expect the call back as <tool_call>
 # JSON in the assistant content — not through the `tools` request field.
-HERMES_SYSTEM = """You may call tools.
-
-<tools>
-{"type": "function", "function": {"name": "get_weather", "parameters": {"type": "object", "properties": {"location": {"type": "string"}}, "required": ["location"]}}}
-</tools>
-
-Return calls as <tool_call>{"name": ..., "arguments": ...}</tool_call>.
-"""
-
-
-def _hermes_request(*extra_messages):
+def _hermes_request(*extra_messages, parameters=None):
+    if parameters is None:
+        parameters = {
+            "type": "object",
+            "properties": {
+                "location": {"type": "string"},
+                "days": {"type": "integer"},
+                "unit": {"type": "string"},
+            },
+            "required": ["location", "days"],
+        }
+    tool = {"type": "function", "function": {"name": "get_forecast", "parameters": parameters}}
+    system = (
+        "Tools are listed between <tools></tools>.\n"
+        f"<tools>\n{json.dumps(tool)}\n</tools>\n"
+        'Return calls as <tool_call>{"name": ..., "arguments": ...}</tool_call>.'
+    )
     return {
         "model": "qwen-max",
         "messages": [
-            {"role": "system", "content": HERMES_SYSTEM},
+            {"role": "system", "content": system},
             {"role": "user", "content": "weather in Seattle?"},
             *extra_messages,
         ],
     }
 
 
-def test_text_protocol_tools_get_a_tool_call_in_the_content(client):
-    response = client.post("/v1/chat/completions", json=_hermes_request())
-
-    content = response.json["choices"][0]["message"]["content"]
+@pytest.mark.parametrize("stream", [False, True], ids=["complete", "streamed"])
+@pytest.mark.parametrize(
+    "parameters",
+    [
+        None,  # Use the JSON Schema object from _hermes_request.
+        [
+            {"name": "location", "type": "string", "required": True},
+            {"name": "days", "type": "integer", "required": True},
+            {"name": "unit", "type": "string", "required": False},
+        ],
+    ],
+    ids=["object-parameters", "list-parameters"],
+)
+def test_text_protocol_tools_preserve_arguments_and_stream_termination(client, stream, parameters):
+    body = {**_hermes_request(parameters=parameters), "stream": stream}
+    response = _post_deterministically(client, "/v1/chat/completions", body)
+    if stream:
+        chunks = _chat_sse_chunks(response)
+        assert all(chunk["model"] == "qwen-max" for chunk in chunks)
+        assert all(chunk["object"] == "chat.completion.chunk" for chunk in chunks)
+        deltas = _chat_deltas(
+            chunks,
+            finish_reason="stop",
+            usage={"prompt_tokens": 25, "completion_tokens": 6, "total_tokens": 31},
+        )
+        assert all("tool_calls" not in delta for delta in deltas)
+        pieces = [delta.get("content") or "" for delta in deltas]
+        content = join_fragmented_text(pieces)
+    else:
+        choice = response.json["choices"][0]
+        assert choice["finish_reason"] == "stop"
+        assert not choice["message"].get("tool_calls")
+        content = choice["message"]["content"]
     assert content.startswith("<tool_call>")
+    assert content.endswith("</tool_call>")
     call = json.loads(content.removeprefix("<tool_call>").removesuffix("</tool_call>"))
-    assert call["name"] == "get_weather"
-    assert "location" in call["arguments"]
+    assert call == {"name": "get_forecast", "arguments": {"location": "Seattle", "days": 1}}
 
 
-def test_text_protocol_does_not_loop_once_the_tool_has_answered(client):
-    """A second call after the result must not ask for the tool again."""
-    answered = _hermes_request(
-        {"role": "assistant", "content": '<tool_call>\n{"name": "get_weather"}\n</tool_call>'},
+@pytest.mark.parametrize(
+    "history",
+    [
+        {"role": "assistant", "content": '<tool_call>\n{"name": "get_forecast"}\n</tool_call>'},
         {"role": "user", "content": "<tool_response>\n70 degrees\n</tool_response>"},
-    )
-
-    response = client.post("/v1/chat/completions", json=answered)
-
-    content = response.json["choices"][0]["message"]["content"]
-    assert "<tool_call>" not in content
+    ],
+    ids=["prior-call", "tool-response"],
+)
+def test_text_protocol_does_not_repeat_a_tool_call(client, history):
+    response = _post_deterministically(client, "/v1/chat/completions", _hermes_request(history))
+    choice = response.json["choices"][0]
+    assert choice["finish_reason"] == "stop"
+    assert not choice["message"].get("tool_calls")
+    assert choice["message"]["content"] == "This is a response from the mock server."
 
 
 def test_chat_reports_audio_tokens_when_audio_is_requested(client):
@@ -1348,6 +2824,7 @@ def test_chat_reports_audio_tokens_when_audio_is_requested(client):
         json={
             "model": "gpt-4o-audio-preview",
             "modalities": ["text", "audio"],
+            "audio": {"voice": "alloy", "format": "wav"},
             "messages": [{"role": "user", "content": "hi"}],
         },
     )
@@ -1369,7 +2846,7 @@ def test_chat_reports_audio_tokens_for_audio_input(client):
             "messages": [
                 {
                     "role": "user",
-                    "content": [{"type": "input_audio", "input_audio": {"data": "bW9jaw==", "format": "wav"}}],
+                    "content": [{"type": "input_audio", "input_audio": {"data": WAV_AUDIO, "format": "wav"}}],
                 }
             ],
         },
@@ -1390,12 +2867,61 @@ def test_responses_reports_cache_write_tokens(client):
     assert details["cached_tokens"] > 0
 
 
+@pytest.mark.parametrize(
+    ("request_input", "expected_status"),
+    [
+        ("hi", "completed"),
+        ("[MOCK_INCOMPLETE] Tell me a long story", "incomplete"),
+    ],
+    ids=["completed", "incomplete"],
+)
+def test_responses_reports_cache_writes_per_ttl(client, request_input, expected_status):
+    response = client.post(
+        "/v1/responses",
+        json={"model": "gpt-4o-mini", "input": request_input},
+    )
+
+    assert response.json["status"] == expected_status
+    details = response.json["usage"]["input_tokens_details"]
+    per_ttl = details["cache_write_tokens_details"]
+    assert per_ttl["ttl_30m_tokens"] > 0
+    assert per_ttl["ttl_12h_tokens"] > 0
+    assert (
+        per_ttl["ttl_30m_tokens"] + per_ttl["ttl_12h_tokens"]
+        == details["cache_write_tokens"]
+    )
+
+
+def test_anthropic_reports_cache_writes_per_ttl(client):
+    response = client.post(
+        "/v1/messages",
+        json={
+            "model": "claude-sonnet-4-20250514",
+            "max_tokens": 100,
+            "messages": [{"role": "user", "content": "hi"}],
+        },
+    )
+
+    usage = response.json["usage"]
+    per_ttl = usage["cache_creation"]
+    assert per_ttl["ephemeral_5m_input_tokens"] > 0
+    assert per_ttl["ephemeral_1h_input_tokens"] > 0
+    assert (
+        per_ttl["ephemeral_5m_input_tokens"]
+        + per_ttl["ephemeral_1h_input_tokens"]
+        == usage["cache_creation_input_tokens"]
+    )
+
+
 def test_google_reports_a_cached_and_per_modality_breakdown(client):
     response = client.post(
         "/v1beta/models/gemini-2.0-flash:generateContent",
         json={"contents": [{"role": "user", "parts": [{"text": "hi"}]}]},
     )
 
+    assert response.json["candidates"][0]["content"]["parts"] == [
+        {"text": "This is a response from the mock server."},
+    ]
     usage = response.json["usageMetadata"]
     assert usage["cachedContentTokenCount"] > 0
     assert [d["modality"] for d in usage["promptTokensDetails"]] == ["TEXT"]
@@ -1420,11 +2946,13 @@ def test_google_bills_tool_use_tokens_separately_from_the_prompt(client):
     assert usage["totalTokenCount"] == expected
 
 
-def test_google_answers_in_text_once_the_tool_has_answered(client):
+@pytest.mark.parametrize("result_key", ["functionResponse", "function_response"])
+def test_google_answers_in_text_once_the_tool_has_answered(client, result_key):
     answered = {
         "contents": [
             {"role": "user", "parts": [{"text": "weather?"}]},
-            {"role": "user", "parts": [{"functionResponse": {"name": "get_weather", "response": {"temp": 70}}}]},
+            {"role": "model", "parts": [{"functionCall": {"name": "get_weather", "args": {}}}]},
+            {"role": "user", "parts": [{result_key: {"name": "get_weather", "response": {"temp": 70}}}]},
         ],
         "tools": [{"functionDeclarations": [{"name": "get_weather"}]}],
     }
@@ -1432,67 +2960,170 @@ def test_google_answers_in_text_once_the_tool_has_answered(client):
     body = client.post("/v1beta/models/gemini-2.0-flash:generateContent", json=answered).json
 
     parts = body["candidates"][0]["content"]["parts"]
-    assert all("functionCall" not in part for part in parts)
+    assert parts == [
+        {"text": "This is a response from the mock server using tools."},
+    ]
     assert body["usageMetadata"]["toolUsePromptTokenCount"] > 0
 
 
-def test_google_breaks_usage_down_by_input_and_output_modality(client):
-    blob = {"mimeType": "image/png", "data": "bW9jaw=="}
-    response = client.post(
-        "/v1beta/models/gemini-2.0-flash:generateContent",
-        json={
-            "contents": [
-                {
-                    "role": "user",
-                    "parts": [
-                        {"text": "describe"},
-                        {"inlineData": blob},
-                        {"inlineData": blob},
-                        {"inlineData": {"mimeType": "audio/wav", "data": "bW9jaw=="}},
-                    ],
-                }
-            ],
-            "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]},
-        },
+@pytest.mark.parametrize(
+    ("part_key", "mime_key", "source_key"),
+    [
+        ("inlineData", "mimeType", "data"),
+        ("inline_data", "mime_type", "data"),
+        ("fileData", "mimeType", "fileUri"),
+        ("file_data", "mime_type", "file_uri"),
+    ],
+    ids=["inlineData", "inline_data", "fileData", "file_data"],
+)
+def test_google_breaks_usage_down_by_input_modality(client, part_key, mime_key, source_key):
+    if source_key == "data":
+        image_data, audio_data = PNG_IMAGE, WAV_AUDIO
+    else:
+        files_url = "https://generativelanguage.googleapis.com/v1beta/files"
+        image_data, audio_data = f"{files_url}/mockimage001", f"{files_url}/mockaudio001"
+    image = {part_key: {mime_key: "image/png", source_key: image_data}}
+    audio = {part_key: {mime_key: "audio/wav", source_key: audio_data}}
+    response = _post_deterministically(
+        client,
+        "/v1beta/models/gemini-3.8-flash:generateContent",
+        {"contents": [{"role": "user", "parts": [{"text": "describe"}, image, image, audio]}]},
     )
 
+    candidate = response.json["candidates"][0]
+    assert candidate["finishReason"] == "STOP"
+    assert candidate["content"]["parts"] == [
+        {"text": "The attached media shows a mock scene."},
+    ]
     usage = response.json["usageMetadata"]
     # One entry per modality, not per part: the two images are summed.
-    prompt = {d["modality"]: d["tokenCount"] for d in usage["promptTokensDetails"]}
-    assert set(prompt) == {"TEXT", "IMAGE", "AUDIO"}
-    assert prompt["IMAGE"] == 2 * 258
-    assert sum(prompt.values()) == usage["promptTokenCount"]
-
-    assert [d["modality"] for d in usage["candidatesTokensDetails"]] == ["TEXT", "IMAGE"]
-    assert sum(d["tokenCount"] for d in usage["candidatesTokensDetails"]) == usage["candidatesTokenCount"]
+    details = usage["promptTokensDetails"]
+    assert len(details) == 3
+    prompt = {detail["modality"]: detail["tokenCount"] for detail in details}
+    assert prompt == {"TEXT": 25, "IMAGE": 2 * 258, "AUDIO": 120}
+    assert usage["promptTokenCount"] == sum(prompt.values())
     assert usage["cachedContentTokenCount"] < usage["promptTokenCount"]
+    assert usage["candidatesTokensDetails"] == [{"modality": "TEXT", "tokenCount": 12}]
 
 
 @pytest.mark.parametrize(
-    ("path", "parse"),
+    ("config", "parts", "token_details"),
+    [
+        (
+            {"generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}},
+            [
+                {"text": "The attached media shows a mock scene."},
+                {"inlineData": {"mimeType": "image/png", "data": "bW9jaw=="}},
+            ],
+            [{"modality": "TEXT", "tokenCount": 12}, {"modality": "IMAGE", "tokenCount": 1290}],
+        ),
+        (
+            {"generation_config": {"response_modalities": ["AUDIO"]}},
+            [{"inlineData": {"mimeType": "audio/wav", "data": "bW9jaw=="}}],
+            [{"modality": "AUDIO", "tokenCount": 240}],
+        ),
+    ],
+    ids=["text-and-image", "audio"],
+)
+def test_google_media_output_reports_parts_and_token_breakdown(client, config, parts, token_details):
+    response = _post_deterministically(client, "/v1beta/models/gemini-2.0-flash:generateContent", {
+        "contents": [{"role": "user", "parts": [{"text": "generate media"}]}],
+        **config,
+    })
+    candidate = response.json["candidates"][0]
+    assert candidate["finishReason"] == "STOP"
+    assert candidate["content"] == {"role": "model", "parts": parts}
+    usage = response.json["usageMetadata"]
+    assert usage["promptTokenCount"] == 25
+    assert usage["cachedContentTokenCount"] == 12
+    assert usage["promptTokensDetails"] == [{"modality": "TEXT", "tokenCount": 25}]
+    assert usage["cacheTokensDetails"] == [{"modality": "TEXT", "tokenCount": 12}]
+    assert usage["candidatesTokensDetails"] == token_details
+    assert usage["candidatesTokenCount"] == sum(detail["tokenCount"] for detail in token_details)
+    assert usage["totalTokenCount"] == usage["promptTokenCount"] + usage["candidatesTokenCount"]
+
+
+@pytest.mark.parametrize(
+    ("declarations_key", "schema_key"),
+    [
+        ("functionDeclarations", "parametersJsonSchema"),
+        ("functionDeclarations", "parameters_json_schema"),
+        ("function_declarations", "parametersJsonSchema"),
+    ],
+)
+def test_google_function_schema_aliases_generate_arguments(client, declarations_key, schema_key):
+    response = _post_deterministically(client, "/v1beta/models/gemini-2.0-flash:generateContent", {
+        "contents": [{"role": "user", "parts": [{"text": "weather?"}]}],
+        "tools": [{declarations_key: [{
+            "name": "get_forecast",
+            schema_key: {
+                "type": "object",
+                "properties": {"location": {"type": "string"}, "days": {"type": "integer"}},
+                "required": ["location", "days"],
+            },
+        }]}],
+    })
+    candidate = response.json["candidates"][0]
+    assert candidate["finishReason"] == "STOP"
+    assert candidate["content"]["parts"] == [{
+        "functionCall": {
+            "id": "call_mock_001", "name": "get_forecast",
+            "args": {"location": "Seattle", "days": 1},
+        },
+    }]
+
+
+@pytest.mark.parametrize(
+    ("path", "mimetype"),
     [
         (
             "/v1beta/models/gemini-2.0-flash:streamGenerateContent",
-            lambda text: [json.loads(line) for line in text.splitlines() if line],
+            "application/x-ndjson",
         ),
         (
             "/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent",
-            json.loads,
+            "application/json",
         ),
         (
             "/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent?alt=sse",
-            lambda text: [json.loads(line[len("data: ") :]) for line in text.splitlines() if line],
+            "text/event-stream",
         ),
     ],
+    ids=["gemini-v1beta", "vertex-rest", "vertex-sse"],
 )
-def test_google_stream_reports_response_id_and_model_on_every_chunk(client, path, parse):
+def test_google_stream_reports_text_completion_usage_and_identity(client, path, mimetype):
     response = client.post(path, json={"contents": [{"role": "user", "parts": [{"text": "hi"}]}]})
+    assert response.status_code == 200
+    assert response.mimetype == mimetype
 
-    chunks = parse(response.get_data(as_text=True))
+    if mimetype == "text/event-stream":
+        chunks = [json.loads(_sse_value(block, "data")) for block in _sse_blocks(response)]
+    elif mimetype == "application/x-ndjson":
+        chunks = [json.loads(line) for line in response.get_data(as_text=True).splitlines()]
+    else:
+        chunks = response.get_json()
+
     assert len(chunks) > 1
+    response_id = chunks[0]["responseId"]
+    assert response_id
+    candidates = []
+    pieces = []
     for chunk in chunks:
-        assert chunk["responseId"]
+        assert chunk["responseId"] == response_id
         assert chunk["modelVersion"] == "gemini-2.0-flash"
+        (candidate,) = chunk["candidates"]
+        assert candidate["index"] == 0
+        assert candidate["content"]["role"] == "model"
+        candidates.append(candidate)
+        pieces.append("".join(part["text"] for part in candidate["content"]["parts"]))
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
+    assert not any(candidate.get("finishReason") for candidate in candidates[:-1])
+    assert candidates[-1]["finishReason"] == "STOP"
+    assert chunks[-1]["usageMetadata"] == {
+        "promptTokenCount": 25,
+        "candidatesTokenCount": 6,
+        "totalTokenCount": 31,
+    }
 
 
 def test_ollama_chat_calls_an_offered_tool(client):
@@ -1539,44 +3170,79 @@ def test_ollama_chat_answers_once_the_tool_has_replied(client):
     assert response.json["done_reason"] == "stop"
 
 
-def test_ollama_streams_newline_delimited_json(client):
+def _ollama_streamed_text(response, model):
+    events = _ollama_chat_events(response)
+    assert all(event["model"] == model for event in events)
+    final = events[-1]
+    assert final["done_reason"] == "stop"
+    assert final["prompt_eval_count"] == 25
+    assert final["eval_count"] == 12
+    return join_fragmented_text([event["message"]["content"] for event in events])
+
+
+@pytest.mark.parametrize("stream_option", [{}, {"stream": True}], ids=["default", "explicit"])
+def test_ollama_streams_newline_delimited_json(client, stream_option):
     """Ollama streams NDJSON, not SSE, and only the last line is done."""
-    response = client.post(
+    model = "test-llama"
+    response = _post_deterministically(
+        client,
         "/api/chat",
-        json={
-            "model": "llama3.2",
-            "messages": [{"role": "user", "content": "hi"}],
-            "stream": True,
-        },
+        {"model": model, "messages": [{"role": "user", "content": "hi"}], **stream_option},
     )
-    lines = [json.loads(line) for line in response.get_data(as_text=True).splitlines()]
-    assert [line["done"] for line in lines] == [False] * (len(lines) - 1) + [True]
-    streamed = "".join(line["message"]["content"] for line in lines).strip()
-    assert streamed == "This is a response from the mock server."
-    assert lines[-1]["eval_count"] == 12
+    assert _ollama_streamed_text(response, model).strip() == "This is a response from the mock server."
 
 
-def test_ollama_answers_a_format_request_with_that_schema(client):
-    """`format` carries the schema itself, so the answer is built from it."""
-    response = client.post(
-        "/api/chat",
-        json={
-            "model": "llama3.2",
-            "messages": [{"role": "user", "content": "weather in Seattle?"}],
-            "stream": False,
-            "format": {
-                "type": "object",
-                "properties": {
-                    "location": {"type": "string"},
-                    "temperature": {"type": "integer"},
-                },
+def test_ollama_tool_call_stream_matches_non_streaming_response(client):
+    path = "/api/chat"
+    model = "llama3.2"
+    body = {
+        "model": model, "messages": [{"role": "user", "content": "weather?"}],
+        "tools": [{"type": "function", "function": {
+            "name": "get_weather", "parameters": {
+                "type": "object", "properties": {"location": {"type": "string"}},
+                "required": ["location"],
             },
+        }}],
+    }
+    complete = _post_deterministically(client, path, {**body, "stream": False}).json
+    streamed = _post_deterministically(client, path, {**body, "stream": True})
+    events = _ollama_chat_events(streamed)
+    assert all(event["model"] == model for event in events)
+    assert all(event["message"]["role"] == "assistant" for event in events)
+    assert "".join(event["message"]["content"] for event in events) == complete["message"]["content"]
+    calls = [
+        call for event in events
+        for call in event["message"].get("tool_calls", [])
+    ]
+    assert calls == complete["message"]["tool_calls"]
+    assert calls == [{
+        "function": {"name": "get_weather", "arguments": {"location": "Seattle"}},
+    }]
+    assert events[-1] == {**complete, "message": {"role": "assistant", "content": ""}}
+    assert events[-1]["prompt_eval_count"] == 50
+    assert events[-1]["eval_count"] == 20
+
+
+@pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
+def test_ollama_answers_a_format_request_with_that_schema(client, stream):
+    """`format` carries the schema itself, so the answer is built from it."""
+    model = "llama3.2"
+    response = _post_deterministically(
+        client,
+        "/api/chat",
+        {
+            "model": model,
+            "messages": [{"role": "user", "content": "weather in Portland?"}],
+            "stream": stream,
+            "format": PORTLAND_FORECAST_SCHEMA,
+            "tools": [],
         },
     )
-    assert json.loads(response.json["message"]["content"]) == {
-        "location": "Seattle",
-        "temperature": 1,
-    }
+    if stream:
+        content = _ollama_streamed_text(response, model)
+    else:
+        content = response.json["message"]["content"]
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
 def test_ollama_embeddings_answer_one_vector_per_input(client):
@@ -1587,6 +3253,35 @@ def test_ollama_embeddings_answer_one_vector_per_input(client):
     assert len(response.json["embeddings"]) == 2
     assert len(response.json["embeddings"][0]) == 64
     assert response.json["prompt_eval_count"] == 16
+
+
+def test_cohere_v1_chat_response(client):
+    response = _post_deterministically(client, "/v1/chat", {"model": "command-r", "message": "hi"})
+    assert response.json == {
+        "text": "This is a response from the mock server.",
+        "generation_id": "cohere-mock-001", "finish_reason": "COMPLETE",
+        "meta": {
+            "tokens": {"input_tokens": 25, "output_tokens": 12},
+            "billed_units": {"input_tokens": 25, "output_tokens": 12},
+        },
+    }
+
+
+def test_cohere_v1_embeddings_response(client):
+    result = _post_deterministically(client, "/v1/embed", {
+        "model": "embed-english-v3.0", "texts": ["hi", "there"],
+        "input_type": "search_document",
+    }).json
+    vectors = result.pop("embeddings")
+    assert isinstance(vectors, list) and len(vectors) == 2
+    for vector in vectors:
+        assert isinstance(vector, list) and vector
+        assert all(isinstance(value, float) for value in vector)
+    assert result == {
+        "response_type": "embeddings_floats", "id": "cohere-embed-mock-001",
+        "texts": ["hi", "there"],
+        "meta": {"api_version": {"version": "1"}, "billed_units": {"input_tokens": 16}},
+    }
 
 
 def test_cohere_chat_calls_an_offered_tool(client):
@@ -1633,34 +3328,47 @@ def test_cohere_chat_answers_once_the_tool_has_replied(client):
     assert response.json["finish_reason"] == "COMPLETE"
 
 
+def _assert_cohere_message_end(event, finish_reason, *, input_tokens, output_tokens):
+    assert event["type"] == "message-end"
+    assert event["delta"]["finish_reason"] == finish_reason
+    usage = event["delta"]["usage"]
+    for key in ("billed_units", "tokens"):
+        assert usage[key]["input_tokens"] == input_tokens
+        assert usage[key]["output_tokens"] == output_tokens
+
+
+def _cohere_streamed_text(response):
+    start, content_start, *deltas, content_end, end = _named_sse_events(response)
+    assert start["type"] == "message-start"
+    assert content_start["type"] == "content-start"
+    assert all(event["type"] == "content-delta" for event in deltas)
+    assert content_end["type"] == "content-end"
+    assert all(event["index"] == 0 for event in (content_start, *deltas, content_end))
+    _assert_cohere_message_end(end, "COMPLETE", input_tokens=25, output_tokens=12)
+    return join_fragmented_text([
+        event["delta"]["message"]["content"]["text"] for event in deltas
+    ])
+
+
 def test_cohere_chat_streams_the_same_answer_it_would_return(client):
-    streamed = client.post(
+    streamed = _post_deterministically(
+        client,
         "/v2/chat",
-        json={
+        {
             "model": "command-a-03-2025",
             "messages": [{"role": "user", "content": "hi"}],
             "stream": True,
         },
-    ).get_data(as_text=True)
-    events = [
-        json.loads(line[len("data: ") :])
-        for line in streamed.splitlines()
-        if line.startswith("data: ")
-    ]
-    text = "".join(
-        event["delta"]["message"]["content"]["text"]
-        for event in events
-        if event["type"] == "content-delta"
-    ).strip()
-    assert text == "This is a response from the mock server."
-    assert events[-1]["delta"]["finish_reason"] == "COMPLETE"
+    )
+    assert _cohere_streamed_text(streamed).strip() == "This is a response from the mock server."
 
 
 def test_cohere_streams_a_tool_call_it_would_have_returned(client):
     """The streamed call has to reassemble into the non-streamed one."""
-    streamed = client.post(
+    streamed = _post_deterministically(
+        client,
         "/v2/chat",
-        json={
+        {
             "model": "command-a-03-2025",
             "messages": [{"role": "user", "content": "weather in Seattle?"}],
             "stream": True,
@@ -1677,48 +3385,50 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
                 }
             ],
         },
-    ).get_data(as_text=True)
-    events = [
-        json.loads(line[len("data: ") :])
-        for line in streamed.splitlines()
-        if line.startswith("data: ")
-    ]
-    by_type = {event["type"]: event for event in events}
-    assert "tool-plan-delta" in by_type
-    start = by_type["tool-call-start"]["delta"]["message"]["tool_calls"]
-    assert start["function"]["name"] == "get_current_weather"
+    )
+    events = _named_sse_events(streamed)
+    call_index = [event["type"] for event in events].index("tool-call-start")
+    start, *plan = events[:call_index]
+    call_start, *deltas, call_end, end = events[call_index:]
+    assert start["type"] == "message-start"
+    assert plan and all(event["type"] == "tool-plan-delta" for event in plan)
+    assert "".join(event["delta"]["message"]["tool_plan"] for event in plan)
+    assert deltas and all(event["type"] == "tool-call-delta" for event in deltas)
+    assert call_end["type"] == "tool-call-end"
+    assert all(event["index"] == 0 for event in (call_start, *deltas, call_end))
+    call = call_start["delta"]["message"]["tool_calls"]
+    assert call["function"]["name"] == "get_current_weather"
     arguments = "".join(
         event["delta"]["message"]["tool_calls"]["function"]["arguments"]
-        for event in events
-        if event["type"] in ("tool-call-start", "tool-call-delta")
+        for event in (call_start, *deltas)
     )
     assert json.loads(arguments) == {"location": "Seattle"}
-    assert "tool-call-end" in by_type
-    assert events[-1]["delta"]["finish_reason"] == "TOOL_CALL"
+    _assert_cohere_message_end(end, "TOOL_CALL", input_tokens=50, output_tokens=20)
 
 
-def test_cohere_answers_a_json_object_request_with_its_schema(client):
-    response = client.post(
+@pytest.mark.parametrize("stream", [False, True], ids=["non-streaming", "streaming"])
+def test_cohere_answers_a_json_object_request_with_its_schema(client, stream):
+    response = _post_deterministically(
+        client,
         "/v2/chat",
-        json={
+        {
             "model": "command-a-03-2025",
-            "messages": [{"role": "user", "content": "weather in Seattle?"}],
+            "messages": [{
+                "role": "user",
+                "content": "Return the weather in Portland as a JSON object.",
+            }],
+            "stream": stream,
             "response_format": {
                 "type": "json_object",
-                "json_schema": {
-                    "type": "object",
-                    "properties": {
-                        "location": {"type": "string"},
-                        "temperature": {"type": "integer"},
-                    },
-                },
+                "json_schema": PORTLAND_FORECAST_SCHEMA,
             },
         },
     )
-    assert json.loads(response.json["message"]["content"][0]["text"]) == {
-        "location": "Seattle",
-        "temperature": 1,
-    }
+    if stream:
+        content = _cohere_streamed_text(response)
+    else:
+        content = response.json["message"]["content"][0]["text"]
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
 def test_cohere_embeddings_answer_one_vector_per_input(client):
@@ -1728,12 +3438,13 @@ def test_cohere_embeddings_answer_one_vector_per_input(client):
             "model": "embed-v4.0",
             "texts": ["one", "two"],
             "input_type": "search_document",
-            "output_dimension": 64,
+            "embedding_types": ["float"],
+            "output_dimension": 512,
         },
     )
     vectors = response.json["embeddings"]["float"]
     assert len(vectors) == 2
-    assert len(vectors[0]) == 64
+    assert all(len(vector) == 512 for vector in vectors)
 
 
 @pytest.mark.parametrize("interaction_id", ["interaction-fetch-1", "interaction-fetch-2"])
@@ -1862,40 +3573,28 @@ def test_smolagents_gets_the_first_tool_before_any_observation(client):
     assert call["function"]["name"] == "get_weather"
 
 
-def test_smolagents_gets_final_answer_after_an_observation(client):
+@pytest.mark.parametrize("stream", [False, True], ids=["json", "sse"])
+def test_smolagents_gets_final_answer_after_an_observation(client, stream):
     body = _smolagents_request(
         {"role": "assistant", "content": [{"type": "text", "text": "Calling tools:\n[{'id': 'call_mock_001'}]"}]},
         {"role": "user", "content": [{"type": "text", "text": "Observation:\n70 degrees"}]},
     )
+    if stream:
+        body["stream"] = True
+    response = _post_deterministically(client, "/v1/chat/completions", body)
 
-    first = client.post("/v1/chat/completions", json=body)
-    second = client.post("/v1/chat/completions", json=body)
-
-    assert first.get_data() == second.get_data()
-    call = first.json["choices"][0]["message"]["tool_calls"][0]
+    if stream:
+        calls = streamed_tool_calls(
+            chunk["choices"][0]["delta"].get("tool_calls", [])
+            for chunk in _chat_sse_chunks(response)
+        )
+        assert set(calls) == {0}
+        call = calls[0]
+    else:
+        [call] = response.json["choices"][0]["message"]["tool_calls"]
     assert call["function"]["name"] == "final_answer"
     assert json.loads(call["function"]["arguments"]) == {"answer": "mock-answer"}
     assert call["id"] == "call_mock_002"
-
-
-def test_smolagents_gets_final_answer_after_an_observation_streamed(client):
-    body = _smolagents_request(
-        {"role": "assistant", "content": [{"type": "text", "text": "Calling tools:\n[{'id': 'call_mock_001'}]"}]},
-        {"role": "user", "content": [{"type": "text", "text": "Observation:\n70 degrees"}]},
-    )
-
-    response = client.post("/v1/chat/completions", json={**body, "stream": True})
-
-    deltas = [
-        call
-        for line in response.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-        for call in json.loads(line[len("data: ") :])["choices"][0]["delta"].get("tool_calls", [])
-    ]
-    assert deltas[0]["id"] == "call_mock_002"
-    assert deltas[0]["function"]["name"] == "final_answer"
-    arguments = "".join(delta["function"]["arguments"] for delta in deltas)
-    assert json.loads(arguments) == {"answer": "mock-answer"}
 
 
 def test_agentcore_evaluate_result_matches_the_evaluator_rating_scale(client):
@@ -1916,3 +3615,59 @@ def test_agentcore_evaluate_result_matches_the_evaluator_rating_scale(client):
     assert result["context"] == {
         "spanContext": {"sessionId": "session-001", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"}
     }
+
+
+@pytest.mark.parametrize(
+    ("prompt", "finish_reason"),
+    [
+        ("hi", "stop"),
+        ("[MOCK_INCOMPLETE] hi", "length"),
+        ("[MOCK_CONTENT_FILTER] hi", "content_filter"),
+        ("[MOCK_EMPTY_COMPLETION] hi", "stop"),
+    ],
+)
+def test_openai_streaming_json_schema_respects_completion_triggers(client, prompt, finish_reason):
+    schema = {
+        "type": "object",
+        "properties": {
+            "location": {"type": "string", "enum": ["Portland"]},
+            "temperature": {"type": "integer", "enum": [17]},
+        },
+        "required": ["location", "temperature"],
+        "additionalProperties": False,
+    }
+    response = client.post(
+        "/v1/chat/completions",
+        json={
+            "model": "gpt-4o-mini",
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": True,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "forecast", "strict": True, "schema": schema},
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    chunks = _chat_sse_chunks(response)
+    assert all(chunk["object"] == "chat.completion.chunk" for chunk in chunks)
+    empty = prompt.startswith("[MOCK_EMPTY_COMPLETION]")
+    completion_tokens = 0 if empty else 6
+    deltas = _chat_deltas(
+        chunks,
+        finish_reason=finish_reason,
+        usage={
+            "prompt_tokens": 25,
+            "completion_tokens": completion_tokens,
+            "total_tokens": 25 + completion_tokens,
+        },
+    )
+    pieces = [delta.get("content") or "" for delta in deltas]
+    content = "".join(pieces) if empty else join_fragmented_text(pieces)
+    if prompt == "hi":
+        parsed = json.loads(content)
+        assert parsed == {"location": "Portland", "temperature": 17}
+        assert type(parsed["temperature"]) is int
+    else:
+        assert content == ("" if empty else "This is a mock streamed response.")

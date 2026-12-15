@@ -8,7 +8,7 @@
 <Solution>
   <Folder Name="/aspnetcore/">
     <Project Path="aspnetcore/scenarios/AspNetCoreScenarios.csproj" />
-    <Project Path="aspnetcore/opentelemetry-aspnetcore/OpenTelemetryAspNetCoreServer.csproj" />
+    <Project Path="aspnetcore/native/OpenTelemetryAspNetCoreServer.csproj" />
   </Folder>
   <Folder Name="/httpclient/">
     <Project Path="httpclient/scenarios/HttpClientScenarios.csproj" />

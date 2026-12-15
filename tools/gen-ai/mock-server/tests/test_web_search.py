@@ -43,17 +43,30 @@ def test_openai_web_search_is_a_hosted_call(
     assert result["usage"]["output_tokens"] > 0
 
 
+@pytest.mark.parametrize(
+    "store_option", [{}, {"store": True}], ids=["default", "explicit"]
+)
 def test_openai_can_fetch_a_stored_web_search_response(
-    client: FlaskClient,
+    client: FlaskClient, store_option: dict[str, bool]
 ) -> None:
-    response = client.post(
-        "/v1/responses",
-        json={"input": "hi", "tools": [{"type": "web_search"}], "store": True},
-    )
-    assert (
-        client.get(f"/v1/responses/{response.json['id']}").json
-        == response.json
-    )
+    tools = [{"type": "web_search", "search_context_size": "low"}]
+    body = {"model": "gpt-4o-mini", "input": "hi", "tools": tools, **store_option}
+    response = client.post("/v1/responses", json=body)
+    assert response.status_code == 200
+    assert response.json["tools"] == tools
+    other_body = {
+        **body,
+        "tools": [{"type": "web_search", "search_context_size": "high"}],
+    }
+    other = client.post("/v1/responses", json=other_body)
+    assert other.status_code == 200
+    assert response.json["id"] != other.json["id"]
+    for created in (response, other):
+        retrieved = client.get(f"/v1/responses/{created.json['id']}")
+        assert retrieved.status_code == 200
+        assert retrieved.json == created.json
+    assert other.data == client.post("/v1/responses", json=other_body).data
+    assert response.data == client.post("/v1/responses", json=body).data
 
 
 @pytest.mark.parametrize(
@@ -63,7 +76,8 @@ def test_anthropic_web_search_links_its_result(
     client: FlaskClient, tool_type: str
 ) -> None:
     body = {
-        "model": "claude-sonnet-4-20250514",
+        "model": "claude-sonnet-4-6",
+        "max_tokens": 1024,
         "messages": [{"role": "user", "content": "Search for OpenTelemetry."}],
         "tools": [{"type": tool_type, "name": "web_search"}],
     }
@@ -92,6 +106,7 @@ def test_anthropic_web_search_links_its_result(
     ]
     assert text["type"] == "text"
     assert result["usage"]["server_tool_use"] == {"web_fetch_requests": 0, "web_search_requests": 1}
+    assert result["usage"]["output_tokens_details"] == {"thinking_tokens": 4}
 
 
 def test_anthropic_custom_function_named_web_search_stays_a_client_tool(
@@ -100,27 +115,40 @@ def test_anthropic_custom_function_named_web_search_stays_a_client_tool(
     response = client.post(
         "/v1/messages",
         json={
-            "tools": [
-                {"name": "web_search", "input_schema": {"type": "object"}}
-            ]
+            "model": "claude-sonnet-4-6",
+            "max_tokens": 1024,
+            "messages": [{"role": "user", "content": "Search for OpenTelemetry."}],
+            "tools": [{"name": "web_search", "input_schema": {"type": "object"}}],
         },
     )
     assert response.json["content"][0]["type"] == "tool_use"
 
 
 @pytest.mark.parametrize(
-    "endpoint,tool",
+    "endpoint,body",
     [
-        ("/v1/responses", {"type": "web_search"}),
+        (
+            "/v1/responses",
+            {
+                "model": "gpt-4o-mini",
+                "input": "Search for OpenTelemetry.",
+                "tools": [{"type": "web_search"}],
+            },
+        ),
         (
             "/v1/messages",
-            {"type": "web_search_20250305", "name": "web_search"},
+            {
+                "model": "claude-sonnet-4-6",
+                "max_tokens": 1024,
+                "messages": [{"role": "user", "content": "Search for OpenTelemetry."}],
+                "tools": [{"type": "web_search_20250305", "name": "web_search"}],
+            },
         ),
     ],
 )
 def test_web_search_streaming_is_explicitly_unsupported(
-    client: FlaskClient, endpoint: str, tool: dict[str, str]
+    client: FlaskClient, endpoint: str, body: dict[str, object]
 ) -> None:
-    response = client.post(endpoint, json={"tools": [tool], "stream": True})
+    response = client.post(endpoint, json={**body, "stream": True})
     assert response.status_code == 400
     assert "streaming is not supported" in response.json["error"]["message"]

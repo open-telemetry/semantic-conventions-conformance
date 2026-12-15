@@ -33,14 +33,16 @@ The contract requires one Cassandra client span and
 [shared Java Weaver configuration](../../../../tools/java/weaver.toml) filters
 findings for optional SDK and exporter self-metrics.
 
-The missing-table fixture requires `error.type` without pinning a
-language-specific value. Semantic conventions permit a protocol status code or
-the canonical exception name.
+For the missing-table query, the contract requires `error.type` without pinning
+a language-specific value. Semantic conventions permit a protocol status code or
+the canonical exception name. The contract's semantic expectation for
+`db.response.status_code` is `"8704"`, the decimal form of Cassandra's Invalid
+protocol error (`0x2200`).
 
-Both instrumentations omit `db.response.status_code` on this failure.
-Cassandra's Invalid protocol error is `0x2200`, so the expected attribute value
-is `"8704"`. The contract records this omission as a semantic finding.
-Capturing the protocol code is tracked in
+See the recorded coverage and findings for the
+[Java agent](java-driver/opentelemetry-javaagent/data.json) and
+[library instrumentation](java-driver/opentelemetry-library/data.json).
+Protocol status-code support is tracked in
 [open-telemetry/opentelemetry-java-instrumentation#21188](https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/21188).
 
 ## Container and connection

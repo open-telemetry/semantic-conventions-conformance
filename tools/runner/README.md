@@ -14,6 +14,10 @@ Other versions produce a warning because findings can differ. The runner
 handles both the legacy report returned by `/stop` and the separate
 `/report` and `/shutdown` endpoints introduced in Weaver 0.27.
 
+The full test suite requires Weaver on `PATH`. Registry fetch and
+model-resolution failures fail the tests. A cached registry pin can be reused
+offline; an uncached pin needs network access.
+
 A *wrapper* supplies those for one set of conventions;
 [`gen-ai/runner`](../gen-ai/runner) is one. A directory names the wrapper it
 wants and everything else follows from that.
@@ -55,6 +59,9 @@ never reads a path for meaning, so a directory is a slug, and a data file that
 travels out of its checkout still says what produced it. `runner:` is optional
 — leave it out to run against a registry passed on the command line; see
 [wrapping it](#wrapping-it-for-your-repo).
+
+Use the same `instrumented_library` across implementations that exercise the
+same library so the dashboard compares them as peers.
 
 **Write one scenario per thing you want to know about** — one operation, one
 code path. A scenario that exercises everything can only tell you that
@@ -99,9 +106,9 @@ The only accepted values are `grpc` and `http/protobuf`. The runner sets
 `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_PROTOCOL`, and removes
 their traces, metrics, and logs counterparts from the scenario process
 environment. For HTTP, SDK exporters append their standard `/v1/traces`,
-`/v1/metrics`, and `/v1/logs` paths to the local bridge endpoint.
-The bridge is temporary while
-[Weaver does not accept OTLP/HTTP directly](https://github.com/open-telemetry/weaver/issues/1563).
+`/v1/metrics`, and `/v1/logs` paths to Weaver's OTLP/HTTP endpoint. Weaver
+does not accept gzip, so the runner also sets
+`OTEL_EXPORTER_OTLP_COMPRESSION=none`.
 
 Installing into whatever environment happened to be active instead — the
 runner's own, say — puts every implementation in one environment, which is
@@ -294,6 +301,12 @@ under one scenario when that scenario must produce the finding.
 The default checks apply to every emitted scope, including scopes from SDK and
 dependency instrumentations.
 
+`expected_violations` can accept a known gap in a strict run, but the finding
+remains in `data.json`. For findings on an unrelated infrastructure scope,
+use a Weaver filter that matches the exact instrumentation scope name.
+The [shared Java configuration](../java/weaver.toml) has an example for the
+OTLP exporter scope.
+
 Exact checks belong to a matched signal because one package can emit telemetry
 from several scopes:
 
@@ -318,19 +331,27 @@ Explicit field expectations override defaults only for matching spans. Other
 spans retain the defaults, even when they share the same scope.
 
 Each entry has two halves, declared separately so an attribute used to *find*
-a span never reads like one being *checked* on it. `match` selects — by
-attribute value or span `kind`. `expect` then asserts over what it selected:
-`count` is exact, and a span no entry selects fails as undeclared. Each entry
-under `expect.attributes` takes one of three forms:
+a span never reads like one being *checked* on it. `match` selects by
+attribute value, span `kind`, or exact span `name`, such as
+`match: {name: Execute statement}`. `expect` then asserts over what it selected:
+`count` is exact, and a span no entry selects fails as undeclared.
 
-| form | holds when |
+Under `expect.attributes`, give each attribute name either an exact value or
+a mapping with one check. In block YAML, indent `present` or `distinct`
+under the attribute name.
+
+| value or check | holds when |
 | --- | --- |
-| `gen_ai.request.stream: true` | every selected span carries the attribute, set to that value |
+| exact value, e.g. `true` | every selected span carries the attribute with that value |
 | `present: true` | every selected span carries it, whatever the value (`false`: none does) |
 | `distinct: 2` | across the selected spans the attribute took exactly 2 different values |
 
-So `gen_ai.tool.name: { distinct: 2 }` above says the two `execute_tool` spans
-called two *different* tools, without pinning down which.
+In the `tool_calling` scenario above, `distinct: 2` under `gen_ai.tool.name`
+requires the two `execute_tool` spans to name different tools, without
+pinning down which.
+
+Assert an attribute's expected value when the scenario determines it.
+Use `present: true` when you only need to check that the attribute is set.
 
 Use `expect.semantic_conventions` for attribute requirements that should become
 conformance findings:
@@ -363,6 +384,10 @@ finding. Ordinary `attributes` do not accept this matcher.
 **not checked** — a scenario with no expectations only has to run cleanly. A
 key you write is checked exactly: nothing missing, nothing extra, including
 when empty — `events: []` means "emits no events".
+
+Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
+only in dedicated SDK scenarios that deliberately exercise the behavior those
+metrics describe.
 
 Several implementations can share telemetry expectations while keeping their
 commands and configuration local. A named contract's only top-level key is
@@ -407,8 +432,16 @@ scenario_contract: ../../contracts/http-client.yaml
 scenario_run: node client.js
 ```
 
-The runner creates one scenario per indexed entry and rejects local `scenarios`
-overrides for this contract form. Each runs under a fresh weaver report with
+The runner creates one scenario per indexed entry. A package can override its
+`spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
+quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
+override fields are rejected; the action and command remain shared.
+Set a field to `null` to leave that signal unchecked instead of inheriting the
+shared expectation.
+Semantic-only span expectations may omit `count`, so they check every matching
+span without requiring a particular number of spans.
+
+Each entry runs under a fresh weaver report with
 `OTEL_CONFORMANCE_SCENARIO_ACTION` set to the selected `action` as JSON and
 `OTEL_CONFORMANCE_SCENARIO_INDEX` set to its zero-based list index. The command
 reads the action directly, or uses the index when its language helper owns a
@@ -484,8 +517,14 @@ ships the ones that hold for every domain, in
 not set span status to `OK`, and `error.type` must be set on a failed span and
 only on a failed span.
 
-A domain adds its own; the two sets are loaded together. Every file lands in
-one rego package, so prefix your helpers.
+A domain adds its own; the two sets are loaded together, each as its own
+`--advice-policies`. `weaver.policies` in a `conformance.yaml` takes one path or
+a list, and `--policies` can be repeated. Every file lands in one rego package,
+so prefix your helpers: weaver fails when two sources define the same one.
+
+For new advice about a single attribute, put its name in
+`context.attribute_key` so the dashboard can group repeated findings for that
+attribute even when their messages differ.
 
 ## The coverage model
 
@@ -496,32 +535,32 @@ registry span type, metric and event declares, and which of those attributes
 the run carried.
 
 That view is `weaver registry generate --v2` over the
-[coverage-model template](src/opentelemetry/conformance/weaver-templates/coverage-model),
-resolved once into the cache, under the pin it came from and the template that
-produced it. Starting a session resolves it if the pin hasn't got one, so the weaver run
-happens up front rather than after the scenarios have. A registry passed with
-`--registry` uses a digest of the YAML files weaver reads in the registry and
-its local dependencies. This catches edits, deletions and renames. Registries
-with URL or archive dependencies resolve on every call, since their transitive
-dependencies may change. So do registries that are, or depend on, a published
-registry, since its resolved registry can be anywhere. Weaver is called with its
-defaults for `follow_symlinks` and `include_unreferenced`, so those two settings
-in a `.weaver.toml` above the working directory don't change the model. While
-that file sets `[resolve.schema_url_overrides]`, every model, pinned or not,
-resolves on every call. A model whose files change while weaver reads them goes
-only to the caller, not the cache.
+[coverage-model template](src/opentelemetry/conformance/weaver-templates/coverage-model).
+A session reuses a cached model for its registry pin and template when
+available, or resolves one before running scenarios. With `--registry`, editing,
+deleting, or renaming YAML files that Weaver reads in the registry or its local
+dependencies invalidates the cached model. Finish registry edits before starting
+the session; if files change during resolution, the runner can return a model
+without caching it.
+
+Registries with URL or archive dependencies resolve on every call, as do
+published registries and registries that depend on them. The runner disables
+`follow_symlinks` and `include_unreferenced`, so changing those settings in a
+`.weaver.toml` above the working directory doesn't affect the model. While that
+file sets `[resolve.schema_url_overrides]`, every model, pinned or not, resolves
+on every call.
 
 `coverage-models/working-trees` and `coverage-models/pinned` each keep the 8 most
-recently used models. Callers receive process-private copies, removed on normal
-exit. Files locked by Windows wait for a later cleanup. Models stored directly
-in `coverage-models/` come from older runners. Nothing prunes them, so they can
-be deleted. `SEMCONV_CACHE` must not be a folder weaver reads as part of the
-registry or a local dependency. A hidden folder such as `.cache` inside it is
-fine. A repo that needs the same model for its own reports can call
-`coverage_model_for(registry)` for it. The path it returns lasts until that
-process exits, so copy the file if a later step needs it. To see what was
-resolved, list the cached models and choose the file whose name contains the
-pin and fingerprint you need:
+recently used models. On Windows, an open model that cannot be removed stays
+until a later prune. Models stored directly in `coverage-models/` come from
+older runners and can be deleted; they are not pruned. Set `SEMCONV_CACHE` to
+a directory Weaver doesn't read as part of the registry or a local dependency,
+such as a hidden `.cache` directory inside the registry.
+
+To use the resolved model in your own reports, call `coverage_model_for(registry)`.
+The returned path stays valid until the calling process exits, even if another run
+prunes the cache. Copy the file if it needs to outlive that process. Cached
+filenames include the pin or registry name and a fingerprint. List them with:
 
 ```console
 python -c "from opentelemetry.conformance import cache_dir; print(*sorted((cache_dir() / 'coverage-models').glob('*/*.json')), sep='\n')"
@@ -574,8 +613,10 @@ otel-conformance path/to/directory \
 ```
 
 `--server` is told its port through `${PORT}` and its base URL reaches the
-scenarios as `${MOCK_SERVER_URL}`. Prefer declaring it in `conformance.yaml`:
-a scenario that talks to a mock should say which one.
+scenarios as `MOCK_SERVER_URL`. To use another name, map it from
+`${MOCK_SERVER_URL}` in `env`, as with `MOCK_LLM_URL` above. Prefer declaring
+the server in `conformance.yaml`: a scenario that talks to a mock should say
+which one.
 
 `semconv_coverage(classify, model)` builds the reduction most wrappers want —
 per registry span type, metric and event, which of its declared attributes the

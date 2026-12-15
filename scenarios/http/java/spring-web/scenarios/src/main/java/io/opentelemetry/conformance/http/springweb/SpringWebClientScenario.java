@@ -20,10 +20,6 @@ public final class SpringWebClientScenario {
   private SpringWebClientScenario() {}
 
   public static void main(String[] args) throws Exception {
-    run();
-  }
-
-  public static void run() throws Exception {
     run(restTemplate -> {});
   }
 

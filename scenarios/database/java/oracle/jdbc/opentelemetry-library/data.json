@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.oracledb.client": [
+    "oracle.db.client.operation": [
       "db.namespace",
       "db.operation.batch.size",
       "db.query.summary",

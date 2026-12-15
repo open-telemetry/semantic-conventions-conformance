@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.cassandra.client": [
+    "cassandra.client.operation": [
       "cassandra.consistency.level",
       "cassandra.coordinator.dc",
       "cassandra.coordinator.id",

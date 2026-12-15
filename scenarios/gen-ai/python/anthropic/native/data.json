@@ -20,10 +20,11 @@
       "gen_ai.usage.cache_write.input_tokens",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens",
+      "gen_ai.usage.reasoning.output_tokens",
       "server.address",
       "server.port"
     ],
-    "gen_ai.execute_tool.internal": [
+    "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.id",
@@ -97,6 +98,24 @@
       "signal_name": "anthropic.messages.create",
       "context": {
         "attribute_key": "anthropic.message.stop_reason"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_1h_input_tokens' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute_key": "anthropic.usage.cache_creation.ephemeral_1h_input_tokens"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_5m_input_tokens' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute_key": "anthropic.usage.cache_creation.ephemeral_5m_input_tokens"
       }
     },
     {

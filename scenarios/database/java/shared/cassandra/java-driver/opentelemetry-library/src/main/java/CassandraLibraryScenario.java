@@ -10,9 +10,6 @@ public final class CassandraLibraryScenario {
   private CassandraLibraryScenario() {}
 
   public static void main(String[] args) {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("expected one Cassandra operation argument");
-    }
     try (ScenarioSdk sdk = ScenarioSdk.initialize()) {
       CassandraTelemetry telemetry = CassandraTelemetry.create(sdk.openTelemetry());
       CassandraScenario.run(args[0], telemetry::wrap);

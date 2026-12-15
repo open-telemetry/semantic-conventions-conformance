@@ -16,10 +16,6 @@ public final class SpringWebfluxClientScenario {
   private SpringWebfluxClientScenario() {}
 
   public static void main(String[] args) throws Exception {
-    run();
-  }
-
-  public static void run() throws Exception {
     run(builder -> {});
   }
 

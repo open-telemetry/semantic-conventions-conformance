@@ -1,13 +1,12 @@
 {
   "spans": {
-    "http.server": [
+    "http.server.request": [
       "client.address",
       "error.type",
       "http.request.body.size",
       "http.request.method",
       "http.response.body.size",
       "http.response.status_code",
-      "http.route",
       "network.peer.address",
       "network.peer.port",
       "network.protocol.version",
@@ -50,6 +49,16 @@
     ]
   },
   "entities": {
+    "cloud.resource": {
+      "identity": [
+        "cloud.resource_id"
+      ],
+      "description": [
+        "cloud.platform",
+        "cloud.provider",
+        "cloud.region"
+      ]
+    },
     "host": {
       "identity": [
         "host.id"
