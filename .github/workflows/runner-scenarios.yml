@@ -151,14 +151,9 @@ jobs:
           rust-src-dir: ${{ matrix.scenario_roots }}
 
       - name: Install weaver
-        run: |
-          . tools/runner/src/opentelemetry/conformance/versions.env
-          url="https://github.com/open-telemetry/weaver/releases/download"
-          curl -fsSL \
-            "$url/$WEAVER_VERSION/weaver-x86_64-unknown-linux-gnu.tar.xz" \
-            | sudo tar -xJ -C /usr/local/bin --strip-components=1 \
-              --wildcards '*/weaver'
-          weaver --version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/install-weaver.sh
 
       - name: Install the runner
         run: |
