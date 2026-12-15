@@ -3,11 +3,13 @@
 Java HTTP instrumentations, measured against
 [the shared HTTP contract](../../../tools/http/test-client/contract.yaml).
 
-Each `<library>/scenarios` project contains the workload. Its sibling
-instrumentation projects launch that workload. The dependency versions are
-pinned in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+Workloads shared by multiple instrumentation projects live in a sibling
+`<library>/scenarios` project. Agent-only client workloads live in their
+`opentelemetry-javaagent` project. The dependency versions are pinned in
+[`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
-`opentelemetry-javaagent` projects attach the full Java agent.
+`opentelemetry-javaagent` projects attach the full Java agent and launch the
+workload main directly.
 `opentelemetry-library` projects initialize the SDK and install one explicit
 library instrumentation. `obi` projects install nothing: they run the
 workload class itself, which waits at
@@ -32,8 +34,12 @@ otel-conformance scenarios/http/java/okhttp/opentelemetry-javaagent/client
 otel-conformance scenarios/http/java/tomcat/opentelemetry-javaagent/server
 otel-conformance scenarios/http/java/okhttp/opentelemetry-library/client
 otel-conformance scenarios/http/java/servlet/opentelemetry-library/server
+otel-conformance scenarios/http/java/helidon/native/server
 otel-conformance scenarios/http/java/tomcat/obi/server
 ```
+
+The Helidon `native` server uses Helidon WebServer's observe-tracing feature
+and its OpenTelemetry tracing provider.
 
 For Armeria, choose the package and append the side you want to run:
 
@@ -49,10 +55,11 @@ Servlet has no `obi` package because OBI's Java agent injection can deadlock
 at startup ([open-telemetry/opentelemetry-ebpf-instrumentation#4244](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/issues/4244)).
 
 Every Java package is built and started the same way, so
-[`otel-conformance-java`](../../../tools/java) holds the toolchain and a
-`conformance.yaml` names its Gradle launch project and main class, plus whether
-the JVM should attach an agent. A mechanism only needs packages for the
-capabilities it supports; it does not need a dual-mode executable.
+[`otel-conformance-java`](../../../tools/java) holds the toolchain.
+
+Register each side you measure in `client/conformance.yaml` or
+`server/conformance.yaml`. Specify the Gradle launch project and main class there.
+CI discovers those files, not the classes Gradle builds.
 
 `otel-conformance-java prepare` uses the committed wrapper and version-pinned
 dependency declarations to copy the resolved classpath and Java agent into

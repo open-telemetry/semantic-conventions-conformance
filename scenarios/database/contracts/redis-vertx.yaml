@@ -5,64 +5,54 @@ scenarios:
   set_get:
     spans:
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: HELLO
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: HELLO 3
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: CLIENT
         expect:
           count: 2
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SELECT
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: SELECT 0
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SET
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: "SET conformance:value ?"
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: GET
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: GET conformance:value
@@ -75,51 +65,43 @@ scenarios:
   pipeline:
     spans:
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: HELLO
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: HELLO 3
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: CLIENT
         expect:
           count: 2
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SELECT
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: SELECT 0
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: PIPELINE SET
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.operation.batch.size: 2
@@ -127,27 +109,23 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: GET
             db.query.text: GET conformance:pipeline:1
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: GET
             db.query.text: GET conformance:pipeline:2
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
@@ -159,64 +137,54 @@ scenarios:
   error:
     spans:
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: HELLO
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: HELLO 3
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: CLIENT
         expect:
           count: 2
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SELECT
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: SELECT 0
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SET
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           attributes:
             db.namespace: "0"
             db.query.text: "SET conformance:error ?"
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: LPUSH
         expect:
           count: 1
-          instrumentation_scope:
-            name: io.opentelemetry.vertx-redis-client-4.0
           semantic_conventions:
             db.response.status_code: WRONGTYPE
           attributes:

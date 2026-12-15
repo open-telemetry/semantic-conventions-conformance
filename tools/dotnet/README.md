@@ -54,8 +54,8 @@ passes only the instrumentation under test. Both projects use the
 using OpenTelemetry.Conformance.Scenario;
 
 using var sdk = ScenarioSdk.Initialize(
-    tracing => tracing.AddAspNetCoreInstrumentation(),
-    metrics => metrics.AddAspNetCoreInstrumentation());
+    tracing => tracing.AddHttpClientInstrumentation(),
+    metrics => metrics.AddHttpClientInstrumentation());
 ```
 
 Dispose `ScenarioSdk` after the workload so it flushes before shutdown rather

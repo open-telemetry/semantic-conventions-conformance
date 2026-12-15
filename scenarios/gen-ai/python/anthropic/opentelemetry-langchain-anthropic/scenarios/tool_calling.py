@@ -41,6 +41,8 @@ messages = [
 ]
 
 answer = with_tools.invoke(messages)
+if not answer.tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
 messages.append(answer)
 for call in answer.tool_calls:
     messages.append(

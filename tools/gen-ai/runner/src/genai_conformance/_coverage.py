@@ -1,7 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""How to recognise a GenAI or MCP span type.
+"""How to recognise a GenAI, MCP or A2A span type.
 
 A run is reduced by asking, per registry span type, which of that type's
 attributes were present. The registry declares a type's attributes but not how
@@ -14,9 +14,11 @@ from __future__ import annotations
 
 from typing import Any, Callable, Mapping
 
-_MCP_SPAN_TYPES = {
-    "client": "mcp.client",
-    "server": "mcp.server",
+# The protocol span types, by the method attribute that identifies them and
+# then by span kind.
+_PROTOCOL_SPAN_TYPES = {
+    "mcp.method.name": {"client": "mcp.client", "server": "mcp.server"},
+    "a2a.method.name": {"client": "a2a.client", "server": "a2a.server"},
 }
 
 # Which operation names belong to which span type.
@@ -93,8 +95,10 @@ def classifier(
     ) -> set[str]:
         """The span types a span belongs to.
 
-        ``mcp.method.name`` identifies an MCP span before GenAI compatibility
-        attributes are considered. Otherwise, ``gen_ai.operation.name`` names
+        ``mcp.method.name`` or ``a2a.method.name`` identifies an MCP or A2A
+        span before GenAI attributes are considered: MCP spans can carry GenAI
+        compatibility attributes, and A2A spans carry the agent's
+        ``gen_ai.agent.*`` attributes. Otherwise, ``gen_ai.operation.name`` names
         the type. If the operation is absent, attributes specific to the type
         identify it. When the operation is present, it takes precedence: an
         inference span holding ``gen_ai.agent.id`` is not an agent invocation.
@@ -109,13 +113,14 @@ def classifier(
         spans = coverage_model["spans"]
         kind = span_kind.lower()
 
-        mcp_span_type = _MCP_SPAN_TYPES.get(kind)
-        if (
-            "mcp.method.name" in present
-            and mcp_span_type is not None
-            and mcp_span_type in spans
-        ):
-            return {mcp_span_type}
+        for method, span_types in _PROTOCOL_SPAN_TYPES.items():
+            protocol_span_type = span_types.get(kind)
+            if (
+                method in present
+                and protocol_span_type is not None
+                and protocol_span_type in spans
+            ):
+                return {protocol_span_type}
 
         operation = str(attributes.get("gen_ai.operation.name", "")).lower()
 

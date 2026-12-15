@@ -9,7 +9,7 @@ telemetry before loading a workload and flushes it before exiting.
 
 ## Running
 
-Use Node 22.15.0 or newer with npm for either implementation. The launcher
+Use Node 22.15.0 or newer with npm for any implementation. The launcher
 installs the entire workspace from its lockfile before each run.
 
 Install the shared runner and GenAI tools using the
@@ -19,11 +19,14 @@ the same Python environment:
 ```sh
 pip install -e tools/js
 otel-conformance scenarios/gen-ai/js/openai/opentelemetry-openai --report-only
+otel-conformance scenarios/gen-ai/js/tanstack-ai/native --report-only
 otel-conformance scenarios/gen-ai/js/vercel-ai/native --report-only
 ```
 
 The OpenAI scenario uses SDK 6 because the pinned
 `@opentelemetry/instrumentation-openai` does not support SDK 7.
+TanStack AI's native middleware enables content capture programmatically in
+`tanstack-ai/native/run.js`.
 The Vercel AI SDK's native integration captures inputs and outputs by default.
 
 Install the workspace and check formatting from the repository root:

@@ -11,8 +11,7 @@ server:
 env:
   OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1
   OPENAI_API_KEY: test_openai_api_key
-  # Semantic Kernel emits GenAI telemetry only under these experimental switches.
-  SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS: "true"
+  # The sensitive switch also enables model and agent diagnostic spans.
   SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS_SENSITIVE: "true"
 
 scenarios:

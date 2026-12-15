@@ -18,10 +18,10 @@ _RECORD_COUNTER = 0
 
 
 def _next_record_id() -> str:
-    """Generate a record id long enough to satisfy SDK validation (>=40 chars)."""
+    """Generate a 40-character AgentCore memory record ID."""
     global _RECORD_COUNTER
     _RECORD_COUNTER += 1
-    return f"memrec-mock-{_RECORD_COUNTER:03d}-" + "0" * 24
+    return f"mem-mock-{_RECORD_COUNTER:031d}"
 
 
 def _json(body, status=200):
@@ -35,7 +35,7 @@ def _json(body, status=200):
 def create_memory():
     body = request.get_json(silent=True) or {}
     name = body.get("name", "unnamed-memory")
-    memory_id = f"mem-mock-{len(_MEMORIES) + 1:03d}"
+    memory_id = f"mem-mock-{len(_MEMORIES) + 1:010d}"
     memory = {
         "id": memory_id,
         "arn": f"arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/{memory_id}",

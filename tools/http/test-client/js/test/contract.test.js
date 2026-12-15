@@ -64,12 +64,12 @@ describe("the contract", () => {
     }
   });
 
-  it("answers the same exchange with or without a query string", () => {
-    const plain = exchangeFor("GET", "/users/123");
-    const withQuery = exchangeFor("GET", "/users/123?fields=name&verbose=true");
+  it("ignores queries on the target and exchange path", () => {
+    const plain = exchangeFor("GET", "/users/456");
+    const withQuery = exchangeFor("GET", "/users/456?fields=other");
 
-    assert.equal(plain.status, withQuery.status);
-    assert.equal(plain.responseBody, withQuery.responseBody);
+    assert.equal(plain.path, "/users/456?fields=name&verbose=true");
+    assert.equal(withQuery.path, "/users/456?fields=name&verbose=true");
   });
 
   it("looks up the method as well as the path", () => {

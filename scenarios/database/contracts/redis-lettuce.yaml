@@ -5,7 +5,7 @@ scenarios:
   set_get:
     spans:
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: HELLO
         expect:
@@ -15,7 +15,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: CLIENT
         expect:
@@ -25,7 +25,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SET
         expect:
@@ -35,7 +35,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: GET
         expect:
@@ -51,7 +51,7 @@ scenarios:
   pipeline:
     spans:
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: HELLO
         expect:
@@ -61,7 +61,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: CLIENT
         expect:
@@ -71,7 +71,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SET
             db.query.text: "SET conformance:pipeline:1 ?"
@@ -81,7 +81,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SET
             db.query.text: "SET conformance:pipeline:2 ?"
@@ -91,7 +91,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: GET
             db.query.text: GET conformance:pipeline:1
@@ -101,7 +101,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: GET
             db.query.text: GET conformance:pipeline:2
@@ -117,7 +117,7 @@ scenarios:
   error:
     spans:
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: HELLO
         expect:
@@ -127,7 +127,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: CLIENT
         expect:
@@ -137,7 +137,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: SET
         expect:
@@ -147,7 +147,7 @@ scenarios:
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
-          type: db.redis.client
+          type: redis.client.operation
           attributes:
             db.operation.name: LPUSH
         expect:
