@@ -7,6 +7,7 @@ package io.opentelemetry.conformance.rpc;
 import io.grpc.ManagedChannelBuilder;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
+import io.opentelemetry.conformance.scenario.ScenarioLifecycle;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -75,7 +76,7 @@ public final class GrpcScenario {
     try {
       System.out.println(server.getPort());
       System.out.flush();
-      System.in.read();
+      ScenarioLifecycle.waitForEof();
     } finally {
       server.shutdownNow().awaitTermination(10, TimeUnit.SECONDS);
     }
