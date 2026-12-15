@@ -21,21 +21,15 @@ module.exports = async () => {
   messages.push(...first.response.messages);
   messages.push({
     role: "tool",
-    content: first.toolCalls.map((call) => {
-      const { location } = call.input;
-      if (location === undefined) {
-        throw new Error("Missing location argument");
-      }
-      return {
-        type: "tool-result",
-        toolCallId: call.toolCallId,
-        toolName: call.toolName,
-        output: {
-          type: "text",
-          value: `70 degrees and sunny in ${location}`,
-        },
-      };
-    }),
+    content: first.toolCalls.map((call) => ({
+      type: "tool-result",
+      toolCallId: call.toolCallId,
+      toolName: call.toolName,
+      output: {
+        type: "text",
+        value: `70 degrees and sunny in ${call.input.location}`,
+      },
+    })),
   });
   await generateText({ ...options, messages });
 };

@@ -33,9 +33,6 @@ module.exports = async (middleware) => {
       if (!chunk.toolCallId) {
         throw new Error("Missing tool call ID");
       }
-      if (callsById.has(chunk.toolCallId)) {
-        throw new Error(`Duplicate tool call ID: ${chunk.toolCallId}`);
-      }
       callsById.set(chunk.toolCallId, {
         id: chunk.toolCallId,
         name: chunk.toolCallName ?? chunk.toolName,

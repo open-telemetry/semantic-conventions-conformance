@@ -40,11 +40,7 @@ messages = [
 ]
 
 first = client.chat(
-    model=MODEL,
-    messages=messages,
-    tools=[TOOL],
-    max_tokens=100,
-    temperature=0.5,
+    model=MODEL, messages=messages, tools=[TOOL], max_tokens=100, temperature=0.5
 )
 
 if not first.message.tool_calls:
@@ -61,9 +57,5 @@ for tool_call in first.message.tool_calls:
     )
 
 client.chat(
-    model=MODEL,
-    messages=messages,
-    tools=[TOOL],
-    max_tokens=100,
-    temperature=0.5,
+    model=MODEL, messages=messages, tools=[TOOL], max_tokens=100, temperature=0.5
 )

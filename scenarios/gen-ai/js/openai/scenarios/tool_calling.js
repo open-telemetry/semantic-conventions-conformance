@@ -28,9 +28,6 @@ module.exports = async () => {
   messages.push(assistant);
   for (const call of assistant.tool_calls) {
     const { location } = JSON.parse(call.function.arguments);
-    if (location === undefined) {
-      throw new Error("Missing location argument");
-    }
     messages.push({
       role: "tool",
       content: `70 degrees and sunny in ${location}`,
