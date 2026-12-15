@@ -1,0 +1,86 @@
+{
+  "spans": {
+    "rpc.call.server": [
+      "network.peer.address",
+      "network.peer.port",
+      "rpc.method",
+      "rpc.system.name",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "events": {},
+  "metrics": {
+    "rpc.server.call.duration": [
+      "rpc.method",
+      "rpc.system.name",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "entities": {
+    "process.runtime": {
+      "identity": [
+        "process.runtime.name",
+        "process.runtime.version"
+      ],
+      "description": [
+        "process.runtime.description"
+      ]
+    },
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.distro": {
+      "identity": [
+        "telemetry.distro.name"
+      ],
+      "description": [
+        "telemetry.distro.version"
+      ]
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "error_type_missing_on_error",
+      "message": "Span 'io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
+      "signal_type": "span",
+      "signal_name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure",
+      "context": {
+        "status_code": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected '_OTHER' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "kind": "server",
+          "name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure"
+        },
+        "scenario": "unary"
+      }
+    }
+  ]
+}

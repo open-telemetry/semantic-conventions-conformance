@@ -15,6 +15,10 @@ include("grpc:scenarios")
 include("grpc:opentelemetry-javaagent")
 include("grpc:opentelemetry-library")
 
+include("thrift:scenarios")
+include("thrift:opentelemetry-javaagent")
+include("thrift:opentelemetry-library")
+
 include("scenario-support", "scenario-sdk", "agent-control")
 project(":scenario-support").projectDir = file("../../../tools/java/scenario-support")
 project(":scenario-sdk").projectDir = file("../../../tools/java/scenario-sdk")

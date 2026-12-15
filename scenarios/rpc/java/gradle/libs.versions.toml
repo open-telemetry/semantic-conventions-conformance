@@ -3,6 +3,7 @@
 
 [versions]
 grpc = "1.86.0"
+thrift = "0.13.0"
 opentelemetry = "1.68.0"
 opentelemetry-instrumentation = "2.34.0"
 opentelemetry-instrumentation-alpha = "2.34.0-alpha"
@@ -10,6 +11,7 @@ opentelemetry-instrumentation-alpha = "2.34.0-alpha"
 [libraries]
 grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded", version.ref = "grpc" }
 grpc-stub = { module = "io.grpc:grpc-stub", version.ref = "grpc" }
+thrift = { module = "org.apache.thrift:libthrift", version.ref = "thrift" }
 opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
 opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api" }
 opentelemetry-exporter-otlp = { module = "io.opentelemetry:opentelemetry-exporter-otlp" }
@@ -17,3 +19,4 @@ opentelemetry-sdk-extension-autoconfigure = { module = "io.opentelemetry:opentel
 opentelemetry-javaagent = { module = "io.opentelemetry.javaagent:opentelemetry-javaagent", version.ref = "opentelemetry-instrumentation" }
 opentelemetry-instrumentation-bom-alpha = { module = "io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom-alpha", version.ref = "opentelemetry-instrumentation-alpha" }
 opentelemetry-instrumentation-grpc = { module = "io.opentelemetry.instrumentation:opentelemetry-grpc-1.6" }
+opentelemetry-instrumentation-thrift = { module = "io.opentelemetry.instrumentation:opentelemetry-thrift-0.13" }

@@ -1,0 +1,25 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+scenarios:
+  unary:
+    spans:
+      - match:
+          kind: server
+          name: "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/success"
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: apache_thrift
+            rpc.method: io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/success
+      - match:
+          kind: server
+          name: "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure"
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: apache_thrift
+            rpc.method: io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure
+            error.type: _OTHER
+    metrics:
+      - rpc.server.call.duration
