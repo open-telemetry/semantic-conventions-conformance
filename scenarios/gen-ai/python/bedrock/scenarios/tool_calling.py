@@ -51,6 +51,12 @@ first = client.converse(
 )
 
 answer = first["output"]["message"]
+tool_calls = [
+    block["toolUse"] for block in answer["content"] if "toolUse" in block
+]
+if not tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
+
 messages.append(answer)
 messages.append(
     {
@@ -58,17 +64,16 @@ messages.append(
         "content": [
             {
                 "toolResult": {
-                    "toolUseId": block["toolUse"]["toolUseId"],
+                    "toolUseId": call["toolUseId"],
                     "content": [
                         {
                             "text": "70 degrees and sunny in "
-                            + block["toolUse"]["input"]["location"]
+                            + call["input"]["location"]
                         }
                     ],
                 }
             }
-            for block in answer["content"]
-            if "toolUse" in block
+            for call in tool_calls
         ],
     }
 )
