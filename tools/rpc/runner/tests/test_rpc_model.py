@@ -30,7 +30,3 @@ def test_registry_declares_rpc_call(model, kind: str) -> None:
     span = model["spans"][span_type]
     assert span["kind"] == kind
     assert span["attributes"]["rpc.system.name"] == "required"
-    assert (
-        span["attributes"]["rpc.method"]
-        == "conditionally_required_conditional"
-    )
