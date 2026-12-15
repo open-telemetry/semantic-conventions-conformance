@@ -2462,19 +2462,31 @@ def test_mistral_fim_returns_a_completion_with_the_requested_model(client, model
     }
 
 
-def test_mistral_embeddings_answer_one_vector_per_input(client):
+@pytest.mark.parametrize(
+    ("inputs", "expected_tokens"),
+    [("one", 8), (["one", "two", "three"], 24)],
+    ids=["single", "batch"],
+)
+def test_mistral_embeddings_answer_one_vector_per_input(
+    client, inputs, expected_tokens
+):
     response = client.post(
         "/mistral/v1/embeddings",
         json={
             "model": "mistral-embed",
-            "input": ["one", "two", "three"],
+            "input": inputs,
             "output_dimension": 8,
         },
     )
     assert response.status_code == 200
     data = response.json["data"]
-    assert [entry["index"] for entry in data] == [0, 1, 2]
+    input_count = len(inputs) if isinstance(inputs, list) else 1
+    assert [entry["index"] for entry in data] == list(range(input_count))
     assert all(len(entry["embedding"]) == 8 for entry in data)
+    assert response.json["usage"] == {
+        "prompt_tokens": expected_tokens,
+        "total_tokens": expected_tokens,
+    }
 
 
 # Azure routes the same operation under a deployment path; instrumentations
