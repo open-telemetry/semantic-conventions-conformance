@@ -23,6 +23,11 @@ from uuid import UUID
 import pytest
 from aws_event_stream import aws_events
 from flask.testing import FlaskClient
+from response_assertions import (
+    assert_portland_forecast,
+    assert_seattle_weather_call,
+)
+from response_assertions import post_deterministically as _post_deterministically
 from stream_text import join_fragmented_text
 from tool_call_stream import streamed_tool_calls
 
@@ -407,13 +412,6 @@ def test_anthropic_agent_creation_preserves_configuration_and_increments_ids(cli
         assert default[key] == []
     for agent in configured:
         assert {key: agent[key] for key in body} == expected
-
-
-def _post_deterministically(client, path, body, *, headers=None):
-    response = client.post(path, json=body, headers=headers)
-    assert response.status_code == 200
-    assert client.post(path, json=body, headers=headers).data == response.data
-    return response
 
 
 def _openai_tool(name):
@@ -2288,8 +2286,9 @@ def test_mistral_chat_calls_an_offered_tool(client):
     )
     call = response.json["choices"][0]["message"]["tool_calls"][0]
     assert re.fullmatch(r"[A-Za-z0-9]{9}", call["id"])
-    assert call["function"]["name"] == "get_current_weather"
-    assert json.loads(call["function"]["arguments"]) == {"location": "Seattle"}
+    assert_seattle_weather_call(
+        call["function"]["name"], json.loads(call["function"]["arguments"])
+    )
     assert response.json["choices"][0]["finish_reason"] == "tool_calls"
     assert response.json["model"] == "mistral-medium-latest"
 
@@ -2428,7 +2427,7 @@ def test_mistral_answers_a_json_schema_request_with_that_schema(client, stream):
         content = join_fragmented_text([delta.get("content") or "" for delta in deltas])
     else:
         content = response.json["choices"][0]["message"]["content"]
-    assert json.loads(content) == {"location": "Portland", "temperature": 17}
+    assert_portland_forecast(json.loads(content))
 
 
 @pytest.mark.parametrize("model", [None, "test-codestral"], ids=["default-model", "requested-model"])
@@ -3165,8 +3164,9 @@ def test_ollama_chat_calls_an_offered_tool(client):
         },
     )
     call = response.json["message"]["tool_calls"][0]
-    assert call["function"]["name"] == "get_current_weather"
-    assert call["function"]["arguments"] == {"location": "Seattle"}
+    assert_seattle_weather_call(
+        call["function"]["name"], call["function"]["arguments"]
+    )
 
 
 def test_ollama_chat_answers_once_the_tool_has_replied(client):
@@ -3227,7 +3227,7 @@ def test_ollama_answers_a_format_request_with_that_schema(client, stream):
         content = _ollama_streamed_text(response, model)
     else:
         content = response.json["message"]["content"]
-    assert json.loads(content) == {"location": "Portland", "temperature": 17}
+    assert_portland_forecast(json.loads(content))
 
 
 def test_ollama_embeddings_answer_one_vector_per_input(client):
@@ -3291,8 +3291,9 @@ def test_cohere_chat_calls_an_offered_tool(client):
         },
     )
     call = response.json["message"]["tool_calls"][0]
-    assert call["function"]["name"] == "get_current_weather"
-    assert json.loads(call["function"]["arguments"]) == {"location": "Seattle"}
+    assert_seattle_weather_call(
+        call["function"]["name"], json.loads(call["function"]["arguments"])
+    )
     assert response.json["message"]["tool_plan"]
     assert response.json["finish_reason"] == "TOOL_CALL"
 
@@ -3382,12 +3383,11 @@ def test_cohere_streams_a_tool_call_it_would_have_returned(client):
     assert call_end["type"] == "tool-call-end"
     assert all(event["index"] == 0 for event in (call_start, *deltas, call_end))
     call = call_start["delta"]["message"]["tool_calls"]
-    assert call["function"]["name"] == "get_current_weather"
     arguments = "".join(
         event["delta"]["message"]["tool_calls"]["function"]["arguments"]
         for event in (call_start, *deltas)
     )
-    assert json.loads(arguments) == {"location": "Seattle"}
+    assert_seattle_weather_call(call["function"]["name"], json.loads(arguments))
     _assert_cohere_message_end(end, "TOOL_CALL", input_tokens=50, output_tokens=20)
 
 
@@ -3413,7 +3413,7 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client, stream):
         content = _cohere_streamed_text(response)
     else:
         content = response.json["message"]["content"][0]["text"]
-    assert json.loads(content) == {"location": "Portland", "temperature": 17}
+    assert_portland_forecast(json.loads(content))
 
 
 def test_cohere_embeddings_answer_one_vector_per_input(client):

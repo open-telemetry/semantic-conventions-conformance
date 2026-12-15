@@ -3,6 +3,7 @@
 
 import pytest
 from flask.testing import FlaskClient
+from response_assertions import post_deterministically
 
 from genai_mock_server import app
 
@@ -25,9 +26,7 @@ def test_openai_web_search_is_a_hosted_call(
         "input": "Search for OpenTelemetry.",
         "tools": [{"type": tool_type}],
     }
-    response = client.post(endpoint, json=body)
-    assert response.status_code == 200
-    assert response.data == client.post(endpoint, json=body).data
+    response = post_deterministically(client, endpoint, body)
     result = response.json
     assert result["model"] == body["model"]
     assert result["status"] == "completed"
@@ -81,9 +80,7 @@ def test_anthropic_web_search_links_its_result(
         "messages": [{"role": "user", "content": "Search for OpenTelemetry."}],
         "tools": [{"type": tool_type, "name": "web_search"}],
     }
-    response = client.post("/v1/messages", json=body)
-    assert response.status_code == 200
-    assert response.data == client.post("/v1/messages", json=body).data
+    response = post_deterministically(client, "/v1/messages", body)
     result = response.json
     assert result["model"] == body["model"]
     assert result["stop_reason"] == "end_turn"

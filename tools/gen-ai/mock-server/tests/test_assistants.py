@@ -5,6 +5,7 @@ import json
 
 import pytest
 from flask.testing import FlaskClient
+from response_assertions import post_deterministically
 from stream_text import join_fragmented_text
 from tool_call_stream import streamed_tool_calls
 
@@ -317,9 +318,7 @@ def test_repeated_streamed_tool_output_submission_is_identical(
 def test_assistant_message_creation_and_listing(client):
     path = "/v1/threads/thread-test/messages"
     body = {"role": "assistant", "content": "hello"}
-    response = client.post(path, json=body)
-    assert response.status_code == 200
-    assert client.post(path, json=body).data == response.data
+    response = post_deterministically(client, path, body)
     assert response.json == {
         "id": "msg-mock-001", "object": "thread.message",
         "created_at": 1700000000, "thread_id": "thread-test", "role": "assistant",

@@ -4,6 +4,7 @@
 import pytest
 from aws_event_stream import aws_events
 from flask.testing import FlaskClient
+from response_assertions import post_deterministically
 from stream_text import join_fragmented_text
 
 from genai_mock_server import app
@@ -23,11 +24,8 @@ def test_retrieve_returns_ranked_documents(
         body["retrievalConfiguration"] = {
             "vectorSearchConfiguration": {"numberOfResults": limit}
         }
-    response = client.post("/knowledgebases/KB12345678/retrieve", json=body)
-    assert response.status_code == 200
-    assert (
-        response.data
-        == client.post("/knowledgebases/KB12345678/retrieve", json=body).data
+    response = post_deterministically(
+        client, "/knowledgebases/KB12345678/retrieve", body
     )
     results = response.json["retrievalResults"]
     assert len(results) == expected
@@ -52,13 +50,11 @@ def test_retrieve_and_generate_preserves_the_session(
     body = {"input": {"text": "What is the capital of France?"}}
     if session_id is not None:
         body["sessionId"] = session_id
-    response = client.post("/retrieveAndGenerate", json=body)
-    assert response.status_code == 200
+    response = post_deterministically(client, "/retrieveAndGenerate", body)
     assert response.json == {
         "output": {"text": "Paris is the capital of France."},
         "sessionId": session_id or "mock-session-001",
     }
-    assert response.data == client.post("/retrieveAndGenerate", json=body).data
 
 
 @pytest.mark.parametrize("session_id", [None, "existing-session"])
@@ -68,14 +64,9 @@ def test_retrieve_and_generate_stream_uses_output_events(
     body = {"input": {"text": "What is the capital of France?"}}
     if session_id is not None:
         body["sessionId"] = session_id
-    response = client.post("/retrieveAndGenerateStream", json=body)
-    assert response.status_code == 200
+    response = post_deterministically(client, "/retrieveAndGenerateStream", body)
     assert response.headers["x-amzn-bedrock-knowledge-base-session-id"] == (
         session_id or "mock-session-001"
-    )
-    assert (
-        response.data
-        == client.post("/retrieveAndGenerateStream", json=body).data
     )
     events = aws_events(response)
     assert all(event_type == "output" for event_type, _ in events)
