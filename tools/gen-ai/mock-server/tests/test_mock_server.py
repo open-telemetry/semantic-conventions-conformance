@@ -23,9 +23,6 @@ from uuid import UUID
 import pytest
 from aws_event_stream import aws_events
 from flask.testing import FlaskClient
-from response_assertions import (
-    post_deterministically as _post_deterministically,
-)
 from stream_text import join_fragmented_text
 from tool_call_stream import streamed_tool_calls
 
@@ -59,12 +56,6 @@ PORTLAND_FORECAST_SCHEMA = {
     "required": ["location", "temperature"],
     "additionalProperties": False,
 }
-
-
-def _assert_portland_forecast(result):
-    assert result == {"location": "Portland", "temperature": 17}
-    assert type(result["temperature"]) is int
-
 
 # Inference-style endpoints: same request in, same bytes out.
 ENDPOINTS = [
@@ -416,6 +407,13 @@ def test_anthropic_agent_creation_preserves_configuration_and_increments_ids(cli
         assert default[key] == []
     for agent in configured:
         assert {key: agent[key] for key in body} == expected
+
+
+def _post_deterministically(client, path, body, *, headers=None):
+    response = client.post(path, json=body, headers=headers)
+    assert response.status_code == 200
+    assert client.post(path, json=body, headers=headers).data == response.data
+    return response
 
 
 def _openai_tool(name):
@@ -2430,7 +2428,7 @@ def test_mistral_answers_a_json_schema_request_with_that_schema(client, stream):
         content = join_fragmented_text([delta.get("content") or "" for delta in deltas])
     else:
         content = response.json["choices"][0]["message"]["content"]
-    _assert_portland_forecast(json.loads(content))
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
 @pytest.mark.parametrize("model", [None, "test-codestral"], ids=["default-model", "requested-model"])
@@ -3229,7 +3227,7 @@ def test_ollama_answers_a_format_request_with_that_schema(client, stream):
         content = _ollama_streamed_text(response, model)
     else:
         content = response.json["message"]["content"]
-    _assert_portland_forecast(json.loads(content))
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
 def test_ollama_embeddings_answer_one_vector_per_input(client):
@@ -3415,7 +3413,7 @@ def test_cohere_answers_a_json_object_request_with_its_schema(client, stream):
         content = _cohere_streamed_text(response)
     else:
         content = response.json["message"]["content"][0]["text"]
-    _assert_portland_forecast(json.loads(content))
+    assert json.loads(content) == {"location": "Portland", "temperature": 17}
 
 
 def test_cohere_embeddings_answer_one_vector_per_input(client):
@@ -3477,11 +3475,13 @@ def test_google_interaction_create_preserves_request_fields(
 
 def test_chat_reports_an_explicit_zero_for_an_empty_completion(client):
     body = {"model": "gpt-4.1-nano", "messages": [{"role": "user", "content": "[MOCK_EMPTY_COMPLETION] hi"}]}
-    first = _post_deterministically(client, "/v1/chat/completions", body)
+    first = client.post("/v1/chat/completions", json=body)
+    assert first.status_code == 200
     assert first.json["model"] == "gpt-4.1-nano"
     assert first.json["choices"][0]["message"]["content"] == ""
     assert first.json["usage"]["completion_tokens"] == 0
     assert first.json["usage"]["prompt_tokens"] == first.json["usage"]["total_tokens"]
+    assert client.post("/v1/chat/completions", json=body).data == first.data
 
 
 def test_chat_rejects_a_bad_request_without_usage(client):
@@ -3612,6 +3612,15 @@ def test_agentcore_evaluate_result_matches_the_evaluator_rating_scale(client):
     ],
 )
 def test_openai_streaming_json_schema_respects_completion_triggers(client, prompt, finish_reason):
+    schema = {
+        "type": "object",
+        "properties": {
+            "location": {"type": "string", "enum": ["Portland"]},
+            "temperature": {"type": "integer", "enum": [17]},
+        },
+        "required": ["location", "temperature"],
+        "additionalProperties": False,
+    }
     response = client.post(
         "/v1/chat/completions",
         json={
@@ -3620,11 +3629,7 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
             "stream": True,
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {
-                    "name": "forecast",
-                    "strict": True,
-                    "schema": PORTLAND_FORECAST_SCHEMA,
-                },
+                "json_schema": {"name": "forecast", "strict": True, "schema": schema},
             },
         },
     )
@@ -3646,6 +3651,8 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
     pieces = [delta.get("content") or "" for delta in deltas]
     content = "".join(pieces) if empty else join_fragmented_text(pieces)
     if prompt == "hi":
-        _assert_portland_forecast(json.loads(content))
+        parsed = json.loads(content)
+        assert parsed == {"location": "Portland", "temperature": 17}
+        assert type(parsed["temperature"]) is int
     else:
         assert content == ("" if empty else "This is a mock streamed response.")

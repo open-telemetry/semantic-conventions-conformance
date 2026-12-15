@@ -4,7 +4,6 @@
 import re
 
 import pytest
-from response_assertions import post_deterministically
 
 from genai_mock_server import app, bedrock_agentcore
 
@@ -54,7 +53,10 @@ def _retrieve_request(namespace="/", **criteria):
 
 def _retrieve_records(client, memory_id, body):
     path = f"/memories/{memory_id}/retrieve"
-    return post_deterministically(client, path, body).json
+    response = client.post(path, json=body)
+    assert response.status_code == 200
+    assert client.post(path, json=body).data == response.data
+    return response.json
 
 
 def test_memory_creation_reports_expiry(client, monkeypatch):

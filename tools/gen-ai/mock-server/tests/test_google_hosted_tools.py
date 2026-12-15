@@ -3,7 +3,6 @@
 
 import pytest
 from flask.testing import FlaskClient
-from response_assertions import post_deterministically
 
 from genai_mock_server import app
 
@@ -30,7 +29,9 @@ def test_code_execution_returns_a_call_and_result(
         ],
         "tools": [{tool_key: {}}],
     }
-    response = post_deterministically(client, endpoint, body)
+    response = client.post(endpoint, json=body)
+    assert response.status_code == 200
+    assert response.data == client.post(endpoint, json=body).data
     parts = response.json["candidates"][0]["content"]["parts"]
     assert parts == [
         {
@@ -102,7 +103,9 @@ def test_google_search_returns_a_linked_call_and_result(
         "tools": [{tool_key: {}}],
         config_key: {opt_in_key: True},
     }
-    response = post_deterministically(client, endpoint, body)
+    response = client.post(endpoint, json=body)
+    assert response.status_code == 200
+    assert response.data == client.post(endpoint, json=body).data
     candidate = response.json["candidates"][0]
     call, result, text = candidate["content"]["parts"]
     assert call == {
@@ -188,7 +191,9 @@ def test_interactions_search_returns_a_linked_call_and_result(
         "input": "Search for OpenTelemetry.",
         "tools": [{"type": "google_search"}],
     }
-    response = post_deterministically(client, "/v1beta/interactions", body)
+    response = client.post("/v1beta/interactions", json=body)
+    assert response.status_code == 200
+    assert response.data == client.post("/v1beta/interactions", json=body).data
     interaction = response.json
     assert interaction["model"] == body["model"]
     assert interaction["status"] == "completed"

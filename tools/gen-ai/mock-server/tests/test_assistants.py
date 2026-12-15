@@ -5,7 +5,6 @@ import json
 
 import pytest
 from flask.testing import FlaskClient
-from response_assertions import post_deterministically
 from stream_text import join_fragmented_text
 from tool_call_stream import streamed_tool_calls
 
@@ -242,14 +241,16 @@ def test_streamed_run_without_tools_answers_in_one_stream(
 
 
 def test_create_thread_returns_the_standalone_response(client: FlaskClient) -> None:
-    response = post_deterministically(client, "/v1/threads", {})
+    response = client.post("/v1/threads", json={})
 
+    assert response.status_code == 200
     assert response.mimetype == "application/json"
     thread = response.json
     assert thread["object"] == "thread"
     assert isinstance(thread["id"], str) and thread["id"]
     assert isinstance(thread["created_at"], int)
     assert thread["metadata"] == {}
+    assert client.post("/v1/threads", json={}).data == response.data
 
 
 def test_streamed_create_thread_and_run_starts_with_the_thread(
@@ -316,7 +317,9 @@ def test_repeated_streamed_tool_output_submission_is_identical(
 def test_assistant_message_creation_and_listing(client):
     path = "/v1/threads/thread-test/messages"
     body = {"role": "assistant", "content": "hello"}
-    response = post_deterministically(client, path, body)
+    response = client.post(path, json=body)
+    assert response.status_code == 200
+    assert client.post(path, json=body).data == response.data
     assert response.json == {
         "id": "msg-mock-001", "object": "thread.message",
         "created_at": 1700000000, "thread_id": "thread-test", "role": "assistant",
