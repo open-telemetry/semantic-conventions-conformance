@@ -43,6 +43,8 @@ armeria = { module = "com.linecorp.armeria:armeria", version.ref = "armeria" }
 async-http-client = { module = "org.asynchttpclient:async-http-client", version.ref = "async-http-client" }
 grizzly-http-server = { module = "org.glassfish.grizzly:grizzly-http-server", version.ref = "grizzly" }
 helidon-webserver = { module = "io.helidon.webserver:helidon-webserver", version.ref = "helidon" }
+helidon-webserver-observe-tracing = { module = "io.helidon.webserver.observe:helidon-webserver-observe-tracing", version.ref = "helidon" }
+helidon-tracing-opentelemetry = { module = "io.helidon.tracing.providers:helidon-tracing-providers-opentelemetry", version.ref = "helidon" }
 httpasyncclient = { module = "org.apache.httpcomponents:httpasyncclient", version.ref = "httpasyncclient" }
 httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version.ref = "httpclient5" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
