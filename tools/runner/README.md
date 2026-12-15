@@ -335,6 +335,7 @@ a span never reads like one being *checked* on it. `match` selects by
 attribute value, span `kind`, or exact span `name`, such as
 `match: {name: Execute statement}`. `expect` then asserts over what it selected:
 `count` is exact, and a span no entry selects fails as undeclared.
+A `match` without `expect` allows matching spans without requiring them.
 
 Under `expect.attributes`, give each attribute name either an exact value or
 a mapping with one check. In block YAML, indent `present` or `distinct`
@@ -385,14 +386,19 @@ finding. Ordinary `attributes` do not accept this matcher.
 key you write is checked exactly: nothing missing, nothing extra, including
 when empty — `events: []` means "emits no events".
 
+To allow a metric without requiring it, put its name in `optional_metrics`
+alongside the required `metrics` list. Other undeclared metrics still fail
+the check. An optional metric is still recorded and checked by Weaver when
+emitted.
+
 Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
 only in dedicated SDK scenarios that deliberately exercise the behavior those
 metrics describe.
 
 Several implementations can share telemetry expectations while keeping their
 commands and configuration local. A named contract's only top-level key is
-`scenarios`; each scenario may declare `spans`, `metrics` and `events`, but not
-`run` or environment:
+`scenarios`; each scenario may declare `spans`, `metrics`, `optional_metrics`,
+and `events`, but not `run` or environment:
 
 ```yaml
 scenario_contract: ../../contracts/http-client.yaml
@@ -433,11 +439,11 @@ scenario_run: node client.js
 ```
 
 The runner creates one scenario per indexed entry. A package can override its
-`spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
-quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
-override fields are rejected; the action and command remain shared.
-Set a field to `null` to leave that signal unchecked instead of inheriting the
-shared expectation.
+`spans`, `metrics`, `optional_metrics`, or `events` by field under `scenarios`,
+keyed by the quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals
+and other override fields are rejected; the action and command remain shared.
+Set a field to `null` to remove its inherited expectation. To stop checking
+metrics, remove both `metrics` and any `optional_metrics`.
 Semantic-only span expectations may omit `count`, so they check every matching
 span without requiring a particular number of spans.
 

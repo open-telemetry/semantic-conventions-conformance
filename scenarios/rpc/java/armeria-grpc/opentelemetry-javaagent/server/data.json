@@ -9,6 +9,13 @@
   },
   "events": {},
   "metrics": {
+    "http.server.request.duration": [
+      "http.request.method",
+      "http.response.status_code",
+      "http.route",
+      "network.protocol.version",
+      "url.scheme"
+    ],
     "rpc.server.call.duration": [
       "rpc.method",
       "rpc.system.name",
@@ -84,6 +91,15 @@
         "attribute_key": "rpc.response.status_code",
         "deprecation_note": "Replaced by `rpc.status_code`.",
         "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "error_type_missing_on_error",
+      "message": "Span 'POST /conformance.Echo/Failure' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
+      "signal_type": "span",
+      "signal_name": "POST /conformance.Echo/Failure",
+      "context": {
+        "status_code": "error"
       }
     },
     {

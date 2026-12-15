@@ -208,6 +208,7 @@ scenarios:
         expect:
           count: 4
     events: []
+    metrics: [rpc.server.call.duration]
 """
     )
     spec = load_spec(
@@ -220,6 +221,7 @@ scenario_contract: client.yaml
 scenarios:
   client:
     run: python client.py
+    optional_metrics: [http.server.request.duration]
 """,
         )
     )
@@ -229,6 +231,32 @@ scenarios:
     assert scenario.spans is not None
     assert scenario.spans[0].count == 4
     assert scenario.events == ()
+    assert scenario.metrics == ("rpc.server.call.duration",)
+    assert scenario.optional_metrics == ("http.server.request.duration",)
+
+
+@pytest.mark.parametrize(
+    ("metrics", "message"),
+    [
+        ("", "optional_metrics requires a metrics list"),
+        (
+            "    metrics: [http.server.request.duration]\n",
+            "also declared in metrics",
+        ),
+    ],
+)
+def test_invalid_optional_metrics_raise(
+    tmp_path: Path, metrics: str, message: str
+) -> None:
+    directory = write(
+        tmp_path,
+        MINIMAL
+        + metrics
+        + "    optional_metrics: [http.server.request.duration]\n",
+    )
+
+    with pytest.raises(SpecError, match=message):
+        load_spec(directory)
 
 
 def test_scenario_list_contract_generates_one_scenario_per_entry(

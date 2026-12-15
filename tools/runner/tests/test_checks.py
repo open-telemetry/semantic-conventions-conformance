@@ -269,6 +269,39 @@ def test_declared_signal_lists_are_exact(signal: str) -> None:
     assert "undeclared" in extra
 
 
+@pytest.mark.parametrize(
+    ("emitted", "failures"),
+    [
+        (["rpc.server.call.duration"], []),
+        (["rpc.server.call.duration", "http.server.request.duration"], []),
+        (
+            ["http.server.request.duration", "http.client.request.duration"],
+            [
+                "expected metrics ['rpc.server.call.duration'] but they were not emitted",
+                "undeclared metrics emitted: ['http.client.request.duration']",
+            ],
+        ),
+    ],
+)
+def test_optional_metrics_are_allowed_without_weakening_required_checks(
+    emitted: list[str], failures: list[str]
+) -> None:
+    report = Report(
+        statistics={"seen_registry_metrics": dict.fromkeys(emitted, 1)}
+    )
+
+    assert (
+        check(
+            scenario(
+                metrics=("rpc.server.call.duration",),
+                optional_metrics=("http.server.request.duration",),
+            ),
+            report,
+        )
+        == failures
+    )
+
+
 @pytest.mark.parametrize("optional_count", [0, 1])
 def test_java_sdk_metrics_may_be_present_or_absent(
     optional_count: int,

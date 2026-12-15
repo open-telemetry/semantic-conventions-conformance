@@ -7,9 +7,7 @@ instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
 scenario_contract: ../../../grpc/contracts/client.yaml
 env:
   OTEL_SEMCONV_STABILITY_OPT_IN: rpc
-  # Measure the Armeria gRPC hooks without the underlying HTTP instrumentation.
-  OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED: "false"
-  OTEL_INSTRUMENTATION_ARMERIA_GRPC_ENABLED: "true"
+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
 weaver:
   config: ../../../../../../tools/java/weaver.toml
 setup: otel-conformance-java prepare armeria-grpc:opentelemetry-javaagent
