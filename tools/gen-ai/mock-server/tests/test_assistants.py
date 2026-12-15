@@ -120,12 +120,16 @@ def test_streamed_run_stops_at_requires_action_when_tools_are_offered(
     assert events[-1] == ("thread.run.requires_action", {**plain, "usage": None})
 
 
+@pytest.mark.parametrize(
+    "run_endpoint",
+    ["/v1/threads/thread-mock-001/runs", "/v1/threads/runs"],
+    ids=["existing-thread", "new-thread"],
+)
 def test_streamed_tool_outputs_complete_the_run(
-    client: FlaskClient, assistant_with_tool: str
+    client: FlaskClient, assistant_with_tool: str, run_endpoint: str
 ) -> None:
     run = client.post(
-        "/v1/threads/thread-mock-001/runs",
-        json={"assistant_id": assistant_with_tool, "stream": True},
+        run_endpoint, json={"assistant_id": assistant_with_tool, "stream": True}
     )
     run_id = _events(run)[-1][1]["id"]
 
@@ -264,41 +268,24 @@ def test_streamed_create_thread_and_run_starts_with_the_thread(
     assert events[-1][0] == "thread.run.completed"
 
 
-def test_streamed_create_thread_and_run_with_tools_requires_action(
-    client: FlaskClient, assistant_with_tool: str
+@pytest.mark.parametrize("stream", [False, True], ids=["json", "sse"])
+def test_create_thread_and_run_with_tools_requires_action(
+    client: FlaskClient, assistant_with_tool: str, stream: bool
 ) -> None:
-    events = _events(
-        client.post(
-            "/v1/threads/runs",
-            json={"assistant_id": assistant_with_tool, "stream": True},
-        )
+    response = client.post(
+        "/v1/threads/runs",
+        json={
+            "assistant_id": assistant_with_tool,
+            **({"stream": True} if stream else {}),
+        },
     )
-
-    assert events[0][0] == "thread.created"
-    assert events[-1][0] == "thread.run.requires_action"
-    assert events[-1][1]["assistant_id"] == assistant_with_tool
-    run_id = events[-1][1]["id"]
-
-    events = _events(
-        client.post(
-            f"/v1/threads/thread-mock-001/runs/{run_id}/submit_tool_outputs",
-            json={
-                "tool_outputs": [
-                    {"tool_call_id": "call_mock_001", "output": "sunny"}
-                ],
-                "stream": True,
-            },
-        )
-    )
-    assert events[-1][0] == "thread.run.completed"
-
-
-def test_create_thread_and_run_without_stream_requires_action_with_tools(
-    client: FlaskClient, assistant_with_tool: str
-) -> None:
-    run = client.post(
-        "/v1/threads/runs", json={"assistant_id": assistant_with_tool}
-    ).json
+    if stream:
+        events = _events(response)
+        assert events[0][0] == "thread.created"
+        assert events[-1][0] == "thread.run.requires_action"
+        run = events[-1][1]
+    else:
+        run = response.json
 
     assert run["status"] == "requires_action"
     assert run["assistant_id"] == assistant_with_tool
