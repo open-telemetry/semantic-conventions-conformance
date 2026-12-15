@@ -1,0 +1,18 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: rpc-conformance
+instrumented_library: org.apache.dubbo:dubbo
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../contracts/client.yaml
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: rpc
+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
+  # The Dubbo JUL records are unrelated to the RPC signals under test.
+  OTEL_INSTRUMENTATION_JAVA_UTIL_LOGGING_ENABLED: "false"
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+setup: otel-conformance-java prepare dubbo:opentelemetry-javaagent
+scenarios:
+  unary:
+    run: otel-conformance-java run dubbo:opentelemetry-javaagent io.opentelemetry.conformance.rpc.dubbo.DubboScenario client
