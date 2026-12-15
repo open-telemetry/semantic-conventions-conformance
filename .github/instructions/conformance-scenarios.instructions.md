@@ -12,4 +12,4 @@ applyTo: "scenarios/**"
 
 - Keep telemetry configuration local to the components under test when possible. If the integration requires global configuration, or the scenario is testing global setup itself, run it in a dedicated process or page so unrelated code doesn't share that configuration.
 
-- Skip defensive checks for conditions the runner or fixture already guarantees. Keep checks that verify the workload ran as intended.
+- Skip defensive checks for conditions the runner or fixture already guarantees. Only assert attributes that verify the workload ran as intended or check a specific semantic convention requirement. Assert exact values only when the scenario determines them.
