@@ -7,15 +7,21 @@ plugins {
 
 dependencies {
     api(libs.thrift)
+    compileOnly(libs.slf4j.api)
     implementation(project(":scenario-support"))
 }
 
 val thriftFile = layout.projectDirectory.file("src/main/thrift/echo.thrift")
 val generatedThriftDir = layout.buildDirectory.dir("generated/thrift/main")
+// The published compiler image stops at 0.22.0; its output compiles against libthrift 0.25.0.
+val thriftCompilerVersion = "0.22.0"
+val thriftGenerator = "java:generated_annotations=suppress"
 
 val generateThriftSources =
     tasks.register<Exec>("generateThriftSources") {
         inputs.file(thriftFile)
+        inputs.property("thriftCompilerVersion", thriftCompilerVersion)
+        inputs.property("thriftGenerator", thriftGenerator)
         outputs.dir(generatedThriftDir)
 
         executable = "docker"
@@ -27,9 +33,9 @@ val generateThriftSources =
             "${thriftFile.asFile.absolutePath}:/thrift/input/echo.thrift:ro",
             "-v",
             "${generatedThriftDir.get().asFile.absolutePath}:/thrift/output",
-            "ghcr.io/reddit/thrift-compiler:0.13.0",
+            "ghcr.io/reddit/thrift-compiler:$thriftCompilerVersion",
             "--gen",
-            "java",
+            thriftGenerator,
             "-out",
             "/thrift/output",
             "/thrift/input/echo.thrift",
