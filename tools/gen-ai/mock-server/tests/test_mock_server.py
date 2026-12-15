@@ -549,17 +549,8 @@ def test_chat_calls_the_same_tool_again_in_a_later_turn(client, optional_fields)
     assert call["id"] == "call_mock_002"
 
 
-@pytest.mark.parametrize(
-    "path",
-    [
-        "/mistral/v1/chat/completions",
-        "/v2/chat",
-        "/api/chat",
-    ],
-)
-def test_every_openai_shaped_provider_calls_a_tool_again_in_a_later_turn(client, path):
-    """The turn rule is shared, so Mistral, Cohere and Ollama behave like OpenAI."""
-    response = client.post(
+def _later_turn_tool_response(client, path):
+    return client.post(
         path,
         json={
             "model": "mock-model",
@@ -568,9 +559,21 @@ def test_every_openai_shaped_provider_calls_a_tool_again_in_a_later_turn(client,
             "stream": False,
         },
     )
-    body = response.json
-    message = body.get("message") or body["choices"][0]["message"]
-    assert message["tool_calls"]
+
+
+def test_mistral_calls_a_tool_again_in_a_later_turn(client):
+    response = _later_turn_tool_response(client, "/mistral/v1/chat/completions")
+    assert response.json["choices"][0]["message"]["tool_calls"]
+
+
+def test_cohere_calls_a_tool_again_in_a_later_turn(client):
+    response = _later_turn_tool_response(client, "/v2/chat")
+    assert response.json["message"]["tool_calls"]
+
+
+def test_ollama_calls_a_tool_again_in_a_later_turn(client):
+    response = _later_turn_tool_response(client, "/api/chat")
+    assert response.json["message"]["tool_calls"]
 
 
 def test_responses_calls_the_same_tool_again_in_a_later_turn(client):
