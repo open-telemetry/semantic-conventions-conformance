@@ -4,6 +4,7 @@
 import pytest
 from aws_event_stream import aws_events
 from flask.testing import FlaskClient
+from stream_text import join_fragmented_text
 
 from genai_mock_server import app
 
@@ -88,7 +89,4 @@ def test_retrieve_and_generate_stream_uses_output_events(
     events = aws_events(response)
     assert all(event_type == "output" for event_type, _ in events)
     pieces = [chunk["text"] for _, chunk in events]
-    assert sum(bool(piece) for piece in pieces) > 1
-    assert "".join(pieces) == (
-        "Paris is the capital of France."
-    )
+    assert join_fragmented_text(pieces) == "Paris is the capital of France."

@@ -6,7 +6,13 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.
 
-- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Assert on what clients rely on, including stream framing and, when the request enables incremental content delivery and nonempty content is expected, fragmentation (for text, reconstruct the expected message from decoded events and require non-whitespace text in multiple events). Don't pin incidental details such as exact delta counts. Use inputs or state that make the test fail if the behavior is missing or its trigger is ignored.
+- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Use inputs and assertions that catch a broken behavior, including when the mock ignores a request option or value that should change the response. Check what clients or scenarios rely on, not incidental details such as exact delta counts.
+
+- Variants of the same behavior share a test, with separate cases or parameters as needed.
+
+- Provider tests reuse common assertions for shared behavior.
+
+- Protocol-specific assertions stay in the relevant provider's tests.
 
 - Exercise alternate triggers independently, even when they return the same response. Cover combinations only when the triggers interact in a client-visible way.
 
