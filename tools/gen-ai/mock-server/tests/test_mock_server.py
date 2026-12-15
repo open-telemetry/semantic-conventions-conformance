@@ -2913,6 +2913,112 @@ def test_anthropic_reports_cache_writes_per_ttl(client):
     )
 
 
+@pytest.mark.parametrize(
+    ("body", "expected_parts"),
+    [
+        pytest.param({}, ["text"], id="text"),
+        pytest.param(
+            {"tools": [{"functionDeclarations": [{"name": "get_weather"}]}]},
+            ["functionCall"],
+            id="tool-call",
+        ),
+        pytest.param(
+            {
+                "contents": [
+                    {"role": "user", "parts": [{"text": "What is the weather?"}]},
+                    {"role": "model", "parts": [{"functionCall": {"name": "get_weather", "args": {}}}]},
+                    {"role": "user", "parts": [{"functionResponse": {"name": "get_weather", "response": {"temp": 70}}}]},
+                ],
+                "tools": [{"functionDeclarations": [{"name": "get_weather"}]}],
+            },
+            ["text"],
+            id="function-response",
+        ),
+        pytest.param(
+            {"generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}},
+            ["text", "inlineData"],
+            id="multimodal-output",
+        ),
+        pytest.param(
+            {"generationConfig": {"responseMimeType": "application/json"}},
+            ["text"],
+            id="structured",
+        ),
+    ],
+)
+def test_vertex_reports_traffic_type_only_on_its_own_route(client, body, expected_parts):
+    body = {"contents": [{"role": "user", "parts": [{"text": "What is the weather?"}]}], **body}
+    config = body.get("generationConfig", {})
+    model = "gemini-2.5-flash-image" if "IMAGE" in config.get("responseModalities", []) else "gemini-2.5-flash"
+    route = f"models/{model}:generateContent"
+    vertex = client.post(
+        f"/v1/projects/test/locations/us-central1/publishers/google/{route}", json=body
+    )
+    gemini = client.post(f"/v1beta/{route}", json=body)
+
+    assert vertex.status_code == gemini.status_code == 200
+    vertex_body = vertex.json
+    assert vertex_body["usageMetadata"].pop("trafficType", None) == "ON_DEMAND"
+    assert "trafficType" not in gemini.json["usageMetadata"]
+    assert vertex_body == gemini.json
+    parts = vertex_body["candidates"][0]["content"]["parts"]
+    assert [key for part in parts for key in part] == expected_parts
+    if config.get("responseMimeType") == "application/json":
+        assert json.loads(parts[0]["text"]) == {}
+    if len(body["contents"]) > 1:
+        assert vertex_body["usageMetadata"]["toolUsePromptTokenCount"] > 0
+
+
+@pytest.mark.parametrize(
+    ("endpoint", "expected_traffic_type"),
+    [
+        ("/v1beta/models/gemini-2.5-flash:generateContent", None),
+        (
+            "/v1/projects/test/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent",
+            "ON_DEMAND",
+        ),
+    ],
+    ids=["gemini", "vertex"],
+)
+def test_google_input_media_with_text_output_reports_the_route_tier(client, endpoint, expected_traffic_type):
+    response = _post_deterministically(
+        client,
+        endpoint,
+        {
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [
+                        {"text": "Describe this image."},
+                        {
+                            "inlineData": {
+                                "mimeType": "image/png",
+                                "data": (
+                                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk"
+                                    "YPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+                                ),
+                            },
+                        },
+                    ],
+                },
+            ],
+        },
+    )
+    usage = response.json["usageMetadata"]
+    assert usage["promptTokensDetails"] == [
+        {"modality": "TEXT", "tokenCount": 25},
+        {"modality": "IMAGE", "tokenCount": 258},
+    ]
+    assert usage["candidatesTokensDetails"] == [{"modality": "TEXT", "tokenCount": 12}]
+    assert response.json["candidates"][0]["content"]["parts"] == [
+        {"text": "The attached media shows a mock scene."},
+    ]
+    if expected_traffic_type is None:
+        assert "trafficType" not in usage
+    else:
+        assert usage.get("trafficType") == expected_traffic_type
+
+
 def test_google_reports_a_cached_and_per_modality_breakdown(client):
     response = client.post(
         "/v1beta/models/gemini-2.0-flash:generateContent",
@@ -3074,24 +3180,29 @@ def test_google_function_schema_aliases_generate_arguments(client, declarations_
 
 
 @pytest.mark.parametrize(
-    ("path", "mimetype"),
+    ("path", "mimetype", "traffic_type"),
     [
         (
             "/v1beta/models/gemini-2.0-flash:streamGenerateContent",
             "application/x-ndjson",
+            None,
         ),
         (
             "/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent",
             "application/json",
+            "ON_DEMAND",
         ),
         (
             "/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent?alt=sse",
             "text/event-stream",
+            "ON_DEMAND",
         ),
     ],
     ids=["gemini-v1beta", "vertex-rest", "vertex-sse"],
 )
-def test_google_stream_reports_text_completion_usage_and_identity(client, path, mimetype):
+def test_google_stream_reports_text_completion_usage_and_identity(
+    client, path, mimetype, traffic_type
+):
     response = client.post(path, json={"contents": [{"role": "user", "parts": [{"text": "hi"}]}]})
     assert response.status_code == 200
     assert response.mimetype == mimetype
@@ -3119,11 +3230,15 @@ def test_google_stream_reports_text_completion_usage_and_identity(client, path, 
     assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert not any(candidate.get("finishReason") for candidate in candidates[:-1])
     assert candidates[-1]["finishReason"] == "STOP"
-    assert chunks[-1]["usageMetadata"] == {
+    assert all("trafficType" not in chunk.get("usageMetadata", {}) for chunk in chunks[:-1])
+    expected_usage = {
         "promptTokenCount": 25,
         "candidatesTokenCount": 6,
         "totalTokenCount": 31,
     }
+    if traffic_type is not None:
+        expected_usage["trafficType"] = traffic_type
+    assert chunks[-1]["usageMetadata"] == expected_usage
 
 
 def test_ollama_chat_calls_an_offered_tool(client):
