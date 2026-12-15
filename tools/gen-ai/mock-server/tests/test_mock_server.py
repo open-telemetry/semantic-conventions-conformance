@@ -1731,38 +1731,34 @@ def test_embeddings_survive_an_unusable_dimension_count(client):
     assert len(response.json["data"][0]["embedding"]) == 256
 
 
-def test_chat_reports_the_service_tier_that_served_the_request(client):
-    def tier(requested):
-        response = client.post(
-            "/v1/chat/completions",
-            json={
-                "model": "gpt-4o-mini",
-                "messages": [{"role": "user", "content": "hi"}],
-                **({"service_tier": requested} if requested else {}),
-            },
-        )
-        return response.json["service_tier"]
-
-    assert tier(None) == "default"
-    # "auto" is a request for the API to choose, never the tier it answers on.
-    assert tier("auto") == "default"
-    assert tier("flex") == "flex"
-
-
-def test_streaming_chat_reports_the_service_tier(client):
+@pytest.mark.parametrize(
+    "stream,requested,expected",
+    [
+        (False, None, "default"),
+        (False, "auto", "default"),
+        (False, "flex", "flex"),
+        (True, "priority", "priority"),
+    ],
+)
+def test_chat_reports_the_service_tier_that_served_the_request(
+    client, stream, requested, expected
+):
     response = client.post(
         "/v1/chat/completions",
         json={
             "model": "gpt-4o-mini",
             "messages": [{"role": "user", "content": "hi"}],
-            "service_tier": "priority",
-            "stream": True,
+            **({"service_tier": requested} if requested is not None else {}),
+            "stream": stream,
         },
     )
-    first = json.loads(
-        response.get_data(as_text=True).split("\n\n")[0].removeprefix("data: ")
-    )
-    assert first["service_tier"] == "priority"
+    if stream:
+        result = json.loads(
+            response.get_data(as_text=True).split("\n\n")[0].removeprefix("data: ")
+        )
+    else:
+        result = response.json
+    assert result["service_tier"] == expected
 
 
 @pytest.mark.parametrize(
@@ -3557,40 +3553,30 @@ def test_smolagents_gets_the_first_tool_before_any_observation(client):
     assert call["function"]["name"] == "get_weather"
 
 
-def test_smolagents_gets_final_answer_after_an_observation(client):
+@pytest.mark.parametrize("stream", [False, True])
+def test_smolagents_gets_final_answer_after_an_observation(client, stream):
     body = _smolagents_request(
         {"role": "assistant", "content": [{"type": "text", "text": "Calling tools:\n[{'id': 'call_mock_001'}]"}]},
         {"role": "user", "content": [{"type": "text", "text": "Observation:\n70 degrees"}]},
     )
+    body["stream"] = stream
 
     first = client.post("/v1/chat/completions", json=body)
     second = client.post("/v1/chat/completions", json=body)
 
     assert first.get_data() == second.get_data()
-    call = first.json["choices"][0]["message"]["tool_calls"][0]
+    if stream:
+        batches = [
+            json.loads(line[6:])["choices"][0]["delta"].get("tool_calls", [])
+            for line in first.get_data(as_text=True).splitlines()
+            if line.startswith("data: {")
+        ]
+        call = streamed_tool_calls(batches)[0]
+    else:
+        call = first.json["choices"][0]["message"]["tool_calls"][0]
     assert call["function"]["name"] == "final_answer"
     assert json.loads(call["function"]["arguments"]) == {"answer": "mock-answer"}
     assert call["id"] == "call_mock_002"
-
-
-def test_smolagents_gets_final_answer_after_an_observation_streamed(client):
-    body = _smolagents_request(
-        {"role": "assistant", "content": [{"type": "text", "text": "Calling tools:\n[{'id': 'call_mock_001'}]"}]},
-        {"role": "user", "content": [{"type": "text", "text": "Observation:\n70 degrees"}]},
-    )
-
-    response = client.post("/v1/chat/completions", json={**body, "stream": True})
-
-    deltas = [
-        call
-        for line in response.get_data(as_text=True).splitlines()
-        if line.startswith("data: ") and line != "data: [DONE]"
-        for call in json.loads(line[len("data: ") :])["choices"][0]["delta"].get("tool_calls", [])
-    ]
-    assert deltas[0]["id"] == "call_mock_002"
-    assert deltas[0]["function"]["name"] == "final_answer"
-    arguments = "".join(delta["function"]["arguments"] for delta in deltas)
-    assert json.loads(arguments) == {"answer": "mock-answer"}
 
 
 def test_agentcore_evaluate_result_matches_the_evaluator_rating_scale(client):

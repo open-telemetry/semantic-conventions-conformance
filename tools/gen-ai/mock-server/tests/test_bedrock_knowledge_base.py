@@ -14,16 +14,15 @@ def client() -> FlaskClient:
     return app.test_client()
 
 
-@pytest.mark.parametrize("limit,expected", [(1, 1), (2, 2), (5, 2)])
+@pytest.mark.parametrize("limit,expected", [(None, 2), (1, 1), (2, 2), (5, 2)])
 def test_retrieve_returns_ranked_documents(
-    client: FlaskClient, limit: int, expected: int
+    client: FlaskClient, limit: int | None, expected: int
 ) -> None:
-    body = {
-        "retrievalQuery": {"text": "What is the capital of France?"},
-        "retrievalConfiguration": {
+    body = {"retrievalQuery": {"text": "What is the capital of France?"}}
+    if limit is not None:
+        body["retrievalConfiguration"] = {
             "vectorSearchConfiguration": {"numberOfResults": limit}
-        },
-    }
+        }
     response = client.post("/knowledgebases/KB12345678/retrieve", json=body)
     assert response.status_code == 200
     assert (
@@ -44,14 +43,6 @@ def test_retrieve_returns_ranked_documents(
     assert [result["score"] for result in results] == sorted(
         [result["score"] for result in results], reverse=True
     )
-
-
-def test_retrieve_defaults_to_two_results(client: FlaskClient) -> None:
-    response = client.post(
-        "/knowledgebases/KB12345678/retrieve",
-        json={"retrievalQuery": {"text": "hi"}},
-    )
-    assert len(response.json["retrievalResults"]) == 2
 
 
 @pytest.mark.parametrize("session_id", [None, "existing-session"])

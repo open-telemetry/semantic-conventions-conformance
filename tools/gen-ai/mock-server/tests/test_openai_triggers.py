@@ -161,6 +161,9 @@ def test_retrieve_canned_non_completed_responses(client: FlaskClient, endpoint: 
     assert failed.json["error"]["code"] == "server_error"
 
 
+@pytest.mark.parametrize(
+    "stream,model", [(False, "gpt-4.1-nano"), (True, "gpt-4o-mini")]
+)
 @pytest.mark.parametrize("as_parts", [False, True], ids=["string", "text-parts"])
 @pytest.mark.parametrize(
     ("marker", "expected_reason"),
@@ -170,47 +173,32 @@ def test_retrieve_canned_non_completed_responses(client: FlaskClient, endpoint: 
     ],
 )
 def test_chat_finish_reason_sentinels(
-    client: FlaskClient, marker: str, expected_reason: str, as_parts: bool
+    client: FlaskClient,
+    marker: str,
+    expected_reason: str,
+    as_parts: bool,
+    stream: bool,
+    model: str,
 ) -> None:
     content = [{"type": "text", "text": f"{marker} hi"}] if as_parts else f"{marker} hi"
     body = {
-        "model": "gpt-4.1-nano",
+        "model": model,
+        "stream": stream,
         "messages": [{"role": "user", "content": content}],
         "tools": [{"type": "function", "function": {"name": "get_weather", "parameters": {}}}],
     }
     first = client.post("/v1/chat/completions", json=body)
     assert first.status_code == 200
     assert client.post("/v1/chat/completions", json=body).data == first.data
-    assert first.json["model"] == "gpt-4.1-nano"
-    assert first.json["choices"][0]["finish_reason"] == expected_reason
-    assert "tool_calls" not in first.json["choices"][0]["message"]
-    assert first.json["usage"]["completion_tokens"] > 0
-
-
-@pytest.mark.parametrize("as_parts", [False, True], ids=["string", "text-parts"])
-@pytest.mark.parametrize(
-    ("marker", "expected_reason"),
-    [
-        ("[MOCK_INCOMPLETE]", "length"),
-        ("[MOCK_CONTENT_FILTER]", "content_filter"),
-    ],
-)
-def test_streaming_chat_finish_reason_sentinels(
-    client: FlaskClient, marker: str, expected_reason: str, as_parts: bool
-) -> None:
-    content = [{"type": "text", "text": f"{marker} hi"}] if as_parts else f"{marker} hi"
-    body = {
-        "model": "gpt-4o-mini",
-        "stream": True,
-        "messages": [{"role": "user", "content": content}],
-        "tools": [{"type": "function", "function": {"name": "get_weather", "parameters": {}}}],
-    }
-    first = client.post("/v1/chat/completions", json=body)
-    assert first.status_code == 200
-    assert client.post("/v1/chat/completions", json=body).data == first.data
-    chunks = _sse_events(first.get_data(as_text=True))
-    assert chunks[-1]["choices"][0]["finish_reason"] == expected_reason
-    assert not any("tool_calls" in c["choices"][0]["delta"] for c in chunks)
+    if stream:
+        chunks = _sse_events(first.get_data(as_text=True))
+        assert chunks[-1]["choices"][0]["finish_reason"] == expected_reason
+        assert not any("tool_calls" in c["choices"][0]["delta"] for c in chunks)
+    else:
+        assert first.json["model"] == model
+        assert first.json["choices"][0]["finish_reason"] == expected_reason
+        assert "tool_calls" not in first.json["choices"][0]["message"]
+        assert first.json["usage"]["completion_tokens"] > 0
 
 
 @pytest.mark.parametrize("stream", [False, True])
