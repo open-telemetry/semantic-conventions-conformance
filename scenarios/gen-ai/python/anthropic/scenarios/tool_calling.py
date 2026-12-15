@@ -40,6 +40,10 @@ first = client.messages.create(
     extra_body={"temperature": 0.5},
 )
 
+tool_calls = [block for block in first.content if block.type == "tool_use"]
+if not tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
+
 messages.append({"role": "assistant", "content": first.content})
 messages.append(
     {
@@ -47,11 +51,10 @@ messages.append(
         "content": [
             {
                 "type": "tool_result",
-                "tool_use_id": block.id,
-                "content": f"70 degrees and sunny in {block.input['location']}",
+                "tool_use_id": call.id,
+                "content": f"70 degrees and sunny in {call.input['location']}",
             }
-            for block in first.content
-            if block.type == "tool_use"
+            for call in tool_calls
         ],
     }
 )

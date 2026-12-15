@@ -46,9 +46,9 @@ exporter configuration, and [`php/`](php/README.md) for Composer installation
 and the request-scoped server lifecycle.
 
 In Rust the split is between crates. Its plain workload crates hold native
-Actix Web routes, a Tower HTTP service, and the awc request sequence without
-importing OpenTelemetry. The instrumentation-specific binary crates install
-their middleware around those workloads. One Cargo workspace at `rust/`
+Actix Web and Axum routes, a Tower HTTP service, and the awc request sequence
+without importing OpenTelemetry. The instrumentation-specific binary crates
+install their middleware around those workloads. One Cargo workspace at `rust/`
 includes the shared crates under `tools/` and commits one lockfile for all of
 them. The Tower service uses Hyper for HTTP transport without a router, so it
 does not provide `http.route` or route-template span names.
@@ -65,7 +65,7 @@ shared without aggregating independent requests into one report.
 | --- | --- |
 | `GET /health` | Readiness only. It is not a contract-list scenario. |
 | `GET /users/123` | A parameterized route, so `http.route` is the template rather than the concrete path. |
-| `GET /users/123?fields=name&verbose=true` | A query string, which is `url.query` and must not leak into `http.route`, `url.path` or the span name. |
+| `GET /users/456?fields=name&verbose=true` | A query string, which is `url.query` and must not leak into `http.route`, `url.path` or the span name. Its distinct path lets validation identify this request when `url.query` is missing. |
 | `POST /items` | A non-GET carrying a body. The answer echoes it, so a scenario that never read the body fails. |
 | `GET /status/404` | A 4xx: `error.type` and `http.response.status_code`, on the span and the duration metric. |
 | `GET /status/500` | A 5xx, which some instrumentations treat differently from a 4xx. |

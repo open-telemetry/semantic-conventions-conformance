@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.postgresql.client": [
+    "postgresql.client.operation": [
       "db.namespace",
       "db.query.summary",
       "db.query.text",

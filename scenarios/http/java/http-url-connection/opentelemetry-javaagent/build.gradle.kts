@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":http-url-connection:scenarios"))
+    implementation(project(":http-test-client"))
+    implementation(project(":scenario-support"))
     add("javaAgent", libs.opentelemetry.javaagent)
 }

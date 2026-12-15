@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare http-url-connection:opentelemetry-javaagent
 server:
   run: http-mock-server --port ${PORT}
 
-scenario_run: otel-conformance-java run http-url-connection:opentelemetry-javaagent HttpUrlConnectionJavaagentClientScenario
+scenario_run: otel-conformance-java run http-url-connection:opentelemetry-javaagent io.opentelemetry.conformance.http.httpurlconnection.HttpUrlConnectionClientScenario
