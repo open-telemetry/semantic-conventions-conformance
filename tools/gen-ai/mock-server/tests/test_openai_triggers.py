@@ -5,6 +5,7 @@ import json
 
 import pytest
 from flask.testing import FlaskClient
+from response_assertions import post_deterministically
 
 from genai_mock_server import app
 
@@ -45,9 +46,7 @@ def test_responses_incomplete_sentinel(
         "input": request_input,
         "tools": [{"type": "function", "name": "get_weather", "parameters": {}}],
     }
-    first = client.post(endpoint, json=body)
-    assert first.status_code == 200
-    assert client.post(endpoint, json=body).data == first.data
+    first = post_deterministically(client, endpoint, body)
     result = first.json
     assert result["status"] == "incomplete"
     assert result["incomplete_details"] == {"reason": "max_output_tokens"}
@@ -67,9 +66,7 @@ def test_responses_incomplete_sentinel(
 @pytest.mark.parametrize("endpoint", ["/v1/responses", "/openai/v1/responses"])
 def test_responses_incomplete_sentinel_streaming(client: FlaskClient, endpoint: str) -> None:
     body = {"model": "gpt-4o-mini", "input": "[MOCK_INCOMPLETE] hi", "stream": True}
-    first = client.post(endpoint, json=body)
-    assert first.status_code == 200
-    assert client.post(endpoint, json=body).data == first.data
+    first = post_deterministically(client, endpoint, body)
     events = _sse_events(first.get_data(as_text=True))
     assert "incomplete_details" not in events[0]["response"]
     assert "incomplete_details" not in events[1]["response"]
@@ -181,9 +178,7 @@ def test_chat_finish_reason_sentinels(
     }
     if stream:
         body["stream"] = True
-    first = client.post("/v1/chat/completions", json=body)
-    assert first.status_code == 200
-    assert client.post("/v1/chat/completions", json=body).data == first.data
+    first = post_deterministically(client, "/v1/chat/completions", body)
     if stream:
         chunks = _sse_events(first.get_data(as_text=True))
         result = chunks[-1]

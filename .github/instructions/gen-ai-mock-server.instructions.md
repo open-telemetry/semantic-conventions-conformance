@@ -10,7 +10,7 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Variants of the same behavior share a test, with separate cases or parameters as needed.
 
-- Provider tests reuse common assertions for shared behavior.
+- Provider tests reuse common assertions for shared behavior; matching fixture values alone do not require a helper.
 
 - Protocol-specific assertions stay in the relevant provider's tests.
 

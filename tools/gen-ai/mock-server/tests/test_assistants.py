@@ -242,16 +242,14 @@ def test_streamed_run_without_tools_answers_in_one_stream(
 
 
 def test_create_thread_returns_the_standalone_response(client: FlaskClient) -> None:
-    response = client.post("/v1/threads", json={})
+    response = post_deterministically(client, "/v1/threads", {})
 
-    assert response.status_code == 200
     assert response.mimetype == "application/json"
     thread = response.json
     assert thread["object"] == "thread"
     assert isinstance(thread["id"], str) and thread["id"]
     assert isinstance(thread["created_at"], int)
     assert thread["metadata"] == {}
-    assert client.post("/v1/threads", json={}).data == response.data
 
 
 def test_streamed_create_thread_and_run_starts_with_the_thread(
