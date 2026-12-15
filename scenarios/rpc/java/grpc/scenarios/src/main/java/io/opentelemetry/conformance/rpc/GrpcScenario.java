@@ -12,6 +12,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.UnaryOperator;
 
@@ -43,12 +45,28 @@ public final class GrpcScenario {
   }
 
   public static void server(UnaryOperator<ServerBuilder<?>> customize) throws Exception {
-    Server server = GrpcWorkload.startServer(customize);
+    ExecutorService executor = Executors.newSingleThreadExecutor();
     try {
-      Process peer = peer("peer-client", Integer.toString(server.getPort()));
-      finish(peer);
+      Server server =
+          GrpcWorkload.startServer(builder -> customize.apply(builder).executor(executor));
+      try {
+        Process peer = peer("peer-client", Integer.toString(server.getPort()));
+        finish(peer);
+      } finally {
+        if (!server.shutdownNow().awaitTermination(10, TimeUnit.SECONDS)) {
+          throw new IllegalStateException("gRPC server did not terminate");
+        }
+      }
+
+      // Transport termination does not wait for queued call completion callbacks.
+      executor.shutdown();
+      if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
+        throw new IllegalStateException("gRPC server callbacks did not finish");
+      }
     } finally {
-      server.shutdownNow().awaitTermination(10, TimeUnit.SECONDS);
+      if (!executor.isTerminated()) {
+        executor.shutdownNow();
+      }
     }
   }
 
