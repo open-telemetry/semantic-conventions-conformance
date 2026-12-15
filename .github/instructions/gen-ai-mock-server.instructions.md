@@ -10,7 +10,7 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Variants of the same behavior share a test, with separate cases or parameters as needed.
 
-- Protocol-specific assertions stay in the relevant provider's tests.
+- Keep provider-specific protocol assertions in single-provider test functions.
 
 - Exercise alternate triggers independently, even when they return the same response. Cover combinations only when the triggers interact in a client-visible way.
 
