@@ -38,16 +38,15 @@ val generateThriftSources =
         inputs.file(thriftFile)
         inputs.property("thriftCompilerVersion", thriftCompilerVersion)
         inputs.property("thriftGenerator", thriftGenerator)
-        inputs.property("dockerUser", dockerUser)
         outputs.dir(generatedThriftDir)
 
         executable = "docker"
+        args("run", "--rm", "--platform=linux/amd64")
+        if (!providers.systemProperty("os.name").get().startsWith("Windows", ignoreCase = true)) {
+            inputs.property("dockerUser", dockerUser)
+            args("--user", dockerUser.get())
+        }
         args(
-            "run",
-            "--rm",
-            "--platform=linux/amd64",
-            "--user",
-            dockerUser.get(),
             "-v",
             "${thriftFile.asFile.absolutePath}:/thrift/input/echo.thrift:ro",
             "-v",
