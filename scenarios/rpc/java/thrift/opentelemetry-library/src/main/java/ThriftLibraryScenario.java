@@ -4,6 +4,7 @@
  */
 import io.opentelemetry.conformance.rpc.thrift.Echo;
 import io.opentelemetry.conformance.rpc.thrift.ThriftWorkload;
+import io.opentelemetry.conformance.rpc.thrift.ThriftWorkload.Operation;
 import io.opentelemetry.conformance.scenario.sdk.ScenarioSdk;
 import io.opentelemetry.instrumentation.thrift.v0_13.ThriftTelemetry;
 
@@ -17,7 +18,9 @@ public final class ThriftLibraryScenario {
         case "client" ->
             ThriftWorkload.client(client -> telemetry.wrapClient(client, Echo.Iface.class));
         case "server" ->
-            ThriftWorkload.server(processor -> telemetry.wrapServerProcessor(processor, ""));
+            ThriftWorkload.server(
+                processor -> telemetry.wrapServerProcessor(processor, ""),
+                Operation.valueOf(args[1]));
         default -> throw new IllegalArgumentException("unknown side: " + args[0]);
       }
     }

@@ -12,5 +12,7 @@ weaver:
   config: ../../../../../../tools/java/weaver.toml
 setup: otel-conformance-java prepare thrift:opentelemetry-javaagent
 scenarios:
-  unary:
-    run: otel-conformance-java run thrift:opentelemetry-javaagent io.opentelemetry.conformance.rpc.thrift.ThriftScenario server
+  unary-success:
+    run: otel-conformance-java run thrift:opentelemetry-javaagent io.opentelemetry.conformance.rpc.thrift.ThriftScenario server SUCCESS
+  unary-failure:
+    run: otel-conformance-java run thrift:opentelemetry-javaagent io.opentelemetry.conformance.rpc.thrift.ThriftScenario server FAILURE

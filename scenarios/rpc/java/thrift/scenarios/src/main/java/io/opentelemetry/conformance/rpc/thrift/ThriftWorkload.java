@@ -27,6 +27,11 @@ import org.apache.thrift.transport.TTransport;
 
 /** A deterministic unary Thrift workload; neither side initializes instrumentation. */
 public final class ThriftWorkload {
+  public enum Operation {
+    SUCCESS,
+    FAILURE
+  }
+
   private ThriftWorkload() {}
 
   public static void client(Function<Echo.Client, Echo.Iface> customize) throws Exception {
@@ -38,16 +43,17 @@ public final class ThriftWorkload {
       if (portLine == null) {
         throw new IllegalStateException("Thrift peer exited before reporting its port");
       }
-      call(Integer.parseInt(portLine), customize);
+      call(Integer.parseInt(portLine), customize, Operation.SUCCESS, Operation.FAILURE);
     } finally {
       peer.getOutputStream().close();
       finish(peer);
     }
   }
 
-  public static void server(UnaryOperator<TProcessor> customize) throws Exception {
+  public static void server(UnaryOperator<TProcessor> customize, Operation operation)
+      throws Exception {
     try (RunningServer server = startServer(customize)) {
-      Process peer = peer("peer-client", Integer.toString(server.port()));
+      Process peer = peer("peer-client", Integer.toString(server.port()), operation.name());
       finish(peer);
     }
   }
@@ -60,26 +66,35 @@ public final class ThriftWorkload {
     }
   }
 
-  public static void peerClient(int port) throws Exception {
-    call(port, client -> client);
+  public static void peerClient(int port, Operation operation) throws Exception {
+    call(port, client -> client, operation);
   }
 
-  private static void call(int port, Function<Echo.Client, Echo.Iface> customize) throws Exception {
+  private static void call(
+      int port, Function<Echo.Client, Echo.Iface> customize, Operation... operations)
+      throws Exception {
     TTransport transport = new TSocket("127.0.0.1", port, 10_000);
     transport.open();
     try {
       Echo.Iface client = customize.apply(new Echo.Client(new TBinaryProtocol(transport)));
       String request = "hello";
-      String response = client.success(request);
-      if (!request.equals(response)) {
-        throw new AssertionError("incorrect echo response");
-      }
-      try {
-        client.failure(request);
-        throw new AssertionError("expected an application exception");
-      } catch (TApplicationException e) {
-        if (e.getType() != TApplicationException.INTERNAL_ERROR) {
-          throw e;
+      for (Operation operation : operations) {
+        switch (operation) {
+          case SUCCESS -> {
+            if (!request.equals(client.success(request))) {
+              throw new AssertionError("incorrect echo response");
+            }
+          }
+          case FAILURE -> {
+            try {
+              client.failure(request);
+              throw new AssertionError("expected an application exception");
+            } catch (TApplicationException e) {
+              if (e.getType() != TApplicationException.INTERNAL_ERROR) {
+                throw e;
+              }
+            }
+          }
         }
       }
     } finally {

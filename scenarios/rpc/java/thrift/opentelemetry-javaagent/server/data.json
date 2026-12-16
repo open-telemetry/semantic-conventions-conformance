@@ -76,10 +76,22 @@
       "context": {
         "attribute_key": "error.type",
         "match": {
-          "kind": "server",
-          "name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure"
+          "kind": "server"
         },
-        "scenario": "unary"
+        "scenario": "unary-failure"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.method expected 'io.opentelemetry.conformance.rpc.thrift.Echo/failure' on every span, saw ['io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure']",
+      "signal_type": "span",
+      "signal_name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure",
+      "context": {
+        "attribute_key": "rpc.method",
+        "match": {
+          "kind": "server"
+        },
+        "scenario": "unary-failure"
       }
     },
     {
@@ -90,10 +102,22 @@
       "context": {
         "attribute_key": "rpc.status_code",
         "match": {
-          "kind": "server",
-          "name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure"
+          "kind": "server"
         },
-        "scenario": "unary"
+        "scenario": "unary-failure"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.method expected 'io.opentelemetry.conformance.rpc.thrift.Echo/success' on every span, saw ['io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/success']",
+      "signal_type": "span",
+      "signal_name": "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/success",
+      "context": {
+        "attribute_key": "rpc.method",
+        "match": {
+          "kind": "server"
+        },
+        "scenario": "unary-success"
       }
     }
   ]

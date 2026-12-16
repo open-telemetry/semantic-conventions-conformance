@@ -2,24 +2,24 @@
 # SPDX-License-Identifier: Apache-2.0
 
 scenarios:
-  unary:
+  unary-success:
     spans:
-      - match:
-          kind: server
-          name: "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/success"
+      - match: {kind: server}
         expect:
           count: 1
           semantic_conventions:
             rpc.system.name: apache_thrift
-            rpc.method: io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/success
-      - match:
-          kind: server
-          name: "io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure"
+            rpc.method: io.opentelemetry.conformance.rpc.thrift.Echo/success
+    metrics:
+      - rpc.server.call.duration
+  unary-failure:
+    spans:
+      - match: {kind: server}
         expect:
           count: 1
           semantic_conventions:
             rpc.system.name: apache_thrift
-            rpc.method: io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure
+            rpc.method: io.opentelemetry.conformance.rpc.thrift.Echo/failure
             rpc.status_code: "6"
             error.type: "6"
     metrics:
