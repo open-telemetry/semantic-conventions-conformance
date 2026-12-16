@@ -1,0 +1,21 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+scenarios:
+  unary:
+    spans:
+      - match: {kind: server, name: "io.opentelemetry.conformance.rpc.dubbo.DubboEcho/success"}
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: dubbo
+            rpc.method: io.opentelemetry.conformance.rpc.dubbo.DubboEcho/success
+      - match: {kind: server, name: "io.opentelemetry.conformance.rpc.dubbo.DubboEcho/failure"}
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: dubbo
+            rpc.method: io.opentelemetry.conformance.rpc.dubbo.DubboEcho/failure
+            error.type: java.lang.IllegalArgumentException
+    metrics:
+      - rpc.server.call.duration
