@@ -1,7 +1,8 @@
 # Java RPC scenarios
 
-Run the Java gRPC or Dubbo agent or library instrumentation, selecting `client` or
-`server`, from the repository root:
+Run the Java gRPC, Dubbo, or Apache Thrift agent or library instrumentation, selecting
+`client` or `server`, from the repository root. Apache Thrift source generation
+requires Docker:
 
 ```sh
 pip install -e tools/runner -e tools/rpc/runner -e tools/java
@@ -9,6 +10,8 @@ otel-conformance scenarios/rpc/java/grpc/opentelemetry-javaagent/client
 otel-conformance scenarios/rpc/java/grpc/opentelemetry-library/server
 otel-conformance scenarios/rpc/java/dubbo/opentelemetry-javaagent/client
 otel-conformance scenarios/rpc/java/dubbo/opentelemetry-library/server
+otel-conformance scenarios/rpc/java/thrift/opentelemetry-javaagent/client
+otel-conformance scenarios/rpc/java/thrift/opentelemetry-library/server
 ```
 
 Install Weaver and use JDK 25 as described in [Java tooling](../../../tools/java/README.md).
