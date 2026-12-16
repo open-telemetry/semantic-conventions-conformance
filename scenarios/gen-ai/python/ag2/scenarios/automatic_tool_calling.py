@@ -12,7 +12,7 @@ import asyncio
 from collections.abc import Iterable
 
 from ag2 import Agent
-from ag2.config import OpenAIConfig
+from ag2.config import OpenAICompletionsConfig
 from ag2.middleware.base import MiddlewareFactory
 
 AGENT_NAME = "weather_assistant"
@@ -27,7 +27,7 @@ def run(middleware: Iterable[MiddlewareFactory] = ()) -> None:
     agent = Agent(
         AGENT_NAME,
         prompt="You are a helpful assistant.",
-        config=OpenAIConfig(
+        config=OpenAICompletionsConfig(
             model="gpt-4o-mini", max_tokens=100, temperature=0.5
         ),
         tools=[get_current_weather],
