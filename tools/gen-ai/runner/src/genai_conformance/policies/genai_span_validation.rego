@@ -218,6 +218,14 @@ _expected_for_op(op, kind) := expected if {
 	}
 }
 
+# Full-response cache hits skip the model. Prompt caching still incurs usage.
+_cached_usage(span, op, attr) if {
+	startswith(attr, "gen_ai.usage.")
+	span.kind == "client"
+	op in (_inference_ops | _embeddings_ops)
+	_attr_value(span, "gen_ai.response.cached") == true
+}
+
 # Per expected attribute, one violation if missing.
 deny contains _span_finding(
 	"genai_expected_attribute_missing",
@@ -238,6 +246,7 @@ deny contains _span_finding(
 	expected := _expected_for_op(op, input.sample.span.kind)
 	some attr_name in expected
 	not _has_attr(input.sample.span, attr_name)
+	not _cached_usage(input.sample.span, op, attr_name)
 }
 
 # ─── Per-operation span kind (violation) ────────────────────────────────────
