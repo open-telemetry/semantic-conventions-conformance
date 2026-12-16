@@ -22,7 +22,7 @@ from ._spans import span_kind
 SPEC_FILE = "conformance.yaml"
 OtlpProtocol = Literal["grpc", "http/protobuf"]
 DEFAULT_OTLP_PROTOCOL: OtlpProtocol = "grpc"
-_SCENARIO_CONTRACT_KEYS = ("spans", "metrics", "optional_metrics", "events")
+_SCENARIO_CONTRACT_KEYS = ("spans", "metrics", "events")
 
 
 class SpecError(ValueError):
@@ -182,8 +182,7 @@ class ScenarioSpec:
     ``spans``, ``metrics`` and ``events`` are ``None`` when the scenario
     doesn't declare them, which means "not checked" — a scenario with no
     expectations at all only has to run and stay free of semconv violations.
-    Declaring one makes its check exact. ``optional_metrics`` names extra
-    metrics that are permitted but not required.
+    Declaring one makes its check exact.
 
     ``action`` is the protocol-neutral mapping from an indexed contract. The
     runner passes only the selected mapping to the scenario process as JSON.
@@ -207,7 +206,6 @@ class ScenarioSpec:
     description: str = ""
     index: int | None = None
     action: Mapping[str, object] | None = None
-    optional_metrics: tuple[str, ...] = ()
 
     @property
     def display_name(self) -> str:
@@ -640,7 +638,7 @@ def _parse_scenario(
     scenario = _require_mapping(value or {}, where)
     _check_keys(
         scenario,
-        ("env", "run", "expected_violations", *_SCENARIO_CONTRACT_KEYS),
+        ("env", "run", "spans", "metrics", "events", "expected_violations"),
         where,
     )
     spans = (
@@ -667,20 +665,6 @@ def _parse_scenario(
             "declared for every scenario at the top level — remove one of "
             "the two"
         )
-    metrics = (
-        _parse_string_list(scenario["metrics"], f"{where}.metrics")
-        if "metrics" in scenario
-        else None
-    )
-    optional_metrics = _parse_string_list(
-        scenario.get("optional_metrics"), f"{where}.optional_metrics"
-    )
-    if optional_metrics and metrics is None:
-        raise SpecError(f"{where}.optional_metrics requires a metrics list")
-    if overlap := set(optional_metrics).intersection(metrics or ()):
-        raise SpecError(
-            f"{where}.optional_metrics: {sorted(overlap)} also declared in metrics"
-        )
     return ScenarioSpec(
         name=name,
         directory=directory,
@@ -692,7 +676,9 @@ def _parse_scenario(
             _parse_span(span, f"{where}.spans[{index}]")
             for index, span in enumerate(spans)
         ),
-        metrics=metrics,
+        metrics=_parse_string_list(scenario["metrics"], f"{where}.metrics")
+        if "metrics" in scenario
+        else None,
         events=_parse_string_list(scenario["events"], f"{where}.events")
         if "events" in scenario
         else None,
@@ -701,7 +687,6 @@ def _parse_scenario(
         description=description or name,
         index=index,
         action=action,
-        optional_metrics=optional_metrics,
     )
 
 

@@ -14,5 +14,6 @@ setup: otel-conformance-java prepare armeria-grpc:opentelemetry-javaagent
 scenarios:
   unary:
     run: otel-conformance-java run armeria-grpc:opentelemetry-javaagent io.opentelemetry.conformance.rpc.armeria.ArmeriaGrpcScenario server
-    optional_metrics:
+    metrics:
+      - rpc.server.call.duration
       - http.server.request.duration

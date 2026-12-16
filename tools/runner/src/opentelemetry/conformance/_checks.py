@@ -12,15 +12,7 @@ from __future__ import annotations
 import copy
 import re
 from dataclasses import dataclass, field
-from typing import (
-    TYPE_CHECKING,
-    AbstractSet,
-    Hashable,
-    Iterator,
-    Mapping,
-    Sequence,
-    cast,
-)
+from typing import TYPE_CHECKING, Hashable, Iterator, Mapping, Sequence, cast
 
 from ._report import carried_attributes
 from ._spec import (
@@ -142,7 +134,6 @@ def check(
     spans = observed_spans(report)
     contract_checks = _semantic_checks(spec, spans, variables)
     expected_metrics = set(spec.metrics or ())
-    optional_metrics = set(spec.optional_metrics)
     expected_events = set(spec.events or ())
     return Findings(
         failures=[
@@ -153,10 +144,9 @@ def check(
                 else _check_names(
                     "metric",
                     expected=expected_metrics,
-                    optional=optional_metrics,
                     seen=_seen_expected_names(
                         statistics,
-                        expected=expected_metrics | optional_metrics,
+                        expected=expected_metrics,
                         registry_key="seen_registry_metrics",
                         non_registry_key="seen_non_registry_metrics",
                     ),
@@ -459,19 +449,15 @@ def _hashable(value: object) -> object:
 
 
 def _check_names(
-    kind: str,
-    *,
-    expected: set[str],
-    seen: set[str],
-    optional: AbstractSet[str] = frozenset(),
+    kind: str, *, expected: set[str], seen: set[str]
 ) -> list[str]:
-    """Require every expected name and reject extras not explicitly allowed."""
+    """A declared list is exact: nothing missing and nothing extra."""
     failures: list[str] = []
     if missing := expected - seen:
         failures.append(
             f"expected {kind}s {sorted(missing)} but they were not emitted"
         )
-    if extra := seen - expected - optional:
+    if extra := seen - expected:
         failures.append(f"undeclared {kind}s emitted: {sorted(extra)}")
     return failures
 
