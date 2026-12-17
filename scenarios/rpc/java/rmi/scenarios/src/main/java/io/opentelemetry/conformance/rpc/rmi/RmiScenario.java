@@ -118,7 +118,12 @@ public final class RmiScenario {
 
   private static void awaitPeer(Process peer) throws InterruptedException {
     if (!peer.waitFor(30, TimeUnit.SECONDS)) {
-      peer.destroyForcibly();
+      var descendants = peer.descendants().toList();
+      descendants.forEach(ProcessHandle::destroyForcibly);
+      // Give a launcher time to reap its child JVM.
+      if (descendants.isEmpty() || !peer.waitFor(1, TimeUnit.SECONDS)) {
+        peer.destroyForcibly();
+      }
       throw new IllegalStateException("RMI peer timed out");
     }
     if (peer.exitValue() != 0) {
