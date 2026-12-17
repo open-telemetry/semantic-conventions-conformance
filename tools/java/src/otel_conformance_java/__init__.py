@@ -47,6 +47,14 @@ AGENT_JAR = "opentelemetry-javaagent.jar"
 AGENT_CONTROL_JAR = "otel-conformance-agent-control.jar"
 SCENARIO_LAUNCHER = "io.opentelemetry.conformance.scenario.ScenarioLauncher"
 
+_AGENT_DISABLED_BY_DEFAULT = (
+    "OTEL_INSTRUMENTATION_JAVA_UTIL_LOGGING_ENABLED",
+    "OTEL_INSTRUMENTATION_LOGBACK_APPENDER_ENABLED",
+    "OTEL_INSTRUMENTATION_LOG4J_APPENDER_ENABLED",
+    "OTEL_INSTRUMENTATION_JBOSS_LOGMANAGER_APPENDER_ENABLED",
+    "OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED",
+)
+
 
 class LayoutError(RuntimeError):
     """The Java build could not be found from where this was run."""
@@ -87,19 +95,20 @@ def gradle_command(root: Path, task: str) -> list[str]:
     ]
 
 
-def java_command(
+def java_launch(
     root: Path,
     project: str,
     main_class: str,
     *,
     arguments: Sequence[str] = (),
-) -> list[str]:
-    """The ``java`` invocation for one scenario."""
+) -> tuple[list[str], dict[str, str] | None]:
+    """The ``java`` command and child environment for one scenario."""
     # A path, not a name: two libraries can both have a `javaagent` project,
     # and `prepareRuntime` flattens the same way.
     runtime = root / RUNTIME / project.strip(":").replace(":", "-")
     executable, agent_required = _runtime_metadata(runtime, project)
     command = [executable]
+    env = None
     if agent_required:
         agent_jar = runtime / "agent" / AGENT_JAR
         control_jar = runtime / "agent" / AGENT_CONTROL_JAR
@@ -115,6 +124,9 @@ def java_command(
             f"-Dotel.javaagent.extensions={control_jar}",
             "-Dotel.conformance.agent.control.required=true",
         ]
+        env = os.environ.copy()
+        for key in _AGENT_DISABLED_BY_DEFAULT:
+            env.setdefault(key, "false")
     # A wildcard entry, expanded by the JVM itself: the set of jars is
     # whatever the library resolved, which is not known here.
     command += [
@@ -124,7 +136,7 @@ def java_command(
         main_class,
     ]
     command += list(arguments)
-    return command
+    return command, env
 
 
 def _runtime_metadata(runtime: Path, project: str) -> tuple[str, bool]:
@@ -212,9 +224,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments.command == "prepare":
         project = arguments.project.strip(":")
         command = gradle_command(root, f":{project}:prepareRuntime")
+        env = None
     else:
         try:
-            command = java_command(
+            command, env = java_launch(
                 root,
                 arguments.project,
                 arguments.main_class,
@@ -226,6 +239,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     # No-console Windows JVMs need explicit handles for the driver's streams.
     return subprocess.call(  # noqa: S603
         command,
+        env=env,
         stdin=sys.stdin,
         stdout=sys.stdout,
         stderr=sys.stderr,
