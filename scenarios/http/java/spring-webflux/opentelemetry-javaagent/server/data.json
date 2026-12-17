@@ -68,42 +68,5 @@
       ]
     }
   },
-  "findings": [
-    {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    },
-    {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'org.springframework.boot.reactor.netty.GracefulShutdown' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "org.springframework.boot.reactor.netty.GracefulShutdown",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    },
-    {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'org.springframework.boot.reactor.netty.NettyWebServer' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "org.springframework.boot.reactor.netty.NettyWebServer",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    }
-  ]
+  "findings": []
 }

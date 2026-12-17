@@ -109,6 +109,13 @@ Builds and runs a JVM conformance scenario, so no `conformance.yaml` restates
 how Java is built. A scenario names its Gradle project and main class; the
 prepared runtime determines whether to attach an agent.
 
+When `run` attaches the Java agent, it defaults automatic JUL, Logback,
+Log4j, and JBoss LogManager log capture and JVM runtime telemetry to off.
+Application logging, log correlation, and export of explicitly emitted OpenTelemetry
+records remain available. To exercise one of these instrumentations, set its
+`OTEL_INSTRUMENTATION_*_ENABLED` value in the scenario's `env`, for example
+`OTEL_INSTRUMENTATION_LOGBACK_APPENDER_ENABLED: "true"`.
+
 ```yaml
 setup: otel-conformance-java prepare armeria:opentelemetry-javaagent
 
