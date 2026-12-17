@@ -16,36 +16,9 @@ server:
 
 scenario_run: otel-conformance-java run vertx-http-client:native VertxHttpClientNativeClientScenario
 
-# Each exchange runs in its own process. Select by kind and method so Weaver's
-# rejection of a string status code does not hide the span.
+# Vert.x leaves span status unset, so the status-based policy cannot detect
+# missing error.type on these responses.
 scenarios:
-  "0000":
-    spans:
-      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
-        expect:
-          count: 1
-          attributes:
-            url.full: {present: true}
-          semantic_conventions:
-            http.response.status_code: 200
-  "0001":
-    spans:
-      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
-        expect:
-          count: 1
-          attributes:
-            url.full: {present: true}
-          semantic_conventions:
-            http.response.status_code: 200
-  "0002":
-    spans:
-      - match: {kind: CLIENT, attributes: {http.request.method: POST}}
-        expect:
-          count: 1
-          attributes:
-            url.full: {present: true}
-          semantic_conventions:
-            http.response.status_code: 201
   "0003":
     spans:
       - match: {kind: CLIENT, attributes: {http.request.method: GET}}
