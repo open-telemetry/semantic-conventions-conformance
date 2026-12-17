@@ -16,7 +16,7 @@ public final class VertxHttpClientNativeClientScenario {
     try (ScenarioSdk sdk = ScenarioSdk.initialize()) {
       Vertx vertx =
           Vertx.builder().withTracer(new OpenTelemetryTracingFactory(sdk.openTelemetry())).build();
-      // The standalone request has no parent trace to propagate.
+      // The default PROPAGATE policy skips the client span when there's no parent trace.
       var options = new HttpClientOptions().setTracingPolicy(TracingPolicy.ALWAYS);
       VertxHttpClientClientScenario.run(vertx, vertx.createHttpClient(options));
     }
