@@ -7,7 +7,6 @@ instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
 scenario_contract: ../../contracts/client.yaml
 env:
   OTEL_SEMCONV_STABILITY_OPT_IN: rpc
-  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
 weaver:
   config: ../../../../../../tools/java/weaver.toml
 setup: otel-conformance-java prepare thrift:opentelemetry-javaagent
