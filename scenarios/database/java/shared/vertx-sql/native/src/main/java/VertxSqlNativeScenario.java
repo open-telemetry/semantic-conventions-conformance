@@ -15,6 +15,7 @@ public final class VertxSqlNativeScenario {
     try (ScenarioSdk sdk = ScenarioSdk.initialize()) {
       VertxSqlScenario.run(
           Vertx.builder().withTracer(new OpenTelemetryTracingFactory(sdk.openTelemetry())),
+          // The default PROPAGATE policy skips the client span when there's no parent trace.
           VertxSqlScenario.options().setTracingPolicy(TracingPolicy.ALWAYS));
     }
   }

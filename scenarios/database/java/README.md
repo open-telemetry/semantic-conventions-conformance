@@ -26,8 +26,7 @@ operations and separate PostgreSQL telemetry contract.
 Vert.x SQL runs the same direct and prepared PostgreSQL queries with the
 [Java agent](postgresql/vertx-sql/opentelemetry-javaagent) or
 [native Vert.x tracing](postgresql/vertx-sql/native). The native launcher uses
-`io.vertx:vertx-opentelemetry` with `TracingPolicy.ALWAYS` so queries start
-spans without a parent span or Java agent.
+`io.vertx:vertx-opentelemetry`.
 
 Redis clients reuse a common workload and can be run with Java-agent or supported
 library instrumentation. The
