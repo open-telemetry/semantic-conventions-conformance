@@ -57,6 +57,9 @@ share the same method and status.
 The runner requires one client span with the request method and `url.full`.
 It checks `http.response.status_code` separately so a missing, mistyped or
 incorrect status appears in the conformance report as a finding.
+For 404 and 500 responses, it checks that `error.type` is present even if
+the span status is unset. The [HTTP conventions](https://opentelemetry.io/docs/specs/semconv/http/http-spans/#http-client-span)
+allow the status code, a thrown exception type or a component-specific error identifier.
 
 The query request uses `/users/456`, distinct from the query-free `/users/123`
 request. Server validation can therefore require `url.query` for that request

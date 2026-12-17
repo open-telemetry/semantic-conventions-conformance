@@ -86,7 +86,7 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "error.type expected '404' on every span, saw [None]",
+      "message": "error.type expected on every span, set on 0/1",
       "signal_type": "span",
       "signal_name": "GET",
       "context": {
@@ -102,7 +102,7 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "error.type expected '500' on every span, saw [None]",
+      "message": "error.type expected on every span, set on 0/1",
       "signal_type": "span",
       "signal_name": "GET",
       "context": {
