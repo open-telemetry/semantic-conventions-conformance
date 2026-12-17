@@ -20,6 +20,9 @@ include("grpc:scenarios")
 include("grpc:opentelemetry-javaagent")
 include("grpc:opentelemetry-library")
 
+include("rmi:scenarios")
+include("rmi:opentelemetry-javaagent")
+
 include("thrift:scenarios")
 include("thrift:opentelemetry-javaagent")
 include("thrift:opentelemetry-library")
