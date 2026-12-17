@@ -11,6 +11,8 @@ plugins {
 
 rootProject.name = "rpc-java-conformance"
 
+include("armeria-grpc:scenarios")
+include("armeria-grpc:opentelemetry-javaagent")
 include("dubbo:scenarios")
 include("dubbo:opentelemetry-javaagent")
 include("dubbo:opentelemetry-library")

@@ -14,6 +14,13 @@ otel-conformance scenarios/rpc/java/thrift/opentelemetry-javaagent/client
 otel-conformance scenarios/rpc/java/thrift/opentelemetry-library/server
 ```
 
+For Armeria gRPC, select `client` or `server` under the Java agent scenario:
+
+```sh
+otel-conformance scenarios/rpc/java/armeria-grpc/opentelemetry-javaagent/client
+otel-conformance scenarios/rpc/java/armeria-grpc/opentelemetry-javaagent/server
+```
+
 Install Weaver and use JDK 25 as described in [Java tooling](../../../tools/java/README.md).
 The Gradle wrapper prepares the selected runtime on the first run.
 Dubbo uses IPv6 loopback and does not need a registry server.
