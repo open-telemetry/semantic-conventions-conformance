@@ -1,0 +1,18 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: rpc-conformance
+instrumented_library: com.alipay.sofa:sofa-rpc-all
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../contracts/client.yaml
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: rpc
+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
+  # Hessian JUL records are unrelated to the RPC signals under test.
+  OTEL_INSTRUMENTATION_JAVA_UTIL_LOGGING_ENABLED: "false"
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+setup: otel-conformance-java prepare sofarpc:opentelemetry-javaagent
+scenarios:
+  unary:
+    run: otel-conformance-java run sofarpc:opentelemetry-javaagent io.opentelemetry.conformance.rpc.sofarpc.SofaRpcScenario client
