@@ -19,7 +19,10 @@ public final class VertxHttpClientClientScenario {
 
   public static void main(String[] args) throws Exception {
     Vertx vertx = Vertx.vertx();
-    HttpClient client = vertx.createHttpClient();
+    run(vertx, vertx.createHttpClient());
+  }
+
+  public static void run(Vertx vertx, HttpClient client) throws Exception {
     try {
       HttpClientWorkload.drive(
           ScenarioEnvironment.require("MOCK_SERVER_URL"),
@@ -39,8 +42,7 @@ public final class VertxHttpClientClientScenario {
                             response
                                 .body()
                                 .map(buffer ->
-                                    new HttpContract.Response(
-                                        response.statusCode(), buffer.toString())));
+                                    checkResponse(response.statusCode(), buffer.toString())));
                   })
                   .toCompletionStage()
                   .toCompletableFuture()
@@ -53,5 +55,14 @@ public final class VertxHttpClientClientScenario {
           .toCompletableFuture()
           .get(HttpClientWorkload.REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
     }
+  }
+
+  private static HttpContract.Response checkResponse(int status, String body) {
+    var exchange = HttpContract.scenarioRequest();
+    if (status != exchange.status() || !body.equals(exchange.renderResponseBody(exchange.body()))) {
+      throw new IllegalStateException(
+          "Unexpected response for " + exchange.path() + ": " + status + " " + body);
+    }
+    return new HttpContract.Response(status, body);
   }
 }

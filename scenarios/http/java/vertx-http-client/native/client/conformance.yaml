@@ -1,0 +1,127 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: http-conformance
+instrumented_library: vertx-http-client
+instrumentation_library: io.vertx:vertx-opentelemetry
+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare vertx-http-client:native
+
+server:
+  run: http-mock-server --port ${PORT}
+
+scenario_run: otel-conformance-java run vertx-http-client:native VertxHttpClientNativeClientScenario
+
+# Each exchange runs in its own process. Select by kind and method so Weaver's
+# rejection of a string status code does not hide the span.
+scenarios:
+  "0000":
+    spans:
+      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 200
+  "0001":
+    spans:
+      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 200
+  "0002":
+    spans:
+      - match: {kind: CLIENT, attributes: {http.request.method: POST}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 201
+  "0003":
+    spans:
+      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 404
+            error.type: "404"
+  "0004":
+    spans:
+      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 500
+            error.type: "500"
+
+expected_violations:
+  - id: type_mismatch
+    context: {attribute_key: http.response.status_code, attribute_type: string, expected: int}
+    reason: Vert.x exports the response status as a string tag.
+  - id: required_attribute_not_present
+    context: {attribute_key: server.address, kind: client}
+    reason: Vert.x includes the host in url.full but omits server.address.
+  - id: required_attribute_not_present
+    context: {attribute_key: server.port, kind: client}
+    reason: Vert.x includes the port in url.full but omits server.port.
+  - id: recommended_attribute_not_present
+    context: {attribute_key: network.protocol.version, kind: client}
+    reason: Vert.x does not report the HTTP protocol version.
+  - id: instrumentation_scope_schema_url_missing
+    context: {actual: null, expected: {present: true}}
+    reason: The Vert.x tracer does not declare a schema URL.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0000"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: http.response.status_code
+    reason: Vert.x reports "200" instead of the integer 200.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0001"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: http.response.status_code
+    reason: Vert.x reports "200" instead of the integer 200.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0002"
+      match: {kind: CLIENT, attributes: {http.request.method: POST}}
+      attribute_key: http.response.status_code
+    reason: Vert.x reports "201" instead of the integer 201.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0003"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: http.response.status_code
+    reason: Vert.x reports "404" instead of the integer 404.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0004"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: http.response.status_code
+    reason: Vert.x reports "500" instead of the integer 500.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0003"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: error.type
+    reason: Vert.x leaves the 404 span status unset and omits error.type.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0004"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: error.type
+    reason: Vert.x leaves the 500 span status unset and omits error.type.
