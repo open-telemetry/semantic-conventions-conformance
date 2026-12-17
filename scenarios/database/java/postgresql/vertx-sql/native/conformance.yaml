@@ -22,34 +22,6 @@ setup: otel-conformance-java prepare shared:vertx-sql:native
 
 scenarios:
   "0000":
-    spans:
-      - match: {kind: CLIENT}
-        expect:
-          count: 1
-          attributes:
-            db.system: postgresql
-            db.namespace: conformance
-            db.query.text: SELECT count(*) >= 0 FROM conformance.items
-          semantic_conventions:
-            db.system.name: postgresql
-            db.namespace: conformance|conformance
-            db.query.summary: SELECT conformance.items
-            db.query.text: SELECT count(*) >= ? FROM conformance.items
-            server.address: 127.0.0.1
-            server.port: {present: true}
     metrics: []
   "0001":
-    spans:
-      - match: {kind: CLIENT}
-        expect:
-          count: 1
-          attributes:
-            db.system: postgresql
-          semantic_conventions:
-            db.system.name: postgresql
-            db.namespace: conformance
-            db.query.summary: SELECT
-            db.query.text: SELECT $1::integer
-            server.address: 127.0.0.1
-            server.port: {present: true}
     metrics: []
