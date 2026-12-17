@@ -15,6 +15,7 @@ public final class VertxRedisNativeScenario {
     try (ScenarioSdk sdk = ScenarioSdk.initialize()) {
       VertxRedisScenario.run(
           Vertx.builder().withTracer(new OpenTelemetryTracingFactory(sdk.openTelemetry())),
+          // The default PROPAGATE policy skips the client span when there's no parent trace.
           VertxRedisScenario.options().setTracingPolicy(TracingPolicy.ALWAYS),
           args[0]);
     }
