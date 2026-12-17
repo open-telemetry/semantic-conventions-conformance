@@ -84,7 +84,8 @@ jobs:
             :shared:redis:lettuce:opentelemetry-library:prepareRuntime \
             :shared:redis:rediscala:opentelemetry-javaagent:prepareRuntime \
             :shared:redis:redisson:opentelemetry-javaagent:prepareRuntime \
-            :shared:redis:vertx:opentelemetry-javaagent:prepareRuntime
+            :shared:redis:vertx:opentelemetry-javaagent:prepareRuntime \
+            :shared:redis:vertx:native:prepareRuntime
 
       - name: Test
         run: python -m pytest --junitxml=runner-tests.xml tools/runner/tests tools/database/runner/tests tools/rpc/runner/tests tools/gen-ai/mock-server/tests tools/gen-ai/runner/tests tools/browser/runner/tests tools/http/runner/tests tools/http/test-client/python/tests tools/java/tests tools/js/tests tools/ruby/tests tools/dotnet/tests tools/php/tests tools/go/tests tools/obi/tests tools/python/tests tools/report/tests tools/rust/tests
@@ -100,7 +101,7 @@ jobs:
               case for case in report.findall(".//testcase")
               if case.get("classname", "").endswith("test_redis_clients")
           ]
-          assert len(cases) == 18, f"expected 18 Redis connection cases, found {len(cases)}"
+          assert len(cases) == 21, f"expected 21 Redis connection cases, found {len(cases)}"
           skipped = [case.get("name") for case in cases if case.find("skipped") is not None]
           assert not skipped, f"Redis connection cases skipped: {skipped}"
 

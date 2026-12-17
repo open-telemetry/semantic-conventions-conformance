@@ -3,7 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.vertx.redis)
-    implementation(project(":scenario-support"))
+    implementation(project(":shared:redis:vertx:scenarios"))
     add("javaAgent", libs.opentelemetry.javaagent)
 }
