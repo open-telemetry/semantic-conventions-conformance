@@ -11,7 +11,6 @@ scenario_run: otel-conformance-java run shared:clickhouse:client-v2:opentelemetr
 
 env:
   OTEL_SEMCONV_STABILITY_OPT_IN: database
-  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
 
 weaver:
   config: ../../../../../../tools/java/weaver.toml

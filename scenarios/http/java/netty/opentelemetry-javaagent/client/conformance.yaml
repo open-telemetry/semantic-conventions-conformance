@@ -6,10 +6,6 @@ instrumented_library: netty
 instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
 scenario_contract: ../../../../../../tools/http/test-client/contract.yaml
 
-env:
-  # Keep Java runtime metrics out of this HTTP-only conformance report.
-  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
-
 weaver:
   config: ../../../../../../tools/java/weaver.toml
 
