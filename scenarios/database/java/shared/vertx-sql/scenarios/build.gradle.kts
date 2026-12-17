@@ -5,5 +5,6 @@ plugins {
 
 dependencies {
     api(libs.vertx.sql.client)
+    implementation(project(":scenario-support"))
     implementation(project(":sql-test-client"))
 }

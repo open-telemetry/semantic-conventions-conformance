@@ -46,6 +46,7 @@ include("shared:redis:lettuce:scenarios")
 include("shared:redis:rediscala:opentelemetry-javaagent")
 include("shared:redis:redisson:opentelemetry-javaagent")
 include("shared:redis:vertx:opentelemetry-javaagent")
+include("shared:vertx-sql:native")
 include("shared:vertx-sql:opentelemetry-javaagent")
 include("shared:vertx-sql:scenarios")
 
