@@ -1,0 +1,23 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+scenarios:
+  unary-success:
+    spans:
+      - match: {kind: client}
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: java_rmi
+            rpc.method: io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/success
+    metrics: []
+  unary-failure:
+    spans:
+      - match: {kind: client}
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: java_rmi
+            rpc.method: io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/failure
+            error.type: java.lang.IllegalStateException
+    metrics: []
