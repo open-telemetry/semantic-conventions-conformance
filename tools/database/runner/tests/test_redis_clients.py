@@ -16,7 +16,7 @@ from testcontainers.core.container import ExecConfig
 
 from database_conformance._redis import Redis
 from opentelemetry.conformance._env import build_env
-from otel_conformance_java import java_command
+from otel_conformance_java import java_launch
 
 _JAVA_ROOT = Path(__file__).parents[4] / "scenarios" / "database" / "java"
 
@@ -108,14 +108,12 @@ def test_redis_clients_use_runner_connection_fields(
                 "OTEL_LOGS_EXPORTER": "none",
             }
         )
+        command, launch_env = java_launch(
+            _JAVA_ROOT, project, main_class, arguments=["set_get"]
+        )
         result = subprocess.run(
-            java_command(
-                _JAVA_ROOT,
-                project,
-                main_class,
-                arguments=["set_get"],
-            ),
-            env=env,
+            command,
+            env=(launch_env or {}) | env,
             capture_output=True,
             text=True,
             timeout=45,
