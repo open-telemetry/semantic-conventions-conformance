@@ -72,7 +72,9 @@ its [scenario notes](../../../scenarios/database/java/elasticsearch/README.md).
 
 The classifier recognizes registered semantic-convention systems only on
 `CLIENT` spans and only when their client span type exists in the resolved
-coverage registry. The system identifiers and span types are defined alongside
-backend construction in [`_registry.py`](src/database_conformance/_registry.py).
+coverage registry. It uses `db.system.name` or, when that key is absent, the
+legacy `db.system` to identify the span type. Only attributes actually emitted
+count toward coverage. The system identifiers and span types are defined
+alongside backend construction in [`_registry.py`](src/database_conformance/_registry.py).
 
 [database]: https://opentelemetry.io/docs/specs/semconv/db/

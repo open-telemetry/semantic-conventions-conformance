@@ -1,0 +1,105 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: postgresql
+instrumented_library: vertx-sql-client
+instrumentation_library: io.vertx:vertx-opentelemetry
+scenario_contract: ../../../../contracts/postgresql-vertx-sql.yaml
+scenario_run: otel-conformance-java run shared:vertx-sql:native VertxSqlNativeScenario
+
+env:
+  VERTX_SQL_URL: postgresql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}
+  VERTX_SQL_USER: ${DATABASE_USER}
+  VERTX_SQL_PASSWORD: ${DATABASE_PASSWORD}
+  OTEL_LOGS_EXPORTER: none
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:vertx-sql:native
+
+scenarios:
+  "0000":
+    spans:
+      - match: {kind: CLIENT}
+        expect:
+          count: 1
+          attributes:
+            db.system: postgresql
+            db.namespace: conformance
+            db.query.text: SELECT count(*) >= 0 FROM conformance.items
+          semantic_conventions:
+            db.system.name: postgresql
+            db.namespace: conformance|conformance
+            db.query.summary: SELECT conformance.items
+            db.query.text: SELECT count(*) >= ? FROM conformance.items
+            server.address: 127.0.0.1
+            server.port: {present: true}
+    metrics: []
+  "0001":
+    spans:
+      - match: {kind: CLIENT}
+        expect:
+          count: 1
+          attributes:
+            db.system: postgresql
+          semantic_conventions:
+            db.system.name: postgresql
+            db.namespace: conformance
+            db.query.summary: SELECT
+            db.query.text: SELECT $1::integer
+            server.address: 127.0.0.1
+            server.port: {present: true}
+    metrics: []
+
+expected_violations:
+  - id: deprecated
+    context:
+      attribute_key: db.system
+      deprecation_note: Replaced by `db.system.name`.
+      deprecation_reason: renamed
+    reason: Vert.x identifies the PostgreSQL client with db.system.
+  - id: deprecated
+    context:
+      attribute_key: db.user
+      deprecation_note: Removed, no replacement at this time.
+      deprecation_reason: obsoleted
+    reason: Vert.x records the connection user on each query.
+  - id: instrumentation_scope_schema_url_missing
+    context: {actual: null, expected: {present: true}}
+    reason: The Vert.x tracer does not specify a schema URL.
+  - id: missing_attribute
+    context: {attribute_key: span.kind}
+    reason: Vert.x also emits the span kind as a span attribute.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0000", match: {kind: CLIENT}, attribute_key: db.namespace}
+    reason: Vert.x reports the database without the schema of the queried table.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0000", match: {kind: CLIENT}, attribute_key: db.query.text}
+    reason: Vert.x leaves the literal 0 in the direct query instead of sanitizing it.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0000", match: {kind: CLIENT}, attribute_key: db.system.name}
+    reason: Vert.x emits only the legacy db.system key.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0001", match: {kind: CLIENT}, attribute_key: db.system.name}
+    reason: Vert.x emits only the legacy db.system key.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0000", match: {kind: CLIENT}, attribute_key: db.query.summary}
+    reason: Vert.x records the SQL text without a query summary.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0001", match: {kind: CLIENT}, attribute_key: db.query.summary}
+    reason: Vert.x records the SQL text without a query summary.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0000", match: {kind: CLIENT}, attribute_key: server.address}
+    reason: Vert.x reports the endpoint only in network.peer.address.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0001", match: {kind: CLIENT}, attribute_key: server.address}
+    reason: Vert.x reports the endpoint only in network.peer.address.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0000", match: {kind: CLIENT}, attribute_key: server.port}
+    reason: Vert.x includes the port in network.peer.address instead of a separate attribute.
+  - id: contract_attribute_mismatch
+    context: {scenario: "0001", match: {kind: CLIENT}, attribute_key: server.port}
+    reason: Vert.x includes the port in network.peer.address instead of a separate attribute.
