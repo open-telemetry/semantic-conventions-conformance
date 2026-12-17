@@ -30,6 +30,7 @@ Run a package from the repository root:
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
   -e tools/http/test-client/python -e tools/java -e tools/obi
 otel-conformance scenarios/http/java/okhttp/opentelemetry-javaagent/client
+otel-conformance scenarios/http/java/akka-http/opentelemetry-javaagent/client
 otel-conformance scenarios/http/java/spring-web/opentelemetry-javaagent/client
 otel-conformance scenarios/http/java/tomcat/opentelemetry-javaagent/server
 otel-conformance scenarios/http/java/okhttp/opentelemetry-library/client
