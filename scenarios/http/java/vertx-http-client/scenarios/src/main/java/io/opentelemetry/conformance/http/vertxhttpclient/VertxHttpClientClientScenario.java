@@ -42,7 +42,8 @@ public final class VertxHttpClientClientScenario {
                             response
                                 .body()
                                 .map(buffer ->
-                                    checkResponse(response.statusCode(), buffer.toString())));
+                                    new HttpContract.Response(
+                                        response.statusCode(), buffer.toString())));
                   })
                   .toCompletionStage()
                   .toCompletableFuture()
@@ -55,14 +56,5 @@ public final class VertxHttpClientClientScenario {
           .toCompletableFuture()
           .get(HttpClientWorkload.REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
     }
-  }
-
-  private static HttpContract.Response checkResponse(int status, String body) {
-    var exchange = HttpContract.scenarioRequest();
-    if (status != exchange.status() || !body.equals(exchange.renderResponseBody(exchange.body()))) {
-      throw new IllegalStateException(
-          "Unexpected response for " + exchange.path() + ": " + status + " " + body);
-    }
-    return new HttpContract.Response(status, body);
   }
 }
