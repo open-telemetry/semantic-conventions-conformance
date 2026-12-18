@@ -130,7 +130,7 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.query.text expected 'GET conformance:value' on every span, saw [None]",
+      "message": "db.query.text expected 'get conformance:value' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "Command",
       "context": {
@@ -146,7 +146,7 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.query.text expected 'LPUSH conformance:error ?' on every span, saw [None]",
+      "message": "db.query.text expected 'lpush conformance:error ?' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "Command",
       "context": {
@@ -162,7 +162,7 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.query.text expected 'SET conformance:error ?' on every span, saw [None]",
+      "message": "db.query.text expected 'set conformance:error ?' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "Command",
       "context": {
@@ -178,7 +178,7 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.query.text expected 'SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?' on every span, saw [None]",
+      "message": "db.query.text expected 'set conformance:pipeline:1 ?; set conformance:pipeline:2 ?' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "Command",
       "context": {
@@ -194,7 +194,7 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.query.text expected 'SET conformance:value ?' on every span, saw [None]",
+      "message": "db.query.text expected 'set conformance:value ?' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "Command",
       "context": {

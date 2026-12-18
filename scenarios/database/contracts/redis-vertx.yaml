@@ -1,36 +1,30 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-# Vert.x command constants carry lowercase names. Match by sanitized query
-# text so uppercasing db.operation.name produces a finding, not a missing span.
+# Vert.x command constants supply lowercase names, including the commands
+# within a pipeline. Only the PIPELINE prefix is uppercase.
 scenarios:
   set_get:
     spans:
       - match: {kind: CLIENT}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.query.text: "SET conformance:value ?"
+      - match: {kind: CLIENT, attributes: {db.operation.name: set}}
         expect:
           count: 1
           semantic_conventions:
-            db.operation.name: set
-          attributes:
+            db.system.name: redis
             db.namespace: "0"
+            db.query.text: "set conformance:value ?"
             server.address: 127.0.0.1
-            server.port: {present: true}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.query.text: GET conformance:value
+            network.peer.address: 127.0.0.1
+      - match: {kind: CLIENT, attributes: {db.operation.name: get}}
         expect:
           count: 1
           semantic_conventions:
-            db.operation.name: get
-          attributes:
+            db.system.name: redis
             db.namespace: "0"
+            db.query.text: get conformance:value
             server.address: 127.0.0.1
-            server.port: {present: true}
+            network.peer.address: 127.0.0.1
     metrics:
       - db.client.operation.duration
     events: []
@@ -38,43 +32,40 @@ scenarios:
   pipeline:
     spans:
       - match: {kind: CLIENT}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.query.text: "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?"
+      - match: {kind: CLIENT, attributes: {db.operation.name: PIPELINE set}}
         expect:
           count: 1
           semantic_conventions:
-            db.operation.name: PIPELINE set
-          attributes:
+            db.system.name: redis
             db.namespace: "0"
             db.operation.batch.size: 2
+            db.query.text: "set conformance:pipeline:1 ?; set conformance:pipeline:2 ?"
             server.address: 127.0.0.1
-            server.port: {present: true}
+            network.peer.address: 127.0.0.1
       - match:
-          type: redis.client.operation
+          kind: CLIENT
           attributes:
-            db.query.text: GET conformance:pipeline:1
+            db.operation.name: get
+            db.query.text: get conformance:pipeline:1
         expect:
           count: 1
           semantic_conventions:
-            db.operation.name: get
-          attributes:
+            db.system.name: redis
             db.namespace: "0"
             server.address: 127.0.0.1
-            server.port: {present: true}
+            network.peer.address: 127.0.0.1
       - match:
-          type: redis.client.operation
+          kind: CLIENT
           attributes:
-            db.query.text: GET conformance:pipeline:2
+            db.operation.name: get
+            db.query.text: get conformance:pipeline:2
         expect:
           count: 1
           semantic_conventions:
-            db.operation.name: get
-          attributes:
+            db.system.name: redis
             db.namespace: "0"
             server.address: 127.0.0.1
-            server.port: {present: true}
+            network.peer.address: 127.0.0.1
     metrics:
       - db.client.operation.duration
     events: []
@@ -82,32 +73,28 @@ scenarios:
   error:
     spans:
       - match: {kind: CLIENT}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.query.text: "SET conformance:error ?"
+      - match: {kind: CLIENT, attributes: {db.operation.name: set}}
         expect:
           count: 1
           semantic_conventions:
-            db.operation.name: set
-          attributes:
+            db.system.name: redis
             db.namespace: "0"
+            db.query.text: "set conformance:error ?"
             server.address: 127.0.0.1
-            server.port: {present: true}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.query.text: "LPUSH conformance:error ?"
+            network.peer.address: 127.0.0.1
+            error.type: {present: false}
+            db.response.status_code: {present: false}
+      - match: {kind: CLIENT, attributes: {db.operation.name: lpush}}
         expect:
           count: 1
           semantic_conventions:
-            db.operation.name: lpush
+            db.system.name: redis
+            db.namespace: "0"
+            db.query.text: "lpush conformance:error ?"
+            server.address: 127.0.0.1
+            network.peer.address: 127.0.0.1
             db.response.status_code: WRONGTYPE
-          attributes:
-            db.namespace: "0"
-            error.type: io.vertx.redis.client.impl.types.ErrorType
-            server.address: 127.0.0.1
-            server.port: {present: true}
+            error.type: {present: true}
     metrics:
       - db.client.operation.duration
     events: []

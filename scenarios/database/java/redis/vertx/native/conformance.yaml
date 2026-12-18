@@ -16,32 +16,10 @@ weaver:
 
 setup: otel-conformance-java prepare shared:redis:vertx:native
 
-# Native Vert.x omits the query text used by the shared selectors, so match
-# by command name and report missing query text as a semantic finding.
-# It also emits no db.client.operation.duration metric.
+# Native Vert.x emits no db.client.operation.duration metric.
 scenarios:
   set_get:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario set_get
-    spans:
-      - match: {kind: CLIENT}
-      - match: {kind: CLIENT, attributes: {db.operation.name: set}}
-        expect:
-          count: 1
-          semantic_conventions:
-            db.system.name: redis
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            network.peer.address: 127.0.0.1
-            db.query.text: "SET conformance:value ?"
-      - match: {kind: CLIENT, attributes: {db.operation.name: get}}
-        expect:
-          count: 1
-          semantic_conventions:
-            db.system.name: redis
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            network.peer.address: 127.0.0.1
-            db.query.text: GET conformance:value
     metrics: []
 
   pipeline:
@@ -60,7 +38,7 @@ scenarios:
             network.peer.address: 127.0.0.1
             db.operation.name: PIPELINE set
             db.operation.batch.size: 2
-            db.query.text: "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?"
+            db.query.text: "set conformance:pipeline:1 ?; set conformance:pipeline:2 ?"
       # Without query text, the two GET spans can't be selected by key.
       - match: {kind: CLIENT, attributes: {db.operation.name: get}}
         expect:
@@ -75,30 +53,4 @@ scenarios:
 
   error:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario error
-    # Vert.x records WRONGTYPE as an exception event on LPUSH. Check the error
-    # attributes on that span and verify the preceding SET has neither.
-    spans:
-      - match: {kind: CLIENT}
-      - match: {kind: CLIENT, attributes: {db.operation.name: set}}
-        expect:
-          count: 1
-          semantic_conventions:
-            db.system.name: redis
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            network.peer.address: 127.0.0.1
-            db.query.text: "SET conformance:error ?"
-            error.type: {present: false}
-            db.response.status_code: {present: false}
-      - match: {kind: CLIENT, attributes: {db.operation.name: lpush}}
-        expect:
-          count: 1
-          semantic_conventions:
-            db.system.name: redis
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            network.peer.address: 127.0.0.1
-            db.query.text: "LPUSH conformance:error ?"
-            db.response.status_code: WRONGTYPE
-            error.type: {present: true}
     metrics: []

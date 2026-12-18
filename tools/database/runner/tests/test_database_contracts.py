@@ -60,6 +60,8 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
     ).scenarios["set_get"]
 
     def command(operation: str, query: str) -> ObservedSpan:
+        if mode == "native":
+            query = query.lower()
         return ObservedSpan(
             operation,
             "CLIENT",
