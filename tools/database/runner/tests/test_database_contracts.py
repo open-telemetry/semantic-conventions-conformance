@@ -43,6 +43,39 @@ class Report(dict[str, Any]):
         ]
 
 
+@pytest.mark.parametrize("mode", ["opentelemetry-javaagent", "native"])
+def test_vertx_redis_requires_workload_but_not_connection_spans(
+    mode: str,
+) -> None:
+    root = Path(__file__).resolve().parents[4]
+    scenario = load_spec(
+        root / "scenarios/database/java/redis/vertx" / mode
+    ).scenarios["set_get"]
+
+    def command(operation: str, query: str) -> ObservedSpan:
+        if mode == "native":
+            operation = operation.lower()
+        return ObservedSpan(
+            operation,
+            "CLIENT",
+            {
+                "db.operation.name": operation,
+                "db.query.text": query,
+                "db.namespace": "0",
+                "server.address": "127.0.0.1",
+                "server.port": 6379,
+            },
+        )
+
+    write = command("SET", "SET conformance:value ?")
+    read = command("GET", "GET conformance:value")
+    hello = command("HELLO", "HELLO 3")
+    assert not _check_spans(scenario, [write, read])
+    assert not _check_spans(scenario, [hello, write, read])
+    assert _check_spans(scenario, [hello, write])
+    assert _check_spans(scenario, [write, read, read])
+
+
 @pytest.mark.parametrize(
     ("scenario", "operation"),
     [

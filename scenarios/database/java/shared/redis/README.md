@@ -16,6 +16,8 @@ The Vert.x Redis client uses `batch` for its pipeline. The
 [Java agent](../../redis/vertx/opentelemetry-javaagent) and
 [native Vert.x tracing](../../redis/vertx/native) run the same commands.
 The native launcher uses `io.vertx:vertx-opentelemetry` without a Java agent.
+Both modes check connection setup spans when present, but only workload
+commands have required span counts.
 
 The named scenario contracts live in
 [`scenarios/database/contracts`](../../../contracts). They include telemetry

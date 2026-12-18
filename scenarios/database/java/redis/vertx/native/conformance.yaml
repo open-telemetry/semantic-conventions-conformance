@@ -16,14 +16,12 @@ weaver:
 
 setup: otel-conformance-java prepare shared:redis:vertx:native
 
-# Vert.x traces calls to send and batch, not connection negotiation.
 scenarios:
   set_get:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario set_get
     spans:
       - match: {kind: CLIENT}
         expect:
-          count: 2
           semantic_conventions:
             db.system.name: redis
             db.namespace: "0"
@@ -46,7 +44,6 @@ scenarios:
     spans:
       - match: {kind: CLIENT}
         expect:
-          count: 3
           semantic_conventions:
             db.system.name: redis
             db.namespace: "0"
@@ -71,7 +68,6 @@ scenarios:
     spans:
       - match: {kind: CLIENT}
         expect:
-          count: 2
           semantic_conventions:
             db.system.name: redis
             db.namespace: "0"

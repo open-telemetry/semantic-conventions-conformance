@@ -1,6 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
+# Check connection setup commands when traced, without requiring a particular handshake.
 scenarios:
   set_get:
     spans:
@@ -9,10 +10,8 @@ scenarios:
           attributes:
             db.operation.name: HELLO
         expect:
-          count: 1
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
-            db.query.text: HELLO 3
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
@@ -20,8 +19,7 @@ scenarios:
           attributes:
             db.operation.name: CLIENT
         expect:
-          count: 2
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
             server.address: 127.0.0.1
             server.port: {present: true}
@@ -30,10 +28,8 @@ scenarios:
           attributes:
             db.operation.name: SELECT
         expect:
-          count: 1
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
-            db.query.text: SELECT 0
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
@@ -69,10 +65,8 @@ scenarios:
           attributes:
             db.operation.name: HELLO
         expect:
-          count: 1
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
-            db.query.text: HELLO 3
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
@@ -80,8 +74,7 @@ scenarios:
           attributes:
             db.operation.name: CLIENT
         expect:
-          count: 2
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
             server.address: 127.0.0.1
             server.port: {present: true}
@@ -90,10 +83,8 @@ scenarios:
           attributes:
             db.operation.name: SELECT
         expect:
-          count: 1
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
-            db.query.text: SELECT 0
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
@@ -141,10 +132,8 @@ scenarios:
           attributes:
             db.operation.name: HELLO
         expect:
-          count: 1
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
-            db.query.text: HELLO 3
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
@@ -152,8 +141,7 @@ scenarios:
           attributes:
             db.operation.name: CLIENT
         expect:
-          count: 2
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
             server.address: 127.0.0.1
             server.port: {present: true}
@@ -162,10 +150,8 @@ scenarios:
           attributes:
             db.operation.name: SELECT
         expect:
-          count: 1
-          attributes:
+          semantic_conventions:
             db.namespace: "0"
-            db.query.text: SELECT 0
             server.address: 127.0.0.1
             server.port: {present: true}
       - match:
