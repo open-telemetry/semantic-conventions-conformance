@@ -105,6 +105,7 @@ include("undertow:scenarios")
 include("undertow:opentelemetry-javaagent")
 include("undertow:obi")
 include("vertx-http-client:scenarios")
+include("vertx-http-client:native")
 include("vertx-http-client:opentelemetry-javaagent")
 include("vertx-http-client:obi")
 
