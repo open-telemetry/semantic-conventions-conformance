@@ -1963,31 +1963,23 @@ def test_google_breaks_usage_down_by_input_and_output_modality(client):
         ),
     ],
 )
-def test_google_stream_reports_response_id_and_model_on_every_chunk(client, path, parse):
+def test_google_stream_reports_identity_and_cumulative_usage_on_every_chunk(client, path, parse):
     response = client.post(path, json={"contents": [{"role": "user", "parts": [{"text": "hi"}]}]})
 
     chunks = parse(response.get_data(as_text=True))
-    assert len(chunks) > 1
-    for chunk in chunks:
+    candidate_counts = [2, 4, 6, 8, 10, 12, 12]
+    assert len(chunks) == len(candidate_counts)
+    for chunk, count in zip(chunks, candidate_counts):
         assert chunk["responseId"]
         assert chunk["modelVersion"] == "gemini-2.0-flash"
 
-    usage_chunks = [chunk["usageMetadata"] for chunk in chunks if "usageMetadata" in chunk]
-    assert len(usage_chunks) == 2
-    assert usage_chunks[0] == {
-        "promptTokenCount": 25,
-        "toolUsePromptTokenCount": 8,
-        "candidatesTokenCount": 2,
-        "thoughtsTokenCount": 3,
-        "totalTokenCount": 38,
-    }
-    assert usage_chunks[-1] == {
-        "promptTokenCount": 25,
-        "toolUsePromptTokenCount": 8,
-        "candidatesTokenCount": 12,
-        "thoughtsTokenCount": 3,
-        "totalTokenCount": 48,
-    }
+        assert chunk["usageMetadata"] == {
+            "promptTokenCount": 25,
+            "candidatesTokenCount": count,
+            "thoughtsTokenCount": 3,
+            "totalTokenCount": 28 + count,
+        }
+    assert chunks[-1]["candidates"][0]["finishReason"] == "STOP"
 
 
 def test_ollama_chat_calls_an_offered_tool(client):

@@ -376,20 +376,9 @@ def _tool_response(body):
 def _stream_chunks():
     """Return the list of streaming chunks for Google GenAI / Vertex AI."""
     chunks = []
-    for index, word in enumerate(
-        ["This ", "is ", "a ", "mock ", "streamed ", "response."]
-    ):
-        usage = {}
-        if index == 0:
-            usage = {
-                "usageMetadata": {
-                    "promptTokenCount": 25,
-                    "toolUsePromptTokenCount": 8,
-                    "candidatesTokenCount": 2,
-                    "thoughtsTokenCount": 3,
-                    "totalTokenCount": 38,
-                }
-            }
+    words = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
+    for index, word in enumerate(words, start=1):
+        candidate_tokens = 2 * index
         chunks.append(
             {
                 "candidates": [
@@ -398,7 +387,12 @@ def _stream_chunks():
                         "index": 0,
                     }
                 ],
-                **usage,
+                "usageMetadata": {
+                    "promptTokenCount": 25,
+                    "candidatesTokenCount": candidate_tokens,
+                    "thoughtsTokenCount": 3,
+                    "totalTokenCount": 25 + candidate_tokens + 3,
+                },
             }
         )
     chunks.append(
@@ -410,13 +404,7 @@ def _stream_chunks():
                     "index": 0,
                 }
             ],
-            "usageMetadata": {
-                "promptTokenCount": 25,
-                "toolUsePromptTokenCount": 8,
-                "candidatesTokenCount": 12,
-                "thoughtsTokenCount": 3,
-                "totalTokenCount": 48,
-            },
+            "usageMetadata": chunks[-1]["usageMetadata"].copy(),
         }
     )
     # Real Gemini streams carry both on every chunk.
