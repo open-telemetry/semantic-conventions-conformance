@@ -44,6 +44,60 @@ class Report(dict[str, Any]):
 
 
 @pytest.mark.parametrize(
+    ("mode", "set_name", "get_name"),
+    [
+        ("native", "set", "get"),
+        ("opentelemetry-javaagent", "set", "get"),
+        ("opentelemetry-javaagent", "SET", "GET"),
+    ],
+)
+def test_vertx_redis_requires_workload_but_not_connection_spans(
+    mode: str, set_name: str, get_name: str
+) -> None:
+    root = Path(__file__).resolve().parents[4]
+    scenario = load_spec(
+        root / "scenarios/database/java/redis/vertx" / mode
+    ).scenarios["set_get"]
+
+    def command(operation: str, query: str) -> ObservedSpan:
+        if mode == "native":
+            query = query.lower()
+        return ObservedSpan(
+            operation,
+            "CLIENT",
+            {
+                "db.operation.name": operation,
+                "db.query.text": query,
+                "db.system.name": "redis",
+                "db.namespace": "0",
+                "server.address": "127.0.0.1",
+                "network.peer.address": "127.0.0.1",
+                "server.port": 6379,
+            },
+        )
+
+    write = command(set_name, "SET conformance:value ?")
+    read = command(get_name, "GET conformance:value")
+    setup = ObservedSpan("connect", "CLIENT", {})
+    assert not _check_spans(scenario, [write, read])
+    report = Report(
+        [setup, write, read], {name: 1 for name in scenario.metrics or ()}
+    )
+    findings = check(scenario, report)
+    assert not findings.failures
+    assert {
+        (entry["signal_name"], entry["context"]["attribute_key"])
+        for entry in findings.contract_checks
+    } == {
+        (name, "db.operation.name")
+        for name in (set_name, get_name)
+        if name.isupper()
+    }
+    assert _check_spans(scenario, [setup, write])
+    assert _check_spans(scenario, [write, read, read])
+
+
+@pytest.mark.parametrize(
     ("scenario", "operation"),
     [
         ("get", "GET"),

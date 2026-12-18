@@ -30,8 +30,17 @@ _JAVA_ROOT = Path(__file__).parents[4] / "scenarios" / "database" / "java"
         ("rediscala", "opentelemetry-javaagent", "RediscalaJavaagentScenario"),
         ("redisson", "opentelemetry-javaagent", "RedissonJavaagentScenario"),
         ("vertx", "opentelemetry-javaagent", "VertxRedisJavaagentScenario"),
+        ("vertx", "native", "VertxRedisNativeScenario"),
     ],
-    ids=["jedis", "lettuce-agent", "lettuce-library", "rediscala", "redisson", "vertx"],
+    ids=[
+        "jedis",
+        "lettuce-agent",
+        "lettuce-library",
+        "rediscala",
+        "redisson",
+        "vertx-agent",
+        "vertx-native",
+    ],
 )
 def launcher(request: pytest.FixtureRequest) -> tuple[str, str]:
     client, instrumentation, main_class = request.param

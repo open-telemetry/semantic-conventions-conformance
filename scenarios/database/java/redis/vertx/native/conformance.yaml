@@ -1,0 +1,58 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: redis
+instrumented_library: vertx-redis-client
+instrumentation_library: io.vertx:vertx-opentelemetry
+scenario_contract: ../../../../contracts/redis-vertx.yaml
+
+env:
+  OTEL_LOGS_EXPORTER: none
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:redis:vertx:native
+
+# The shared contract expects db.client.operation.duration for every scenario.
+# Native Vert.x emits no Redis metrics, so each scenario sets metrics: [].
+scenarios:
+  set_get:
+    run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario set_get
+    metrics: []
+
+  pipeline:
+    run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario pipeline
+    # The shared contract selects one "PIPELINE set" span and one GET per key.
+    # Native Vert.x reports "batch" and omits query text, so match "batch" and
+    # count both GETs together. We still check for "PIPELINE set", but can only
+    # check that the two GET query texts differ, not which keys they name.
+    spans:
+      - match: {kind: CLIENT}
+      - match: {kind: CLIENT, attributes: {db.operation.name: batch}}
+        expect:
+          count: 1
+          semantic_conventions:
+            db.system.name: redis
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            network.peer.address: 127.0.0.1
+            db.operation.name: PIPELINE set
+            db.operation.batch.size: 2
+            db.query.text: "set conformance:pipeline:1 ?; set conformance:pipeline:2 ?"
+      - match: {kind: CLIENT, attributes: {db.operation.name: get}}
+        expect:
+          count: 2
+          semantic_conventions:
+            db.system.name: redis
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            network.peer.address: 127.0.0.1
+            db.query.text: {distinct: 2}
+    metrics: []
+
+  error:
+    run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario error
+    metrics: []

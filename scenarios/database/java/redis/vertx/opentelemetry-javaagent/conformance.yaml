@@ -16,10 +16,109 @@ weaver:
 
 setup: otel-conformance-java prepare shared:redis:vertx:opentelemetry-javaagent
 
+# The shared contract selects spans by lowercase command names. The agent
+# uppercases commands in both db.operation.name and db.query.text, so match
+# the exact sanitized query text and check db.operation.name separately.
+# This reports incorrect casing as a violation rather than a missing span.
 scenarios:
   set_get:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario set_get
+    spans:
+      - match: {kind: CLIENT}
+      - match:
+          type: redis.client.operation
+          attributes:
+            db.query.text: "SET conformance:value ?"
+        expect:
+          count: 1
+          semantic_conventions:
+            db.operation.name: set
+          attributes:
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          type: redis.client.operation
+          attributes:
+            db.query.text: GET conformance:value
+        expect:
+          count: 1
+          semantic_conventions:
+            db.operation.name: get
+          attributes:
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            server.port: {present: true}
+
   pipeline:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario pipeline
+    spans:
+      - match: {kind: CLIENT}
+      - match:
+          type: redis.client.operation
+          attributes:
+            db.query.text: "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?"
+        expect:
+          count: 1
+          semantic_conventions:
+            db.operation.name: PIPELINE set
+          attributes:
+            db.namespace: "0"
+            db.operation.batch.size: 2
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          type: redis.client.operation
+          attributes:
+            db.query.text: GET conformance:pipeline:1
+        expect:
+          count: 1
+          semantic_conventions:
+            db.operation.name: get
+          attributes:
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          type: redis.client.operation
+          attributes:
+            db.query.text: GET conformance:pipeline:2
+        expect:
+          count: 1
+          semantic_conventions:
+            db.operation.name: get
+          attributes:
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            server.port: {present: true}
+
   error:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario error
+    spans:
+      - match: {kind: CLIENT}
+      - match:
+          type: redis.client.operation
+          attributes:
+            db.query.text: "SET conformance:error ?"
+        expect:
+          count: 1
+          semantic_conventions:
+            db.operation.name: set
+          attributes:
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match:
+          type: redis.client.operation
+          attributes:
+            db.query.text: "LPUSH conformance:error ?"
+        expect:
+          count: 1
+          semantic_conventions:
+            db.operation.name: lpush
+            db.response.status_code: WRONGTYPE
+          attributes:
+            db.namespace: "0"
+            error.type: io.vertx.redis.client.impl.types.ErrorType
+            server.address: 127.0.0.1
+            server.port: {present: true}

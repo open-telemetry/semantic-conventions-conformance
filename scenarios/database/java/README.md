@@ -28,10 +28,9 @@ Vert.x SQL runs the same direct and prepared PostgreSQL queries with the
 [native Vert.x tracing](postgresql/vertx-sql/native). The native launcher uses
 `io.vertx:vertx-opentelemetry`.
 
-Redis clients reuse a common workload and can be run with Java-agent or supported
-library instrumentation. The
-[Redis workload guide](shared/redis/README.md) documents its commands,
-connection settings, connection tests, and client-specific telemetry.
+Redis clients reuse a common workload with Java-agent, library, or native
+instrumentation. The [Redis workload guide](shared/redis/README.md) documents
+its commands, connection settings, connection tests, and client-specific telemetry.
 SQL Server's container and JDBC prerequisites are documented in its
 [scenario notes](sql_server/README.md).
 Cassandra's workload and supported instrumentation modes are
