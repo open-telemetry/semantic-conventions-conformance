@@ -16,6 +16,10 @@ weaver:
 
 setup: otel-conformance-java prepare shared:redis:vertx:native
 
+# Each scenario replaces the shared spans and metrics lists. Native Vert.x uses
+# lowercase command names and emits no db.client.operation.duration metric.
+# Keep command counts exact, but report missing db.system.name and db.query.text
+# as semantic findings rather than failing the workload.
 scenarios:
   set_get:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario set_get
@@ -45,6 +49,8 @@ scenarios:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario pipeline
     spans:
       - match: {kind: CLIENT}
+      # Vert.x reports both writes as one "batch" operation. Check the expected
+      # "PIPELINE SET" name on that span instead of using it as the selector.
       - match: {kind: CLIENT, attributes: {db.operation.name: batch}}
         expect:
           count: 1
@@ -56,6 +62,7 @@ scenarios:
             db.operation.name: PIPELINE SET
             db.operation.batch.size: 2
             db.query.text: "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?"
+      # Without query text, the two GET spans can't be selected by key.
       - match: {kind: CLIENT, attributes: {db.operation.name: get}}
         expect:
           count: 2
@@ -69,6 +76,8 @@ scenarios:
 
   error:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario error
+    # Vert.x records WRONGTYPE as an exception event on LPUSH. Check the error
+    # attributes on that span and verify the preceding SET has neither.
     spans:
       - match: {kind: CLIENT}
       - match: {kind: CLIENT, attributes: {db.operation.name: set}}
