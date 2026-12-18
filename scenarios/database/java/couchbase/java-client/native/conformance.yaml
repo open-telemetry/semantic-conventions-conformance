@@ -1,0 +1,80 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: couchbase
+instrumented_library: couchbase-java-client
+instrumentation_library: com.couchbase.client:tracing-opentelemetry
+scenario_contract: ../../../../contracts/couchbase.yaml
+
+env:
+  OTEL_LOGS_EXPORTER: none
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:couchbase:java-client:native
+
+scenarios:
+  kv:
+    run: otel-conformance-java run shared:couchbase:java-client:native CouchbaseNativeScenario
+    spans:
+      - match:
+          kind: CLIENT
+          name: request_encoding
+        expect:
+          count: 1
+          attributes:
+            db.system: couchbase
+      - match:
+          kind: CLIENT
+          name: dispatch_to_server
+        expect:
+          count: 2
+          attributes:
+            db.system: couchbase
+            db.name: conformance
+            db.couchbase.scope: _default
+            db.couchbase.collection: _default
+            db.couchbase.document_id: conformance:kv
+      - match:
+          kind: CLIENT
+          name: upsert
+        expect:
+          count: 1
+          attributes:
+            db.system: couchbase
+            db.couchbase.service: kv
+            db.name: conformance
+            db.couchbase.scope: _default
+            db.couchbase.collection: _default
+            db.couchbase.document_id: conformance:kv
+            db.operation: upsert
+            db.couchbase.retries: 0
+          semantic_conventions:
+            db.system.name: couchbase
+            db.namespace: conformance
+            db.collection.name: _default
+            db.operation.name: upsert
+            server.address: 127.0.0.1
+      - match:
+          kind: CLIENT
+          name: get
+        expect:
+          count: 1
+          attributes:
+            db.system: couchbase
+            db.couchbase.service: kv
+            db.name: conformance
+            db.couchbase.scope: _default
+            db.couchbase.collection: _default
+            db.couchbase.document_id: conformance:kv
+            db.operation: get
+            db.couchbase.retries: 0
+          semantic_conventions:
+            db.system.name: couchbase
+            db.namespace: conformance
+            db.collection.name: _default
+            db.operation.name: get
+            server.address: 127.0.0.1

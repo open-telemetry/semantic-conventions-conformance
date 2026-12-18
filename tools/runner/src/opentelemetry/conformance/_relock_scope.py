@@ -20,9 +20,10 @@ from typing import Iterable
 
 ECOSYSTEMS = ("js", "go", "python", "ruby", "php")
 
-# The workflow that sets up every toolchain: a change there can change what
-# any lock file resolves to.
-ALL = frozenset({".github/workflows/runner.yml"})
+# Both workflows pin the toolchains that regenerate or verify the locks.
+ALL = frozenset(
+    {".github/workflows/runner-relock.yml", ".github/workflows/runner-scenarios.yml"}
+)
 
 MANIFESTS = {
     "package.json": "js",

@@ -1,8 +1,9 @@
 # `otel-conformance-report`
 
 Every conformance directory commits a `data.json` recording what its
-instrumentation emitted. This tool reads all of them, compares each against the
-semantic conventions it was measured against, and writes a report the
+instrumentation emitted. This tool calculates coverage from those observations
+against each domain's pinned semantic conventions at report build time and
+writes the report the
 [site](../../docs) reads.
 
 Those conventions — the *registry* — are not committed here. Each domain pins
@@ -13,6 +14,7 @@ package has to be installed alongside this one. From the repo root, once:
 ```sh
 python -m pip install \
   -e tools/runner -e tools/database/runner \
+  -e tools/rpc/runner \
   -e tools/gen-ai/runner -e tools/gen-ai/mock-server \
   -e tools/browser/runner \
   -e tools/http/runner -e tools/http/mock-server \
@@ -43,6 +45,7 @@ instrumentation, one language. A target is any `conformance.yaml` with a
 ```text
 scenarios/<domain>/<language>/<library>/<instrumentation>
 scenarios/http/<language>/<library>/<instrumentation>/<client|server>
+scenarios/rpc/<language>/<library>/<instrumentation>/<client|server>
 scenarios/database/<language>/<backend>/<library>/<instrumentation>
 ```
 
@@ -96,17 +99,21 @@ against.
 
 ## Findings
 
-A finding is one thing weaver flagged: an `id`, a message, the signal it was
-reported on, and its context. Weaver's
+A finding records an `id`, a message, the signal it was reported on, and its
+context. Weaver's
 [finding reference](https://github.com/open-telemetry/weaver/blob/main/crates/weaver_live_check/docs/finding.md)
-defines those fields, its three severity levels and every built-in `id`. The
-IDs it does not list come from the runner's and each domain's
-[advice policies](../runner/README.md#advice-policies).
+defines those fields, its three severity levels and every built-in `id`.
+Weaver also produces findings from the runner's and each domain's
+[advice policies](../runner/README.md#advice-policies). Separately, the runner
+records `contract_attribute_mismatch` findings for failures under
+[`expect.semantic_conventions`](../runner/README.md#expectations).
 
-Only `violation` findings — telemetry weaver reads as breaking the conventions
-— reach the data files (`_RECORDED_LEVEL` in
+Only `violation` findings reach the data files (`_RECORDED_LEVEL` in
 [`_report.py`](../runner/src/opentelemetry/conformance/_report.py)).
 `improvement` and `information` are dropped today and may be included later.
+
+An empty `findings` array means no violations were recorded. Weaver may still
+have reported other findings.
 
 Coverage and findings can disagree about one attribute without contradicting
 each other: one observation carrying it makes it emitted, while another missing

@@ -1,0 +1,25 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: redis
+instrumented_library: vertx-redis-client
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../../../contracts/redis-vertx.yaml
+
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: database
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:redis:vertx:opentelemetry-javaagent
+
+scenarios:
+  set_get:
+    run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario set_get
+  pipeline:
+    run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario pipeline
+  error:
+    run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario error

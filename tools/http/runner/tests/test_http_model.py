@@ -15,26 +15,18 @@ from __future__ import annotations
 import pytest
 
 from http_conformance import DOMAIN
-from opentelemetry.conformance import WeaverNotInstalledError, check_weaver
+from opentelemetry.conformance import check_weaver
 
 
 @pytest.fixture(name="model", scope="module")
 def _model():
-    # Checked before touching the model, because reaching for it fetches the
-    # registry first — a download this test would then skip without using.
-    try:
-        check_weaver()
-    except WeaverNotInstalledError as error:
-        pytest.skip(str(error))
-    try:
-        return DOMAIN.coverage_model
-    except (OSError, RuntimeError) as error:
-        pytest.skip(f"coverage model not available: {error}")
+    check_weaver()
+    return DOMAIN.coverage_model
 
 
 @pytest.mark.parametrize(
     ("kind", "span_type"),
-    [("client", "http.client"), ("server", "http.server")],
+    [("client", "http.client.request"), ("server", "http.server.request")],
 )
 def test_the_registry_declares_the_span_type_we_classify_as(
     model, kind: str, span_type: str
@@ -50,7 +42,7 @@ def test_the_registry_declares_the_span_type_we_classify_as(
 
 def test_the_registry_still_requires_what_the_policy_flags(model) -> None:
     """The policy hard-codes these; the registry is where they come from."""
-    levels = model["spans"]["http.server"]["attributes"]
+    levels = model["spans"]["http.server.request"]["attributes"]
 
     assert levels["http.request.method"] == "required"
     assert levels["url.path"] == "required"

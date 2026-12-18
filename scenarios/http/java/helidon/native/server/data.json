@@ -1,0 +1,129 @@
+{
+  "spans": {},
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'helidon' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "helidon",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'component' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "attribute_key": "component"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'error.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "attribute_key": "error.kind"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.method' is deprecated; reason = 'renamed', note = 'Replaced by `http.request.method`.'.",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "attribute_key": "http.method",
+        "deprecation_note": "Replaced by `http.request.method`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "attribute_key": "http.status_code",
+        "deprecation_note": "Replaced by `http.response.status_code`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "attribute_key": "http.url",
+        "deprecation_note": "Replaced by `url.full`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'http.version' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "attribute_key": "http.version"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'message' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "attribute_key": "message"
+      }
+    },
+    {
+      "id": "error_type_missing_on_error",
+      "message": "Span 'HTTP Request' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "status_code": "error"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'HTTP Request' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "HTTP Request",
+      "context": {
+        "status_code": "ok"
+      }
+    }
+  ]
+}

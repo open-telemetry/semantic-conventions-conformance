@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.mongodb.client": [
+    "mongodb.client.operation": [
       "db.collection.name",
       "db.namespace",
       "db.operation.name",
@@ -63,18 +63,6 @@
     }
   },
   "findings": [
-    {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'org.mongodb.driver' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "org.mongodb.driver",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    },
     {
       "id": "contract_attribute_mismatch",
       "message": "db.response.status_code expected '2' on every span, saw [None]",

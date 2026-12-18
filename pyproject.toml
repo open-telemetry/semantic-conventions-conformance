@@ -28,6 +28,7 @@ detect-same-package = false
 known-first-party = [
   "browser_conformance",
   "database_conformance",
+  "rpc_conformance",
   "opentelemetry",
   "conformance_report",
   "conftest",
@@ -42,6 +43,7 @@ known-first-party = [
   "otel_conformance_obi",
   "otel_conformance_php",
   "otel_conformance_ruby",
+  "otel_conformance_rust",
   "otel_http_test_client",
 ]
 known-third-party = ["pytest"]
@@ -58,6 +60,7 @@ include = [
   "tools/runner/src",
   "tools/browser/runner/src",
   "tools/database/runner/src",
+  "tools/rpc/runner/src",
   "tools/report/src",
   "tools/gen-ai/runner/src",
   "tools/http/runner/src",
@@ -71,4 +74,5 @@ include = [
   "tools/go/src",
   "tools/obi/src",
   "tools/ruby/src",
+  "tools/rust/src",
 ]

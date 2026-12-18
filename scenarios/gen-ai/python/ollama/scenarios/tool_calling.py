@@ -38,8 +38,10 @@ messages = [
 
 first = chat(model=MODEL, messages=messages, tools=[TOOL], options=OPTIONS)
 
+if not first.message.tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
 messages.append(first.message)
-for tool_call in first.message.tool_calls or []:
+for tool_call in first.message.tool_calls:
     location = tool_call.function.arguments["location"]
     messages.append(
         {

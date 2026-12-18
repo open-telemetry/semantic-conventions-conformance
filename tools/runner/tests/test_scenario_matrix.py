@@ -19,6 +19,7 @@ from opentelemetry.conformance import _scenario_matrix
 from opentelemetry.conformance._scenario_matrix import SHARD_COUNTS, matrix
 
 REPO = Path(__file__).resolve().parents[3]
+WORKFLOWS = REPO / ".github" / "workflows"
 
 
 def run_subprocess(
@@ -188,7 +189,9 @@ def test_tracked_scenarios_are_covered_once_by_standalone_cli() -> None:
 
 
 def test_workflow_only_patches_successful_scenarios() -> None:
-    workflow = yaml.safe_load((REPO / ".github/workflows/runner.yml").read_text())
+    workflow = yaml.safe_load(
+        (WORKFLOWS / "runner-scenarios.yml").read_text(encoding="utf-8")
+    )
     steps = {step["name"]: step for step in workflow["jobs"]["scenarios"]["steps"]}
 
     assert steps["Run scenarios"]["id"] == "run-scenarios"
@@ -206,7 +209,9 @@ def test_workflow_only_patches_successful_scenarios() -> None:
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Scenario jobs run on Ubuntu")
 def test_workflow_executes_and_patches_only_assigned_roots(tmp_path: Path) -> None:
-    workflow = yaml.safe_load((REPO / ".github/workflows/runner.yml").read_text())
+    workflow = yaml.safe_load(
+        (WORKFLOWS / "runner-scenarios.yml").read_text(encoding="utf-8")
+    )
     steps = {step["name"]: step for step in workflow["jobs"]["scenarios"]["steps"]}
     repo = tmp_path / "repo"
     repo.mkdir()

@@ -1,0 +1,15 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: rpc-conformance
+instrumented_library: org.apache.dubbo:dubbo
+instrumentation_library: io.opentelemetry.instrumentation:opentelemetry-apache-dubbo-2.7
+scenario_contract: ../../contracts/server.yaml
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: rpc
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+setup: otel-conformance-java prepare dubbo:opentelemetry-library
+scenarios:
+  unary:
+    run: otel-conformance-java run dubbo:opentelemetry-library DubboLibraryScenario server

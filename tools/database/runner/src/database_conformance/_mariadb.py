@@ -14,7 +14,7 @@ MARIADB_USER = "conformance"
 MARIADB_PASSWORD = "conformance"
 MARIADB_PORT = 3306
 # renovate: datasource=docker depName=mariadb versioning=docker
-MARIADB_IMAGE = "mariadb:12.3.3-noble@sha256:4aaf88b3106382c8c18e49f0cec60267be618fc22f858c4503afb2a2555afed3"
+MARIADB_IMAGE = "mariadb:12.3.4-noble@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba"
 
 MARIADB = BackendSpec(
     name="MariaDB",

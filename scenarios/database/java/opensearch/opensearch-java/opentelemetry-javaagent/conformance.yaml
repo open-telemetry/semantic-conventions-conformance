@@ -1,0 +1,21 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: opensearch
+instrumented_library: opensearch-java
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../../../contracts/opensearch-java.yaml
+
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: database
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare shared:opensearch:opensearch-java:opentelemetry-javaagent
+
+scenarios:
+  search:
+    run: otel-conformance-java run shared:opensearch:opensearch-java:opentelemetry-javaagent OpenSearchJavaagentScenario

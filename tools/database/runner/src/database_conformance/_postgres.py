@@ -14,7 +14,7 @@ POSTGRES_USER = "conformance"
 POSTGRES_PASSWORD = "conformance"
 POSTGRES_PORT = 5432
 # renovate: datasource=docker depName=postgres versioning=docker
-POSTGRES_IMAGE = "postgres:19.0-bookworm@sha256:258fda8a1da25796d9bddb30d5aca37bc462fc3046b46069ccc5f1f853d2a4f2"
+POSTGRES_IMAGE = "postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241"
 
 POSTGRES = BackendSpec(
     name="PostgreSQL",

@@ -16,6 +16,7 @@ import pytest
 import otel_conformance_java
 from otel_conformance_java import (
     AGENT_CONTROL_JAR,
+    AGENT_JAR,
     BUILD_MARKER,
     JAVA_RUNTIME,
     SCENARIO_LAUNCHER,
@@ -23,7 +24,7 @@ from otel_conformance_java import (
     RuntimePreparationError,
     build_root,
     gradle_command,
-    java_command,
+    java_launch,
 )
 
 MAIN = "ArmeriaJavaagentServerScenario"
@@ -31,7 +32,9 @@ PROJECT = "armeria:opentelemetry-javaagent"
 RUNTIME = "armeria-opentelemetry-javaagent"
 
 
-def prepare_runtime(root: Path, project: str, version: int = 25) -> Path:
+def prepare_runtime(
+    root: Path, project: str, version: int = 25, *, agent: bool = False
+) -> Path:
     executable = root / f"jdk {version}" / "bin" / "java.exe"
     executable.parent.mkdir(parents=True, exist_ok=True)
     executable.touch()
@@ -40,17 +43,25 @@ def prepare_runtime(root: Path, project: str, version: int = 25) -> Path:
     runtime.mkdir(parents=True, exist_ok=True)
     (runtime / JAVA_RUNTIME).write_text(
         json.dumps(
-            {"executable": str(executable), "languageVersion": version}
+            {
+                "executable": str(executable),
+                "languageVersion": version,
+                "agentRequired": agent,
+            }
         ),
         encoding="utf-8",
     )
+    if agent:
+        (runtime / "agent").mkdir(exist_ok=True)
+        (runtime / "agent" / AGENT_JAR).touch()
+        (runtime / "agent" / AGENT_CONTROL_JAR).touch()
     return executable
 
 
 @pytest.fixture
 def root(tmp_path: Path) -> Path:
     (tmp_path / BUILD_MARKER).write_text("", encoding="utf-8")
-    prepare_runtime(tmp_path, PROJECT)
+    prepare_runtime(tmp_path, PROJECT, agent=True)
     return tmp_path
 
 
@@ -90,7 +101,7 @@ class TestPreparing:
 
 class TestRunning:
     def test_an_agent_run_attaches_the_agent(self, root: Path) -> None:
-        command = java_command(root, PROJECT, MAIN, agent=True)
+        command, _ = java_launch(root, PROJECT, MAIN)
 
         agent = (
             f"-javaagent:"
@@ -106,11 +117,12 @@ class TestRunning:
             / AGENT_CONTROL_JAR
         )
         assert f"-Dotel.javaagent.extensions={extension}" in command
+        assert "-Dotel.conformance.agent.control.required=true" in command
 
     def test_a_nested_project_gets_its_own_runtime(self, root: Path) -> None:
         """Two libraries can both have a project called `javaagent`."""
         prepare_runtime(root, "okhttp:javaagent")
-        command = java_command(root, "okhttp:javaagent", MAIN, agent=False)
+        command, _ = java_launch(root, "okhttp:javaagent", MAIN)
 
         classpath = command[command.index("-classpath") + 1]
         assert classpath.startswith(
@@ -121,7 +133,7 @@ class TestRunning:
         self, root: Path
     ) -> None:
         """Where a Gradle project sits on disk is the build's business."""
-        command = java_command(root, PROJECT, MAIN, agent=False)
+        command, _ = java_launch(root, PROJECT, MAIN)
 
         classpath = command[command.index("-classpath") + 1]
         assert classpath.startswith(
@@ -131,15 +143,22 @@ class TestRunning:
     def test_a_run_without_the_agent_does_not_attach_it(
         self, root: Path
     ) -> None:
-        command = java_command(root, PROJECT, MAIN, agent=False)
+        prepare_runtime(root, PROJECT, agent=False)
+        command, env = java_launch(root, PROJECT, MAIN)
 
+        assert env is None
         assert not any(
             argument.startswith("-javaagent:") for argument in command
+        )
+        assert not any(
+            argument.startswith("-Dotel.javaagent.extensions=")
+            or argument == "-Dotel.conformance.agent.control.required=true"
+            for argument in command
         )
 
     def test_it_runs_java_rather_than_gradle(self, root: Path) -> None:
         """A long-lived Gradle daemon would serve a stale OTLP endpoint."""
-        command = java_command(root, PROJECT, MAIN, agent=True)
+        command, _ = java_launch(root, PROJECT, MAIN)
 
         assert "org.gradle.wrapper.GradleWrapperMain" not in command
         assert command[-2:] == [SCENARIO_LAUNCHER, MAIN]
@@ -147,44 +166,71 @@ class TestRunning:
     def test_the_classpath_is_whatever_the_library_resolved(
         self, root: Path
     ) -> None:
-        command = java_command(root, PROJECT, MAIN, agent=False)
+        command, _ = java_launch(root, PROJECT, MAIN)
 
         classpath = command[command.index("-classpath") + 1]
         assert classpath.endswith("*")
 
-    def test_arguments_reach_the_scenario(self, root: Path) -> None:
-        command = java_command(
-            root,
-            PROJECT,
-            MAIN,
-            agent=False,
-            arguments=["library", "--option", "value with spaces"],
-        )
-
-        assert command[-5:] == [
-            SCENARIO_LAUNCHER,
-            MAIN,
-            "library",
-            "--option",
-            "value with spaces",
-        ]
-
-    def test_agent_attachment_is_not_an_application_argument(
+    def test_cli_attaches_agent_and_forwards_scenario_arguments(
         self, root: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         call = Mock(return_value=0)
         monkeypatch.setattr(otel_conformance_java, "build_root", lambda: root)
         monkeypatch.setattr(otel_conformance_java.subprocess, "call", call)
 
-        assert (
-            otel_conformance_java.main(["run", "--agent", PROJECT, MAIN]) == 0
-        )
+        assert otel_conformance_java.main(
+            [
+                "run",
+                PROJECT,
+                MAIN,
+                "library",
+                "--agent",
+                "--option",
+                "value with spaces",
+            ]
+        ) == 0
         command = call.call_args.args[0]
         assert any(argument.startswith("-javaagent:") for argument in command)
-        assert command[-2:] == [SCENARIO_LAUNCHER, MAIN]
+        assert command[-6:] == [
+            SCENARIO_LAUNCHER,
+            MAIN,
+            "library",
+            "--agent",
+            "--option",
+            "value with spaces",
+        ]
         assert call.call_args.kwargs["creationflags"] == (
             subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         )
+
+    @pytest.mark.parametrize("override", [None, "true"])
+    def test_cli_sets_agent_defaults_in_the_child_environment(
+        self, root: Path, monkeypatch: pytest.MonkeyPatch, override: str | None
+    ) -> None:
+        names = (
+            "JAVA_UTIL_LOGGING",
+            "LOGBACK_APPENDER",
+            "LOG4J_APPENDER",
+            "JBOSS_LOGMANAGER_APPENDER",
+            "RUNTIME_TELEMETRY",
+        )
+        expected = {
+            f"OTEL_INSTRUMENTATION_{name}_ENABLED": override or "false"
+            for name in names
+        }
+        for key in expected:
+            monkeypatch.delenv(key, raising=False)
+            if override is not None:
+                monkeypatch.setenv(key, override)
+        monkeypatch.setenv("OTEL_LOGS_EXPORTER", "otlp")
+        call = Mock(return_value=0)
+        monkeypatch.setattr(otel_conformance_java, "build_root", lambda: root)
+        monkeypatch.setattr(otel_conformance_java.subprocess, "call", call)
+
+        assert otel_conformance_java.main(["run", PROJECT, MAIN]) == 0
+        env = call.call_args.kwargs["env"]
+        assert {key: env[key] for key in expected} == expected
+        assert env["OTEL_LOGS_EXPORTER"] == "otlp"
 
     def test_the_run_uses_its_prepared_jvm_not_the_build_jvm(
         self, root: Path, monkeypatch: pytest.MonkeyPatch
@@ -198,12 +244,10 @@ class TestRunning:
         assert gradle_command(root, f":{project}:prepareRuntime")[0] == str(
             build_java
         )
-        assert java_command(root, f":{project}:", MAIN, agent=False)[0] == str(
-            runtime_java
-        )
-        assert java_command(root, PROJECT, MAIN, agent=False)[0] == str(
-            build_java
-        )
+        runtime_command, _ = java_launch(root, f":{project}:", MAIN)
+        build_command, _ = java_launch(root, PROJECT, MAIN)
+        assert runtime_command[0] == str(runtime_java)
+        assert build_command[0] == str(build_java)
 
     def test_direct_process_preserves_stdin_output_environment_and_exit(
         self, root: Path, monkeypatch: pytest.MonkeyPatch
@@ -219,7 +263,7 @@ class TestRunning:
         )
         launcher = (
             "import sys, otel_conformance_java as java\n"
-            f"java.java_command = lambda *args, **kwargs: [sys.executable, '-c', {child!r}]\n"
+            f"java.java_launch = lambda *args, **kwargs: ([sys.executable, '-c', {child!r}], None)\n"
             "sys.exit(java.main(['run', 'project', 'Main']))\n"
         )
         completed = subprocess.run(
@@ -250,6 +294,9 @@ class TestRuntimeMetadata:
             None,
             b"{",
             {"executable": "java"},
+            {"agentRequired": None},
+            {"agentRequired": "true"},
+            {"agentRequired": 1},
         ],
     )
     def test_invalid_metadata_requires_prepare(
@@ -269,7 +316,38 @@ class TestRuntimeMetadata:
         with pytest.raises(
             RuntimePreparationError, match=f"prepare {PROJECT}"
         ):
-            java_command(root, PROJECT, MAIN, agent=False)
+            java_launch(root, PROJECT, MAIN)
+
+    def test_missing_agent_requirement_requires_prepare(self, root: Path) -> None:
+        path = root / "build" / "scenario-runtime" / RUNTIME / JAVA_RUNTIME
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        del metadata["agentRequired"]
+        path.write_text(json.dumps(metadata), encoding="utf-8")
+
+        with pytest.raises(RuntimePreparationError, match=f"prepare {PROJECT}"):
+            java_launch(root, PROJECT, MAIN)
+
+    @pytest.mark.parametrize("jar", [AGENT_JAR, AGENT_CONTROL_JAR])
+    def test_missing_agent_jar_fails_without_launching_java(
+        self,
+        root: Path,
+        jar: str,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        (root / "build" / "scenario-runtime" / RUNTIME / "agent" / jar).unlink()
+        monkeypatch.chdir(root)
+        call = Mock()
+        monkeypatch.setattr(otel_conformance_java.subprocess, "call", call)
+
+        with pytest.raises(SystemExit) as error:
+            otel_conformance_java.main(["run", PROJECT, MAIN])
+
+        assert error.value.code == 1
+        message = capsys.readouterr().err
+        assert jar in message
+        assert f"prepare {PROJECT}" in message
+        call.assert_not_called()
 
     def test_missing_metadata_fails_without_launching_java(
         self,
@@ -316,4 +394,4 @@ class TestRuntimeMetadata:
             RuntimePreparationError,
             match=f"Java 25 executable is unavailable: .*prepare {PROJECT}",
         ):
-            java_command(root, PROJECT, MAIN, agent=False)
+            java_launch(root, PROJECT, MAIN)

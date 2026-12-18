@@ -41,20 +41,9 @@ jobs:
           python-version: "3.15"
 
       - name: Install weaver
-        run: |
-          . tools/runner/src/opentelemetry/conformance/versions.env
-          url="https://github.com/open-telemetry/weaver/releases/download"
-          curl -fsSL \
-            "$url/$WEAVER_VERSION/weaver-x86_64-unknown-linux-gnu.tar.xz" \
-            | sudo tar -xJ -C /usr/local/bin --strip-components=1 \
-              --wildcards '*/weaver'
-          weaver --version
-
-      - name: Cache the semconv registries
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/otel-conformance/semconv
-          key: semconv-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/install-weaver.sh
 
       # The report imports each domain runner to read its registry declarations.
       - name: Install the report tool
@@ -63,6 +52,7 @@ jobs:
           python -m pip install \
             -e tools/runner \
             -e tools/database/runner \
+            -e tools/rpc/runner \
             -e tools/gen-ai/mock-server \
             -e tools/gen-ai/runner \
             -e tools/http/mock-server \

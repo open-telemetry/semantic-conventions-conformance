@@ -10,7 +10,6 @@ scenario_contract: ../../../../contracts/redis-rediscala.yaml
 
 env:
   OTEL_SEMCONV_STABILITY_OPT_IN: database
-  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
 
 weaver:
   config: ../../../../../../tools/java/weaver.toml
@@ -19,10 +18,10 @@ setup: otel-conformance-java prepare shared:redis:rediscala:opentelemetry-javaag
 
 scenarios:
   set_get:
-    run: otel-conformance-java run --agent shared:redis:rediscala:opentelemetry-javaagent RediscalaJavaagentScenario set_get
+    run: otel-conformance-java run shared:redis:rediscala:opentelemetry-javaagent RediscalaJavaagentScenario set_get
   pipeline:
-    run: otel-conformance-java run --agent shared:redis:rediscala:opentelemetry-javaagent RediscalaJavaagentScenario pipeline
+    run: otel-conformance-java run shared:redis:rediscala:opentelemetry-javaagent RediscalaJavaagentScenario pipeline
   transaction:
-    run: otel-conformance-java run --agent shared:redis:rediscala:opentelemetry-javaagent RediscalaJavaagentScenario transaction
+    run: otel-conformance-java run shared:redis:rediscala:opentelemetry-javaagent RediscalaJavaagentScenario transaction
   error:
-    run: otel-conformance-java run --agent shared:redis:rediscala:opentelemetry-javaagent RediscalaJavaagentScenario error
+    run: otel-conformance-java run shared:redis:rediscala:opentelemetry-javaagent RediscalaJavaagentScenario error

@@ -34,4 +34,4 @@ otel-conformance scenarios/database/java/mongodb/reactive/opentelemetry-library
 ```
 
 Docker must be installed and running. Packages opt into stable database semantic
-conventions and classify MongoDB client spans as `db.mongodb.client`.
+conventions.
