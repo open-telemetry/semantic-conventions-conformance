@@ -54,10 +54,6 @@ entry and sends only its request. A fresh weaver report checks one request, so
 the two successful GETs cannot satisfy one aggregate count even though they
 share the same method and status.
 
-The runner requires one client span with the request method and `url.full`.
-It checks `http.response.status_code` separately so a missing, mistyped or
-incorrect status appears in the conformance report as a finding.
-
 The query request uses `/users/456`, distinct from the query-free `/users/123`
 request. Server validation can therefore require `url.query` for that request
 even when the instrumentation omits it.
