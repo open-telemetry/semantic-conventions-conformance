@@ -32,6 +32,7 @@ pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
 otel-conformance scenarios/http/java/okhttp/opentelemetry-javaagent/client
 otel-conformance scenarios/http/java/pekko-http/opentelemetry-javaagent/client
 otel-conformance scenarios/http/java/spring-web/opentelemetry-javaagent/client
+otel-conformance scenarios/http/java/spring-webmvc/opentelemetry-javaagent/server
 otel-conformance scenarios/http/java/tomcat/opentelemetry-javaagent/server
 otel-conformance scenarios/http/java/okhttp/opentelemetry-library/client
 otel-conformance scenarios/http/java/servlet/opentelemetry-library/server
