@@ -44,5 +44,5 @@ python -m pytest tools/database/runner/tests/test_redis_clients.py
 ```
 
 Tests for clients without prepared runtimes are skipped locally. Linux CI
-prepares the runtimes and requires all 21 database-selection and authentication
-cases to run without skips.
+prepares the runtimes and fails if it collects no Redis connection tests or
+skips any of them.
