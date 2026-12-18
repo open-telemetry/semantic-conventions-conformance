@@ -48,11 +48,12 @@ public final class VertxRedisScenario {
         RedisConnection connection = await(client.connect());
         try {
           // Redis tracing needs a Vert.x context, but the workload waits for each response.
-          await(
-              vertx.executeBlocking(() -> {
+          vertx
+              .executeBlocking(() -> {
                 execute(connection, operation);
                 return null;
-              }));
+              })
+              .await();
         } finally {
           await(connection.close());
         }
