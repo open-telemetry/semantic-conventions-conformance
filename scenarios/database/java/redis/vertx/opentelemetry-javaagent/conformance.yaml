@@ -16,9 +16,10 @@ weaver:
 
 setup: otel-conformance-java prepare shared:redis:vertx:opentelemetry-javaagent
 
-# The agent uppercases commands in both query text and operation names.
-# Match the exact sanitized text so the operation casing is a semantic finding
-# rather than a missing span.
+# The shared contract selects spans by lowercase command names. The agent
+# uppercases commands in both db.operation.name and db.query.text, so match
+# the exact sanitized query text and check db.operation.name separately.
+# This reports incorrect casing as a violation rather than a missing span.
 scenarios:
   set_get:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario set_get

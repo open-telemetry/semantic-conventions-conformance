@@ -16,7 +16,8 @@ weaver:
 
 setup: otel-conformance-java prepare shared:redis:vertx:native
 
-# Native Vert.x emits no db.client.operation.duration metric.
+# The shared contract expects db.client.operation.duration for every scenario.
+# Native Vert.x emits no Redis metrics, so each scenario sets metrics: [].
 scenarios:
   set_get:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario set_get
@@ -24,10 +25,12 @@ scenarios:
 
   pipeline:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario pipeline
+    # The shared contract selects one "PIPELINE set" span and one GET per key.
+    # Native Vert.x reports "batch" and omits query text, so match "batch" and
+    # count both GETs together. We still check for "PIPELINE set", but can only
+    # check that the two GET query texts differ, not which keys they name.
     spans:
       - match: {kind: CLIENT}
-      # Vert.x reports both writes as one "batch" operation. Check the expected
-      # "PIPELINE set" name on that span instead of using it as the selector.
       - match: {kind: CLIENT, attributes: {db.operation.name: batch}}
         expect:
           count: 1
@@ -39,7 +42,6 @@ scenarios:
             db.operation.name: PIPELINE set
             db.operation.batch.size: 2
             db.query.text: "set conformance:pipeline:1 ?; set conformance:pipeline:2 ?"
-      # Without query text, the two GET spans can't be selected by key.
       - match: {kind: CLIENT, attributes: {db.operation.name: get}}
         expect:
           count: 2
