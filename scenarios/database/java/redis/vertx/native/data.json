@@ -114,7 +114,7 @@
     },
     {
       "id": "contract_attribute_mismatch",
-      "message": "db.operation.name expected 'PIPELINE SET' on every span, saw ['batch']",
+      "message": "db.operation.name expected 'PIPELINE set' on every span, saw ['batch']",
       "signal_type": "span",
       "signal_name": "Command",
       "context": {
