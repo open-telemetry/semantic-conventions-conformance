@@ -16,12 +16,10 @@ The Vert.x Redis client uses `batch` for its pipeline. The
 [Java agent](../../redis/vertx/opentelemetry-javaagent) and
 [native Vert.x tracing](../../redis/vertx/native) run the same commands.
 The native launcher uses `io.vertx:vertx-opentelemetry` without a Java agent.
-Both modes check connection setup spans when present, but only workload
-commands have required span counts.
+Both modes require spans for the workload commands and allow extra client spans.
 
 The named scenario contracts live in
-[`scenarios/database/contracts`](../../../contracts). They include telemetry
-from connection-startup commands where the instrumentation traces them.
+[`scenarios/database/contracts`](../../../contracts).
 Jedis turns off protocol negotiation and `CLIENT SETINFO`, so it sends neither
 `HELLO` nor `CLIENT SETINFO`. Unlike the SQL workloads, Redis launchers select a
 named workload rather than consume an `action` object.

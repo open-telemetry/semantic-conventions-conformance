@@ -248,19 +248,9 @@
       "context": {
         "attribute_key": "db.system.name",
         "match": {
-          "kind": "CLIENT"
-        },
-        "scenario": "error"
-      }
-    },
-    {
-      "id": "contract_attribute_mismatch",
-      "message": "db.system.name expected 'redis' on every span, saw [None]",
-      "signal_type": "span",
-      "signal_name": "Command",
-      "context": {
-        "attribute_key": "db.system.name",
-        "match": {
+          "attributes": {
+            "db.operation.name": "batch"
+          },
           "kind": "CLIENT"
         },
         "scenario": "pipeline"
@@ -274,6 +264,73 @@
       "context": {
         "attribute_key": "db.system.name",
         "match": {
+          "attributes": {
+            "db.operation.name": "get"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "get"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "set_get"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "lpush"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "set"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "set"
+          },
           "kind": "CLIENT"
         },
         "scenario": "set_get"

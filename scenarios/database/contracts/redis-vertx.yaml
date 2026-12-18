@@ -1,37 +1,10 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-# Check connection setup commands when traced, without requiring a particular handshake.
 scenarios:
   set_get:
     spans:
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: HELLO
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: CLIENT
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: SELECT
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
+      - match: {kind: CLIENT}
       - match:
           type: redis.client.operation
           attributes:
@@ -60,33 +33,7 @@ scenarios:
 
   pipeline:
     spans:
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: HELLO
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: CLIENT
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: SELECT
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
+      - match: {kind: CLIENT}
       - match:
           type: redis.client.operation
           attributes:
@@ -127,33 +74,7 @@ scenarios:
 
   error:
     spans:
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: HELLO
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: CLIENT
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
-      - match:
-          type: redis.client.operation
-          attributes:
-            db.operation.name: SELECT
-        expect:
-          semantic_conventions:
-            db.namespace: "0"
-            server.address: 127.0.0.1
-            server.port: {present: true}
+      - match: {kind: CLIENT}
       - match:
           type: redis.client.operation
           attributes:

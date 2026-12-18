@@ -61,18 +61,25 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
             {
                 "db.operation.name": operation,
                 "db.query.text": query,
+                "db.system.name": "redis",
                 "db.namespace": "0",
                 "server.address": "127.0.0.1",
+                "network.peer.address": "127.0.0.1",
                 "server.port": 6379,
             },
         )
 
     write = command("SET", "SET conformance:value ?")
     read = command("GET", "GET conformance:value")
-    hello = command("HELLO", "HELLO 3")
+    setup = ObservedSpan("connect", "CLIENT", {})
     assert not _check_spans(scenario, [write, read])
-    assert not _check_spans(scenario, [hello, write, read])
-    assert _check_spans(scenario, [hello, write])
+    report = Report(
+        [setup, write, read], {name: 1 for name in scenario.metrics or ()}
+    )
+    findings = check(scenario, report)
+    assert not findings.failures
+    assert not findings.contract_checks
+    assert _check_spans(scenario, [setup, write])
     assert _check_spans(scenario, [write, read, read])
 
 

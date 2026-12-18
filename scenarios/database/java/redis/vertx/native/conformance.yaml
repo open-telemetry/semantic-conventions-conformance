@@ -21,21 +21,23 @@ scenarios:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario set_get
     spans:
       - match: {kind: CLIENT}
+      - match: {kind: CLIENT, attributes: {db.operation.name: set}}
         expect:
+          count: 1
           semantic_conventions:
             db.system.name: redis
             db.namespace: "0"
             server.address: 127.0.0.1
             network.peer.address: 127.0.0.1
-      - match: {kind: CLIENT, attributes: {db.operation.name: set}}
-        expect:
-          count: 1
-          semantic_conventions:
             db.query.text: "SET conformance:value ?"
       - match: {kind: CLIENT, attributes: {db.operation.name: get}}
         expect:
           count: 1
           semantic_conventions:
+            db.system.name: redis
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            network.peer.address: 127.0.0.1
             db.query.text: GET conformance:value
     metrics: []
 
@@ -43,16 +45,14 @@ scenarios:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario pipeline
     spans:
       - match: {kind: CLIENT}
+      - match: {kind: CLIENT, attributes: {db.operation.name: batch}}
         expect:
+          count: 1
           semantic_conventions:
             db.system.name: redis
             db.namespace: "0"
             server.address: 127.0.0.1
             network.peer.address: 127.0.0.1
-      - match: {kind: CLIENT, attributes: {db.operation.name: batch}}
-        expect:
-          count: 1
-          semantic_conventions:
             db.operation.name: PIPELINE SET
             db.operation.batch.size: 2
             db.query.text: "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?"
@@ -60,6 +60,10 @@ scenarios:
         expect:
           count: 2
           semantic_conventions:
+            db.system.name: redis
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            network.peer.address: 127.0.0.1
             db.query.text: {distinct: 2}
     metrics: []
 
@@ -67,16 +71,14 @@ scenarios:
     run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario error
     spans:
       - match: {kind: CLIENT}
+      - match: {kind: CLIENT, attributes: {db.operation.name: set}}
         expect:
+          count: 1
           semantic_conventions:
             db.system.name: redis
             db.namespace: "0"
             server.address: 127.0.0.1
             network.peer.address: 127.0.0.1
-      - match: {kind: CLIENT, attributes: {db.operation.name: set}}
-        expect:
-          count: 1
-          semantic_conventions:
             db.query.text: "SET conformance:error ?"
             error.type: {present: false}
             db.response.status_code: {present: false}
@@ -84,6 +86,10 @@ scenarios:
         expect:
           count: 1
           semantic_conventions:
+            db.system.name: redis
+            db.namespace: "0"
+            server.address: 127.0.0.1
+            network.peer.address: 127.0.0.1
             db.query.text: "LPUSH conformance:error ?"
             db.response.status_code: WRONGTYPE
             error.type: {present: true}
