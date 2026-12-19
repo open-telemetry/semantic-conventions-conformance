@@ -108,7 +108,7 @@ _SPAN_TYPES = (
     _SpanType(
         ("gen_ai.invoke_agent.internal",),
         frozenset({"invoke_agent", "invoke_runner", "invoke_workflow"}),
-        _AGENT_ATTRIBUTES,
+        _AGENT_ATTRIBUTES | {"gen_ai.workflow.name"},
     ),
     _SpanType(("gen_ai.memory.client",), _MEMORY_OPERATIONS),
     _RETRIEVAL_CLIENT,
@@ -141,6 +141,11 @@ _REFINEMENT_ATTRIBUTES = {
     "gen_ai.execute_tool.read_skill_resource": ("gen_ai.skill.resource.name",),
     "gen_ai.execute_tool.load_skill": ("gen_ai.skill.name",),
 }
+
+# Refinements whose attributes other refinements share: a command or a
+# resource read can name a skill too, so a span selected by them may still
+# follow another definition.
+_AMBIGUOUS_REFINEMENTS = frozenset({"gen_ai.execute_tool.load_skill"})
 
 # Provider refinements whose id prefix is not a `gen_ai.provider.name` value.
 _REFINEMENT_PROVIDERS = {
@@ -210,7 +215,10 @@ def _refinement_match(refinement: str, base: str) -> dict[str, Any] | None:
     provider.
     """
     if attributes := _REFINEMENT_ATTRIBUTES.get(refinement):
-        return {"any_present": list(attributes)}
+        match: dict[str, Any] = {"any_present": list(attributes)}
+        if refinement in _AMBIGUOUS_REFINEMENTS:
+            match["ambiguous"] = True
+        return match
     if provider := _REFINEMENT_PROVIDERS.get(refinement):
         return {"provider": provider}
     for suffix in (base, base.removeprefix("gen_ai.")):

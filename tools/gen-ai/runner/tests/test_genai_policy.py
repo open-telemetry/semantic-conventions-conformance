@@ -420,6 +420,13 @@ def refinement_advice(
                 "chat",
                 **{"gen_ai.provider.name": "openai", "gen_ai.request.model": ""},
             ),
+            _named_span(
+                "execute_tool shell",
+                "internal",
+                "execute_tool",
+                **tool,
+                **{"process.executable.name": "otelcol"},
+            ),
         ],
         tmp_path_factory.mktemp("genai-policy-refinements"),
     )
@@ -438,6 +445,13 @@ def test_an_ambiguous_refinement_accepts_the_base_name(
 ) -> None:
     skill_only = refinement_advice[4]
     assert "genai_span_name_format" not in skill_only["ids"]
+
+
+def test_a_selected_refinement_does_not_accept_the_base_name(
+    refinement_advice: list[dict[str, set[str]]],
+) -> None:
+    command_with_base_name = refinement_advice[6]
+    assert "genai_span_name_format" in command_with_base_name["ids"]
 
 
 def test_an_empty_attribute_does_not_select_a_template(

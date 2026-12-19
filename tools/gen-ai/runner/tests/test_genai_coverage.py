@@ -504,3 +504,13 @@ def test_a_known_operation_without_a_declared_type_is_not_guessed() -> None:
         )
         == set()
     )
+
+
+def test_a_workflow_name_identifies_a_folded_workflow() -> None:
+    classify = DOMAIN.classifier(
+        {"spans": {"gen_ai.invoke_agent.internal": {"kind": "internal"}}}
+    )
+
+    assert classify("", "internal", {"gen_ai.workflow.name": "pipeline"}) == {
+        "gen_ai.invoke_agent.internal"
+    }

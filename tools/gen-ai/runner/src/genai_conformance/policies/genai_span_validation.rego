@@ -64,9 +64,10 @@ _definition := _applicable[0]
 # ─── Span name (violation) ──────────────────────────────────────────────────
 #
 # The first template whose attributes are all set to non-empty strings gives a
-# definition's expected name. The name of any definition that applies is
-# accepted: a span carrying `gen_ai.skill.name` may load a skill or run a
-# command. No template applying means no check.
+# definition's expected name. When an ambiguous refinement is selected (a span
+# carrying `gen_ai.skill.name` may load a skill or run a command), the names of
+# the other definitions that apply are accepted too. No template applying
+# means no check.
 
 _template_applies(template) if {
 	every attr in template.attributes {
@@ -87,7 +88,12 @@ _template_for(definition) := applicable[0] if {
 
 _expected_name := _render(_template_for(_definition))
 
-_accepted_names contains _render(_template_for(c)) if some c in _applicable
+_accepted_names contains _expected_name
+
+_accepted_names contains _render(_template_for(c)) if {
+	_definition.match.ambiguous
+	some c in _applicable
+}
 
 # Built with concat: weaver's sprintf eats the space after a verb, so
 # `%v %v` renders as `<a><b>`.
