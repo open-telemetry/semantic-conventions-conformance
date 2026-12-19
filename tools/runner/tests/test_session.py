@@ -325,6 +325,28 @@ def test_weaver_gets_distinct_ports(
     assert len(ports) == 3
 
 
+def test_weaver_searches_dependency_attributes(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("opentelemetry.test.weaver_live_check")
+
+    received: dict[str, object] = {}
+
+    def construct(**kwargs: object) -> None:
+        received.update(kwargs)
+        raise RuntimeError("weaver configured")
+
+    monkeypatch.setattr(
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", construct
+    )
+
+    with pytest.raises(RuntimeError, match="weaver configured"):
+        session(directory, tmp_path / "data.json").run("inference")
+
+    extra_args = cast("list[str]", received["extra_args"])
+    assert {"--v2", "--search-all-attributes"} <= set(extra_args)
+
+
 def test_weaver_gets_startup_timeout_and_config(
     directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

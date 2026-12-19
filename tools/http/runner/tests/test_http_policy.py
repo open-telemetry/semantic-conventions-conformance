@@ -187,6 +187,8 @@ def policy_advice(
             "registry",
             "live-check",
             "--quiet",
+            "--v2",
+            "--search-all-attributes",
             "--registry",
             str(registry),
             "--input-source",

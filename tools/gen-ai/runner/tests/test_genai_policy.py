@@ -59,6 +59,8 @@ def _live_check(
             "registry",
             "live-check",
             "--quiet",
+            "--v2",
+            "--search-all-attributes",
             "--registry",
             str(registry),
             "--input-source",
