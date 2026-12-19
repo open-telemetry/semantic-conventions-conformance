@@ -507,6 +507,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'generate_content gemini-2.0-flash' (operation 'generate_content') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-2.0-flash",
+      "context": {
+        "kind": "internal",
+        "operation": "generate_content"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'generate_content gemini-2.0-flash' (operation 'generate_content') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
@@ -582,8 +592,8 @@
       "signal_name": "invoke_workflow weather_assistant",
       "context": {
         "expected_form": "invoke_workflow",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_workflow"
+        "operation": "invoke_workflow",
+        "template": "{gen_ai.operation.name}"
       }
     }
   ]

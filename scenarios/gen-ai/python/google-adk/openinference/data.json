@@ -310,8 +310,8 @@
       "signal_name": "agent_run [weather_assistant]",
       "context": {
         "expected_form": "invoke_agent weather_assistant",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
     },
     {
@@ -639,6 +639,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'call_llm' (operation 'generate_content') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "kind": "internal",
+        "operation": "generate_content"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'call_llm' (operation 'generate_content') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
@@ -684,8 +694,8 @@
       "signal_name": "call_llm",
       "context": {
         "expected_form": "generate_content gemini-2.0-flash",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "generate_content"
+        "operation": "generate_content",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {

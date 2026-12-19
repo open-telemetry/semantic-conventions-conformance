@@ -620,8 +620,8 @@
       "signal_name": "FunctionTool.acall",
       "context": {
         "expected_form": "execute_tool get_current_weather",
-        "keyed_attr": "gen_ai.tool.name",
-        "operation": "execute_tool"
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
       }
     },
     {
@@ -706,6 +706,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'OpenAI._prepare_chat_with_tools' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "OpenAI._prepare_chat_with_tools",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'OpenAI._prepare_chat_with_tools' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
@@ -757,6 +767,16 @@
     },
     {
       "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAI._prepare_chat_with_tools' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "OpenAI._prepare_chat_with_tools",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
       "message": "Span 'OpenAI._prepare_chat_with_tools' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
       "signal_name": "OpenAI._prepare_chat_with_tools",
@@ -781,8 +801,8 @@
       "signal_name": "OpenAI._prepare_chat_with_tools",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -948,6 +968,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'OpenAI.achat' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "OpenAI.achat",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'OpenAI.achat' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
@@ -964,6 +994,16 @@
       "signal_name": "OpenAI.achat",
       "context": {
         "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAI.achat' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "OpenAI.achat",
+      "context": {
+        "missing_attribute": "openai.api.type",
         "operation": "chat"
       }
     },
@@ -993,8 +1033,8 @@
       "signal_name": "OpenAI.achat",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -1295,6 +1335,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'OpenAI.astream_chat' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "OpenAI.astream_chat",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'OpenAI.astream_chat' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
@@ -1311,6 +1361,16 @@
       "signal_name": "OpenAI.astream_chat",
       "context": {
         "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAI.astream_chat' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "OpenAI.astream_chat",
+      "context": {
+        "missing_attribute": "openai.api.type",
         "operation": "chat"
       }
     },
@@ -1340,8 +1400,8 @@
       "signal_name": "OpenAI.astream_chat",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -1381,6 +1441,76 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'OpenAIEmbedding._get_query_embedding' (operation 'embeddings') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding._get_query_embedding",
+      "context": {
+        "kind": "internal",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding._get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.embeddings.dimension.count'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding._get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.embeddings.dimension.count",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding._get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.provider.name'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding._get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.provider.name",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding._get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.request.encoding_formats'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding._get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.request.encoding_formats",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding._get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding._get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding._get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding._get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding._get_query_embedding' (operation 'embeddings') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding._get_query_embedding",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "embeddings"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'OpenAIEmbedding._get_query_embedding' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -1396,8 +1526,8 @@
       "signal_name": "OpenAIEmbedding._get_query_embedding",
       "context": {
         "expected_form": "embeddings text-embedding-3-small",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "embeddings"
+        "operation": "embeddings",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -1455,6 +1585,66 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'OpenAIEmbedding.get_query_embedding' (operation 'embeddings') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_query_embedding",
+      "context": {
+        "kind": "internal",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.provider.name'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.provider.name",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.request.encoding_formats'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.request.encoding_formats",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_query_embedding' (operation 'embeddings') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_query_embedding",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_query_embedding' (operation 'embeddings') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_query_embedding",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "embeddings"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'OpenAIEmbedding.get_query_embedding' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -1470,8 +1660,8 @@
       "signal_name": "OpenAIEmbedding.get_query_embedding",
       "context": {
         "expected_form": "embeddings text-embedding-3-small",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "embeddings"
+        "operation": "embeddings",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -1565,6 +1755,66 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'OpenAIEmbedding.get_text_embedding_batch' (operation 'embeddings') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_text_embedding_batch",
+      "context": {
+        "kind": "internal",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_text_embedding_batch' (operation 'embeddings') is missing expected attribute 'gen_ai.provider.name'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_text_embedding_batch",
+      "context": {
+        "missing_attribute": "gen_ai.provider.name",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_text_embedding_batch' (operation 'embeddings') is missing expected attribute 'gen_ai.request.encoding_formats'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_text_embedding_batch",
+      "context": {
+        "missing_attribute": "gen_ai.request.encoding_formats",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_text_embedding_batch' (operation 'embeddings') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_text_embedding_batch",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_text_embedding_batch' (operation 'embeddings') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_text_embedding_batch",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'OpenAIEmbedding.get_text_embedding_batch' (operation 'embeddings') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "OpenAIEmbedding.get_text_embedding_batch",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "embeddings"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'OpenAIEmbedding.get_text_embedding_batch' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -1580,8 +1830,8 @@
       "signal_name": "OpenAIEmbedding.get_text_embedding_batch",
       "context": {
         "expected_form": "embeddings text-embedding-3-small",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "embeddings"
+        "operation": "embeddings",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -1655,8 +1905,8 @@
       "signal_name": "VectorIndexRetriever._retrieve",
       "context": {
         "expected_form": "retrieval",
-        "keyed_attr": "",
-        "operation": "retrieval"
+        "operation": "retrieval",
+        "template": "{gen_ai.operation.name}"
       }
     },
     {
@@ -1775,8 +2025,8 @@
       "signal_name": "VectorIndexRetriever.retrieve",
       "context": {
         "expected_form": "retrieval",
-        "keyed_attr": "",
-        "operation": "retrieval"
+        "operation": "retrieval",
+        "template": "{gen_ai.operation.name}"
       }
     }
   ]

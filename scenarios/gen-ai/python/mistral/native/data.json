@@ -67,6 +67,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat mistral-small-latest' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat mistral-small-latest",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'chat mistral-small-latest' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -91,6 +101,16 @@
       "signal_name": "chat pixtral-12b-latest",
       "context": {
         "attribute_key": "http.url"
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat pixtral-12b-latest' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat pixtral-12b-latest",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
       }
     },
     {
@@ -121,6 +141,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat voxtral-mini-latest' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat voxtral-mini-latest",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'chat voxtral-mini-latest' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -145,6 +175,36 @@
       "signal_name": "embeddings mistral-embed",
       "context": {
         "attribute_key": "http.url"
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'embeddings mistral-embed' (operation 'embeddings') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "embeddings mistral-embed",
+      "context": {
+        "kind": "internal",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'embeddings mistral-embed' (operation 'embeddings') is missing expected attribute 'gen_ai.embeddings.dimension.count'",
+      "signal_type": "span",
+      "signal_name": "embeddings mistral-embed",
+      "context": {
+        "missing_attribute": "gen_ai.embeddings.dimension.count",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'embeddings mistral-embed' (operation 'embeddings') is missing expected attribute 'gen_ai.request.encoding_formats'",
+      "signal_type": "span",
+      "signal_name": "embeddings mistral-embed",
+      "context": {
+        "missing_attribute": "gen_ai.request.encoding_formats",
+        "operation": "embeddings"
       }
     },
     {

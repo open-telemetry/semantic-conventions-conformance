@@ -255,6 +255,16 @@
     },
     {
       "id": "genai_expected_attribute_missing",
+      "message": "Span 'ChatOpenAI.chat' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "ChatOpenAI.chat",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
       "message": "Span 'ChatOpenAI.chat' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
       "signal_name": "ChatOpenAI.chat",
@@ -270,8 +280,8 @@
       "signal_name": "ChatOpenAI.chat",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -392,8 +402,8 @@
       "signal_name": "conformance_workflow.workflow",
       "context": {
         "expected_form": "invoke_agent conformance_workflow",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
     },
     {
@@ -404,6 +414,26 @@
       "context": {
         "attribute": "gen_ai.system_instructions",
         "errors": "value is not JSON"
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'create_agent weather_assistant' (operation 'create_agent') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "create_agent weather_assistant",
+      "context": {
+        "kind": "internal",
+        "operation": "create_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'create_agent weather_assistant' (operation 'create_agent') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "create_agent weather_assistant",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "create_agent"
       }
     },
     {
@@ -1337,8 +1367,8 @@
       "signal_name": "weather_assistant.workflow",
       "context": {
         "expected_form": "invoke_agent weather_assistant",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
     }
   ]

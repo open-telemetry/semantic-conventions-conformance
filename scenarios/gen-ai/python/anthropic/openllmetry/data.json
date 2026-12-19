@@ -151,8 +151,8 @@
       "signal_name": "anthropic.chat",
       "context": {
         "expected_form": "chat claude-sonnet-4-20250514",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

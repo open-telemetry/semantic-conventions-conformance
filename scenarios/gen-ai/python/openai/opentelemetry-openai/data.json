@@ -162,6 +162,16 @@
       }
     },
     {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-audio-preview' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'openai.request.service_tier' does not exist in the registry.",
       "signal_type": "span",
@@ -177,6 +187,16 @@
       "signal_name": "chat gpt-4o-mini",
       "context": {
         "attribute_key": "openai.response.service_tier"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
       }
     }
   ]
