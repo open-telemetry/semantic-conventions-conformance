@@ -131,7 +131,11 @@ def test_hbase_contract_requires_the_native_workload_span(
     ] == ["[deprecated_attribute] Legacy HBase attributes"]
     if findings.contract_checks:
         assert scenario == "batch"
-    assert classify_span(f"{operation} {table}", kind, attributes) == set()
+    assert classify_span(f"{operation} {table}", kind, attributes) == (
+        {"hbase.client.operation"}
+        if kind == "CLIENT" and attributes["db.system"] == "hbase"
+        else set()
+    )
 
 
 @pytest.mark.parametrize("operations", [[], ["GET"], ["PUT", "GET"]])

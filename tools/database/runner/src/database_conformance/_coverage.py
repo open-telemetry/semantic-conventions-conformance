@@ -24,7 +24,7 @@ def classify_span(
     if kind != "CLIENT":
         return set()
 
-    system = attributes.get("db.system.name")
+    system = attributes.get("db.system.name", attributes.get("db.system"))
     if not isinstance(system, str):
         return set()
 
