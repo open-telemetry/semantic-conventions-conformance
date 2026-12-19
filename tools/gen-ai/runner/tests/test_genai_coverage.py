@@ -514,3 +514,18 @@ def test_a_workflow_name_identifies_a_folded_workflow() -> None:
     assert classify("", "internal", {"gen_ai.workflow.name": "pipeline"}) == {
         "gen_ai.invoke_agent.internal"
     }
+
+
+def test_a_workflow_name_prefers_a_declared_workflow_type() -> None:
+    classify = DOMAIN.classifier(
+        {
+            "spans": {
+                "gen_ai.invoke_workflow.internal": {"kind": "internal"},
+                "gen_ai.invoke_agent.internal": {"kind": "internal"},
+            }
+        }
+    )
+
+    assert classify("", "internal", {"gen_ai.workflow.name": "pipeline"}) == {
+        "gen_ai.invoke_workflow.internal"
+    }

@@ -273,6 +273,7 @@ def span_types(coverage_model: Mapping[str, Any]) -> SpanTypes:
     spans = coverage_model["spans"]
     resolved = SpanTypes()
     policy: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    claimed: dict[str, set[str]] = {}
 
     for span_type in _SPAN_TYPES:
         name = _declared(span_type, spans)
@@ -281,8 +282,13 @@ def span_types(coverage_model: Mapping[str, Any]) -> SpanTypes:
         definition = spans[name]
         kind = definition.get("kind")
         resolved.kinds[name] = kind
-        if span_type.identifying:
-            resolved.identifying[name] = span_type.identifying
+        # Like operations, an identifying attribute goes to the first type of
+        # a kind that lists it, e.g. a declared workflow type keeps
+        # `gen_ai.workflow.name` from the in-process agent type.
+        kind_claimed = claimed.setdefault(kind, set())
+        if identifying := span_type.identifying - kind_claimed:
+            resolved.identifying[name] = identifying
+            kind_claimed.update(identifying)
         for operation in sorted(span_type.operations):
             if kind in resolved.operations.setdefault(operation, {}):
                 continue
