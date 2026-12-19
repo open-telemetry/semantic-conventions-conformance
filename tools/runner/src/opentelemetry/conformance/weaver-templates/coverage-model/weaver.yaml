@@ -55,7 +55,7 @@ templates:
           key: .id,
           value: {
             kind: .kind,
-            name: [.name.templates[]? | {attributes, parts}],
+            name: [.name.templates[]? | {pattern, attributes, parts}],
             attributes: attributes,
             refinements: (if .id == .type then refinements($spans; "type"; .type) else {} end),
           },

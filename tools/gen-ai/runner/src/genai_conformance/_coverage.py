@@ -192,6 +192,7 @@ def _parse_template(pattern: str) -> dict[str, Any]:
         for attribute, literal in _TEMPLATE_PART.findall(pattern)
     ]
     return {
+        "pattern": pattern,
         "attributes": [p["attribute"] for p in parts if p["type"] == "attribute"],
         "parts": parts,
     }

@@ -81,20 +81,23 @@ _part(p) := p.value if p.type == "literal"
 
 _part(p) := _attrs[p.attribute] if p.type == "attribute"
 
-_name_for(definition) := name if {
+_template_for(definition) := applicable[0] if {
 	applicable := [t | some t in definition.name; _template_applies(t)]
-	name := _render(applicable[0])
 }
 
-_expected_name := _name_for(_definition)
+_expected_name := _render(_template_for(_definition))
 
-_accepted_names contains _name_for(c) if some c in _applicable
+_accepted_names contains _render(_template_for(c)) if some c in _applicable
 
 # Built with concat: weaver's sprintf eats the space after a verb, so
 # `%v %v` renders as `<a><b>`.
 deny contains _genai_finding(
 	"genai_span_name_format",
-	{"operation": _op, "expected_form": _expected_name},
+	{
+		"operation": _op,
+		"template": _template_for(_definition).pattern,
+		"expected_form": _expected_name,
+	},
 	concat("", [_op, " span name should be '", _expected_name, "', got '", _span.name, "'"]),
 ) if {
 	not _span.name in _accepted_names

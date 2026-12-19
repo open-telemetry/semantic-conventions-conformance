@@ -360,6 +360,11 @@ def _advice(samples: list[dict[str, Any]], root: Path) -> list[dict[str, set[str
                 for a in advice
                 if a["id"] == "genai_expected_attribute_missing"
             },
+            "templates": {
+                a["context"]["template"]
+                for a in advice
+                if a["id"] == "genai_span_name_format"
+            },
         }
         for sample in report["samples"]
         if (span := sample.get("span")) is not None
@@ -425,7 +430,7 @@ def test_a_refinement_name_template_applies_to_its_spans(
 ) -> None:
     command, plain_tool, *_ = refinement_advice
     assert "genai_span_name_format" not in command["ids"]
-    assert "genai_span_name_format" in plain_tool["ids"]
+    assert plain_tool["templates"] == {"{gen_ai.operation.name} {gen_ai.tool.name}"}
 
 
 def test_an_ambiguous_refinement_accepts_the_base_name(

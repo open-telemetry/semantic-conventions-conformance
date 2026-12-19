@@ -454,6 +454,9 @@ def test_a_type_without_name_templates_falls_back_to_ours(model) -> None:
         ["gen_ai.operation.name", "gen_ai.data_source.id"],
         ["gen_ai.operation.name"],
     ]
+    assert retrieval["name"][0]["pattern"] == (
+        "{gen_ai.operation.name} {gen_ai.data_source.id}"
+    )
     assert retrieval["name"][0]["parts"][1] == {"type": "literal", "value": " "}
 
 
