@@ -231,9 +231,6 @@ class ConformanceSession:
                 # Weaver binds OTLP/HTTP on 4318 unless told otherwise.
                 extra_args=[
                     f"--otlp-http-port={http_port}",
-                    # Attributes a registry doesn't declare itself are looked
-                    # up in its dependencies, e.g. `http.*` and `os.*` on
-                    # GenAI spans. Weaver allows this on v2 only.
                     "--v2",
                     "--search-all-attributes",
                     *(
