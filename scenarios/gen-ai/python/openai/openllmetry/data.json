@@ -217,6 +217,16 @@
     },
     {
       "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.chat' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
       "message": "Span 'openai.chat' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
       "signal_name": "openai.chat",
@@ -241,8 +251,8 @@
       "signal_name": "openai.chat",
       "context": {
         "expected_form": "chat gpt-4o-audio-preview",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -252,8 +262,8 @@
       "signal_name": "openai.chat",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -320,8 +330,8 @@
       "signal_name": "openai.embeddings",
       "context": {
         "expected_form": "embeddings text-embedding-3-small",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "embeddings"
+        "operation": "embeddings",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -362,6 +372,16 @@
     },
     {
       "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.response' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
       "message": "Span 'openai.response' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
       "signal_name": "openai.response",
@@ -377,8 +397,8 @@
       "signal_name": "openai.response",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

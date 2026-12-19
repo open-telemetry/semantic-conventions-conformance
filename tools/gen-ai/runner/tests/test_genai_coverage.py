@@ -17,6 +17,7 @@ from __future__ import annotations
 import pytest
 
 from genai_conformance import DOMAIN
+from genai_conformance._coverage import span_types
 from opentelemetry.conformance import check_weaver
 from opentelemetry.conformance._report import Observed
 from opentelemetry.conformance._semconv import _reduce
@@ -413,3 +414,118 @@ def test_agent_with_data_source_is_not_retrieval(
             "error.type": "TimeoutError",
         },
     ) == {span_type}
+
+
+def _candidates(model, operation, kind):
+    return span_types(model).policy["operations"][operation][kind]
+
+
+def test_refinements_come_before_their_base(model) -> None:
+    types = [c["type"] for c in _candidates(model, "chat", "client")]
+
+    assert types[-1] == "gen_ai.client.inference"
+    assert "anthropic.gen_ai.client.inference" in types[:-1]
+
+
+def test_provider_refinements_match_on_the_provider_name(model) -> None:
+    matches = {
+        c["type"]: c.get("match")
+        for c in _candidates(model, "fetch_response", "client")
+    }
+
+    assert matches == {
+        "openai.fetch_response.client": {"provider": "openai"},
+        "gen_ai.fetch_response.client": None,
+    }
+
+
+def test_a_command_is_tried_before_reading_a_skill_resource(model) -> None:
+    types = [c["type"] for c in _candidates(model, "execute_tool", "internal")]
+
+    assert types.index("gen_ai.execute_tool.command") < types.index(
+        "gen_ai.execute_tool.read_skill_resource"
+    )
+
+
+def test_a_type_without_name_templates_falls_back_to_ours(model) -> None:
+    (retrieval,) = _candidates(model, "retrieval", "client")
+
+    assert [t["attributes"] for t in retrieval["name"]] == [
+        ["gen_ai.operation.name", "gen_ai.data_source.id"],
+        ["gen_ai.operation.name"],
+    ]
+    assert retrieval["name"][0]["pattern"] == (
+        "{gen_ai.operation.name} {gen_ai.data_source.id}"
+    )
+    assert retrieval["name"][0]["parts"][1] == {"type": "literal", "value": " "}
+
+
+def test_invoke_agent_conditionals_are_expected_on_the_internal_span_only() -> None:
+    model = {
+        "spans": {
+            "gen_ai.invoke_agent.internal": {
+                "kind": "internal",
+                "attributes": {
+                    "gen_ai.usage.input_tokens": "recommended_conditional",
+                    "gen_ai.response.id": "recommended",
+                    "gen_ai.request.temperature": "recommended",
+                },
+            }
+        }
+    }
+
+    (agent,) = _candidates(model, "invoke_agent", "internal")
+    (workflow,) = _candidates(model, "invoke_workflow", "internal")
+
+    assert agent["expected"] == ["gen_ai.response.id", "gen_ai.usage.input_tokens"]
+    assert workflow["expected"] == ["gen_ai.response.id"]
+
+
+def test_azure_refinement_matches_azure_ai_inference_only(model) -> None:
+    matches = {
+        c["type"]: c.get("match") for c in _candidates(model, "chat", "client")
+    }
+
+    assert matches["azure.ai.gen_ai.client.inference"] == {
+        "provider": "azure.ai.inference"
+    }
+
+
+def test_a_known_operation_without_a_declared_type_is_not_guessed() -> None:
+    classify = DOMAIN.classifier(
+        {"spans": {"gen_ai.invoke_agent.internal": {"kind": "internal"}}}
+    )
+
+    assert (
+        classify(
+            "plan weather",
+            "internal",
+            {"gen_ai.operation.name": "plan", "gen_ai.agent.name": "weather"},
+        )
+        == set()
+    )
+
+
+def test_a_workflow_name_identifies_a_folded_workflow() -> None:
+    classify = DOMAIN.classifier(
+        {"spans": {"gen_ai.invoke_agent.internal": {"kind": "internal"}}}
+    )
+
+    assert classify("", "internal", {"gen_ai.workflow.name": "pipeline"}) == {
+        "gen_ai.invoke_agent.internal"
+    }
+
+
+def test_a_workflow_name_prefers_a_declared_workflow_type() -> None:
+    classify = DOMAIN.classifier(
+        {
+            "spans": {
+                "gen_ai.invoke_workflow.internal": {"kind": "internal"},
+                "gen_ai.invoke_agent.internal": {"kind": "internal"},
+            }
+        }
+    )
+
+    assert classify("", "internal", {"gen_ai.workflow.name": "pipeline"}) == {
+        "gen_ai.invoke_workflow.internal"
+    }

@@ -236,6 +236,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'OpenAIChatCompletionClient.create' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "OpenAIChatCompletionClient.create",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'OpenAIChatCompletionClient.create' (operation 'chat') is missing expected attribute 'gen_ai.provider.name'",
       "signal_type": "span",
@@ -301,8 +311,8 @@
       "signal_name": "OpenAIChatCompletionClient.create",
       "context": {
         "expected_form": "chat gpt-4o-mini-2024-07-18",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -393,8 +403,8 @@
       "signal_name": "weather_assistant.get_current_weather",
       "context": {
         "expected_form": "execute_tool get_current_weather",
-        "keyed_attr": "gen_ai.tool.name",
-        "operation": "execute_tool"
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
       }
     },
     {
@@ -488,8 +498,8 @@
       "signal_name": "weather_assistant.on_messages_stream",
       "context": {
         "expected_form": "invoke_agent",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
       }
     }
   ]
