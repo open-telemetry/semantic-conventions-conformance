@@ -476,3 +476,28 @@ def test_invoke_agent_conditionals_are_expected_on_the_internal_span_only() -> N
 
     assert agent["expected"] == ["gen_ai.response.id", "gen_ai.usage.input_tokens"]
     assert workflow["expected"] == ["gen_ai.response.id"]
+
+
+def test_azure_refinement_matches_azure_ai_inference_only(model) -> None:
+    matches = {
+        c["type"]: c.get("match") for c in _candidates(model, "chat", "client")
+    }
+
+    assert matches["azure.ai.gen_ai.client.inference"] == {
+        "provider": "azure.ai.inference"
+    }
+
+
+def test_a_known_operation_without_a_declared_type_is_not_guessed() -> None:
+    classify = DOMAIN.classifier(
+        {"spans": {"gen_ai.invoke_agent.internal": {"kind": "internal"}}}
+    )
+
+    assert (
+        classify(
+            "plan weather",
+            "internal",
+            {"gen_ai.operation.name": "plan", "gen_ai.agent.name": "weather"},
+        )
+        == set()
+    )

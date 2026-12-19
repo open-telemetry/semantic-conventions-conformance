@@ -51,30 +51,27 @@ _applies(candidate) if {
 }
 
 _applies(candidate) if {
-	_provider_matches(_attrs["gen_ai.provider.name"], candidate.match.provider)
+	_attrs["gen_ai.provider.name"] == candidate.match.provider
 }
 
-_provider_matches(provider, name) if provider == name
-
-_provider_matches(provider, name) if {
-	is_string(provider)
-	startswith(provider, concat("", [name, "."]))
-}
-
-_definition := definition if {
+_applicable := applicable if {
 	not _is_mcp_span
 	applicable := [c | some c in _candidates; _applies(c)]
-	definition := applicable[0]
 }
+
+_definition := _applicable[0]
 
 # ─── Span name (violation) ──────────────────────────────────────────────────
 #
-# The first template whose attributes are all set to strings is the expected
-# name. No template applying means no check.
+# The first template whose attributes are all set to non-empty strings gives a
+# definition's expected name. The name of any definition that applies is
+# accepted: a span carrying `gen_ai.skill.name` may load a skill or run a
+# command. No template applying means no check.
 
 _template_applies(template) if {
 	every attr in template.attributes {
 		is_string(_attrs[attr])
+		_attrs[attr] != ""
 	}
 }
 
@@ -84,10 +81,14 @@ _part(p) := p.value if p.type == "literal"
 
 _part(p) := _attrs[p.attribute] if p.type == "attribute"
 
-_expected_name := name if {
-	applicable := [t | some t in _definition.name; _template_applies(t)]
+_name_for(definition) := name if {
+	applicable := [t | some t in definition.name; _template_applies(t)]
 	name := _render(applicable[0])
 }
+
+_expected_name := _name_for(_definition)
+
+_accepted_names contains _name_for(c) if some c in _applicable
 
 # Built with concat: weaver's sprintf eats the space after a verb, so
 # `%v %v` renders as `<a><b>`.
@@ -96,7 +97,7 @@ deny contains _genai_finding(
 	{"operation": _op, "expected_form": _expected_name},
 	concat("", [_op, " span name should be '", _expected_name, "', got '", _span.name, "'"]),
 ) if {
-	_expected_name != _span.name
+	not _span.name in _accepted_names
 }
 
 # ─── Expected attributes (violation) ────────────────────────────────────────

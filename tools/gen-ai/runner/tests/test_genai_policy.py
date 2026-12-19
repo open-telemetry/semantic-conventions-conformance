@@ -402,6 +402,19 @@ def refinement_advice(
                 "chat",
                 **{**anthropic, "gen_ai.provider.name": "openai"},
             ),
+            _named_span(
+                "execute_tool shell",
+                "internal",
+                "execute_tool",
+                **tool,
+                **{"gen_ai.skill.name": "build"},
+            ),
+            _named_span(
+                "chat",
+                "client",
+                "chat",
+                **{"gen_ai.provider.name": "openai", "gen_ai.request.model": ""},
+            ),
         ],
         tmp_path_factory.mktemp("genai-policy-refinements"),
     )
@@ -410,14 +423,28 @@ def refinement_advice(
 def test_a_refinement_name_template_applies_to_its_spans(
     refinement_advice: list[dict[str, set[str]]],
 ) -> None:
-    command, plain_tool, _, _ = refinement_advice
+    command, plain_tool, *_ = refinement_advice
     assert "genai_span_name_format" not in command["ids"]
     assert "genai_span_name_format" in plain_tool["ids"]
+
+
+def test_an_ambiguous_refinement_accepts_the_base_name(
+    refinement_advice: list[dict[str, set[str]]],
+) -> None:
+    skill_only = refinement_advice[4]
+    assert "genai_span_name_format" not in skill_only["ids"]
+
+
+def test_an_empty_attribute_does_not_select_a_template(
+    refinement_advice: list[dict[str, set[str]]],
+) -> None:
+    empty_model = refinement_advice[5]
+    assert "genai_span_name_format" not in empty_model["ids"]
 
 
 def test_a_provider_refinement_sets_the_expected_attributes(
     refinement_advice: list[dict[str, set[str]]],
 ) -> None:
-    _, _, anthropic, openai = refinement_advice
+    _, _, anthropic, openai, *_ = refinement_advice
     assert "openai.api.type" in openai["missing"]
     assert "openai.api.type" not in anthropic["missing"]

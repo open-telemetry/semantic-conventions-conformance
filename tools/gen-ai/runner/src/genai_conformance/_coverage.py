@@ -117,6 +117,8 @@ _SPAN_TYPES = (
     ),
 )
 
+_KNOWN_OPERATIONS = frozenset(op for t in _SPAN_TYPES for op in t.operations)
+
 # The protocol span types, by the method attribute that identifies them.
 _PROTOCOL_SPAN_TYPES = {
     "mcp.method.name": (_SpanType(("mcp.client",)), _SpanType(("mcp.server",))),
@@ -138,6 +140,11 @@ _REFINEMENT_ATTRIBUTES = {
     ),
     "gen_ai.execute_tool.read_skill_resource": ("gen_ai.skill.resource.name",),
     "gen_ai.execute_tool.load_skill": ("gen_ai.skill.name",),
+}
+
+# Provider refinements whose id prefix is not a `gen_ai.provider.name` value.
+_REFINEMENT_PROVIDERS = {
+    "azure.ai.gen_ai.client.inference": "azure.ai.inference",
 }
 
 # Recommended attributes that are not always available, so not expected.
@@ -199,10 +206,12 @@ def _refinement_match(refinement: str, base: str) -> dict[str, Any] | None:
 
     Provider refinements are named ``{provider}.{base}``, with or without the
     base's ``gen_ai.`` prefix, and apply when ``gen_ai.provider.name`` is that
-    provider or one of its products (``azure.ai`` covers ``azure.ai.openai``).
+    provider.
     """
     if attributes := _REFINEMENT_ATTRIBUTES.get(refinement):
         return {"any_present": list(attributes)}
+    if provider := _REFINEMENT_PROVIDERS.get(refinement):
+        return {"provider": provider}
     for suffix in (base, base.removeprefix("gen_ai.")):
         if refinement.endswith(f".{suffix}"):
             return {"provider": refinement.removesuffix(f".{suffix}")}
@@ -349,10 +358,14 @@ def classifier(
                 return {by_kind[kind]}
 
         operation = str(attributes.get("gen_ai.operation.name", "")).lower()
-        by_kind = resolved.operations.get(operation)
-        if by_kind:
-            # A span of the wrong kind still counts toward its operation's types.
-            return {by_kind[kind]} if kind in by_kind else set(by_kind.values())
+        if operation in _KNOWN_OPERATIONS:
+            # A span of the wrong kind still counts toward its operation's
+            # types. A known operation the registry has no type for is not
+            # guessed from attributes.
+            by_kind = resolved.operations.get(operation, {})
+            if kind in by_kind:
+                return {by_kind[kind]}
+            return set(by_kind.values())
 
         matched = {
             name
