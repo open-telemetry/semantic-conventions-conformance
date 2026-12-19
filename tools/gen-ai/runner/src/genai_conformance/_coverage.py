@@ -152,6 +152,11 @@ _EXCLUDED_RECOMMENDED = frozenset(
         "gen_ai.usage.cache_creation.input_tokens",
         "gen_ai.usage.cache_read.input_tokens",
         "gen_ai.tool.description",
+        # From provider refinements: present only when the response or the
+        # request has them.
+        "gen_ai.request.top_k",
+        "openai.response.system_fingerprint",
+        "aws.bedrock.knowledge_base.id",
     }
 )
 
@@ -207,7 +212,7 @@ def _refinement_match(refinement: str, base: str) -> dict[str, Any] | None:
 def _expected(
     definition: Mapping[str, Any], operation: str, internal_agent: bool
 ) -> list[str]:
-    expected = set()
+    expected: set[str] = set()
     for attribute, level in definition.get("attributes", {}).items():
         if level == "required" or (
             level == "recommended" and attribute not in _EXCLUDED_RECOMMENDED
@@ -228,15 +233,21 @@ class SpanTypes:
     """The span types a registry declares, keyed the way spans are matched."""
 
     # operation -> span kind -> span type
-    operations: dict[str, dict[str, str]] = field(default_factory=dict)
+    operations: dict[str, dict[str, str]] = field(
+        default_factory=dict[str, dict[str, str]]
+    )
     # method attribute -> span kind -> span type
-    protocols: dict[str, dict[str, str]] = field(default_factory=dict)
+    protocols: dict[str, dict[str, str]] = field(
+        default_factory=dict[str, dict[str, str]]
+    )
     # span type -> attributes that identify it without an operation name
-    identifying: dict[str, frozenset[str]] = field(default_factory=dict)
-    kinds: dict[str, str] = field(default_factory=dict)
+    identifying: dict[str, frozenset[str]] = field(
+        default_factory=dict[str, frozenset[str]]
+    )
+    kinds: dict[str, str] = field(default_factory=dict[str, str])
     retrieval_client: str | None = None
     # what the policies read, as ``data["span-types"]``
-    policy: dict[str, Any] = field(default_factory=dict)
+    policy: dict[str, Any] = field(default_factory=dict[str, Any])
 
 
 def span_types(coverage_model: Mapping[str, Any]) -> SpanTypes:

@@ -419,5 +419,5 @@ def test_a_provider_refinement_sets_the_expected_attributes(
     refinement_advice: list[dict[str, set[str]]],
 ) -> None:
     _, _, anthropic, openai = refinement_advice
-    assert "gen_ai.request.top_k" in anthropic["missing"]
-    assert "gen_ai.request.top_k" not in openai["missing"]
+    assert "openai.api.type" in openai["missing"]
+    assert "openai.api.type" not in anthropic["missing"]
