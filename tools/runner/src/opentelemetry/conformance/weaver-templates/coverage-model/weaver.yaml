@@ -11,7 +11,8 @@
 # under their base signal, so observed fields can be retained without
 # inferring which refinement applies or changing the base signal's
 # requirement levels. Metrics stay keyed by name, the only thing an
-# observation carries.
+# observation carries. Span name templates are kept for policies that check
+# span names.
 templates:
   - template: "coverage-model.json.j2"
     application_mode: single
@@ -54,6 +55,7 @@ templates:
           key: .id,
           value: {
             kind: .kind,
+            name: [.name.templates[]? | {attributes, parts}],
             attributes: attributes,
             refinements: (if .id == .type then refinements($spans; "type"; .type) else {} end),
           },
