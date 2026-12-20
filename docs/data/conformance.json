@@ -9283,6 +9283,284 @@
       "backend": "postgresql",
       "domain": "database",
       "entities": {
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [
+        {
+          "context": {
+            "actual": null,
+            "expected": {
+              "present": true
+            }
+          },
+          "id": "instrumentation_scope_schema_url_missing",
+          "message": "Instrumentation scope 'io.vertx' does not have schema_url.",
+          "signal_name": "io.vertx",
+          "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.user",
+            "deprecation_note": "Removed, no replacement at this time.",
+            "deprecation_reason": "obsoleted"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "span.kind"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'span.kind' does not exist in the registry.",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.namespace",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.namespace expected 'conformance|conformance' on every span, saw ['conformance']",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw [None]",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.summary",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.summary expected 'SELECT' on every span, saw [None]",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 'SELECT count(*) >= ? FROM conformance.items' on every span, saw ['SELECT count(*) >= 0 FROM conformance.items']",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'postgresql' on every span, saw [None]",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'postgresql' on every span, saw [None]",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Query",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "match": {
+              "kind": "CLIENT"
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "server.port expected on every span, set on 0/1",
+          "signal_name": "Query",
+          "signal_type": "span"
+        }
+      ],
+      "id": "database/java/postgresql/vertx-sql/native",
+      "instrumentation_library": "io.vertx:vertx-opentelemetry",
+      "instrumented_library": "vertx-sql-client",
+      "label": "native",
+      "language": "java",
+      "path": "scenarios/database/java/postgresql/vertx-sql/native",
+      "runner": "database-conformance",
+      "scenario_classes": [
+        "0000",
+        "0001"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended_conditional": {
+              "declared": 5,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 0
+            }
+          },
+          "emitted": [
+            "db.namespace",
+            "db.query.text"
+          ],
+          "identity": {
+            "attributes": [
+              "db.namespace",
+              "db.query.text"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "db.collection.name",
+            "db.operation.batch.size",
+            "db.operation.name",
+            "db.query.parameter",
+            "db.query.summary",
+            "db.response.returned_rows",
+            "db.response.status_code",
+            "db.stored_procedure.name",
+            "db.system.name",
+            "error.type",
+            "server.address",
+            "server.port"
+          ],
+          "name": "postgresql.client.operation",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 14,
+        "recommended": {
+          "declared": 2,
+          "emitted": 0
+        },
+        "required": {
+          "declared": 1,
+          "emitted": 0
+        }
+      }
+    },
+    {
+      "backend": "postgresql",
+      "domain": "database",
+      "entities": {
         "process.runtime": {
           "description": [
             "process.runtime.description"
@@ -9327,9 +9605,7 @@
           "context": {
             "attribute_key": "db.namespace",
             "match": {
-              "attributes": {
-                "db.system.name": "postgresql"
-              }
+              "kind": "CLIENT"
             },
             "scenario": "0000"
           },
@@ -10363,6 +10639,427 @@
       "backend": "redis",
       "domain": "database",
       "entities": {
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [
+        {
+          "context": {
+            "actual": null,
+            "expected": {
+              "present": true
+            }
+          },
+          "id": "instrumentation_scope_schema_url_missing",
+          "message": "Instrumentation scope 'io.vertx' does not have schema_url.",
+          "signal_name": "io.vertx",
+          "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system",
+            "deprecation_note": "Replaced by `db.system.name`.",
+            "deprecation_reason": "renamed"
+          },
+          "id": "deprecated",
+          "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "network.peer.port",
+            "attribute_type": "string",
+            "expected": "int"
+          },
+          "id": "type_mismatch",
+          "message": "Attribute 'network.peer.port' has type 'string'. Type should be 'int'.",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "peer.address"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'peer.address' does not exist in the registry.",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "attribute_type": "string",
+            "expected": "int"
+          },
+          "id": "type_mismatch",
+          "message": "Attribute 'server.port' has type 'string'. Type should be 'int'.",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "span.kind"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'span.kind' does not exist in the registry.",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.batch.size",
+            "match": {
+              "attributes": {
+                "db.operation.name": "batch"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.batch.size expected 2 on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "db.operation.name": "batch"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'PIPELINE set' on every span, saw ['batch']",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation.name": "get"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "set_get"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 'get conformance:value' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation.name": "lpush"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "error"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 'lpush conformance:error ?' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation.name": "set"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "error"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 'set conformance:error ?' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation.name": "batch"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 'set conformance:pipeline:1 ?; set conformance:pipeline:2 ?' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation.name": "set"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "set_get"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 'set conformance:value ?' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.query.text",
+            "match": {
+              "attributes": {
+                "db.operation.name": "get"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.query.text expected 2 distinct values, saw 0: []",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.response.status_code",
+            "match": {
+              "attributes": {
+                "db.operation.name": "lpush"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "error"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.response.status_code expected 'WRONGTYPE' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation.name": "batch"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'redis' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation.name": "get"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'redis' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation.name": "get"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "set_get"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'redis' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation.name": "lpush"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "error"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'redis' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation.name": "set"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "error"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'redis' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.system.name",
+            "match": {
+              "attributes": {
+                "db.operation.name": "set"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "set_get"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.system.name expected 'redis' on every span, saw [None]",
+          "signal_name": "Command",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "error.type",
+            "match": {
+              "attributes": {
+                "db.operation.name": "lpush"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "error"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "error.type expected on every span, set on 0/1",
+          "signal_name": "Command",
+          "signal_type": "span"
+        }
+      ],
+      "id": "database/java/redis/vertx/native",
+      "instrumentation_library": "io.vertx:vertx-opentelemetry",
+      "instrumented_library": "vertx-redis-client",
+      "label": "native",
+      "language": "java",
+      "path": "scenarios/database/java/redis/vertx/native",
+      "runner": "database-conformance",
+      "scenario_classes": [
+        "error",
+        "pipeline",
+        "set_get"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 1
+            },
+            "recommended": {
+              "declared": 4,
+              "emitted": 2
+            },
+            "recommended_conditional": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 2,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "db.namespace",
+            "db.operation.name",
+            "network.peer.address",
+            "server.address"
+          ],
+          "identity": {
+            "attributes": [
+              "db.namespace",
+              "db.operation.name",
+              "network.peer.address",
+              "server.address"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "db.operation.batch.size",
+            "db.query.text",
+            "db.response.status_code",
+            "db.stored_procedure.name",
+            "db.system.name",
+            "error.type",
+            "network.peer.port",
+            "server.port"
+          ],
+          "name": "redis.client.operation",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 22,
+        "recommended": {
+          "declared": 4,
+          "emitted": 2
+        },
+        "required": {
+          "declared": 2,
+          "emitted": 1
+        }
+      }
+    },
+    {
+      "backend": "redis",
+      "domain": "database",
+      "entities": {
         "process.runtime": {
           "description": [
             "process.runtime.description"
@@ -10405,10 +11102,74 @@
       "findings": [
         {
           "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "db.query.text": "GET conformance:pipeline:1"
+              },
+              "type": "redis.client.operation"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'get' on every span, saw ['GET']",
+          "signal_name": "GET 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "db.query.text": "GET conformance:pipeline:2"
+              },
+              "type": "redis.client.operation"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'get' on every span, saw ['GET']",
+          "signal_name": "GET 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "db.query.text": "GET conformance:value"
+              },
+              "type": "redis.client.operation"
+            },
+            "scenario": "set_get"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'get' on every span, saw ['GET']",
+          "signal_name": "GET 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "db.query.text": "LPUSH conformance:error ?"
+              },
+              "type": "redis.client.operation"
+            },
+            "scenario": "error"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'lpush' on every span, saw ['LPUSH']",
+          "signal_name": "LPUSH 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "db.response.status_code",
             "match": {
               "attributes": {
-                "db.operation.name": "LPUSH"
+                "db.query.text": "LPUSH conformance:error ?"
               },
               "type": "redis.client.operation"
             },
@@ -10417,6 +11178,54 @@
           "id": "contract_attribute_mismatch",
           "message": "db.response.status_code expected 'WRONGTYPE' on every span, saw [None]",
           "signal_name": "LPUSH 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "db.query.text": "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?"
+              },
+              "type": "redis.client.operation"
+            },
+            "scenario": "pipeline"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'PIPELINE set' on every span, saw ['PIPELINE SET']",
+          "signal_name": "PIPELINE SET 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "db.query.text": "SET conformance:error ?"
+              },
+              "type": "redis.client.operation"
+            },
+            "scenario": "error"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'set' on every span, saw ['SET']",
+          "signal_name": "SET 127.0.0.1:${DATABASE_PORT}",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "db.operation.name",
+            "match": {
+              "attributes": {
+                "db.query.text": "SET conformance:value ?"
+              },
+              "type": "redis.client.operation"
+            },
+            "scenario": "set_get"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "db.operation.name expected 'set' on every span, saw ['SET']",
+          "signal_name": "SET 127.0.0.1:${DATABASE_PORT}",
           "signal_type": "span"
         }
       ],
@@ -10532,7 +11341,7 @@
         }
       ],
       "summary": {
-        "findings": 1,
+        "findings": 8,
         "recommended": {
           "declared": 5,
           "emitted": 5
@@ -12637,6 +13446,355 @@
         "required": {
           "declared": 2,
           "emitted": 2
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "gen-ai",
+      "entities": {},
+      "findings": [
+        {
+          "context": {
+            "attribute_key": "ag2.span.type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'ag2.span.type' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.response.id",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "server.address",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'server.address'",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "ag2.span.type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'ag2.span.type' does not exist in the registry.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "ag2.span.type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'ag2.span.type' does not exist in the registry.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.response.finish_reasons",
+            "operation": "invoke_agent"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.usage.input_tokens",
+            "operation": "invoke_agent"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.usage.output_tokens",
+            "operation": "invoke_agent"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "ag2.span.type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'ag2.span.type' does not exist in the registry.",
+          "signal_name": "record_usage model_call",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "ag2.usage.event_id"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'ag2.usage.event_id' does not exist in the registry.",
+          "signal_name": "record_usage model_call",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "ag2.usage.kind"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'ag2.usage.kind' does not exist in the registry.",
+          "signal_name": "record_usage model_call",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "ag2.usage.total_tokens"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'ag2.usage.total_tokens' does not exist in the registry.",
+          "signal_name": "record_usage model_call",
+          "signal_type": "span"
+        }
+      ],
+      "id": "gen-ai/python/ag2/native",
+      "instrumentation_library": "ag2",
+      "instrumented_library": "ag2",
+      "label": "native",
+      "language": "python",
+      "path": "scenarios/gen-ai/python/ag2/native",
+      "runner": "genai-conformance",
+      "scenario_classes": [
+        "automatic_tool_calling",
+        "invoke_agent"
+      ],
+      "side": null,
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 13,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 9,
+              "emitted": 2
+            },
+            "recommended": {
+              "declared": 12,
+              "emitted": 4
+            },
+            "recommended_conditional": {
+              "declared": 16,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 2,
+              "emitted": 2
+            }
+          },
+          "emitted": [
+            "gen_ai.input.messages",
+            "gen_ai.operation.name",
+            "gen_ai.output.messages",
+            "gen_ai.provider.name",
+            "gen_ai.request.model",
+            "gen_ai.response.finish_reasons",
+            "gen_ai.response.model",
+            "gen_ai.usage.input_tokens",
+            "gen_ai.usage.output_tokens"
+          ],
+          "identity": {
+            "attributes": [
+              "gen_ai.input.messages",
+              "gen_ai.operation.name",
+              "gen_ai.output.messages",
+              "gen_ai.provider.name",
+              "gen_ai.request.model",
+              "gen_ai.response.finish_reasons",
+              "gen_ai.response.model",
+              "gen_ai.usage.input_tokens",
+              "gen_ai.usage.output_tokens"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "error.type",
+            "gen_ai.conversation.compacted",
+            "gen_ai.conversation.id",
+            "gen_ai.input.messages_ref",
+            "gen_ai.output.messages_ref",
+            "gen_ai.output.type",
+            "gen_ai.prompt.name",
+            "gen_ai.prompt.variables",
+            "gen_ai.prompt.version",
+            "gen_ai.request.choice.count",
+            "gen_ai.request.frequency_penalty",
+            "gen_ai.request.max_tokens",
+            "gen_ai.request.presence_penalty",
+            "gen_ai.request.previous_response.id",
+            "gen_ai.request.reasoning.level",
+            "gen_ai.request.seed",
+            "gen_ai.request.service_tier",
+            "gen_ai.request.stop_sequences",
+            "gen_ai.request.stream",
+            "gen_ai.request.temperature",
+            "gen_ai.request.top_k",
+            "gen_ai.request.top_p",
+            "gen_ai.response.id",
+            "gen_ai.response.service_tier",
+            "gen_ai.response.time_to_first_chunk",
+            "gen_ai.system_instructions",
+            "gen_ai.system_instructions_ref",
+            "gen_ai.tool.definitions",
+            "gen_ai.tool.definitions_ref",
+            "gen_ai.usage.audio.cache_read.input_tokens",
+            "gen_ai.usage.audio.input_tokens",
+            "gen_ai.usage.audio.output_tokens",
+            "gen_ai.usage.cache_read.input_tokens",
+            "gen_ai.usage.cache_write.input_tokens",
+            "gen_ai.usage.image.cache_read.input_tokens",
+            "gen_ai.usage.image.input_tokens",
+            "gen_ai.usage.image.output_tokens",
+            "gen_ai.usage.reasoning.output_tokens",
+            "gen_ai.usage.text.cache_read.input_tokens",
+            "gen_ai.usage.text.input_tokens",
+            "gen_ai.usage.text.output_tokens",
+            "server.address",
+            "server.port"
+          ],
+          "name": "gen_ai.client.inference",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 2,
+              "emitted": 2
+            },
+            "recommended_conditional": {
+              "declared": 2,
+              "emitted": 1
+            },
+            "required": {
+              "declared": 2,
+              "emitted": 2
+            }
+          },
+          "emitted": [
+            "gen_ai.operation.name",
+            "gen_ai.tool.call.arguments",
+            "gen_ai.tool.call.id",
+            "gen_ai.tool.call.result",
+            "gen_ai.tool.name",
+            "gen_ai.tool.type"
+          ],
+          "identity": {
+            "attributes": [
+              "gen_ai.operation.name",
+              "gen_ai.tool.call.arguments",
+              "gen_ai.tool.call.id",
+              "gen_ai.tool.call.result",
+              "gen_ai.tool.name",
+              "gen_ai.tool.type"
+            ],
+            "span_kind": "internal"
+          },
+          "missing": [
+            "error.type",
+            "gen_ai.agent.name",
+            "gen_ai.conversation.id",
+            "gen_ai.tool.description"
+          ],
+          "name": "gen_ai.execute_tool",
+          "type": "span"
+        },
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 9,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 8,
+              "emitted": 0
+            },
+            "recommended_conditional": {
+              "declared": 10,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "gen_ai.agent.name",
+            "gen_ai.operation.name"
+          ],
+          "identity": {
+            "attributes": [
+              "gen_ai.agent.name",
+              "gen_ai.operation.name"
+            ],
+            "span_kind": "internal"
+          },
+          "missing": [
+            "error.type",
+            "gen_ai.agent.description",
+            "gen_ai.agent.invocation.root",
+            "gen_ai.conversation.id",
+            "gen_ai.data_source.id",
+            "gen_ai.input.messages",
+            "gen_ai.input.messages_ref",
+            "gen_ai.output.messages",
+            "gen_ai.output.messages_ref",
+            "gen_ai.output.type",
+            "gen_ai.request.choice.count",
+            "gen_ai.request.frequency_penalty",
+            "gen_ai.request.max_tokens",
+            "gen_ai.request.model",
+            "gen_ai.request.presence_penalty",
+            "gen_ai.request.seed",
+            "gen_ai.request.stop_sequences",
+            "gen_ai.request.temperature",
+            "gen_ai.request.top_p",
+            "gen_ai.response.finish_reasons",
+            "gen_ai.system_instructions",
+            "gen_ai.system_instructions_ref",
+            "gen_ai.tool.definitions",
+            "gen_ai.tool.definitions_ref",
+            "gen_ai.usage.input_tokens",
+            "gen_ai.usage.output_tokens"
+          ],
+          "name": "gen_ai.invoke_agent.internal",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 12,
+        "recommended": {
+          "declared": 12,
+          "emitted": 4
+        },
+        "required": {
+          "declared": 5,
+          "emitted": 5
         }
       }
     },
@@ -72004,6 +73162,299 @@
       "backend": null,
       "domain": "http",
       "entities": {
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [
+        {
+          "context": {
+            "actual": null,
+            "expected": {
+              "present": true
+            }
+          },
+          "id": "instrumentation_scope_schema_url_missing",
+          "message": "Instrumentation scope 'io.vertx' does not have schema_url.",
+          "signal_name": "io.vertx",
+          "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute_key": "http.response.status_code",
+            "attribute_type": "string",
+            "expected": "int"
+          },
+          "id": "type_mismatch",
+          "message": "Attribute 'http.response.status_code' has type 'string'. Type should be 'int'.",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "network.protocol.version",
+            "kind": "client"
+          },
+          "id": "recommended_attribute_not_present",
+          "message": "Span 'GET' is missing recommended attribute 'network.protocol.version'",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "kind": "client"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET' is missing required attribute 'server.address'",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "kind": "client"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'GET' is missing required attribute 'server.port'",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "http.response.status_code",
+            "match": {
+              "attributes": {
+                "http.request.method": "GET"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "0000"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "http.response.status_code expected 200 on every span, saw ['200' (rejected by Weaver)]",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "http.response.status_code",
+            "match": {
+              "attributes": {
+                "http.request.method": "GET"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "0001"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "http.response.status_code expected 200 on every span, saw ['200' (rejected by Weaver)]",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "http.response.status_code",
+            "match": {
+              "attributes": {
+                "http.request.method": "GET"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "http.response.status_code expected 404 on every span, saw ['404' (rejected by Weaver)]",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "http.response.status_code",
+            "match": {
+              "attributes": {
+                "http.request.method": "GET"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "0004"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "http.response.status_code expected 500 on every span, saw ['500' (rejected by Weaver)]",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "http.response.status_code",
+            "attribute_type": "string",
+            "expected": "int"
+          },
+          "id": "type_mismatch",
+          "message": "Attribute 'http.response.status_code' has type 'string'. Type should be 'int'.",
+          "signal_name": "POST",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "network.protocol.version",
+            "kind": "client"
+          },
+          "id": "recommended_attribute_not_present",
+          "message": "Span 'POST' is missing recommended attribute 'network.protocol.version'",
+          "signal_name": "POST",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.address",
+            "kind": "client"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'POST' is missing required attribute 'server.address'",
+          "signal_name": "POST",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "server.port",
+            "kind": "client"
+          },
+          "id": "required_attribute_not_present",
+          "message": "Span 'POST' is missing required attribute 'server.port'",
+          "signal_name": "POST",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "http.response.status_code",
+            "match": {
+              "attributes": {
+                "http.request.method": "POST"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "0002"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "http.response.status_code expected 201 on every span, saw ['201' (rejected by Weaver)]",
+          "signal_name": "POST",
+          "signal_type": "span"
+        }
+      ],
+      "id": "http/java/vertx-http-client/native/client",
+      "instrumentation_library": "io.vertx:vertx-opentelemetry",
+      "instrumented_library": "vertx-http-client",
+      "label": "native",
+      "language": "java",
+      "path": "scenarios/http/java/vertx-http-client/native/client",
+      "runner": "http-conformance",
+      "scenario_classes": [
+        "0000",
+        "0001",
+        "0002",
+        "0003",
+        "0004"
+      ],
+      "side": "client",
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 4,
+              "emitted": 0
+            },
+            "opt_in": {
+              "declared": 13,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "recommended_conditional": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 4,
+              "emitted": 2
+            }
+          },
+          "emitted": [
+            "http.request.method",
+            "url.full"
+          ],
+          "identity": {
+            "attributes": [
+              "http.request.method",
+              "url.full"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "error.type",
+            "http.request.body.content",
+            "http.request.body.size",
+            "http.request.header",
+            "http.request.method_original",
+            "http.request.resend_count",
+            "http.request.size",
+            "http.response.body.content",
+            "http.response.body.size",
+            "http.response.header",
+            "http.response.size",
+            "http.response.status_code",
+            "network.peer.address",
+            "network.peer.port",
+            "network.protocol.name",
+            "network.protocol.version",
+            "network.transport",
+            "server.address",
+            "server.port",
+            "url.scheme",
+            "url.template",
+            "user_agent.original",
+            "user_agent.synthetic.type"
+          ],
+          "name": "http.client.request",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 14,
+        "recommended": {
+          "declared": 2,
+          "emitted": 0
+        },
+        "required": {
+          "declared": 4,
+          "emitted": 2
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "http",
+      "entities": {
         "cloud.resource": {
           "description": [
             "cloud.platform",
@@ -84811,6 +86262,298 @@
         "required": {
           "declared": 2,
           "emitted": 2
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "rpc",
+      "entities": {
+        "process.runtime": {
+          "description": [
+            "process.runtime.description"
+          ],
+          "identity": [
+            "process.runtime.name",
+            "process.runtime.version"
+          ]
+        },
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.distro": {
+          "description": [
+            "telemetry.distro.version"
+          ],
+          "identity": [
+            "telemetry.distro.name"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [
+        {
+          "context": {
+            "attribute_key": "rpc.method",
+            "match": {
+              "kind": "client"
+            },
+            "scenario": "unary-failure"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "rpc.method expected 'io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/failure' on every span, saw [None]",
+          "signal_name": "java_rmi",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "rpc.method",
+            "match": {
+              "kind": "client"
+            },
+            "scenario": "unary-success"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "rpc.method expected 'io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/success' on every span, saw [None]",
+          "signal_name": "java_rmi",
+          "signal_type": "span"
+        }
+      ],
+      "id": "rpc/java/rmi/opentelemetry-javaagent/client",
+      "instrumentation_library": "io.opentelemetry.javaagent:opentelemetry-javaagent",
+      "instrumented_library": "java-rmi",
+      "label": "opentelemetry-javaagent",
+      "language": "java",
+      "path": "scenarios/rpc/java/rmi/opentelemetry-javaagent/client",
+      "runner": "rpc-conformance",
+      "scenario_classes": [
+        "unary-failure",
+        "unary-success"
+      ],
+      "side": "client",
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 6,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 3,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 0
+            },
+            "recommended_conditional": {
+              "declared": 1,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "error.type",
+            "rpc.system.name"
+          ],
+          "identity": {
+            "attributes": [
+              "error.type",
+              "rpc.system.name"
+            ],
+            "span_kind": "client"
+          },
+          "missing": [
+            "network.peer.address",
+            "network.peer.port",
+            "rpc.method",
+            "rpc.method_original",
+            "rpc.request.header",
+            "rpc.response.header",
+            "rpc.response.trailer",
+            "rpc.status_code",
+            "server.address",
+            "server.port"
+          ],
+          "name": "rpc.call.client",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 2,
+        "recommended": {
+          "declared": 1,
+          "emitted": 0
+        },
+        "required": {
+          "declared": 1,
+          "emitted": 1
+        }
+      }
+    },
+    {
+      "backend": null,
+      "domain": "rpc",
+      "entities": {
+        "process.runtime": {
+          "description": [
+            "process.runtime.description"
+          ],
+          "identity": [
+            "process.runtime.name",
+            "process.runtime.version"
+          ]
+        },
+        "service": {
+          "description": [],
+          "identity": [
+            "service.name"
+          ]
+        },
+        "service.instance": {
+          "description": [],
+          "identity": [
+            "service.instance.id"
+          ]
+        },
+        "telemetry.distro": {
+          "description": [
+            "telemetry.distro.version"
+          ],
+          "identity": [
+            "telemetry.distro.name"
+          ]
+        },
+        "telemetry.sdk": {
+          "description": [
+            "telemetry.sdk.version"
+          ],
+          "identity": [
+            "telemetry.sdk.language",
+            "telemetry.sdk.name"
+          ]
+        }
+      },
+      "findings": [
+        {
+          "context": {
+            "attribute_key": "rpc.method",
+            "match": {
+              "kind": "server"
+            },
+            "scenario": "unary-failure"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "rpc.method expected 'io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/failure' on every span, saw [None]",
+          "signal_name": "java_rmi",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "rpc.method",
+            "match": {
+              "kind": "server"
+            },
+            "scenario": "unary-success"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "rpc.method expected 'io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/success' on every span, saw [None]",
+          "signal_name": "java_rmi",
+          "signal_type": "span"
+        }
+      ],
+      "id": "rpc/java/rmi/opentelemetry-javaagent/server",
+      "instrumentation_library": "io.opentelemetry.javaagent:opentelemetry-javaagent",
+      "instrumented_library": "java-rmi",
+      "label": "opentelemetry-javaagent",
+      "language": "java",
+      "path": "scenarios/rpc/java/rmi/opentelemetry-javaagent/server",
+      "runner": "rpc-conformance",
+      "scenario_classes": [
+        "unary-failure",
+        "unary-success"
+      ],
+      "side": "server",
+      "signals": [
+        {
+          "coverage": {
+            "conditionally_required_conditional": {
+              "declared": 5,
+              "emitted": 1
+            },
+            "opt_in": {
+              "declared": 3,
+              "emitted": 0
+            },
+            "recommended": {
+              "declared": 1,
+              "emitted": 0
+            },
+            "recommended_conditional": {
+              "declared": 2,
+              "emitted": 0
+            },
+            "required": {
+              "declared": 1,
+              "emitted": 1
+            }
+          },
+          "emitted": [
+            "error.type",
+            "rpc.system.name"
+          ],
+          "identity": {
+            "attributes": [
+              "error.type",
+              "rpc.system.name"
+            ],
+            "span_kind": "server"
+          },
+          "missing": [
+            "network.peer.address",
+            "network.peer.port",
+            "rpc.method",
+            "rpc.method_original",
+            "rpc.request.header",
+            "rpc.response.header",
+            "rpc.response.trailer",
+            "rpc.status_code",
+            "server.address",
+            "server.port"
+          ],
+          "name": "rpc.call.server",
+          "type": "span"
+        }
+      ],
+      "summary": {
+        "findings": 2,
+        "recommended": {
+          "declared": 1,
+          "emitted": 0
+        },
+        "required": {
+          "declared": 1,
+          "emitted": 1
         }
       }
     },
