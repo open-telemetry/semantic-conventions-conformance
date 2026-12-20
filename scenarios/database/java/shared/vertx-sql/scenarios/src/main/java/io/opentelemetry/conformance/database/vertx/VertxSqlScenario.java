@@ -8,18 +8,45 @@ import io.opentelemetry.conformance.database.sql.SqlContract;
 import io.opentelemetry.conformance.database.sql.SqlContract.Operation;
 import io.opentelemetry.conformance.database.sql.SqlContract.PreparedQuery;
 import io.opentelemetry.conformance.database.sql.SqlContract.Query;
+import io.opentelemetry.conformance.scenario.ScenarioEnvironment;
 import io.vertx.core.Future;
+import io.vertx.core.Vertx;
+import io.vertx.core.VertxBuilder;
+import io.vertx.sqlclient.Pool;
+import io.vertx.sqlclient.PoolOptions;
 import io.vertx.sqlclient.Row;
 import io.vertx.sqlclient.RowSet;
 import io.vertx.sqlclient.SqlClient;
+import io.vertx.sqlclient.SqlConnectOptions;
 import io.vertx.sqlclient.Tuple;
+import java.util.concurrent.TimeUnit;
 
 /** Exercises direct and prepared Vert.x SQL queries. */
 public final class VertxSqlScenario {
   private VertxSqlScenario() {}
 
-  public static Future<Void> run(SqlClient client) {
-    return run(client, SqlContract.selectedScenario());
+  public static SqlConnectOptions options() {
+    return SqlConnectOptions.fromUri(ScenarioEnvironment.require("VERTX_SQL_URL"))
+        .setUser(ScenarioEnvironment.require("VERTX_SQL_USER"))
+        .setPassword(ScenarioEnvironment.require("VERTX_SQL_PASSWORD"));
+  }
+
+  public static void run(VertxBuilder builder, SqlConnectOptions options) throws Exception {
+    Vertx vertx = builder.build();
+    try {
+      Pool pool = Pool.pool(vertx, options, new PoolOptions());
+      try {
+        await(run(pool, SqlContract.selectedScenario()));
+      } finally {
+        await(pool.close());
+      }
+    } finally {
+      await(vertx.close());
+    }
+  }
+
+  private static void await(Future<Void> future) throws Exception {
+    future.toCompletionStage().toCompletableFuture().get(30, TimeUnit.SECONDS);
   }
 
   static Future<Void> run(SqlClient client, Operation operation) {

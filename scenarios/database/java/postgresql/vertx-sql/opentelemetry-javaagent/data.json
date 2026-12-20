@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.postgresql.client": [
+    "postgresql.client.operation": [
       "db.namespace",
       "db.query.summary",
       "db.query.text",
@@ -68,9 +68,7 @@
       "context": {
         "attribute_key": "db.namespace",
         "match": {
-          "attributes": {
-            "db.system.name": "postgresql"
-          }
+          "kind": "CLIENT"
         },
         "scenario": "0000"
       }

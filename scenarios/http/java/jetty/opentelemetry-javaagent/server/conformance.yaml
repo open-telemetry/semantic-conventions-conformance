@@ -1,0 +1,15 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: http-conformance
+instrumented_library: jetty
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare jetty:opentelemetry-javaagent
+
+scenarios:
+  server:
+    run: otel-http-drive --serve otel-conformance-java run jetty:opentelemetry-javaagent io.opentelemetry.conformance.http.jetty.JettyServerScenario

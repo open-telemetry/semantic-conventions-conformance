@@ -1,0 +1,92 @@
+{
+  "spans": {
+    "rpc.call.client": [
+      "error.type",
+      "network.peer.address",
+      "network.peer.port",
+      "rpc.method",
+      "rpc.system.name",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "events": {},
+  "metrics": {
+    "rpc.client.call.duration": [
+      "rpc.method",
+      "rpc.system.name",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "entities": {
+    "process.runtime": {
+      "identity": [
+        "process.runtime.name",
+        "process.runtime.version"
+      ],
+      "description": [
+        "process.runtime.description"
+      ]
+    },
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.distro": {
+      "identity": [
+        "telemetry.distro.name"
+      ],
+      "description": [
+        "telemetry.distro.version"
+      ]
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected '6' on every span, saw ['org.apache.thrift.TApplicationException']",
+      "signal_type": "span",
+      "signal_name": "io.opentelemetry.conformance.rpc.thrift.Echo/failure",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "kind": "client",
+          "name": "io.opentelemetry.conformance.rpc.thrift.Echo/failure"
+        },
+        "scenario": "unary"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.status_code expected '6' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "io.opentelemetry.conformance.rpc.thrift.Echo/failure",
+      "context": {
+        "attribute_key": "rpc.status_code",
+        "match": {
+          "kind": "client",
+          "name": "io.opentelemetry.conformance.rpc.thrift.Echo/failure"
+        },
+        "scenario": "unary"
+      }
+    }
+  ]
+}

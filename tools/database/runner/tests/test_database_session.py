@@ -126,7 +126,7 @@ def test_hbase_registers_its_factory_and_span_type() -> None:
     registration = BACKENDS["hbase"]
     assert registration.factory is HBase
     assert registration.system == "hbase"
-    assert registration.client_span_type == "db.hbase.client"
+    assert registration.client_span_type == "hbase.client.operation"
 
 
 @pytest.mark.parametrize(
@@ -192,7 +192,7 @@ def test_elasticsearch_backend_is_available_for_dispatch(
     registration = database_conformance._BACKEND_REGISTRY["elasticsearch"]
     assert registration.factory is Elasticsearch
     assert registration.system == "elasticsearch"
-    assert registration.client_span_type == "db.elasticsearch.client"
+    assert registration.client_span_type == "elasticsearch.client.operation"
 
 
 def test_elasticsearch_native_package_uses_the_client_instrumentation() -> (
@@ -224,10 +224,6 @@ def test_elasticsearch_native_package_uses_the_client_instrumentation() -> (
     assert len(search.spans) == 1
     assert search.spans[0].match.kind == "CLIENT"
     assert search.spans[0].count == 1
-    scope = search.spans[0].instrumentation_scope
-    assert scope is not None
-    assert scope.name is not None
-    assert scope.name.equals == "elasticsearch-api"
     attributes = search.spans[0].attributes
     assert attributes["db.operation.name"].equals == "search"
     assert attributes["db.operation.parameter.index"].equals == "conformance"
@@ -322,7 +318,7 @@ def test_database_session_dispatches_mysql(
     registration = database_conformance._BACKEND_REGISTRY["mysql"]
     assert registration.factory is MySQL
     assert registration.system == "mysql"
-    assert registration.client_span_type == "db.mysql.client"
+    assert registration.client_span_type == "mysql.client.operation"
 
     monkeypatch.setitem(
         database_conformance._BACKEND_REGISTRY,

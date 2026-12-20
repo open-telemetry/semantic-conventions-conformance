@@ -57,14 +57,14 @@ public class HttpContractTests
     }
 
     [Fact]
-    public void AQueryStringDoesNotChangeWhichExchangeAnswers()
+    public void LookupIgnoresQueriesOnTheTargetAndExchangePath()
     {
         var plain = Assert.IsType<HttpContract.Exchange>(HttpContract.Find("GET", "/users/456"));
         var withQuery = Assert.IsType<HttpContract.Exchange>(
-            HttpContract.Find("GET", "/users/456?fields=name&verbose=true"));
+            HttpContract.Find("GET", "/users/456?fields=other"));
 
-        Assert.Equal(plain.Status, withQuery.Status);
-        Assert.Equal(plain.ResponseBody, withQuery.ResponseBody);
+        Assert.Equal("/users/456?fields=name&verbose=true", plain.Path);
+        Assert.Equal("/users/456?fields=name&verbose=true", withQuery.Path);
     }
 
     [Fact]

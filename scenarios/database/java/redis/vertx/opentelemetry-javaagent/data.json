@@ -1,6 +1,6 @@
 {
   "spans": {
-    "db.redis.client": [
+    "redis.client.operation": [
       "db.namespace",
       "db.operation.batch.size",
       "db.operation.name",
@@ -69,6 +69,70 @@
   "findings": [
     {
       "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'get' on every span, saw ['GET']",
+      "signal_type": "span",
+      "signal_name": "GET 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "attributes": {
+            "db.query.text": "GET conformance:pipeline:1"
+          },
+          "type": "redis.client.operation"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'get' on every span, saw ['GET']",
+      "signal_type": "span",
+      "signal_name": "GET 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "attributes": {
+            "db.query.text": "GET conformance:pipeline:2"
+          },
+          "type": "redis.client.operation"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'get' on every span, saw ['GET']",
+      "signal_type": "span",
+      "signal_name": "GET 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "attributes": {
+            "db.query.text": "GET conformance:value"
+          },
+          "type": "redis.client.operation"
+        },
+        "scenario": "set_get"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'lpush' on every span, saw ['LPUSH']",
+      "signal_type": "span",
+      "signal_name": "LPUSH 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "attributes": {
+            "db.query.text": "LPUSH conformance:error ?"
+          },
+          "type": "redis.client.operation"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
       "message": "db.response.status_code expected 'WRONGTYPE' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "LPUSH 127.0.0.1:${DATABASE_PORT}",
@@ -76,11 +140,59 @@
         "attribute_key": "db.response.status_code",
         "match": {
           "attributes": {
-            "db.operation.name": "LPUSH"
+            "db.query.text": "LPUSH conformance:error ?"
           },
-          "type": "db.redis.client"
+          "type": "redis.client.operation"
         },
         "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'PIPELINE set' on every span, saw ['PIPELINE SET']",
+      "signal_type": "span",
+      "signal_name": "PIPELINE SET 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "attributes": {
+            "db.query.text": "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?"
+          },
+          "type": "redis.client.operation"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'set' on every span, saw ['SET']",
+      "signal_type": "span",
+      "signal_name": "SET 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "attributes": {
+            "db.query.text": "SET conformance:error ?"
+          },
+          "type": "redis.client.operation"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'set' on every span, saw ['SET']",
+      "signal_type": "span",
+      "signal_name": "SET 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "attributes": {
+            "db.query.text": "SET conformance:value ?"
+          },
+          "type": "redis.client.operation"
+        },
+        "scenario": "set_get"
       }
     }
   ]

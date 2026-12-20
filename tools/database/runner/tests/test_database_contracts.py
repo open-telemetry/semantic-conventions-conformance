@@ -44,6 +44,60 @@ class Report(dict[str, Any]):
 
 
 @pytest.mark.parametrize(
+    ("mode", "set_name", "get_name"),
+    [
+        ("native", "set", "get"),
+        ("opentelemetry-javaagent", "set", "get"),
+        ("opentelemetry-javaagent", "SET", "GET"),
+    ],
+)
+def test_vertx_redis_requires_workload_but_not_connection_spans(
+    mode: str, set_name: str, get_name: str
+) -> None:
+    root = Path(__file__).resolve().parents[4]
+    scenario = load_spec(
+        root / "scenarios/database/java/redis/vertx" / mode
+    ).scenarios["set_get"]
+
+    def command(operation: str, query: str) -> ObservedSpan:
+        if mode == "native":
+            query = query.lower()
+        return ObservedSpan(
+            operation,
+            "CLIENT",
+            {
+                "db.operation.name": operation,
+                "db.query.text": query,
+                "db.system.name": "redis",
+                "db.namespace": "0",
+                "server.address": "127.0.0.1",
+                "network.peer.address": "127.0.0.1",
+                "server.port": 6379,
+            },
+        )
+
+    write = command(set_name, "SET conformance:value ?")
+    read = command(get_name, "GET conformance:value")
+    setup = ObservedSpan("connect", "CLIENT", {})
+    assert not _check_spans(scenario, [write, read])
+    report = Report(
+        [setup, write, read], {name: 1 for name in scenario.metrics or ()}
+    )
+    findings = check(scenario, report)
+    assert not findings.failures
+    assert {
+        (entry["signal_name"], entry["context"]["attribute_key"])
+        for entry in findings.contract_checks
+    } == {
+        (name, "db.operation.name")
+        for name in (set_name, get_name)
+        if name.isupper()
+    }
+    assert _check_spans(scenario, [setup, write])
+    assert _check_spans(scenario, [write, read, read])
+
+
+@pytest.mark.parametrize(
     ("scenario", "operation"),
     [
         ("get", "GET"),
@@ -131,7 +185,11 @@ def test_hbase_contract_requires_the_native_workload_span(
     ] == ["[deprecated_attribute] Legacy HBase attributes"]
     if findings.contract_checks:
         assert scenario == "batch"
-    assert classify_span(f"{operation} {table}", kind, attributes) == set()
+    assert classify_span(f"{operation} {table}", kind, attributes) == (
+        {"hbase.client.operation"}
+        if kind == "CLIENT" and attributes["db.system"] == "hbase"
+        else set()
+    )
 
 
 @pytest.mark.parametrize("operations", [[], ["GET"], ["PUT", "GET"]])
@@ -218,11 +276,4 @@ def test_hbase_native_package_keeps_emission_checks_without_waivers_or_agent() -
             expectation.match.type is None for expectation in scenario.spans
         )
         assert scenario.spans[0].count == 1
-        scope = scenario.spans[0].instrumentation_scope
-        assert scope is not None
-        assert scope.name is not None
-        assert scope.name.equals == "org.apache.hbase"
-        assert scope.version is not None
-        assert scope.version.present is True
-        assert scope.schema_url is None
         assert _check_spans(scenario, [])

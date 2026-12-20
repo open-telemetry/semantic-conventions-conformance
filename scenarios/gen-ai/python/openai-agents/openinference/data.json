@@ -11,6 +11,7 @@
       "gen_ai.response.model",
       "gen_ai.tool.definitions",
       "gen_ai.usage.cache_read.input_tokens",
+      "gen_ai.usage.cache_write.input_tokens",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
     ],
@@ -183,15 +184,6 @@
         "expected_form": "execute_tool get_current_weather",
         "keyed_attr": "gen_ai.tool.name",
         "operation": "execute_tool"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "response",
-      "context": {
-        "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
       }
     },
     {

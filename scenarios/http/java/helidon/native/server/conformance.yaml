@@ -1,0 +1,15 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: http-conformance
+instrumented_library: helidon
+instrumentation_library: io.helidon.webserver.observe:helidon-webserver-observe-tracing
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare helidon:native
+
+scenarios:
+  server:
+    run: otel-http-drive --serve otel-conformance-java run helidon:native HelidonNativeServerScenario

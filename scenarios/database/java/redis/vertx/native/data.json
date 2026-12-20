@@ -1,0 +1,356 @@
+{
+  "spans": {
+    "redis.client.operation": [
+      "db.namespace",
+      "db.operation.name",
+      "network.peer.address",
+      "server.address"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'io.vertx' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "io.vertx",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "type_mismatch",
+      "message": "Attribute 'network.peer.port' has type 'string'. Type should be 'int'.",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "network.peer.port",
+        "attribute_type": "string",
+        "expected": "int"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'peer.address' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "peer.address"
+      }
+    },
+    {
+      "id": "type_mismatch",
+      "message": "Attribute 'server.port' has type 'string'. Type should be 'int'.",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "server.port",
+        "attribute_type": "string",
+        "expected": "int"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "span.kind"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.batch.size expected 2 on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.operation.batch.size",
+        "match": {
+          "attributes": {
+            "db.operation.name": "batch"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.operation.name expected 'PIPELINE set' on every span, saw ['batch']",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.operation.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "batch"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'get conformance:value' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "get"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "set_get"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'lpush conformance:error ?' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "lpush"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'set conformance:error ?' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "set"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'set conformance:pipeline:1 ?; set conformance:pipeline:2 ?' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "batch"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'set conformance:value ?' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "set"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "set_get"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 2 distinct values, saw 0: []",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "attributes": {
+            "db.operation.name": "get"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.response.status_code expected 'WRONGTYPE' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.response.status_code",
+        "match": {
+          "attributes": {
+            "db.operation.name": "lpush"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "batch"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "get"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "get"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "set_get"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "lpush"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "set"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'redis' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "attributes": {
+            "db.operation.name": "set"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "set_get"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "db.operation.name": "lpush"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "error"
+      }
+    }
+  ]
+}

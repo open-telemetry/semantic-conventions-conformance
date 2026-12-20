@@ -1,6 +1,6 @@
 {
   "spans": {
-    "http.server": [
+    "http.server.request": [
       "http.request.method",
       "http.response.body.size",
       "http.response.status_code",

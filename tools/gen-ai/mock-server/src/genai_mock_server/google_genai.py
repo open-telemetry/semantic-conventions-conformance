@@ -5,7 +5,7 @@ import json
 
 from flask import Blueprint, Response, request
 
-from ._common import mock_json_schema_value, mock_tool_arguments
+from ._common import mock_json_schema_value, mock_tool_arguments, sse
 
 bp = Blueprint("google_genai", __name__)
 
@@ -373,6 +373,15 @@ def _tool_response(body):
     return resp
 
 
+def _with_traffic_type(response):
+    if "usageMetadata" not in response:
+        return response
+    return {
+        **response,
+        "usageMetadata": {**response["usageMetadata"], "trafficType": "ON_DEMAND"},
+    }
+
+
 def _stream_chunks():
     """Return the list of streaming chunks for Google GenAI / Vertex AI."""
     chunks = []
@@ -427,7 +436,7 @@ def _stream_json_array():
     for i, chunk in enumerate(chunks):
         if i > 0:
             yield ","
-        yield json.dumps(chunk)
+        yield json.dumps(_with_traffic_type(chunk))
     yield "]"
 
 
@@ -438,7 +447,7 @@ def _stream_sse():
     ``data: <json>\\n\\n`` framing.
     """
     for chunk in _stream_chunks():
-        yield f"data: {json.dumps(chunk)}\n\n"
+        yield sse(_with_traffic_type(chunk))
 
 
 @bp.route("/v1/models/<path:model_action>", methods=["POST"])
@@ -453,6 +462,10 @@ def google_genai(model_action):
     if ":embedContent" in model_action:
         return EMBEDDING_RESPONSE
     # :generateContent or any other action
+    return _generate_content_response(body)
+
+
+def _generate_content_response(body):
     if _has_function_response(body):
         return FUNCTION_RESPONSE
     if body.get("tools"):
@@ -561,12 +574,4 @@ def vertex_ai(rest):
             "predictions": predictions,
             "metadata": {"billableCharacterCount": 13},
         }
-    if _has_function_response(body):
-        return FUNCTION_RESPONSE
-    if body.get("tools"):
-        return _tool_response(body)
-    if _has_inline_media(body) or set(_response_modalities(body)) != {"TEXT"}:
-        return _multimodal_response(body)
-    if _wants_json(body):
-        return _structured_response(body)
-    return RESPONSE
+    return _with_traffic_type(_generate_content_response(body))

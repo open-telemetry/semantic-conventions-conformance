@@ -1,0 +1,21 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: http-conformance
+instrumented_library: spring-web
+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml
+
+env:
+  # Spring Web supplies url.template to the HTTP URLConnection instrumentation.
+  OTEL_INSTRUMENTATION_HTTP_CLIENT_EMIT_EXPERIMENTAL_TELEMETRY: "true"
+
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+
+setup: otel-conformance-java prepare spring-web:opentelemetry-javaagent
+
+server:
+  run: http-mock-server --port ${PORT}
+
+scenario_run: otel-conformance-java run spring-web:opentelemetry-javaagent io.opentelemetry.conformance.http.springweb.SpringWebClientScenario

@@ -43,8 +43,10 @@ first = client.chat(
     model=MODEL, messages=messages, tools=[TOOL], max_tokens=100, temperature=0.5
 )
 
+if not first.message.tool_calls:
+    raise ValueError("Expected at least one tool call in the first turn")
 messages.append(first.message)
-for tool_call in first.message.tool_calls or []:
+for tool_call in first.message.tool_calls:
     location = json.loads(tool_call.function.arguments)["location"]
     messages.append(
         {
