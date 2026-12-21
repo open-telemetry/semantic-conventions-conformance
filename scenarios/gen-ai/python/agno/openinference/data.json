@@ -747,15 +747,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.run",
-      "context": {
-        "attribute_key": "session.id"
-      }
-    },
-    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'weather_assistant.run' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",

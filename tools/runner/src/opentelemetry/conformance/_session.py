@@ -231,6 +231,8 @@ class ConformanceSession:
                 # Weaver binds OTLP/HTTP on 4318 unless told otherwise.
                 extra_args=[
                     f"--otlp-http-port={http_port}",
+                    "--v2",
+                    "--search-all-attributes",
                     *(
                         arg
                         for path in policies

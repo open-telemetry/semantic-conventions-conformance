@@ -5,13 +5,12 @@ scenarios and check them; everything specific to these semantic conventions is
 here.
 
 The package is a [`Domain`](../../runner/README.md#wrapping-it-for-your-repo)
-and four files:
+and three files:
 
 | | |
 | --- | --- |
 | [`versions.env`](src/genai_conformance/versions.env) | the pinned registry commit, managed by Renovate. The weaver pin is shared, in the runner |
 | [`policies/`](src/genai_conformance/policies) | advice policies weaver live-check runs on top of the registry's own checks |
-| [`weaver.toml`](src/genai_conformance/weaver.toml) | which findings a GenAI run doesn't own, appended to the runner's weaver defaults |
 | [`_coverage.py`](src/genai_conformance/_coverage.py) | how to recognise a GenAI span type |
 
 Run with the locked Python dependencies from the repository root:

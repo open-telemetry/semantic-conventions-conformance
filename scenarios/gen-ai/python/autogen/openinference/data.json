@@ -408,12 +408,25 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'exception.escaped' does not exist in the registry.",
+      "id": "type_mismatch",
+      "message": "Attribute 'exception.escaped' has type 'string'. Type should be 'boolean'.",
       "signal_type": "span",
       "signal_name": "weather_assistant.on_messages_stream",
       "context": {
-        "attribute_key": "exception.escaped"
+        "attribute_key": "exception.escaped",
+        "attribute_type": "string",
+        "expected": "boolean"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'exception.escaped' is deprecated; reason = 'obsoleted', note = 'It's no longer recommended to record exceptions that are handled and do not escape the scope of a span.\n'.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.on_messages_stream",
+      "context": {
+        "attribute_key": "exception.escaped",
+        "deprecation_note": "It's no longer recommended to record exceptions that are handled and do not escape the scope of a span.\n",
+        "deprecation_reason": "obsoleted"
       }
     },
     {

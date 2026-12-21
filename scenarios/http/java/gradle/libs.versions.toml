@@ -74,6 +74,7 @@ spring-webmvc = { module = "org.springframework:spring-webmvc" }
 tomcat-embed-core = { module = "org.apache.tomcat.embed:tomcat-embed-core", version.ref = "tomcat" }
 undertow-core = { module = "io.undertow:undertow-core", version.ref = "undertow" }
 vertx-core = { module = "io.vertx:vertx-core", version.ref = "vertx" }
+vertx-opentelemetry = { module = "io.vertx:vertx-opentelemetry", version.ref = "vertx" }
 
 opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
 opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api" }

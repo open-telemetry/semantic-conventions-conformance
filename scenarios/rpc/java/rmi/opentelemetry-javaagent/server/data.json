@@ -1,0 +1,78 @@
+{
+  "spans": {
+    "rpc.call.server": [
+      "error.type",
+      "rpc.system.name"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "process.runtime": {
+      "identity": [
+        "process.runtime.name",
+        "process.runtime.version"
+      ],
+      "description": [
+        "process.runtime.description"
+      ]
+    },
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.distro": {
+      "identity": [
+        "telemetry.distro.name"
+      ],
+      "description": [
+        "telemetry.distro.version"
+      ]
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.method expected 'io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/failure' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "java_rmi",
+      "context": {
+        "attribute_key": "rpc.method",
+        "match": {
+          "kind": "server"
+        },
+        "scenario": "unary-failure"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.method expected 'io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/success' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "java_rmi",
+      "context": {
+        "attribute_key": "rpc.method",
+        "match": {
+          "kind": "server"
+        },
+        "scenario": "unary-success"
+      }
+    }
+  ]
+}
