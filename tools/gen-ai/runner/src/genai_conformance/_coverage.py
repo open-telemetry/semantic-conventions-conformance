@@ -56,9 +56,11 @@ _RETRIEVAL_ATTRIBUTES = frozenset(
     }
 )
 
+_RETRIEVAL_OPERATIONS = frozenset({"retrieval", "retrieve"})
+
 _RETRIEVAL_CLIENT = _SpanType(
-    ("gen_ai.retrieval.client",),
-    frozenset({"retrieval"}),
+    ("gen_ai.retrieval.client", "gen_ai.client.retrieval"),
+    _RETRIEVAL_OPERATIONS,
     _RETRIEVAL_ATTRIBUTES,
     (
         "{gen_ai.operation.name} {gen_ai.data_source.id}",
@@ -66,35 +68,62 @@ _RETRIEVAL_CLIENT = _SpanType(
     ),
 )
 
-# When a registry declares more than one type for the same operation and span
-# kind, the first one listed wins.
+_INTERNAL_AGENT = _SpanType(
+    ("gen_ai.invoke_agent.internal", "gen_ai.agent.invocation"),
+    frozenset({"invoke_agent", "invoke_runner", "invoke_workflow"}),
+    _AGENT_ATTRIBUTES | {"gen_ai.workflow.name"},
+)
+
+# Span types and operation names are renamed in semantic-conventions-genai#877
+# and #878; old and new names are both listed. When a registry declares more
+# than one type for the same operation and span kind, the first one listed
+# wins.
 _SPAN_TYPES = (
     _SpanType(
         ("gen_ai.inference.client", "gen_ai.client.inference"),
-        frozenset({"chat", "generate_content", "text_completion"}),
+        frozenset({"chat", "generate_content", "text_completion", "complete_text"}),
     ),
     _SpanType(
-        ("gen_ai.embeddings.client", "gen_ai.client.embeddings"),
-        frozenset({"embeddings"}),
+        (
+            "gen_ai.embeddings.client",
+            "gen_ai.client.embeddings",
+            "gen_ai.client.embedding",
+        ),
+        frozenset({"embeddings", "embed"}),
         frozenset(
             {"gen_ai.embeddings.dimension.count", "gen_ai.request.encoding_formats"}
         ),
     ),
     _SpanType(
-        ("gen_ai.realtime_inference.client",),
-        frozenset({"realtime_inference"}),
+        ("gen_ai.realtime_inference.client", "gen_ai.client.realtime_inference"),
+        frozenset({"realtime_inference", "generate_realtime"}),
     ),
-    _SpanType(("gen_ai.user_speech.internal",), frozenset({"user_speech"})),
     _SpanType(
-        ("gen_ai.execute_tool.internal", "gen_ai.execute_tool"),
-        frozenset({"execute_tool"}),
+        ("gen_ai.user_speech.internal", "gen_ai.user_speech"),
+        frozenset({"user_speech", "capture_speech"}),
+    ),
+    _SpanType(
+        ("gen_ai.execute_tool.internal", "gen_ai.execute_tool", "gen_ai.tool.call"),
+        frozenset({"execute_tool", "call_tool"}),
         frozenset({"gen_ai.tool.call.id", "gen_ai.tool.name"}),
     ),
-    _SpanType(("gen_ai.fetch_response.client",), frozenset({"fetch_response"})),
-    _SpanType(("gen_ai.create_agent.client",), frozenset({"create_agent"})),
-    _SpanType(("gen_ai.plan.internal",), frozenset({"plan"})),
     _SpanType(
-        ("gen_ai.invoke_agent.client", "gen_ai.client.invoke_agent"),
+        ("gen_ai.fetch_response.client", "gen_ai.client.response.fetch"),
+        frozenset({"fetch_response"}),
+    ),
+    _SpanType(
+        ("gen_ai.create_agent.client", "gen_ai.client.agent.management"),
+        frozenset({"create_agent"}),
+    ),
+    _SpanType(
+        ("gen_ai.plan.internal", "gen_ai.agent.planning"), frozenset({"plan"})
+    ),
+    _SpanType(
+        (
+            "gen_ai.invoke_agent.client",
+            "gen_ai.client.invoke_agent",
+            "gen_ai.client.agent.invocation",
+        ),
         frozenset({"invoke_agent"}),
         _AGENT_ATTRIBUTES,
     ),
@@ -105,47 +134,48 @@ _SPAN_TYPES = (
         frozenset({"invoke_workflow"}),
         frozenset({"gen_ai.workflow.name"}),
     ),
-    _SpanType(
-        ("gen_ai.invoke_agent.internal",),
-        frozenset({"invoke_agent", "invoke_runner", "invoke_workflow"}),
-        _AGENT_ATTRIBUTES | {"gen_ai.workflow.name"},
-    ),
-    _SpanType(("gen_ai.memory.client",), _MEMORY_OPERATIONS),
+    _INTERNAL_AGENT,
+    _SpanType(("gen_ai.memory.client", "gen_ai.client.memory"), _MEMORY_OPERATIONS),
     _RETRIEVAL_CLIENT,
-    _SpanType(
-        ("gen_ai.retrieval",), frozenset({"retrieval"}), _RETRIEVAL_ATTRIBUTES
-    ),
+    _SpanType(("gen_ai.retrieval",), _RETRIEVAL_OPERATIONS, _RETRIEVAL_ATTRIBUTES),
 )
 
 _KNOWN_OPERATIONS = frozenset(op for t in _SPAN_TYPES for op in t.operations)
 
 # The protocol span types, by the method attribute that identifies them.
 _PROTOCOL_SPAN_TYPES = {
-    "mcp.method.name": (_SpanType(("mcp.client",)), _SpanType(("mcp.server",))),
-    "a2a.method.name": (_SpanType(("a2a.client",)), _SpanType(("a2a.server",))),
+    "mcp.method.name": (
+        _SpanType(("mcp.client", "mcp.client.operation")),
+        _SpanType(("mcp.server", "mcp.server.operation")),
+    ),
+    "a2a.method.name": (
+        _SpanType(("a2a.client", "a2a.client.operation")),
+        _SpanType(("a2a.server", "a2a.server.operation")),
+    ),
 }
 
 # Refinements that carry no attribute value to select them by apply when one
-# of their own attributes is on the span. Listed in the order they are tried:
+# of their own attributes is on the span. Keyed by the refinement id after its
+# base type, so they follow a renamed base. Listed in the order they are tried:
 # a command can name a skill resource, so it goes before reading one.
 _REFINEMENT_ATTRIBUTES = {
-    "gen_ai.execute_tool.command": (
+    "command": (
         "process.executable.name",
         "process.executable.path",
         "process.exit.code",
     ),
-    "gen_ai.execute_tool.transfer": (
+    "transfer": (
         "gen_ai.transfer.mode",
         "gen_ai.transfer.target.name",
     ),
-    "gen_ai.execute_tool.read_skill_resource": ("gen_ai.skill.resource.name",),
-    "gen_ai.execute_tool.load_skill": ("gen_ai.skill.name",),
+    "read_skill_resource": ("gen_ai.skill.resource.name",),
+    "load_skill": ("gen_ai.skill.name",),
 }
 
 # Refinements whose attributes other refinements share: a command or a
 # resource read can name a skill too, so a span selected by them may still
 # follow another definition.
-_AMBIGUOUS_REFINEMENTS = frozenset({"gen_ai.execute_tool.load_skill"})
+_AMBIGUOUS_REFINEMENTS = frozenset({"load_skill"})
 
 # Provider refinements whose id prefix is not a `gen_ai.provider.name` value.
 _REFINEMENT_PROVIDERS = {
@@ -214,9 +244,10 @@ def _refinement_match(refinement: str, base: str) -> dict[str, Any] | None:
     base's ``gen_ai.`` prefix, and apply when ``gen_ai.provider.name`` is that
     provider.
     """
-    if attributes := _REFINEMENT_ATTRIBUTES.get(refinement):
+    own = refinement.removeprefix(f"{base}.")
+    if attributes := _REFINEMENT_ATTRIBUTES.get(own):
         match: dict[str, Any] = {"any_present": list(attributes)}
-        if refinement in _AMBIGUOUS_REFINEMENTS:
+        if own in _AMBIGUOUS_REFINEMENTS:
             match["ambiguous"] = True
         return match
     if provider := _REFINEMENT_PROVIDERS.get(refinement):
@@ -313,7 +344,7 @@ def _candidates(
     base: str, span_type: _SpanType, spans: Mapping[str, Any], operation: str
 ) -> list[dict[str, Any]]:
     """The definitions a span of ``base`` may follow, most specific first."""
-    internal_agent = base == "gen_ai.invoke_agent.internal"
+    internal_agent = base in _INTERNAL_AGENT.names
     fallback = [_parse_template(p) for p in span_type.name_templates]
 
     def candidate(name: str, match: dict[str, Any] | None) -> dict[str, Any]:
@@ -328,10 +359,12 @@ def _candidates(
         return entry
 
     order = list(_REFINEMENT_ATTRIBUTES)
-    refinements = sorted(
-        spans[base].get("refinements", {}),
-        key=lambda r: (order.index(r) if r in order else 0, r),
-    )
+
+    def tried(refinement: str) -> tuple[int, str]:
+        own = refinement.removeprefix(f"{base}.")
+        return (order.index(own) if own in order else 0, refinement)
+
+    refinements = sorted(spans[base].get("refinements", {}), key=tried)
     return [
         candidate(refinement, match)
         for refinement in refinements

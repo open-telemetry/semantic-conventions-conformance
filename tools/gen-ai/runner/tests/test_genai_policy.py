@@ -469,3 +469,101 @@ def test_a_provider_refinement_sets_the_expected_attributes(
     _, _, anthropic, openai, *_ = refinement_advice
     assert "openai.api.type" in openai["missing"]
     assert "openai.api.type" not in anthropic["missing"]
+
+
+# Span types and operation names from semantic-conventions-genai#877 and #878.
+@pytest.fixture(scope="module")
+def renamed_advice(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> dict[str, list[dict[str, Any]]]:
+    check_weaver()
+    model = {
+        "spans": {
+            "gen_ai.client.response.fetch": {
+                "kind": "client",
+                "attributes": {"gen_ai.response.id": "recommended"},
+            },
+            "gen_ai.tool.call": {
+                "kind": "internal",
+                "attributes": {"gen_ai.tool.call.id": "recommended"},
+            },
+            "gen_ai.client.embedding": {
+                "kind": "client",
+                "attributes": {"gen_ai.response.model": "recommended"},
+            },
+            "gen_ai.agent.invocation": {
+                "kind": "internal",
+                "attributes": {
+                    "gen_ai.usage.input_tokens": "recommended_conditional",
+                },
+            },
+        },
+        "enums": {
+            "gen_ai.operation.name": [
+                "fetch_response",
+                "call_tool",
+                "embed",
+                "invoke_agent",
+                "invoke_workflow",
+            ]
+        },
+    }
+    report = _live_check(
+        tmp_path_factory.mktemp("genai-policy-renamed"),
+        DOMAIN.registry,
+        model,
+        [
+            _operation_span("fetch_response", "client", "fetch_response"),
+            _operation_span("call_tool", "internal", "call_tool"),
+            _operation_span("call_tool remote", "client", "call_tool"),
+            _operation_span("embed", "client", "embed"),
+            _operation_span("invoke_agent", "internal", "invoke_agent"),
+            _operation_span("invoke_workflow", "internal", "invoke_workflow"),
+            _operation_span("invoke_workflow remote", "client", "invoke_workflow"),
+        ],
+    )
+    return {
+        span["name"]: span["live_check_result"]["all_advice"]
+        for sample in report["samples"]
+        if (span := sample.get("span")) is not None
+    }
+
+
+@pytest.mark.parametrize(
+    ("span_name", "expected"),
+    [
+        ("fetch_response", {"gen_ai.response.id"}),
+        ("call_tool", {"gen_ai.tool.call.id"}),
+        ("embed", {"gen_ai.response.model"}),
+        ("invoke_agent", {"gen_ai.usage.input_tokens"}),
+        ("invoke_workflow", set()),
+    ],
+)
+def test_renamed_span_types_are_checked_for_expected_attributes(
+    renamed_advice: dict[str, list[dict[str, Any]]],
+    span_name: str,
+    expected: set[str],
+) -> None:
+    assert {
+        advice["context"]["missing_attribute"]
+        for advice in renamed_advice[span_name]
+        if advice["id"] == "genai_expected_attribute_missing"
+    } == expected
+
+
+@pytest.mark.parametrize(
+    ("span_name", "unexpected"),
+    [
+        ("call_tool", False),
+        ("call_tool remote", True),
+        ("invoke_workflow", False),
+        ("invoke_workflow remote", True),
+    ],
+)
+def test_renamed_span_types_pin_the_span_kind(
+    renamed_advice: dict[str, list[dict[str, Any]]],
+    span_name: str,
+    unexpected: bool,
+) -> None:
+    ids = {advice["id"] for advice in renamed_advice[span_name]}
+    assert ("genai_span_kind_unexpected" in ids) is unexpected
