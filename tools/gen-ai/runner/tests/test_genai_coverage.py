@@ -620,3 +620,27 @@ def test_invoke_agent_conditionals_apply_to_the_renamed_internal_span() -> None:
     (agent,) = _candidates(model, "invoke_agent", "internal")
 
     assert agent["expected"] == ["gen_ai.usage.input_tokens"]
+
+
+@pytest.mark.parametrize(
+    ("refinement", "provider"),
+    [
+        ("openai.client.inference", "openai"),
+        ("azure.ai.client.inference", "azure.ai.inference"),
+    ],
+)
+def test_provider_refinements_follow_the_renamed_ids(refinement, provider) -> None:
+    model = {
+        "spans": {
+            "gen_ai.client.inference": {
+                "kind": "client",
+                "refinements": {refinement: {}},
+            },
+            refinement: {"kind": "client"},
+        }
+    }
+
+    refined, _ = _candidates(model, "chat", "client")
+
+    assert refined["match"] == {"provider": provider}
+

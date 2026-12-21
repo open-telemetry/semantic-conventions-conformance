@@ -177,10 +177,8 @@ _REFINEMENT_ATTRIBUTES = {
 # follow another definition.
 _AMBIGUOUS_REFINEMENTS = frozenset({"load_skill"})
 
-# Provider refinements whose id prefix is not a `gen_ai.provider.name` value.
-_REFINEMENT_PROVIDERS = {
-    "azure.ai.gen_ai.client.inference": "azure.ai.inference",
-}
+# Provider refinement id prefixes that are not a `gen_ai.provider.name` value.
+_REFINEMENT_PROVIDERS = {"azure.ai": "azure.ai.inference"}
 
 # Recommended attributes that are not always available, so not expected.
 _EXCLUDED_RECOMMENDED = frozenset(
@@ -250,11 +248,10 @@ def _refinement_match(refinement: str, base: str) -> dict[str, Any] | None:
         if own in _AMBIGUOUS_REFINEMENTS:
             match["ambiguous"] = True
         return match
-    if provider := _REFINEMENT_PROVIDERS.get(refinement):
-        return {"provider": provider}
     for suffix in (base, base.removeprefix("gen_ai.")):
         if refinement.endswith(f".{suffix}"):
-            return {"provider": refinement.removesuffix(f".{suffix}")}
+            prefix = refinement.removesuffix(f".{suffix}")
+            return {"provider": _REFINEMENT_PROVIDERS.get(prefix, prefix)}
     return None
 
 
