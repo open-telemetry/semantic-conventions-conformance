@@ -538,6 +538,7 @@ def test_a_workflow_name_prefers_a_declared_workflow_type() -> None:
         ("gen_ai.client.inference", "client", ("text_completion", "complete_text")),
         ("gen_ai.client.embedding", "client", ("embeddings", "embed")),
         ("gen_ai.tool.call", "internal", ("execute_tool", "call_tool")),
+        ("gen_ai.client.fetch_response", "client", ("fetch_response",)),
         ("gen_ai.client.response.fetch", "client", ("fetch_response",)),
         (
             "gen_ai.client.realtime_inference",
@@ -661,4 +662,20 @@ def test_tool_refinements_match_under_any_base_alias() -> None:
     assert command["type"] == "gen_ai.execute_tool.command"
     assert "process.executable.name" in command["match"]["any_present"]
     assert base["type"] == "gen_ai.execute_tool.internal"
+
+
+def test_the_openai_fetch_refinement_follows_the_renamed_base() -> None:
+    model = {
+        "spans": {
+            "gen_ai.client.fetch_response": {
+                "kind": "client",
+                "refinements": {"openai.gen_ai.client.fetch_response": {}},
+            },
+            "openai.gen_ai.client.fetch_response": {"kind": "client"},
+        }
+    }
+
+    refined, _ = _candidates(model, "fetch_response", "client")
+
+    assert refined["match"] == {"provider": "openai"}
 

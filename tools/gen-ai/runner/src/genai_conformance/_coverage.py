@@ -74,8 +74,8 @@ _INTERNAL_AGENT = _SpanType(
     _AGENT_ATTRIBUTES | {"gen_ai.workflow.name"},
 )
 
-# Span types and operation names are renamed in semantic-conventions-genai#877
-# and #878; old and new names are both listed. When a registry declares more
+# Span types and operation names are renamed in semantic-conventions-genai#648,
+# #877 and #878; old and new names are both listed. When a registry declares more
 # than one type for the same operation and span kind, the first one listed
 # wins.
 _SPAN_TYPES = (
@@ -108,7 +108,11 @@ _SPAN_TYPES = (
         frozenset({"gen_ai.tool.call.id", "gen_ai.tool.name"}),
     ),
     _SpanType(
-        ("gen_ai.fetch_response.client", "gen_ai.client.response.fetch"),
+        (
+            "gen_ai.fetch_response.client",
+            "gen_ai.client.fetch_response",
+            "gen_ai.client.response.fetch",
+        ),
         frozenset({"fetch_response"}),
     ),
     _SpanType(
