@@ -235,14 +235,24 @@ def _declared(span_type: _SpanType, spans: Mapping[str, Any]) -> str | None:
     return next((name for name in span_type.names if name in spans), None)
 
 
-def _refinement_match(refinement: str, base: str) -> dict[str, Any] | None:
+def _own_id(refinement: str, base_names: tuple[str, ...]) -> str:
+    """The refinement id after its base, whichever name the base had."""
+    for name in sorted(base_names, key=len, reverse=True):
+        if refinement.startswith(f"{name}."):
+            return refinement.removeprefix(f"{name}.")
+    return refinement
+
+
+def _refinement_match(
+    refinement: str, base: str, base_names: tuple[str, ...]
+) -> dict[str, Any] | None:
     """How to tell that a span follows ``refinement`` rather than ``base``.
 
     Provider refinements are named ``{provider}.{base}``, with or without the
     base's ``gen_ai.`` prefix, and apply when ``gen_ai.provider.name`` is that
     provider.
     """
-    own = refinement.removeprefix(f"{base}.")
+    own = _own_id(refinement, base_names)
     if attributes := _REFINEMENT_ATTRIBUTES.get(own):
         match: dict[str, Any] = {"any_present": list(attributes)}
         if own in _AMBIGUOUS_REFINEMENTS:
@@ -358,7 +368,7 @@ def _candidates(
     order = list(_REFINEMENT_ATTRIBUTES)
 
     def tried(refinement: str) -> tuple[int, str]:
-        own = refinement.removeprefix(f"{base}.")
+        own = _own_id(refinement, span_type.names)
         return (order.index(own) if own in order else 0, refinement)
 
     refinements = sorted(spans[base].get("refinements", {}), key=tried)
@@ -366,7 +376,7 @@ def _candidates(
         candidate(refinement, match)
         for refinement in refinements
         if refinement in spans
-        and (match := _refinement_match(refinement, base)) is not None
+        and (match := _refinement_match(refinement, base, span_type.names)) is not None
     ] + [candidate(base, None)]
 
 

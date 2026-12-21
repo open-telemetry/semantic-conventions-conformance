@@ -644,3 +644,21 @@ def test_provider_refinements_follow_the_renamed_ids(refinement, provider) -> No
 
     assert refined["match"] == {"provider": provider}
 
+
+def test_tool_refinements_match_under_any_base_alias() -> None:
+    model = {
+        "spans": {
+            "gen_ai.execute_tool.internal": {
+                "kind": "internal",
+                "refinements": {"gen_ai.execute_tool.command": {}},
+            },
+            "gen_ai.execute_tool.command": {"kind": "internal"},
+        }
+    }
+
+    command, base = _candidates(model, "execute_tool", "internal")
+
+    assert command["type"] == "gen_ai.execute_tool.command"
+    assert "process.executable.name" in command["match"]["any_present"]
+    assert base["type"] == "gen_ai.execute_tool.internal"
+
