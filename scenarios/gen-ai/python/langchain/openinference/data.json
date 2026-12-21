@@ -342,15 +342,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "session.id"
-      }
-    },
-    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'ChatOpenAI' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
@@ -748,15 +739,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "session.id"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'model' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -889,15 +871,6 @@
       "signal_name": "weather_assistant",
       "context": {
         "attribute_key": "output.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "attribute_key": "session.id"
       }
     },
     {

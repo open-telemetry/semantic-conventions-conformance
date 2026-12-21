@@ -97,6 +97,8 @@ def test_scope_findings_are_in_weaver_report(tmp_path: Path) -> None:
             "registry",
             "live-check",
             "--quiet",
+            "--v2",
+            "--search-all-attributes",
             "--registry",
             str(registry),
             "--input-source",

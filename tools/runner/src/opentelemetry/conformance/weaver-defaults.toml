@@ -4,15 +4,9 @@
 # Findings filtered out for every domain. A domain's own config is appended to
 # this file; a caller's `weaver.config` replaces both.
 
-# Resource attributes the OTel SDK sets, which belong to no domain registry —
-# see https://github.com/open-telemetry/weaver/issues/1456.
+# Resource attributes the OTel SDK sets that no registry in the chain defines.
 [[live-check.finding_filters]]
 signal_type = "resource"
 exclude_samples = [
-  "service.name",
-  "service.instance.id",
-  "telemetry.sdk.language",
-  "telemetry.sdk.name",
-  "telemetry.sdk.version",
   "telemetry.auto.version",
 ]

@@ -58,12 +58,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.url' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
       "signal_name": "chat mistral-small-latest",
       "context": {
-        "attribute_key": "http.url"
+        "attribute_key": "http.url",
+        "deprecation_note": "Replaced by `url.full`.",
+        "deprecation_reason": "renamed"
       }
     },
     {
@@ -85,12 +87,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.url' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
       "signal_name": "chat pixtral-12b-latest",
       "context": {
-        "attribute_key": "http.url"
+        "attribute_key": "http.url",
+        "deprecation_note": "Replaced by `url.full`.",
+        "deprecation_reason": "renamed"
       }
     },
     {
@@ -112,12 +116,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.url' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
       "signal_name": "chat voxtral-mini-latest",
       "context": {
-        "attribute_key": "http.url"
+        "attribute_key": "http.url",
+        "deprecation_note": "Replaced by `url.full`.",
+        "deprecation_reason": "renamed"
       }
     },
     {
@@ -139,12 +145,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.url' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
       "signal_name": "embeddings mistral-embed",
       "context": {
-        "attribute_key": "http.url"
+        "attribute_key": "http.url",
+        "deprecation_note": "Replaced by `url.full`.",
+        "deprecation_reason": "renamed"
       }
     },
     {
