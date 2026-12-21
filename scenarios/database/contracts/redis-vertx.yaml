@@ -5,8 +5,8 @@
 # within a pipeline. Only the PIPELINE prefix is uppercase.
 scenarios:
   set_get:
+    allow_extra: [spans]
     spans:
-      - match: {kind: CLIENT}
       - match: {kind: CLIENT, attributes: {db.operation.name: set}}
         expect:
           count: 1
@@ -30,8 +30,8 @@ scenarios:
     events: []
 
   pipeline:
+    allow_extra: [spans]
     spans:
-      - match: {kind: CLIENT}
       - match: {kind: CLIENT, attributes: {db.operation.name: PIPELINE set}}
         expect:
           count: 1
@@ -71,8 +71,8 @@ scenarios:
     events: []
 
   error:
+    allow_extra: [spans]
     spans:
-      - match: {kind: CLIENT}
       - match: {kind: CLIENT, attributes: {db.operation.name: set}}
         expect:
           count: 1

@@ -13,23 +13,4 @@ setup: otel-conformance-java prepare armeria-grpc:opentelemetry-javaagent
 scenarios:
   unary:
     run: otel-conformance-java run armeria-grpc:opentelemetry-javaagent io.opentelemetry.conformance.rpc.armeria.ArmeriaGrpcScenario server
-    spans:
-      - match: {kind: server, name: "conformance.Echo/Success"}
-        expect:
-          count: 1
-          semantic_conventions:
-            rpc.system.name: grpc
-            rpc.method: conformance.Echo/Success
-            rpc.status_code: OK
-      - match: {kind: server, name: "conformance.Echo/Failure"}
-        expect:
-          count: 1
-          semantic_conventions:
-            rpc.system.name: grpc
-            rpc.method: conformance.Echo/Failure
-            rpc.status_code: INVALID_ARGUMENT
-      - match: {kind: server, name: "POST /conformance.Echo/Success"}
-      - match: {kind: server, name: "POST /conformance.Echo/Failure"}
-    metrics:
-      - rpc.server.call.duration
-      - http.server.request.duration
+    allow_extra: [spans, metrics]

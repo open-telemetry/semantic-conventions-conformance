@@ -22,7 +22,7 @@ from ._spans import span_kind
 SPEC_FILE = "conformance.yaml"
 OtlpProtocol = Literal["grpc", "http/protobuf"]
 DEFAULT_OTLP_PROTOCOL: OtlpProtocol = "grpc"
-_SCENARIO_CONTRACT_KEYS = ("spans", "metrics", "events")
+_SCENARIO_CONTRACT_KEYS = ("spans", "metrics", "events", "allow_extra")
 
 
 class SpecError(ValueError):
@@ -182,7 +182,7 @@ class ScenarioSpec:
     ``spans``, ``metrics`` and ``events`` are ``None`` when the scenario
     doesn't declare them, which means "not checked" — a scenario with no
     expectations at all only has to run and stay free of semconv violations.
-    Declaring one makes its check exact.
+    Declared counts stay exact even when allow_extra permits other signals.
 
     ``action`` is the protocol-neutral mapping from an indexed contract. The
     runner passes only the selected mapping to the scenario process as JSON.
@@ -206,6 +206,7 @@ class ScenarioSpec:
     description: str = ""
     index: int | None = None
     action: Mapping[str, object] | None = None
+    allow_extra: tuple[str, ...] = ()
 
     @property
     def display_name(self) -> str:
@@ -517,7 +518,9 @@ def _parse_span(value: object, where: str) -> SpanExpectation:
     if count is None and (
         "attributes" in expect or "instrumentation_scope" in expect
     ):
-        raise SpecError(f"{where}.expect: count is required for hard assertions")
+        raise SpecError(
+            f"{where}.expect: count is required for hard assertions"
+        )
     attributes = _require_mapping(
         expect.get("attributes") or {}, f"{where}.expect.attributes"
     )
@@ -638,7 +641,7 @@ def _parse_scenario(
     scenario = _require_mapping(value or {}, where)
     _check_keys(
         scenario,
-        ("env", "run", "spans", "metrics", "events", "expected_violations"),
+        ("env", "run", *_SCENARIO_CONTRACT_KEYS, "expected_violations"),
         where,
     )
     spans = (
@@ -665,7 +668,13 @@ def _parse_scenario(
             "declared for every scenario at the top level — remove one of "
             "the two"
         )
+    allow_extra = _parse_string_list(
+        scenario.get("allow_extra"), f"{where}.allow_extra"
+    )
+    if set(allow_extra) - {"spans", "metrics"}:
+        raise SpecError(f"{where}.allow_extra: expected only spans or metrics")
     return ScenarioSpec(
+        allow_extra=allow_extra,
         name=name,
         directory=directory,
         env=_parse_env(scenario.get("env"), f"{where}.env"),

@@ -24,7 +24,6 @@ scenarios:
   set_get:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario set_get
     spans:
-      - match: {kind: CLIENT}
       - match:
           type: redis.client.operation
           attributes:
@@ -53,7 +52,6 @@ scenarios:
   pipeline:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario pipeline
     spans:
-      - match: {kind: CLIENT}
       - match:
           type: redis.client.operation
           attributes:
@@ -95,7 +93,6 @@ scenarios:
   error:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario error
     spans:
-      - match: {kind: CLIENT}
       - match:
           type: redis.client.operation
           attributes:

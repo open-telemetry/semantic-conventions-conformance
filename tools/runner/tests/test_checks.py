@@ -123,6 +123,37 @@ def test_undeclared_span_fails() -> None:
     assert "execute_tool lookup" in failure
 
 
+@pytest.mark.parametrize("count", [0, 1, 2])
+def test_allow_extra_keeps_exact_counts_and_weaver_violations(
+    count: int,
+) -> None:
+    workload = span_sample(**{"gen_ai.operation.name": "chat"})
+    report = Report(
+        samples=[span_sample(name="setup"), *([workload] * count)],
+        violations=[{"id": "deprecated", "message": "setup violation"}],
+    )
+    findings = _check(scenario(spans=(CHAT,), allow_extra=("spans",)), report)
+    assert findings.violations == ["[deprecated] setup violation"]
+    if count == 1:
+        assert not findings.failures
+    else:
+        (failure,) = findings.failures
+        assert f"saw {count}" in failure
+
+
+def test_allow_extra_metrics_still_requires_listed_metrics() -> None:
+    spec = scenario(
+        metrics=("rpc.server.call.duration",), allow_extra=("metrics",)
+    )
+    seen = {"http.server.request.duration": 1}
+    report = Report(statistics={"seen_registry_metrics": seen})
+    assert check(spec, report) == [
+        "expected metrics ['rpc.server.call.duration'] but they were not emitted"
+    ]
+    seen["rpc.server.call.duration"] = 1
+    assert not check(spec, report)
+
+
 def test_match_on_kind() -> None:
     expectation = SpanExpectation(
         match=SpanMatch(attributes={}, kind="CLIENT"),

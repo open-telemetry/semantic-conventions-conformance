@@ -37,6 +37,11 @@ def write(tmp_path: Path, document: str) -> Path:
     return tmp_path
 
 
+def test_allow_extra_rejects_unknown_signals(tmp_path: Path) -> None:
+    with pytest.raises(SpecError, match="allow_extra"):
+        load_spec(write(tmp_path, MINIMAL + "    allow_extra: [span]\n"))
+
+
 def test_minimal_spec_leaves_signal_expectations_unchecked(
     tmp_path: Path,
 ) -> None:
