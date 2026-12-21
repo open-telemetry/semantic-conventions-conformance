@@ -96,6 +96,16 @@
     },
     {
       "id": "genai_expected_attribute_missing",
+      "message": "Span 'litellm.chat' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "litellm.chat",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
       "message": "Span 'litellm.chat' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
       "signal_name": "litellm.chat",
@@ -120,8 +130,8 @@
       "signal_name": "litellm.chat",
       "context": {
         "expected_form": "chat openai/gpt-4o-audio-preview",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -131,8 +141,8 @@
       "signal_name": "litellm.chat",
       "context": {
         "expected_form": "chat openai/gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -199,8 +209,8 @@
       "signal_name": "litellm.embeddings",
       "context": {
         "expected_form": "embeddings openai/text-embedding-3-small",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "embeddings"
+        "operation": "embeddings",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

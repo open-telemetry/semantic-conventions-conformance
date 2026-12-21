@@ -151,6 +151,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'gen_ai.provider.name'",
       "signal_type": "span",

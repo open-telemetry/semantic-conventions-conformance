@@ -99,8 +99,8 @@
       "signal_name": "conformance_workflow",
       "context": {
         "expected_form": "invoke_agent",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
       }
     },
     {
@@ -182,8 +182,8 @@
       "signal_name": "get_current_weather",
       "context": {
         "expected_form": "execute_tool get_current_weather",
-        "keyed_attr": "gen_ai.tool.name",
-        "operation": "execute_tool"
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
       }
     },
     {
@@ -493,6 +493,26 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'response' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "response",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'response' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "response",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'response' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
@@ -518,8 +538,8 @@
       "signal_name": "response",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -613,8 +633,8 @@
       "signal_name": "weather_assistant",
       "context": {
         "expected_form": "invoke_agent weather_assistant",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
     }
   ]

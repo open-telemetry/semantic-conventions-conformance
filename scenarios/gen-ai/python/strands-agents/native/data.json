@@ -268,6 +268,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'chat' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
@@ -323,8 +333,8 @@
       "signal_name": "chat",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {

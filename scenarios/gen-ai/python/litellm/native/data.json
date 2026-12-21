@@ -753,6 +753,16 @@
     },
     {
       "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-audio-preview' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
       "message": "Span 'chat gpt-4o-audio-preview' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
@@ -1314,6 +1324,16 @@
       "signal_name": "chat gpt-4o-mini",
       "context": {
         "attribute_key": "metadata.vector_store_request_metadata"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
       }
     },
     {

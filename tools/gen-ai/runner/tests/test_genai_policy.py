@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from genai_conformance import DOMAIN
+from genai_conformance import DOMAIN, write_span_types
 from opentelemetry.conformance import check_weaver
 
 _POLICY = (
@@ -48,10 +48,13 @@ def _live_check(
     samples: list[dict[str, Any]],
 ) -> dict[str, Any]:
     input_path = root / "input.json"
-    model_path = root / "coverage-model.json"
+    data_dir = root / "data"
+    data_dir.mkdir()
+    model_path = data_dir / "coverage-model.json"
     report_dir = root / "report"
     input_path.write_text(json.dumps(samples), encoding="utf-8")
     model_path.write_text(json.dumps(model), encoding="utf-8")
+    write_span_types(model_path, data_dir / "span-types.json")
 
     result = subprocess.run(
         [
@@ -68,7 +71,7 @@ def _live_check(
             "--advice-policies",
             str(_POLICY),
             "--advice-data",
-            str(model_path),
+            str(data_dir / "*.json"),
             "--format",
             "json",
             "--fail-on",
@@ -316,7 +319,7 @@ def name_advice(
     return _run_policy(
         tmp_path_factory.mktemp("genai-policy-names"),
         registry,
-        {"spans": {}},
+        DOMAIN.coverage_model,
         [
             _named_span("retrieval", "internal", "retrieval", **data_source),
             _named_span("retrieval", "client", "retrieval", **data_source),
@@ -345,3 +348,124 @@ def test_span_name_format_follows_the_registry_template(
     violates: bool,
 ) -> None:
     assert ("genai_span_name_format" in name_advice[(kind, name)]) is violates
+
+
+
+def _advice(samples: list[dict[str, Any]], root: Path) -> list[dict[str, set[str]]]:
+    """Per sample, in order: the shape advice ids and the missing attributes."""
+    report = _live_check(root, DOMAIN.registry, DOMAIN.coverage_model, samples)
+    return [
+        {
+            "ids": {a["id"] for a in advice},
+            "missing": {
+                a["context"]["missing_attribute"]
+                for a in advice
+                if a["id"] == "genai_expected_attribute_missing"
+            },
+            "templates": {
+                a["context"]["template"]
+                for a in advice
+                if a["id"] == "genai_span_name_format"
+            },
+        }
+        for sample in report["samples"]
+        if (span := sample.get("span")) is not None
+        for advice in [
+            [
+                a
+                for a in span["live_check_result"]["all_advice"]
+                if a["id"] in _SHAPE_POLICY_IDS
+            ]
+        ]
+    ]
+
+
+@pytest.fixture(scope="module")
+def refinement_advice(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> list[dict[str, set[str]]]:
+    check_weaver()
+    tool = {"gen_ai.tool.name": "shell"}
+    anthropic = {
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.request.model": "claude",
+    }
+    return _advice(
+        [
+            _named_span(
+                "execute_tool shell otelcol",
+                "internal",
+                "execute_tool",
+                **tool,
+                **{"process.executable.name": "otelcol"},
+            ),
+            _named_span(
+                "execute_tool shell otelcol", "internal", "execute_tool", **tool
+            ),
+            _named_span("chat claude", "client", "chat", **anthropic),
+            _named_span(
+                "chat claude",
+                "client",
+                "chat",
+                **{**anthropic, "gen_ai.provider.name": "openai"},
+            ),
+            _named_span(
+                "execute_tool shell",
+                "internal",
+                "execute_tool",
+                **tool,
+                **{"gen_ai.skill.name": "build"},
+            ),
+            _named_span(
+                "chat",
+                "client",
+                "chat",
+                **{"gen_ai.provider.name": "openai", "gen_ai.request.model": ""},
+            ),
+            _named_span(
+                "execute_tool shell",
+                "internal",
+                "execute_tool",
+                **tool,
+                **{"process.executable.name": "otelcol"},
+            ),
+        ],
+        tmp_path_factory.mktemp("genai-policy-refinements"),
+    )
+
+
+def test_a_refinement_name_template_applies_to_its_spans(
+    refinement_advice: list[dict[str, set[str]]],
+) -> None:
+    command, plain_tool, *_ = refinement_advice
+    assert "genai_span_name_format" not in command["ids"]
+    assert plain_tool["templates"] == {"{gen_ai.operation.name} {gen_ai.tool.name}"}
+
+
+def test_an_ambiguous_refinement_accepts_the_base_name(
+    refinement_advice: list[dict[str, set[str]]],
+) -> None:
+    skill_only = refinement_advice[4]
+    assert "genai_span_name_format" not in skill_only["ids"]
+
+
+def test_a_selected_refinement_does_not_accept_the_base_name(
+    refinement_advice: list[dict[str, set[str]]],
+) -> None:
+    command_with_base_name = refinement_advice[6]
+    assert "genai_span_name_format" in command_with_base_name["ids"]
+
+
+def test_an_empty_attribute_does_not_select_a_template(
+    refinement_advice: list[dict[str, set[str]]],
+) -> None:
+    empty_model = refinement_advice[5]
+    assert "genai_span_name_format" not in empty_model["ids"]
+
+
+def test_a_provider_refinement_sets_the_expected_attributes(
+    refinement_advice: list[dict[str, set[str]]],
+) -> None:
+    _, _, anthropic, openai, *_ = refinement_advice
+    assert "openai.api.type" in openai["missing"]
+    assert "openai.api.type" not in anthropic["missing"]
