@@ -16,8 +16,8 @@ applyTo: "tools/gen-ai/mock-server/**"
 
 - Test only requests that a client library for the provider can send, including malformed requests the client lets through. Do not test requests no client sends, such as wire fields the provider's API does not define. For hand-built fixtures, check the whole request against the SDK's normal validation and serialization.
 
-- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. This covers the whole request behind each new or changed success assertion, including unchanged setup lines and shared helpers. Tests of invalid input and intentional mock fallbacks are exempt.
+- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. Check the entire request behind each new or changed success assertion, including unchanged setup and shared helpers. Tests of invalid input and intentional mock fallbacks are exempt.
 
-- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success. Match the provider's conditions for returning a field or value, even when the value is canned.
+- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success. Return a field or value only when the provider would, even when the value is canned. For example, don't report a positive thinking-token count when thinking is disabled.
 
 - Don't add request validation only to reject requests the mock used to accept. Remove the fallback instead.
