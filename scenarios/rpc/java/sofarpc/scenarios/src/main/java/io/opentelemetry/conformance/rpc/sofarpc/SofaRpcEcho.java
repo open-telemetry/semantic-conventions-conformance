@@ -1,0 +1,11 @@
+/*
+ * Copyright The OpenTelemetry Authors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package io.opentelemetry.conformance.rpc.sofarpc;
+
+public interface SofaRpcEcho {
+  String success(String request);
+
+  String failure();
+}
