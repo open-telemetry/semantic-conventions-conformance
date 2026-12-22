@@ -70,14 +70,6 @@
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'event_name' does not exist in the registry.",
-      "signal_type": "log",
-      "context": {
-        "attribute_key": "event_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
       "message": "Attribute 'gen_ai.framework' does not exist in the registry.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.operation.duration",

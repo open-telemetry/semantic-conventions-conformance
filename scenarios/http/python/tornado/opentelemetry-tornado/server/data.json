@@ -67,16 +67,6 @@
   },
   "findings": [
     {
-      "id": "unit_mismatch",
-      "message": "Unit should be '{request}', but found 'requests'.",
-      "signal_type": "metric",
-      "signal_name": "http.server.active_requests",
-      "context": {
-        "expected": "{request}",
-        "unit": "requests"
-      }
-    },
-    {
       "id": "missing_attribute",
       "message": "Attribute 'tornado.handler' does not exist in the registry.",
       "signal_type": "span",

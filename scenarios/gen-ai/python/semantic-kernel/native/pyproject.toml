@@ -9,6 +9,8 @@ dependencies = [
     "opentelemetry-api==1.46.2",
     "opentelemetry-sdk==1.46.2",
     "opentelemetry-exporter-otlp-proto-grpc==1.46.2",
+    # The SDK dropped `LoggingHandler`; the scenarios bridge stdlib logging with this one.
+    "opentelemetry-instrumentation-logging==0.67b2",
     # `otel-conformance-python` installs the SDK providers and loads no
     # instrumentation, which is what leaves the library's own telemetry the
     # only thing measured.
