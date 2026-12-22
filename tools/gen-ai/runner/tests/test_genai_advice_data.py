@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from genai_conformance import _advice_data
+from genai_conformance import DOMAIN, _advice_data
 
 SCHEMA = json.dumps(
     {"$ref": "http://json-schema.org/draft-07/schema#"}, indent=2
@@ -40,3 +40,7 @@ def test_the_registry_is_left_alone(registry) -> None:
 
     source = registry / "gen-ai" / "gen-ai-tool-definitions.json"
     assert source.read_text() == SCHEMA
+
+
+def test_genai_domain_checks_for_empty_scenarios() -> None:
+    assert DOMAIN.check_empty is True

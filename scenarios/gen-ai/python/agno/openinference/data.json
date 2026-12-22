@@ -44,6 +44,15 @@
       }
     },
     {
+      "id": "scenario_no_telemetry",
+      "message": "Scenario 'retrieval' emitted no telemetry.",
+      "signal_type": "scenario",
+      "signal_name": "retrieval",
+      "context": {
+        "scenario": "retrieval"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'input.mime_type' does not exist in the registry.",
       "signal_type": "span",

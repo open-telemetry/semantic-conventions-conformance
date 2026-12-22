@@ -39,6 +39,24 @@
       }
     },
     {
+      "id": "scenario_no_telemetry",
+      "message": "Scenario 'embeddings' emitted no telemetry.",
+      "signal_type": "scenario",
+      "signal_name": "embeddings",
+      "context": {
+        "scenario": "embeddings"
+      }
+    },
+    {
+      "id": "scenario_no_telemetry",
+      "message": "Scenario 'server_tool_calling' emitted no telemetry.",
+      "signal_type": "scenario",
+      "signal_name": "server_tool_calling",
+      "context": {
+        "scenario": "server_tool_calling"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'input.mime_type' does not exist in the registry.",
       "signal_type": "span",

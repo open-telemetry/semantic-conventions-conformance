@@ -722,3 +722,103 @@ def test_mapping_only_expectation_does_not_enforce_exact_validation() -> None:
 
     # It should pass without raising undeclared span error
     assert check(spec, report) == []
+
+
+def test_empty_scenario_is_flagged_only_when_check_empty_is_enabled() -> None:
+    empty = Report()
+
+    assert _check(scenario(), empty).all() == []
+
+    findings = _check(scenario(name="embeddings"), empty, check_empty=True)
+    assert findings.failures == []
+    assert findings.violations == [
+        "[scenario_no_telemetry] Scenario 'embeddings' emitted no telemetry"
+    ]
+    assert findings.contract_checks == [
+        {
+            "id": "scenario_no_telemetry",
+            "level": "violation",
+            "message": "Scenario 'embeddings' emitted no telemetry.",
+            "context": {"scenario": "embeddings"},
+            "signal_type": "scenario",
+            "signal_name": "embeddings",
+        }
+    ]
+
+
+def test_empty_scenario_with_mapping_only_span_is_still_flagged() -> None:
+    mapping = SpanExpectation(
+        match=SpanMatch(
+            attributes={"gen_ai.operation.name": "chat"},
+            type="gen_ai.inference.client",
+        ),
+        count=None,
+    )
+
+    findings = _check(scenario(spans=(mapping,)), Report(), check_empty=True)
+    assert [f["id"] for f in findings.contract_checks] == [
+        "scenario_no_telemetry"
+    ]
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        pytest.param({"spans": ()}, id="empty-spans"),
+        pytest.param(
+            {
+                "spans": (
+                    SpanExpectation(
+                        match=SpanMatch(attributes={}),
+                        count=0,
+                        attributes={},
+                    ),
+                )
+            },
+            id="zero-count-span",
+        ),
+        pytest.param({"spans": (CHAT,)}, id="expected-span"),
+        pytest.param({"metrics": ()}, id="empty-metrics"),
+        pytest.param({"events": ()}, id="empty-events"),
+    ],
+)
+def test_empty_scenario_with_signal_assertions_is_not_flagged(
+    kwargs: dict[str, Any],
+) -> None:
+    findings = _check(scenario(**kwargs), Report(), check_empty=True)
+    assert findings.contract_checks == []
+
+
+@pytest.mark.parametrize(
+    ("report", "expected_empty"),
+    [
+        pytest.param(Report(samples=[{"resource": {}}]), True, id="resource-only"),
+        pytest.param(
+            Report(statistics={"seen_registry_metrics": {"m": 0}}),
+            True,
+            id="zero-count-metric",
+        ),
+        pytest.param(Report(samples=[span_sample()]), False, id="span"),
+        pytest.param(
+            Report(samples=[{"metric": {"name": "m"}}]), False, id="metric"
+        ),
+        pytest.param(
+            Report(samples=[{"log": {"event_name": "e"}}]), False, id="log"
+        ),
+        pytest.param(
+            Report(statistics={"seen_registry_metrics": {"m": 1}}),
+            False,
+            id="seen-registry-metric",
+        ),
+        pytest.param(
+            Report(statistics={"seen_non_registry_events": {"e": 1}}),
+            False,
+            id="seen-non-registry-event",
+        ),
+    ],
+)
+def test_empty_scenario_telemetry_detection(
+    report: Report, expected_empty: bool
+) -> None:
+    findings = _check(scenario(), report, check_empty=True)
+    assert bool(findings.contract_checks) is expected_empty

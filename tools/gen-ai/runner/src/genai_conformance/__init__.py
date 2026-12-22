@@ -80,6 +80,7 @@ DOMAIN = Domain(
     classifier=classifier,
     policies=_HERE / "policies",
     advice_data=_advice_data,
+    check_empty=True,
 )
 
 # Named in pyproject.toml: the runner entry point and the console script.

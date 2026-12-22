@@ -38,6 +38,15 @@
       }
     },
     {
+      "id": "scenario_no_telemetry",
+      "message": "Scenario 'embeddings' emitted no telemetry.",
+      "signal_type": "scenario",
+      "signal_name": "embeddings",
+      "context": {
+        "scenario": "embeddings"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'input.mime_type' does not exist in the registry.",
       "signal_type": "span",

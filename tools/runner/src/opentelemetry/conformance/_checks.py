@@ -86,6 +86,35 @@ def seen_events(statistics: Mapping[str, object]) -> set[str]:
     )
 
 
+_SIGNAL_SAMPLE_KEYS = ("span", "metric", "log")
+
+
+def has_telemetry(report: LiveCheckReport) -> bool:
+    """Whether the report carries at least one span, metric, or log signal."""
+    if any(
+        key in entry
+        for entry in report["samples"]
+        for key in _SIGNAL_SAMPLE_KEYS
+    ):
+        return True
+    statistics = report["statistics"]
+    return bool(seen_metrics(statistics) or seen_events(statistics))
+
+
+def has_signal_assertions(spec: ScenarioSpec) -> bool:
+    """Whether the scenario declares hard expectations on emitted signals.
+
+    A mapping-only ``spans:`` entry (``count is None``) classifies spans
+    without asserting any were emitted, so it does not count as one.
+    """
+    if spec.spans is not None and (
+        not spec.spans
+        or any(expectation.count is not None for expectation in spec.spans)
+    ):
+        return True
+    return spec.metrics is not None or spec.events is not None
+
+
 def _seen_expected_names(
     statistics: Mapping[str, object],
     *,
@@ -128,11 +157,29 @@ def check(
     report: LiveCheckReport,
     *,
     variables: Mapping[str, str] | None = None,
+    check_empty: bool = False,
 ) -> Findings:
     """Return every way the report fails to match the scenario spec."""
     statistics = report["statistics"]
     spans = observed_spans(report)
     contract_checks = _semantic_checks(spec, spans, variables)
+    if (
+        check_empty
+        and not has_signal_assertions(spec)
+        and not has_telemetry(report)
+    ):
+        contract_checks.append(
+            {
+                "id": "scenario_no_telemetry",
+                "level": "violation",
+                "message": (
+                    f"Scenario '{spec.display_name}' emitted no telemetry."
+                ),
+                "context": {"scenario": spec.name},
+                "signal_type": "scenario",
+                "signal_name": spec.display_name,
+            }
+        )
     expected_metrics = set(spec.metrics or ())
     expected_events = set(spec.events or ())
     return Findings(

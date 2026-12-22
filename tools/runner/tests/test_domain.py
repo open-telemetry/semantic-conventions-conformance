@@ -33,6 +33,8 @@ def _domain_fixture(tmp_path, monkeypatch):
     def build(
         advice_data: Callable[[Path], str] | None = None,
         config: Path | None = None,
+        *,
+        check_empty: bool = False,
     ) -> Domain:
         return Domain(
             name="test-conformance",
@@ -41,6 +43,7 @@ def _domain_fixture(tmp_path, monkeypatch):
             classifier=classifier,
             advice_data=advice_data,
             config=config,
+            check_empty=check_empty,
         )
 
     return build
@@ -144,7 +147,13 @@ def test_a_package_registry_drives_the_coverage_model(
 
     monkeypatch.setattr(_domain, "conformance_session", opened)
 
-    with domain().session(directory):
-        pass
+    with domain().session(directory) as default_kwargs:
+        assert default_kwargs["check_empty"] is False
 
-    assert resolved == [(directory / "model", None)]
+    with domain(check_empty=True).session(directory) as enabled_kwargs:
+        assert enabled_kwargs["check_empty"] is True
+
+    assert resolved == [
+        (directory / "model", None),
+        (directory / "model", None),
+    ]
