@@ -321,6 +321,42 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'input.mime_type' does not exist in the registry.",
       "signal_type": "span",
