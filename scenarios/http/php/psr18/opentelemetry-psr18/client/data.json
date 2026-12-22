@@ -86,6 +86,38 @@
       }
     },
     {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
       "id": "type_mismatch",
       "message": "Attribute 'http.request.body.size' has type 'string'. Type should be 'int'.",
       "signal_type": "span",

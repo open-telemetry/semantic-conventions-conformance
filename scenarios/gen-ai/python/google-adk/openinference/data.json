@@ -242,6 +242,17 @@
       }
     },
     {
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+      "signal_type": "span",
+      "signal_name": "agent_run [weather_assistant]",
+      "context": {
+        "attribute_key": "session.id",
+        "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'agent_run [weather_assistant]' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
@@ -598,6 +609,17 @@
       }
     },
     {
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute_key": "session.id",
+        "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
       "id": "genai_span_kind_unexpected",
       "message": "Span 'call_llm' (operation 'generate_content') has kind 'internal'; semconv expects one of [\"client\"]",
       "signal_type": "span",
@@ -712,6 +734,17 @@
       }
     },
     {
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute_key": "session.id",
+        "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'tool.description' does not exist in the registry.",
       "signal_type": "span",
@@ -799,6 +832,17 @@
       "signal_name": "invocation [conformance]",
       "context": {
         "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+      "signal_type": "span",
+      "signal_name": "invocation [conformance]",
+      "context": {
+        "attribute_key": "session.id",
+        "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
