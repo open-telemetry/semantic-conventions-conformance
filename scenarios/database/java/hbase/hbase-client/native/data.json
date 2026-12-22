@@ -54,8 +54,10 @@
       "signal_name": "AsyncRegionLocator.getRegionLocation",
       "context": {
         "attribute_key": "db.connection_string",
-        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` and `server.port`.\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -83,8 +85,10 @@
       "signal_name": "AsyncRegionLocator.getRegionLocation",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -94,8 +98,10 @@
       "signal_name": "AsyncRegionLocator.getRegionLocation",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -105,8 +111,10 @@
       "signal_name": "AsyncRegionLocator.getRegionLocation",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -134,8 +142,10 @@
       "signal_name": "BATCH conformance:items",
       "context": {
         "attribute_key": "db.connection_string",
-        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` and `server.port`.\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -163,8 +173,10 @@
       "signal_name": "BATCH conformance:items",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -174,8 +186,10 @@
       "signal_name": "BATCH conformance:items",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -185,8 +199,10 @@
       "signal_name": "BATCH conformance:items",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -196,8 +212,10 @@
       "signal_name": "BATCH conformance:items",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -261,8 +279,10 @@
       "signal_name": "GET conformance:items",
       "context": {
         "attribute_key": "db.connection_string",
-        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` and `server.port`.\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -281,8 +301,10 @@
       "signal_name": "GET conformance:items",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -292,8 +314,10 @@
       "signal_name": "GET conformance:items",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -303,8 +327,10 @@
       "signal_name": "GET conformance:items",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -314,8 +340,10 @@
       "signal_name": "GET conformance:items",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -334,8 +362,10 @@
       "signal_name": "GET conformance:missing",
       "context": {
         "attribute_key": "db.connection_string",
-        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` and `server.port`.\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -354,8 +384,10 @@
       "signal_name": "GET conformance:missing",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -365,8 +397,10 @@
       "signal_name": "GET conformance:missing",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -376,8 +410,10 @@
       "signal_name": "GET conformance:missing",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -387,8 +423,10 @@
       "signal_name": "GET conformance:missing",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -407,8 +445,10 @@
       "signal_name": "PUT conformance:items",
       "context": {
         "attribute_key": "db.connection_string",
-        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` and `server.port`.\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -427,8 +467,10 @@
       "signal_name": "PUT conformance:items",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -438,8 +480,10 @@
       "signal_name": "PUT conformance:items",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -449,8 +493,10 @@
       "signal_name": "PUT conformance:items",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -460,8 +506,10 @@
       "signal_name": "PUT conformance:items",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -507,8 +555,10 @@
       "signal_name": "SCAN conformance:items",
       "context": {
         "attribute_key": "db.connection_string",
-        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` and `server.port`.\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -527,8 +577,10 @@
       "signal_name": "SCAN conformance:items",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -538,8 +590,10 @@
       "signal_name": "SCAN conformance:items",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -549,8 +603,10 @@
       "signal_name": "SCAN conformance:items",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -560,8 +616,10 @@
       "signal_name": "SCAN conformance:items",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -580,8 +638,10 @@
       "signal_name": "SCAN hbase:meta",
       "context": {
         "attribute_key": "db.connection_string",
-        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` and `server.port`.\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -600,8 +660,10 @@
       "signal_name": "SCAN hbase:meta",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -611,8 +673,10 @@
       "signal_name": "SCAN hbase:meta",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -622,8 +686,10 @@
       "signal_name": "SCAN hbase:meta",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -633,8 +699,10 @@
       "signal_name": "SCAN hbase:meta",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -653,8 +721,10 @@
       "signal_name": "hbase.pb.ClientMetaService/GetClusterId",
       "context": {
         "attribute_key": "net.peer.name",
-        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -664,8 +734,10 @@
       "signal_name": "hbase.pb.ClientMetaService/GetClusterId",
       "context": {
         "attribute_key": "net.peer.port",
-        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -675,8 +747,10 @@
       "signal_name": "hbase.pb.ClientMetaService/GetClusterId",
       "context": {
         "attribute_key": "rpc.service",
-        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -686,8 +760,10 @@
       "signal_name": "hbase.pb.ClientMetaService/GetClusterId",
       "context": {
         "attribute_key": "rpc.system",
-        "deprecation_note": "Replaced by `rpc.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {
@@ -706,8 +782,10 @@
       "signal_name": "hbase.pb.ClientMetaService/GetMetaRegionLocations",
       "context": {
         "attribute_key": "net.peer.name",
-        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -717,8 +795,10 @@
       "signal_name": "hbase.pb.ClientMetaService/GetMetaRegionLocations",
       "context": {
         "attribute_key": "net.peer.port",
-        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -728,8 +808,10 @@
       "signal_name": "hbase.pb.ClientMetaService/GetMetaRegionLocations",
       "context": {
         "attribute_key": "rpc.service",
-        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -739,8 +821,10 @@
       "signal_name": "hbase.pb.ClientMetaService/GetMetaRegionLocations",
       "context": {
         "attribute_key": "rpc.system",
-        "deprecation_note": "Replaced by `rpc.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {
@@ -759,8 +843,10 @@
       "signal_name": "hbase.pb.ClientService/Get",
       "context": {
         "attribute_key": "net.peer.name",
-        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -770,8 +856,10 @@
       "signal_name": "hbase.pb.ClientService/Get",
       "context": {
         "attribute_key": "net.peer.port",
-        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -781,8 +869,10 @@
       "signal_name": "hbase.pb.ClientService/Get",
       "context": {
         "attribute_key": "rpc.service",
-        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -792,8 +882,10 @@
       "signal_name": "hbase.pb.ClientService/Get",
       "context": {
         "attribute_key": "rpc.system",
-        "deprecation_note": "Replaced by `rpc.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {
@@ -812,8 +904,10 @@
       "signal_name": "hbase.pb.ClientService/Multi",
       "context": {
         "attribute_key": "net.peer.name",
-        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -823,8 +917,10 @@
       "signal_name": "hbase.pb.ClientService/Multi",
       "context": {
         "attribute_key": "net.peer.port",
-        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -834,8 +930,10 @@
       "signal_name": "hbase.pb.ClientService/Multi",
       "context": {
         "attribute_key": "rpc.service",
-        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -845,8 +943,10 @@
       "signal_name": "hbase.pb.ClientService/Multi",
       "context": {
         "attribute_key": "rpc.system",
-        "deprecation_note": "Replaced by `rpc.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {
@@ -865,8 +965,10 @@
       "signal_name": "hbase.pb.ClientService/Mutate",
       "context": {
         "attribute_key": "net.peer.name",
-        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -876,8 +978,10 @@
       "signal_name": "hbase.pb.ClientService/Mutate",
       "context": {
         "attribute_key": "net.peer.port",
-        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -887,8 +991,10 @@
       "signal_name": "hbase.pb.ClientService/Mutate",
       "context": {
         "attribute_key": "rpc.service",
-        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -898,8 +1004,10 @@
       "signal_name": "hbase.pb.ClientService/Mutate",
       "context": {
         "attribute_key": "rpc.system",
-        "deprecation_note": "Replaced by `rpc.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {
@@ -918,8 +1026,10 @@
       "signal_name": "hbase.pb.ClientService/Scan",
       "context": {
         "attribute_key": "net.peer.name",
-        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -929,8 +1039,10 @@
       "signal_name": "hbase.pb.ClientService/Scan",
       "context": {
         "attribute_key": "net.peer.port",
-        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -940,8 +1052,10 @@
       "signal_name": "hbase.pb.ClientService/Scan",
       "context": {
         "attribute_key": "rpc.service",
-        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -951,8 +1065,10 @@
       "signal_name": "hbase.pb.ClientService/Scan",
       "context": {
         "attribute_key": "rpc.system",
-        "deprecation_note": "Replaced by `rpc.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {
@@ -971,8 +1087,10 @@
       "signal_name": "hbase.pb.ConnectionRegistryService/GetConnectionRegistry",
       "context": {
         "attribute_key": "net.peer.name",
-        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -982,8 +1100,10 @@
       "signal_name": "hbase.pb.ConnectionRegistryService/GetConnectionRegistry",
       "context": {
         "attribute_key": "net.peer.port",
-        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -993,8 +1113,10 @@
       "signal_name": "hbase.pb.ConnectionRegistryService/GetConnectionRegistry",
       "context": {
         "attribute_key": "rpc.service",
-        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -1004,8 +1126,10 @@
       "signal_name": "hbase.pb.ConnectionRegistryService/GetConnectionRegistry",
       "context": {
         "attribute_key": "rpc.system",
-        "deprecation_note": "Replaced by `rpc.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {

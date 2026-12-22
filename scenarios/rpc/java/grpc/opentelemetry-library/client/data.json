@@ -49,8 +49,10 @@
       "signal_name": "rpc.client.call.duration",
       "context": {
         "attribute_key": "rpc.response.status_code",
-        "deprecation_note": "Replaced by `rpc.status_code`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.status_code"
+        }
       }
     },
     {
@@ -60,8 +62,10 @@
       "signal_name": "conformance.Echo/Failure",
       "context": {
         "attribute_key": "message.id",
-        "deprecation_note": "Deprecated, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Deprecated, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -71,8 +75,10 @@
       "signal_name": "conformance.Echo/Failure",
       "context": {
         "attribute_key": "message.type",
-        "deprecation_note": "Deprecated, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Deprecated, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -82,8 +88,10 @@
       "signal_name": "conformance.Echo/Failure",
       "context": {
         "attribute_key": "rpc.response.status_code",
-        "deprecation_note": "Replaced by `rpc.status_code`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.status_code"
+        }
       }
     },
     {
@@ -130,8 +138,10 @@
       "signal_name": "conformance.Echo/Success",
       "context": {
         "attribute_key": "message.id",
-        "deprecation_note": "Deprecated, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Deprecated, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -141,8 +151,10 @@
       "signal_name": "conformance.Echo/Success",
       "context": {
         "attribute_key": "message.type",
-        "deprecation_note": "Deprecated, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Deprecated, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -152,8 +164,10 @@
       "signal_name": "conformance.Echo/Success",
       "context": {
         "attribute_key": "rpc.response.status_code",
-        "deprecation_note": "Replaced by `rpc.status_code`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.status_code"
+        }
       }
     },
     {

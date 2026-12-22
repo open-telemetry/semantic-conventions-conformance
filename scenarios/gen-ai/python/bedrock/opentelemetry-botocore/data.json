@@ -32,8 +32,10 @@
       "signal_name": "gen_ai.assistant.message",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -49,8 +51,10 @@
       "signal_name": "gen_ai.choice",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -66,8 +70,10 @@
       "signal_name": "gen_ai.system.message",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -83,8 +89,10 @@
       "signal_name": "gen_ai.tool.message",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -100,8 +108,10 @@
       "signal_name": "gen_ai.user.message",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -117,8 +127,10 @@
       "signal_name": "gen_ai.client.operation.duration",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -128,8 +140,10 @@
       "signal_name": "gen_ai.client.token.usage",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -139,8 +153,10 @@
       "signal_name": "gen_ai.client.token.usage",
       "context": {
         "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -156,8 +172,10 @@
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -167,8 +185,10 @@
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
       "context": {
         "attribute_key": "http.status_code",
-        "deprecation_note": "Replaced by `http.response.status_code`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
       }
     },
     {
@@ -187,8 +207,10 @@
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
       "context": {
         "attribute_key": "rpc.service",
-        "deprecation_note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -198,8 +220,10 @@
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
       "context": {
         "attribute_key": "rpc.system",
-        "deprecation_note": "Replaced by `rpc.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {

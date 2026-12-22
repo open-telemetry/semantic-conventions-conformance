@@ -57,8 +57,10 @@
       "signal_name": "Execute query",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -193,8 +195,10 @@
       "signal_name": "Generic authentication call",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -213,8 +217,10 @@
       "signal_name": "Get the session key",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -233,8 +239,10 @@
       "signal_name": "Logoff of ORACLE",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {

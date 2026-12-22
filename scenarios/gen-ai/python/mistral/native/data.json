@@ -64,8 +64,10 @@
       "signal_name": "chat mistral-small-latest",
       "context": {
         "attribute_key": "http.url",
-        "deprecation_note": "Replaced by `url.full`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
       }
     },
     {
@@ -103,8 +105,10 @@
       "signal_name": "chat pixtral-12b-latest",
       "context": {
         "attribute_key": "http.url",
-        "deprecation_note": "Replaced by `url.full`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
       }
     },
     {
@@ -142,8 +146,10 @@
       "signal_name": "chat voxtral-mini-latest",
       "context": {
         "attribute_key": "http.url",
-        "deprecation_note": "Replaced by `url.full`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
       }
     },
     {
@@ -181,8 +187,10 @@
       "signal_name": "embeddings mistral-embed",
       "context": {
         "attribute_key": "http.url",
-        "deprecation_note": "Replaced by `url.full`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
       }
     },
     {

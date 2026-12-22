@@ -50,8 +50,10 @@
       "signal_name": "Query",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -61,8 +63,10 @@
       "signal_name": "Query",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {

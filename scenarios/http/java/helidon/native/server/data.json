@@ -63,8 +63,10 @@
       "signal_name": "HTTP Request",
       "context": {
         "attribute_key": "http.method",
-        "deprecation_note": "Replaced by `http.request.method`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.request.method"
+        }
       }
     },
     {
@@ -74,8 +76,10 @@
       "signal_name": "HTTP Request",
       "context": {
         "attribute_key": "http.status_code",
-        "deprecation_note": "Replaced by `http.response.status_code`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
       }
     },
     {
@@ -85,8 +89,10 @@
       "signal_name": "HTTP Request",
       "context": {
         "attribute_key": "http.url",
-        "deprecation_note": "Replaced by `url.full`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
       }
     },
     {
