@@ -99,8 +99,10 @@
       "signal_name": "dispatch_to_server",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -110,8 +112,10 @@
       "signal_name": "dispatch_to_server",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -121,8 +125,10 @@
       "signal_name": "dispatch_to_server",
       "context": {
         "attribute_key": "net.host.name",
-        "deprecation_note": "Replaced by `server.address`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "server.address"
+        }
       }
     },
     {
@@ -132,8 +138,10 @@
       "signal_name": "dispatch_to_server",
       "context": {
         "attribute_key": "net.host.port",
-        "deprecation_note": "Replaced by `server.port`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "server.port"
+        }
       }
     },
     {
@@ -143,8 +151,10 @@
       "signal_name": "dispatch_to_server",
       "context": {
         "attribute_key": "net.peer.name",
-        "deprecation_note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` on client spans and `client.address` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -154,8 +164,10 @@
       "signal_name": "dispatch_to_server",
       "context": {
         "attribute_key": "net.peer.port",
-        "deprecation_note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.port` on client spans and `client.port` on server spans.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -165,8 +177,10 @@
       "signal_name": "dispatch_to_server",
       "context": {
         "attribute_key": "net.transport",
-        "deprecation_note": "Replaced by `network.transport`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "network.transport"
+        }
       }
     },
     {
@@ -221,8 +235,10 @@
       "signal_name": "get",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -232,8 +248,10 @@
       "signal_name": "get",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -243,8 +261,10 @@
       "signal_name": "get",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -324,8 +344,10 @@
       "signal_name": "request_encoding",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -380,8 +402,10 @@
       "signal_name": "upsert",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -391,8 +415,10 @@
       "signal_name": "upsert",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -402,8 +428,10 @@
       "signal_name": "upsert",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {

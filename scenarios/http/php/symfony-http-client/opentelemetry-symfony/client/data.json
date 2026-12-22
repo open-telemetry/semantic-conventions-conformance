@@ -57,8 +57,10 @@
       "signal_name": "GET",
       "context": {
         "attribute_key": "peer.service",
-        "deprecation_note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -139,8 +141,10 @@
       "signal_name": "POST",
       "context": {
         "attribute_key": "peer.service",
-        "deprecation_note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
