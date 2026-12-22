@@ -38,12 +38,13 @@ scenarios:
             kind: CLIENT
             attributes:
               http.request.method: GET
-              http.response.status_code: 200
           expect:
             count: 1
             attributes:
               url.full:
                 present: true
+            semantic_conventions:
+              http.response.status_code: 200
       events: []
 ```
 

@@ -90,12 +90,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.token.type' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage",
       "context": {
-        "attribute_key": "gen_ai.token.type"
+        "attribute_key": "gen_ai.token.type",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -198,21 +200,35 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'openai.request.service_tier' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'openai.request.service_tier' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "openai.chat",
       "context": {
-        "attribute_key": "openai.request.service_tier"
+        "attribute_key": "openai.request.service_tier",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'openai.response.service_tier' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "openai.chat",
       "context": {
-        "attribute_key": "openai.response.service_tier"
+        "attribute_key": "openai.response.service_tier",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.chat' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
       }
     },
     {
@@ -241,8 +257,8 @@
       "signal_name": "openai.chat",
       "context": {
         "expected_form": "chat gpt-4o-audio-preview",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -252,8 +268,8 @@
       "signal_name": "openai.chat",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -320,8 +336,8 @@
       "signal_name": "openai.embeddings",
       "context": {
         "expected_form": "embeddings text-embedding-3-small",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "embeddings"
+        "operation": "embeddings",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -352,12 +368,24 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'openai.response.service_tier' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'openai.response.service_tier' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "openai.response",
       "context": {
-        "attribute_key": "openai.response.service_tier"
+        "attribute_key": "openai.response.service_tier",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.response' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
       }
     },
     {
@@ -377,8 +405,8 @@
       "signal_name": "openai.response",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

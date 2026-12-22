@@ -23,14 +23,14 @@ R2DBC packages share a reactive workload with Java-agent and standalone library
 launchers. Its [workload guide](shared/postgresql/r2dbc/README.md) documents the named
 operations and separate PostgreSQL telemetry contract.
 
-Vert.x SQL uses a shared asynchronous workload and Java-agent launcher. The
-PostgreSQL package uses the latest Vert.x PostgreSQL client and exercises a
-direct query and a prepared query against the PostgreSQL fixture.
+Vert.x SQL runs the same direct and prepared PostgreSQL queries with the
+[Java agent](postgresql/vertx-sql/opentelemetry-javaagent) or
+[native Vert.x tracing](postgresql/vertx-sql/native). The native launcher uses
+`io.vertx:vertx-opentelemetry`.
 
-Redis clients reuse a common workload and can be run with Java-agent or supported
-library instrumentation. The
-[Redis workload guide](shared/redis/README.md) documents its commands,
-connection settings, connection tests, and client-specific telemetry.
+Redis clients reuse a common workload with Java-agent, library, or native
+instrumentation. The [Redis workload guide](shared/redis/README.md) documents
+its commands, connection settings, connection tests, and client-specific telemetry.
 SQL Server's container and JDBC prerequisites are documented in its
 [scenario notes](sql_server/README.md).
 Cassandra's workload and supported instrumentation modes are

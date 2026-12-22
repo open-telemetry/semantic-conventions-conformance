@@ -35,12 +35,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.invoke_workflow.duration",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -80,12 +82,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "invoke_workflow conformance_workflow",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -95,8 +99,8 @@
       "signal_name": "invoke_workflow conformance_workflow",
       "context": {
         "expected_form": "invoke_workflow",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_workflow"
+        "operation": "invoke_workflow",
+        "template": "{gen_ai.operation.name}"
       }
     }
   ]

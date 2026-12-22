@@ -12,15 +12,17 @@ plain-string encoding in logical database zero:
 Rediscala also runs a `transaction` scenario that sets and gets a key inside
 one `MULTI` transaction.
 
-The Vert.x Redis client uses `batch` for its pipeline and runs with only the
-Java agent's `vertx-redis-client` instrumentation enabled.
+The Vert.x Redis client uses `batch` for its pipeline. The
+[Java agent](../../redis/vertx/opentelemetry-javaagent) and
+[native Vert.x tracing](../../redis/vertx/native) run the same commands.
+The native launcher uses `io.vertx:vertx-opentelemetry` without a Java agent.
+Both modes require spans for the workload commands and allow extra client spans.
 
 The named scenario contracts live in
-[`scenarios/database/contracts`](../../../contracts). They include telemetry
-from connection-startup commands, except for Jedis: its scenario turns off
-protocol negotiation and `CLIENT SETINFO`, so it sends neither `HELLO` nor
-`CLIENT SETINFO`. Unlike the SQL workloads, Redis launchers select a named
-workload rather than consume an `action` object.
+[`scenarios/database/contracts`](../../../contracts).
+Jedis turns off protocol negotiation and `CLIENT SETINFO`, so it sends neither
+`HELLO` nor `CLIENT SETINFO`. Unlike the SQL workloads, Redis launchers select a
+named workload rather than consume an `action` object.
 
 ## Connection settings
 
@@ -42,5 +44,5 @@ python -m pytest tools/database/runner/tests/test_redis_clients.py
 ```
 
 Tests for clients without prepared runtimes are skipped locally. Linux CI
-prepares the runtimes and requires all 18 database-selection and authentication
-cases to run without skips.
+prepares the runtimes and fails if it collects no Redis connection tests or
+skips any of them.

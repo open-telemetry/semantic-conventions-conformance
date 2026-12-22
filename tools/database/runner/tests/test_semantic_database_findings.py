@@ -54,6 +54,22 @@ CASES = [
     ],
     *[
         (
+            f"postgresql/vertx-sql/{mode}",
+            "0000",
+            0,
+            {
+                "db.namespace": "conformance|conformance",
+                "db.query.summary": "SELECT conformance.items",
+                "db.query.text": "SELECT count(*) >= ? FROM conformance.items",
+                "server.address": "127.0.0.1",
+                "server.port": 5432,
+            },
+            {"db.system.name": "postgresql"},
+        )
+        for mode in ["opentelemetry-javaagent", "native"]
+    ],
+    *[
+        (
             f"mongodb/{client}/{mode}",
             "error",
             0,

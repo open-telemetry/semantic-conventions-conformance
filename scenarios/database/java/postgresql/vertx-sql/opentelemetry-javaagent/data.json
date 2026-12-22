@@ -68,9 +68,7 @@
       "context": {
         "attribute_key": "db.namespace",
         "match": {
-          "attributes": {
-            "db.system.name": "postgresql"
-          }
+          "kind": "CLIENT"
         },
         "scenario": "0000"
       }

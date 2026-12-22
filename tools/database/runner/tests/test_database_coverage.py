@@ -18,6 +18,26 @@ def test_postgresql_client_span_uses_the_vendor_refinement(kind: str) -> None:
     }
 
 
+def test_legacy_system_identifies_only_client_spans_without_adding_attributes() -> None:
+    attributes = {"db.system": "postgresql"}
+    assert classify_span("SELECT", "CLIENT", attributes) == {
+        "postgresql.client.operation"
+    }
+    assert attributes == {"db.system": "postgresql"}
+    assert classify_span("SELECT", "SERVER", attributes) == set()
+
+
+@pytest.mark.parametrize(
+    ("system", "expected"),
+    [("redis", {"redis.client.operation"}), ("unknown", set()), (None, set())],
+)
+def test_present_system_name_takes_precedence_over_legacy_system(
+    system: str | None, expected: set[str]
+) -> None:
+    attributes = {"db.system": "postgresql", "db.system.name": system}
+    assert classify_span("SELECT", "CLIENT", attributes) == expected
+
+
 def test_mariadb_client_span_uses_the_vendor_refinement() -> None:
     assert classify_span(
         "SELECT", "CLIENT", {"db.system.name": "mariadb"}

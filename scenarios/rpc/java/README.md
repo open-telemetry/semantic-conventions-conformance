@@ -23,6 +23,13 @@ otel-conformance scenarios/rpc/java/armeria-grpc/opentelemetry-javaagent/client
 otel-conformance scenarios/rpc/java/armeria-grpc/opentelemetry-javaagent/server
 ```
 
+For JDK RMI, run the Java agent on either side:
+
+```sh
+otel-conformance scenarios/rpc/java/rmi/opentelemetry-javaagent/client --report-only
+otel-conformance scenarios/rpc/java/rmi/opentelemetry-javaagent/server --report-only
+```
+
 Install Weaver and use JDK 25 as described in [Java tooling](../../../tools/java/README.md).
 The Gradle wrapper prepares the selected runtime on the first run.
 Dubbo uses IPv6 loopback, and SOFARPC uses IPv4 loopback. Neither needs a

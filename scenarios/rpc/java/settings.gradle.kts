@@ -23,6 +23,9 @@ include("sofarpc:scenarios")
 include("sofarpc:opentelemetry-javaagent")
 include("sofarpc:opentelemetry-library")
 
+include("rmi:scenarios")
+include("rmi:opentelemetry-javaagent")
+
 include("thrift:scenarios")
 include("thrift:opentelemetry-javaagent")
 include("thrift:opentelemetry-library")
