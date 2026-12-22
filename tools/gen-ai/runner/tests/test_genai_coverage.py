@@ -529,3 +529,153 @@ def test_a_workflow_name_prefers_a_declared_workflow_type() -> None:
     assert classify("", "internal", {"gen_ai.workflow.name": "pipeline"}) == {
         "gen_ai.invoke_workflow.internal"
     }
+
+
+# Span types and operation names from semantic-conventions-genai#877 and #878.
+@pytest.mark.parametrize(
+    ("span_type", "kind", "operations"),
+    [
+        ("gen_ai.client.inference", "client", ("text_completion", "complete_text")),
+        ("gen_ai.client.embedding", "client", ("embeddings", "embed")),
+        ("gen_ai.tool.call", "internal", ("execute_tool", "call_tool")),
+        ("gen_ai.client.fetch_response", "client", ("fetch_response",)),
+        ("gen_ai.client.response.fetch", "client", ("fetch_response",)),
+        (
+            "gen_ai.client.realtime_inference",
+            "client",
+            ("realtime_inference", "generate_realtime"),
+        ),
+        ("gen_ai.user_speech", "internal", ("user_speech", "capture_speech")),
+        ("gen_ai.client.retrieval", "client", ("retrieval", "retrieve")),
+        ("gen_ai.client.memory", "client", ("search_memory",)),
+        ("gen_ai.client.agent.management", "client", ("create_agent",)),
+        ("gen_ai.agent.planning", "internal", ("plan",)),
+        ("gen_ai.client.agent.invocation", "client", ("invoke_agent",)),
+        ("gen_ai.agent.invocation", "internal", ("invoke_agent", "invoke_workflow")),
+    ],
+)
+def test_renamed_span_types_classify_by_old_and_new_operation_names(
+    span_type, kind, operations
+) -> None:
+    classify = DOMAIN.classifier({"spans": {span_type: {"kind": kind}}})
+
+    for operation in operations:
+        assert classify("", kind, {"gen_ai.operation.name": operation}) == {
+            span_type
+        }
+
+
+@pytest.mark.parametrize("method", ["mcp.method.name", "a2a.method.name"])
+@pytest.mark.parametrize("kind", ["client", "server"])
+def test_protocol_span_types_with_an_operation_suffix_are_recognised(
+    method, kind
+) -> None:
+    span_type = f"{method.split('.')[0]}.{kind}.operation"
+    classify = DOMAIN.classifier({"spans": {span_type: {"kind": kind}}})
+
+    assert classify("", kind, {method: "tools/call"}) == {span_type}
+
+
+def test_renamed_agent_invocation_types_separate_by_kind() -> None:
+    model = {
+        "spans": {
+            "gen_ai.client.agent.invocation": {"kind": "client"},
+            "gen_ai.agent.invocation": {"kind": "internal"},
+        }
+    }
+    classify = DOMAIN.classifier(model)
+    attributes = {"gen_ai.agent.name": "weather"}
+
+    assert classify("", "client", attributes) == {"gen_ai.client.agent.invocation"}
+    assert classify("", "internal", attributes) == {"gen_ai.agent.invocation"}
+
+
+def test_tool_refinements_follow_a_renamed_base() -> None:
+    model = {
+        "spans": {
+            "gen_ai.tool.call": {
+                "kind": "internal",
+                "refinements": {"gen_ai.tool.call.command": {}},
+            },
+            "gen_ai.tool.call.command": {"kind": "internal"},
+        }
+    }
+
+    command, base = _candidates(model, "call_tool", "internal")
+
+    assert command["type"] == "gen_ai.tool.call.command"
+    assert "process.executable.name" in command["match"]["any_present"]
+    assert base["type"] == "gen_ai.tool.call"
+
+
+def test_invoke_agent_conditionals_apply_to_the_renamed_internal_span() -> None:
+    model = {
+        "spans": {
+            "gen_ai.agent.invocation": {
+                "kind": "internal",
+                "attributes": {"gen_ai.usage.input_tokens": "recommended_conditional"},
+            }
+        }
+    }
+
+    (agent,) = _candidates(model, "invoke_agent", "internal")
+
+    assert agent["expected"] == ["gen_ai.usage.input_tokens"]
+
+
+@pytest.mark.parametrize(
+    ("refinement", "provider"),
+    [
+        ("openai.client.inference", "openai"),
+        ("azure.ai.client.inference", "azure.ai.inference"),
+    ],
+)
+def test_provider_refinements_follow_the_renamed_ids(refinement, provider) -> None:
+    model = {
+        "spans": {
+            "gen_ai.client.inference": {
+                "kind": "client",
+                "refinements": {refinement: {}},
+            },
+            refinement: {"kind": "client"},
+        }
+    }
+
+    refined, _ = _candidates(model, "chat", "client")
+
+    assert refined["match"] == {"provider": provider}
+
+
+def test_tool_refinements_match_under_any_base_alias() -> None:
+    model = {
+        "spans": {
+            "gen_ai.execute_tool.internal": {
+                "kind": "internal",
+                "refinements": {"gen_ai.execute_tool.command": {}},
+            },
+            "gen_ai.execute_tool.command": {"kind": "internal"},
+        }
+    }
+
+    command, base = _candidates(model, "execute_tool", "internal")
+
+    assert command["type"] == "gen_ai.execute_tool.command"
+    assert "process.executable.name" in command["match"]["any_present"]
+    assert base["type"] == "gen_ai.execute_tool.internal"
+
+
+def test_the_openai_fetch_refinement_follows_the_renamed_base() -> None:
+    model = {
+        "spans": {
+            "gen_ai.client.fetch_response": {
+                "kind": "client",
+                "refinements": {"openai.gen_ai.client.fetch_response": {}},
+            },
+            "openai.gen_ai.client.fetch_response": {"kind": "client"},
+        }
+    }
+
+    refined, _ = _candidates(model, "fetch_response", "client")
+
+    assert refined["match"] == {"provider": "openai"}
+
