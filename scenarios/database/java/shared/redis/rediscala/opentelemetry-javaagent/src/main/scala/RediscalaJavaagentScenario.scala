@@ -15,10 +15,6 @@ object RediscalaJavaagentScenario {
     val host = ScenarioEnvironment.require("DATABASE_HOST")
     val port = ScenarioEnvironment.require("DATABASE_PORT").toInt
     val database = ScenarioEnvironment.require("DATABASE_NAME").toInt
-    require(
-      database >= 0,
-      "DATABASE_NAME must be a non-negative Redis database index"
-    )
     val user = ScenarioEnvironment.require("DATABASE_USER")
     val password = ScenarioEnvironment.requirePresent("DATABASE_PASSWORD")
     implicit val system: ActorSystem = ActorSystem("redis-conformance")
