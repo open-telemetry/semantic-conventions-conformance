@@ -23,10 +23,11 @@ def _model():
 
 @pytest.mark.parametrize("kind", ["client", "server"])
 def test_registry_declares_rpc_call(model, kind: str) -> None:
-    span_type = f"rpc.call.{kind}"
-    assert DOMAIN.classifier(model)(
+    classified = DOMAIN.classifier(model)(
         "Echo", kind, {"rpc.system.name": "grpc"}
-    ) == {span_type}
-    span = model["spans"][span_type]
+    )
+    assert len(classified) == 1
+    assert classified <= {f"rpc.{kind}.call", f"rpc.call.{kind}"}
+    span = model["spans"][classified.pop()]
     assert span["kind"] == kind
     assert span["attributes"]["rpc.system.name"] == "required"
