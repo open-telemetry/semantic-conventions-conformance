@@ -108,6 +108,8 @@ scenarios:
                 present: true
             semantic_conventions:
               http.response.status_code: 404
+              error.type:
+                present: true
       events: []
 
   - description: Sends a request that returns a 500 response.
@@ -131,4 +133,6 @@ scenarios:
                 present: true
             semantic_conventions:
               http.response.status_code: 500
+              error.type:
+                present: true
       events: []
