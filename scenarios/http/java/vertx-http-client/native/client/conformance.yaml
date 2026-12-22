@@ -62,3 +62,15 @@ expected_violations:
       match: {kind: CLIENT, attributes: {http.request.method: GET}}
       attribute_key: http.response.status_code
     reason: Vert.x reports "500" instead of the integer 500.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0003"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: error.type
+    reason: The client omits error.type on the 404 response.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0004"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: error.type
+    reason: The client omits error.type on the 500 response.
