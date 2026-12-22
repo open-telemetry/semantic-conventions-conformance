@@ -382,10 +382,12 @@ def _with_traffic_type(response):
     }
 
 
-def _stream_chunks():
+def _stream_chunks(*, vertex=False):
     """Return the list of streaming chunks for Google GenAI / Vertex AI."""
     chunks = []
-    for word in ["This ", "is ", "a ", "mock ", "streamed ", "response."]:
+    words = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
+    for index, word in enumerate(words, start=1):
+        candidate_tokens = 2 * index
         chunks.append(
             {
                 "candidates": [
@@ -394,6 +396,12 @@ def _stream_chunks():
                         "index": 0,
                     }
                 ],
+                "usageMetadata": {
+                    "promptTokenCount": 25,
+                    "candidatesTokenCount": candidate_tokens,
+                    "thoughtsTokenCount": 3,
+                    "totalTokenCount": 25 + candidate_tokens + 3,
+                },
             }
         )
     chunks.append(
@@ -405,13 +413,11 @@ def _stream_chunks():
                     "index": 0,
                 }
             ],
-            "usageMetadata": {
-                "promptTokenCount": 25,
-                "candidatesTokenCount": 6,
-                "totalTokenCount": 31,
-            },
+            "usageMetadata": chunks[-1]["usageMetadata"].copy(),
         }
     )
+    if vertex:
+        chunks[-1] = _with_traffic_type(chunks[-1])
     # Real Gemini streams carry both on every chunk.
     for chunk in chunks:
         chunk["modelVersion"] = "gemini-2.0-flash"
@@ -431,12 +437,12 @@ def _stream_json_array():
     The Vertex AI gapic REST transport expects the streaming response body
     to be a JSON array (``[{chunk}, {chunk}, ...]``), not NDJSON.
     """
-    chunks = _stream_chunks()
+    chunks = _stream_chunks(vertex=True)
     yield "["
     for i, chunk in enumerate(chunks):
         if i > 0:
             yield ","
-        yield json.dumps(_with_traffic_type(chunk))
+        yield json.dumps(chunk)
     yield "]"
 
 
@@ -446,8 +452,8 @@ def _stream_sse():
     The JS ``@google-cloud/vertexai`` SDK requests ``?alt=sse`` and expects
     ``data: <json>\\n\\n`` framing.
     """
-    for chunk in _stream_chunks():
-        yield sse(_with_traffic_type(chunk))
+    for chunk in _stream_chunks(vertex=True):
+        yield sse(chunk)
 
 
 @bp.route("/v1/models/<path:model_action>", methods=["POST"])

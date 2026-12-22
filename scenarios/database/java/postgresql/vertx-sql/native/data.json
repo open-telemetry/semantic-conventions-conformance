@@ -1,0 +1,208 @@
+{
+  "spans": {
+    "postgresql.client.operation": [
+      "db.namespace",
+      "db.query.text"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'io.vertx' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "io.vertx",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "db.system",
+        "deprecation_note": "Replaced by `db.system.name`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "db.user",
+        "deprecation_note": "Removed, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "span.kind"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.namespace expected 'conformance|conformance' on every span, saw ['conformance']",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "db.namespace",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.summary expected 'SELECT' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "db.query.summary",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.query.text expected 'SELECT count(*) >= ? FROM conformance.items' on every span, saw ['SELECT count(*) >= 0 FROM conformance.items']",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "db.query.text",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'postgresql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "db.system.name expected 'postgresql' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "db.system.name",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected '127.0.0.1' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.port expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "Query",
+      "context": {
+        "attribute_key": "server.port",
+        "match": {
+          "kind": "CLIENT"
+        },
+        "scenario": "0001"
+      }
+    }
+  ]
+}

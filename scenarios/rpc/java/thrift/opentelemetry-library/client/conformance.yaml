@@ -1,0 +1,15 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: rpc-conformance
+instrumented_library: apache-thrift
+instrumentation_library: io.opentelemetry.instrumentation:opentelemetry-thrift-0.13
+scenario_contract: ../../contracts/client.yaml
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: rpc
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+setup: otel-conformance-java prepare thrift:opentelemetry-library
+scenarios:
+  unary:
+    run: otel-conformance-java run thrift:opentelemetry-library ThriftLibraryScenario client

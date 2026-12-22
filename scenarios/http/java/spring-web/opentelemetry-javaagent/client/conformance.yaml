@@ -9,8 +9,6 @@ scenario_contract: ../../../../../../tools/http/test-client/contract.yaml
 env:
   # Spring Web supplies url.template to the HTTP URLConnection instrumentation.
   OTEL_INSTRUMENTATION_HTTP_CLIENT_EMIT_EXPERIMENTAL_TELEMETRY: "true"
-  # Keep Java runtime metrics out of this HTTP-only conformance report.
-  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: "false"
 
 weaver:
   config: ../../../../../../tools/java/weaver.toml

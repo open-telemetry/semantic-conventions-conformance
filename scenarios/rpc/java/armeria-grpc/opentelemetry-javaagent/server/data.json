@@ -1,0 +1,200 @@
+{
+  "spans": {
+    "rpc.call.server": [
+      "rpc.method",
+      "rpc.system.name",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "events": {},
+  "metrics": {
+    "http.server.request.duration": [
+      "http.request.method",
+      "http.response.status_code",
+      "http.route",
+      "network.protocol.version",
+      "url.scheme"
+    ],
+    "rpc.server.call.duration": [
+      "rpc.method",
+      "rpc.system.name",
+      "server.address",
+      "server.port"
+    ]
+  },
+  "entities": {
+    "process.runtime": {
+      "identity": [
+        "process.runtime.name",
+        "process.runtime.version"
+      ],
+      "description": [
+        "process.runtime.description"
+      ]
+    },
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.distro": {
+      "identity": [
+        "telemetry.distro.name"
+      ],
+      "description": [
+        "telemetry.distro.version"
+      ]
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'rpc.request.size' does not exist in the registry.",
+      "signal_type": "metric",
+      "signal_name": "rpc.server.call.duration",
+      "context": {
+        "attribute_key": "rpc.request.size"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'rpc.response.size' does not exist in the registry.",
+      "signal_type": "metric",
+      "signal_name": "rpc.server.call.duration",
+      "context": {
+        "attribute_key": "rpc.response.size"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.response.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.status_code`.'.",
+      "signal_type": "metric",
+      "signal_name": "rpc.server.call.duration",
+      "context": {
+        "attribute_key": "rpc.response.status_code",
+        "deprecation_note": "Replaced by `rpc.status_code`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "error_type_missing_on_error",
+      "message": "Span 'POST /conformance.Echo/Failure' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
+      "signal_type": "span",
+      "signal_name": "POST /conformance.Echo/Failure",
+      "context": {
+        "status_code": "error"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'message.id' is deprecated; reason = 'obsoleted', note = 'Deprecated, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "conformance.Echo/Failure",
+      "context": {
+        "attribute_key": "message.id",
+        "deprecation_note": "Deprecated, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'message.type' is deprecated; reason = 'obsoleted', note = 'Deprecated, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "conformance.Echo/Failure",
+      "context": {
+        "attribute_key": "message.type",
+        "deprecation_note": "Deprecated, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.response.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "conformance.Echo/Failure",
+      "context": {
+        "attribute_key": "rpc.response.status_code",
+        "deprecation_note": "Replaced by `rpc.status_code`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.status_code expected 'INVALID_ARGUMENT' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "conformance.Echo/Failure",
+      "context": {
+        "attribute_key": "rpc.status_code",
+        "match": {
+          "kind": "server",
+          "name": "conformance.Echo/Failure"
+        },
+        "scenario": "unary"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'message.id' is deprecated; reason = 'obsoleted', note = 'Deprecated, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "conformance.Echo/Success",
+      "context": {
+        "attribute_key": "message.id",
+        "deprecation_note": "Deprecated, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'message.type' is deprecated; reason = 'obsoleted', note = 'Deprecated, no replacement at this time.'.",
+      "signal_type": "span",
+      "signal_name": "conformance.Echo/Success",
+      "context": {
+        "attribute_key": "message.type",
+        "deprecation_note": "Deprecated, no replacement at this time.",
+        "deprecation_reason": "obsoleted"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.response.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "conformance.Echo/Success",
+      "context": {
+        "attribute_key": "rpc.response.status_code",
+        "deprecation_note": "Replaced by `rpc.status_code`.",
+        "deprecation_reason": "renamed"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "rpc.status_code expected 'OK' on every span, saw [None]",
+      "signal_type": "span",
+      "signal_name": "conformance.Echo/Success",
+      "context": {
+        "attribute_key": "rpc.status_code",
+        "match": {
+          "kind": "server",
+          "name": "conformance.Echo/Success"
+        },
+        "scenario": "unary"
+      }
+    }
+  ]
+}

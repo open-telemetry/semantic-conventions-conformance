@@ -24,7 +24,7 @@ from otel_conformance_java import (
     RuntimePreparationError,
     build_root,
     gradle_command,
-    java_command,
+    java_launch,
 )
 
 MAIN = "ArmeriaJavaagentServerScenario"
@@ -101,7 +101,7 @@ class TestPreparing:
 
 class TestRunning:
     def test_an_agent_run_attaches_the_agent(self, root: Path) -> None:
-        command = java_command(root, PROJECT, MAIN)
+        command, _ = java_launch(root, PROJECT, MAIN)
 
         agent = (
             f"-javaagent:"
@@ -122,7 +122,7 @@ class TestRunning:
     def test_a_nested_project_gets_its_own_runtime(self, root: Path) -> None:
         """Two libraries can both have a project called `javaagent`."""
         prepare_runtime(root, "okhttp:javaagent")
-        command = java_command(root, "okhttp:javaagent", MAIN)
+        command, _ = java_launch(root, "okhttp:javaagent", MAIN)
 
         classpath = command[command.index("-classpath") + 1]
         assert classpath.startswith(
@@ -133,7 +133,7 @@ class TestRunning:
         self, root: Path
     ) -> None:
         """Where a Gradle project sits on disk is the build's business."""
-        command = java_command(root, PROJECT, MAIN)
+        command, _ = java_launch(root, PROJECT, MAIN)
 
         classpath = command[command.index("-classpath") + 1]
         assert classpath.startswith(
@@ -144,8 +144,9 @@ class TestRunning:
         self, root: Path
     ) -> None:
         prepare_runtime(root, PROJECT, agent=False)
-        command = java_command(root, PROJECT, MAIN)
+        command, env = java_launch(root, PROJECT, MAIN)
 
+        assert env is None
         assert not any(
             argument.startswith("-javaagent:") for argument in command
         )
@@ -157,7 +158,7 @@ class TestRunning:
 
     def test_it_runs_java_rather_than_gradle(self, root: Path) -> None:
         """A long-lived Gradle daemon would serve a stale OTLP endpoint."""
-        command = java_command(root, PROJECT, MAIN)
+        command, _ = java_launch(root, PROJECT, MAIN)
 
         assert "org.gradle.wrapper.GradleWrapperMain" not in command
         assert command[-2:] == [SCENARIO_LAUNCHER, MAIN]
@@ -165,7 +166,7 @@ class TestRunning:
     def test_the_classpath_is_whatever_the_library_resolved(
         self, root: Path
     ) -> None:
-        command = java_command(root, PROJECT, MAIN)
+        command, _ = java_launch(root, PROJECT, MAIN)
 
         classpath = command[command.index("-classpath") + 1]
         assert classpath.endswith("*")
@@ -202,6 +203,35 @@ class TestRunning:
             subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         )
 
+    @pytest.mark.parametrize("override", [None, "true"])
+    def test_cli_sets_agent_defaults_in_the_child_environment(
+        self, root: Path, monkeypatch: pytest.MonkeyPatch, override: str | None
+    ) -> None:
+        names = (
+            "JAVA_UTIL_LOGGING",
+            "LOGBACK_APPENDER",
+            "LOG4J_APPENDER",
+            "JBOSS_LOGMANAGER_APPENDER",
+            "RUNTIME_TELEMETRY",
+        )
+        expected = {
+            f"OTEL_INSTRUMENTATION_{name}_ENABLED": override or "false"
+            for name in names
+        }
+        for key in expected:
+            monkeypatch.delenv(key, raising=False)
+            if override is not None:
+                monkeypatch.setenv(key, override)
+        monkeypatch.setenv("OTEL_LOGS_EXPORTER", "otlp")
+        call = Mock(return_value=0)
+        monkeypatch.setattr(otel_conformance_java, "build_root", lambda: root)
+        monkeypatch.setattr(otel_conformance_java.subprocess, "call", call)
+
+        assert otel_conformance_java.main(["run", PROJECT, MAIN]) == 0
+        env = call.call_args.kwargs["env"]
+        assert {key: env[key] for key in expected} == expected
+        assert env["OTEL_LOGS_EXPORTER"] == "otlp"
+
     def test_the_run_uses_its_prepared_jvm_not_the_build_jvm(
         self, root: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -214,12 +244,10 @@ class TestRunning:
         assert gradle_command(root, f":{project}:prepareRuntime")[0] == str(
             build_java
         )
-        assert java_command(root, f":{project}:", MAIN)[0] == str(
-            runtime_java
-        )
-        assert java_command(root, PROJECT, MAIN)[0] == str(
-            build_java
-        )
+        runtime_command, _ = java_launch(root, f":{project}:", MAIN)
+        build_command, _ = java_launch(root, PROJECT, MAIN)
+        assert runtime_command[0] == str(runtime_java)
+        assert build_command[0] == str(build_java)
 
     def test_direct_process_preserves_stdin_output_environment_and_exit(
         self, root: Path, monkeypatch: pytest.MonkeyPatch
@@ -235,7 +263,7 @@ class TestRunning:
         )
         launcher = (
             "import sys, otel_conformance_java as java\n"
-            f"java.java_command = lambda *args, **kwargs: [sys.executable, '-c', {child!r}]\n"
+            f"java.java_launch = lambda *args, **kwargs: ([sys.executable, '-c', {child!r}], None)\n"
             "sys.exit(java.main(['run', 'project', 'Main']))\n"
         )
         completed = subprocess.run(
@@ -288,7 +316,7 @@ class TestRuntimeMetadata:
         with pytest.raises(
             RuntimePreparationError, match=f"prepare {PROJECT}"
         ):
-            java_command(root, PROJECT, MAIN)
+            java_launch(root, PROJECT, MAIN)
 
     def test_missing_agent_requirement_requires_prepare(self, root: Path) -> None:
         path = root / "build" / "scenario-runtime" / RUNTIME / JAVA_RUNTIME
@@ -297,7 +325,7 @@ class TestRuntimeMetadata:
         path.write_text(json.dumps(metadata), encoding="utf-8")
 
         with pytest.raises(RuntimePreparationError, match=f"prepare {PROJECT}"):
-            java_command(root, PROJECT, MAIN)
+            java_launch(root, PROJECT, MAIN)
 
     @pytest.mark.parametrize("jar", [AGENT_JAR, AGENT_CONTROL_JAR])
     def test_missing_agent_jar_fails_without_launching_java(
@@ -366,4 +394,4 @@ class TestRuntimeMetadata:
             RuntimePreparationError,
             match=f"Java 25 executable is unavailable: .*prepare {PROJECT}",
         ):
-            java_command(root, PROJECT, MAIN)
+            java_launch(root, PROJECT, MAIN)

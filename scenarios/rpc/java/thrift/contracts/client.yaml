@@ -1,0 +1,22 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+scenarios:
+  unary:
+    spans:
+      - match: {kind: client, name: "io.opentelemetry.conformance.rpc.thrift.Echo/success"}
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: apache_thrift
+            rpc.method: io.opentelemetry.conformance.rpc.thrift.Echo/success
+      - match: {kind: client, name: "io.opentelemetry.conformance.rpc.thrift.Echo/failure"}
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: apache_thrift
+            rpc.method: io.opentelemetry.conformance.rpc.thrift.Echo/failure
+            rpc.status_code: "6"
+            error.type: "6"
+    metrics:
+      - rpc.client.call.duration

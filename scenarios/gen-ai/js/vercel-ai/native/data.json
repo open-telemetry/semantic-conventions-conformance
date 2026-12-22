@@ -88,6 +88,16 @@
       }
     },
     {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-audio-preview' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.client.operation.duration' does not exist in the registry.",
       "signal_type": "span",
@@ -115,12 +125,24 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
+        "attribute_key": "gen_ai.usage.cache_creation.input_tokens",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
       }
     },
     {
@@ -199,17 +221,19 @@
       "signal_name": "invoke_agent gpt-4o-audio-preview",
       "context": {
         "expected_form": "invoke_agent",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "invoke_agent gpt-4o-mini",
       "context": {
-        "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
+        "attribute_key": "gen_ai.usage.cache_creation.input_tokens",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -219,8 +243,8 @@
       "signal_name": "invoke_agent gpt-4o-mini",
       "context": {
         "expected_form": "invoke_agent",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
       }
     },
     {

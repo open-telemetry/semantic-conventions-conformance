@@ -335,6 +335,7 @@ a span never reads like one being *checked* on it. `match` selects by
 attribute value, span `kind`, or exact span `name`, such as
 `match: {name: Execute statement}`. `expect` then asserts over what it selected:
 `count` is exact, and a span no entry selects fails as undeclared.
+A `match` without `expect` allows matching spans without requiring them.
 
 Under `expect.attributes`, give each attribute name either an exact value or
 a mapping with one check. In block YAML, indent `present` or `distinct`
