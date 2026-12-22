@@ -12,7 +12,8 @@
 # inferring which refinement applies or changing the base signal's
 # requirement levels. Metrics stay keyed by name, the only thing an
 # observation carries. Span name templates are kept for policies that check
-# span names.
+# span names, and histogram bucket boundary advisories are kept for policies
+# that check them.
 templates:
   - template: "coverage-model.json.j2"
     application_mode: single
@@ -66,10 +67,18 @@ templates:
         }) | from_entries),
         metrics: ([.refinements.metrics[]? | select(.id == .name)] | map({
           key: .name,
-          value: {
-            attributes: attributes,
-            refinements: refinements($metrics; "name"; .name),
-          },
+          value: (
+            {
+              attributes: attributes,
+              refinements: refinements($metrics; "name"; .name),
+            }
+            + (
+              if (.annotations?.code_generation?.explicit_bucket_boundaries // null) != null
+              then {explicit_bucket_boundaries: .annotations.code_generation.explicit_bucket_boundaries}
+              else {}
+              end
+            )
+          ),
         }) | from_entries),
         enums: enums,
         entities: ([.refinements.entities[]? | select(.id == .type)] | map({

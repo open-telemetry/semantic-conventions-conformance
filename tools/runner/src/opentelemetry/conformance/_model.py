@@ -14,7 +14,8 @@ without inferring which refinement applies. Metrics are keyed by name only::
                                   "refinements": {id: {"attributes": {name: level}}}}},
      "events":   {name: {"attributes": {name: level}}},
      "metrics":  {name: {"attributes": {name: level},
-                         "refinements": {id: {"attributes": {name: level}}}}},
+                         "refinements": {id: {"attributes": {name: level}}},
+                         "explicit_bucket_boundaries": [bound, ...]}},
      "entities": {name: {"identity": {name: level}, "description": {name: level}}}}
 
 That is what a reduction reads to say which of a signal's declared attributes

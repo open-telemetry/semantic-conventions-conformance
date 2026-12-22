@@ -1215,3 +1215,42 @@ spans:
 
     assert list(expected["spans"]) == ["demo.tool"]
     assert model == expected
+
+
+def test_metric_explicit_bucket_boundaries_are_kept_when_declared(
+    tmp_path: Path,
+) -> None:
+    registry = tmp_path / "registry"
+    registry.mkdir()
+    (registry / "manifest.yaml").write_text(
+        "name: demo\nschema_url: https://example.com/schemas/1.0.0\n"
+    )
+    (registry / "metrics.yaml").write_text(
+        """\
+file_format: definition/2
+metrics:
+  - name: demo.duration
+    instrument: histogram
+    unit: s
+    brief: Duration with bucket advisory.
+    stability: development
+    annotations:
+      code_generation:
+        explicit_bucket_boundaries: [0.01, 0.1, 1, 10]
+  - name: demo.size
+    instrument: histogram
+    unit: By
+    brief: Histogram without bucket advisory.
+    stability: development
+"""
+    )
+
+    model = _model.load(_model.resolve(registry, tmp_path / "model.json"))
+
+    assert model["metrics"]["demo.duration"]["explicit_bucket_boundaries"] == [
+        0.01,
+        0.1,
+        1,
+        10,
+    ]
+    assert "explicit_bucket_boundaries" not in model["metrics"]["demo.size"]

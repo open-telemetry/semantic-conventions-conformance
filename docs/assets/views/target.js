@@ -55,6 +55,7 @@ const FINDING_LABEL = {
   http_span_name_format: "HTTP span name format",
   type_mismatch: "Attribute type mismatch",
   unit_mismatch: "Metric unit mismatch",
+  genai_histogram_bucket_boundaries: "Histogram bucket boundaries",
   genai_content_schema: "GenAI content schema",
   genai_operation_name_unknown: "Unknown GenAI operation",
   deprecated: "Deprecated convention",
