@@ -26,6 +26,8 @@
       "gen_ai.usage.reasoning.output_tokens"
     ],
     "gen_ai.invoke_agent.internal": [
+      "gen_ai.agent.invocation.root",
+      "gen_ai.agent.name",
       "gen_ai.operation.name"
     ]
   },
@@ -57,101 +59,76 @@
     ]
   },
   "metrics": {
-    "gen_ai.client.operation.duration": [
+    "gen_ai.client.inference.duration": [
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.model",
       "gen_ai.response.model"
+    ],
+    "gen_ai.client.inference.operation.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model"
+    ],
+    "gen_ai.client.inference.operation.output_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model"
+    ],
+    "gen_ai.client.inference.time_per_output_chunk": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model"
+    ],
+    "gen_ai.client.inference.time_to_first_chunk": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model"
+    ],
+    "gen_ai.client.inference.usage.cache_read.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.modality"
+    ],
+    "gen_ai.client.inference.usage.cache_write.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.modality"
+    ],
+    "gen_ai.client.inference.usage.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.modality"
+    ],
+    "gen_ai.client.inference.usage.output_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.modality"
+    ],
+    "gen_ai.client.inference.usage.reasoning.output_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model"
+    ],
+    "gen_ai.invoke_agent.duration": [
+      "gen_ai.agent.invocation.root",
+      "gen_ai.agent.name",
+      "gen_ai.operation.name"
     ]
   },
   "entities": {},
   "findings": [
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
-      "signal_type": "log",
-      "signal_name": "gen_ai.client.inference.operation.details",
-      "context": {
-        "attribute": "gen_ai.input.messages",
-        "errors": "null is not of type \"string\""
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
-      "signal_type": "log",
-      "signal_name": "gen_ai.client.inference.operation.details",
-      "context": {
-        "attribute": "gen_ai.output.messages",
-        "errors": "null is not of type \"string\""
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.time_per_output_chunk"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.time_to_first_chunk"
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage",
-      "context": {
-        "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.invoke_workflow.duration",
-      "context": {
-        "attribute_key": "gen_ai.workflow.name",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.invoke_workflow.duration"
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute": "gen_ai.input.messages",
-        "errors": "null is not of type \"string\""
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute": "gen_ai.output.messages",
-        "errors": "null is not of type \"string\""
-      }
-    },
     {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
@@ -180,28 +157,6 @@
       "context": {
         "missing_attribute": "server.address",
         "operation": "chat"
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "span",
-      "signal_name": "invoke_workflow RunnableSequence",
-      "context": {
-        "attribute_key": "gen_ai.workflow.name",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "genai_span_name_format",
-      "message": "invoke_workflow span name should be 'invoke_workflow', got 'invoke_workflow RunnableSequence'",
-      "signal_type": "span",
-      "signal_name": "invoke_workflow RunnableSequence",
-      "context": {
-        "expected_form": "invoke_workflow",
-        "operation": "invoke_workflow",
-        "template": "{gen_ai.operation.name}"
       }
     }
   ]

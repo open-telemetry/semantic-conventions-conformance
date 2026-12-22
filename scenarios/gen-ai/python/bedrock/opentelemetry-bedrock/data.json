@@ -44,85 +44,60 @@
     ]
   },
   "metrics": {
-    "gen_ai.client.operation.duration": [
+    "gen_ai.client.inference.duration": [
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.operation.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.operation.output_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.time_per_output_chunk": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.time_to_first_chunk": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.usage.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.token.modality",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.usage.output_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.token.modality",
       "server.address",
       "server.port"
     ]
   },
   "entities": {},
   "findings": [
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
-      "signal_type": "log",
-      "signal_name": "gen_ai.client.inference.operation.details",
-      "context": {
-        "attribute": "gen_ai.input.messages",
-        "errors": "null is not of type \"string\""
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
-      "signal_type": "log",
-      "signal_name": "gen_ai.client.inference.operation.details",
-      "context": {
-        "attribute": "gen_ai.output.messages",
-        "errors": "null is not of type \"string\""
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.time_per_output_chunk"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.time_to_first_chunk"
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage",
-      "context": {
-        "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
-      "signal_type": "span",
-      "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
-      "context": {
-        "attribute": "gen_ai.input.messages",
-        "errors": "null is not of type \"string\""
-      }
-    },
-    {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
-      "signal_type": "span",
-      "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
-      "context": {
-        "attribute": "gen_ai.output.messages",
-        "errors": "null is not of type \"string\""
-      }
-    },
     {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'chat anthropic.claude-3-5-sonnet-20240620-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
