@@ -342,6 +342,19 @@
       }
     },
     {
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+      "signal_type": "span",
+      "signal_name": "ChatOpenAI",
+      "context": {
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
       "id": "genai_span_kind_unexpected",
       "message": "Span 'ChatOpenAI' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
       "signal_type": "span",
@@ -759,6 +772,19 @@
       }
     },
     {
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+      "signal_type": "span",
+      "signal_name": "model",
+      "context": {
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'model' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -891,6 +917,19 @@
       "signal_name": "weather_assistant",
       "context": {
         "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant",
+      "context": {
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {

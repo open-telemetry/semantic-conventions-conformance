@@ -747,6 +747,19 @@
       }
     },
     {
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.run",
+      "context": {
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'weather_assistant.run' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",

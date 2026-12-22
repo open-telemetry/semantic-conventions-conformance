@@ -1,6 +1,6 @@
 {
   "spans": {
-    "rpc.call.server": [
+    "rpc.server.call": [
       "error.type",
       "rpc.method",
       "rpc.system.name"

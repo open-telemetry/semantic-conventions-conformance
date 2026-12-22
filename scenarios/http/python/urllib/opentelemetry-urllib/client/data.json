@@ -13,19 +13,25 @@
       "error.type",
       "http.request.method",
       "http.response.status_code",
-      "network.protocol.version"
+      "network.protocol.version",
+      "server.address",
+      "server.port"
     ],
     "http.client.request.duration": [
       "error.type",
       "http.request.method",
       "http.response.status_code",
-      "network.protocol.version"
+      "network.protocol.version",
+      "server.address",
+      "server.port"
     ],
     "http.client.response.body.size": [
       "error.type",
       "http.request.method",
       "http.response.status_code",
-      "network.protocol.version"
+      "network.protocol.version",
+      "server.address",
+      "server.port"
     ]
   },
   "entities": {
@@ -53,60 +59,6 @@
   },
   "findings": [
     {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'server.address' is not present.",
-      "signal_type": "metric",
-      "signal_name": "http.client.request.body.size",
-      "context": {
-        "attribute_key": "server.address"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'server.port' is not present.",
-      "signal_type": "metric",
-      "signal_name": "http.client.request.body.size",
-      "context": {
-        "attribute_key": "server.port"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'server.address' is not present.",
-      "signal_type": "metric",
-      "signal_name": "http.client.request.duration",
-      "context": {
-        "attribute_key": "server.address"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'server.port' is not present.",
-      "signal_type": "metric",
-      "signal_name": "http.client.request.duration",
-      "context": {
-        "attribute_key": "server.port"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'server.address' is not present.",
-      "signal_type": "metric",
-      "signal_name": "http.client.response.body.size",
-      "context": {
-        "attribute_key": "server.address"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'server.port' is not present.",
-      "signal_type": "metric",
-      "signal_name": "http.client.response.body.size",
-      "context": {
-        "attribute_key": "server.port"
-      }
-    },
-    {
       "id": "type_mismatch",
       "message": "Attribute 'exception.escaped' has type 'string'. Type should be 'boolean'.",
       "signal_type": "span",
@@ -124,8 +76,10 @@
       "signal_name": "GET",
       "context": {
         "attribute_key": "exception.escaped",
-        "deprecation_note": "It's no longer recommended to record exceptions that are handled and do not escape the scope of a span.\n",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "It's no longer recommended to record exceptions that are handled and do not escape the scope of a span.\n",
+          "reason": "obsoleted"
+        }
       }
     },
     {

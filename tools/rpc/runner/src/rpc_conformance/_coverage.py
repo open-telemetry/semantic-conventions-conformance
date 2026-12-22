@@ -7,23 +7,35 @@ from __future__ import annotations
 
 from typing import Any, Callable, Mapping
 
+# semconv v1.46.0 renamed rpc.call.{client,server} to rpc.{client,server}.call.
+_SPAN_TYPES = {
+    "CLIENT": {"rpc.client.call", "rpc.call.client"},
+    "SERVER": {"rpc.server.call", "rpc.call.server"},
+}
+
 
 def classify_span(
     span_name: str, span_kind: str, attributes: Mapping[str, object]
 ) -> set[str]:
-    """Classify RPC calls by their required system name and span kind."""
+    """Return the RPC span types (old and new ids) for a client or server call."""
     del span_name
     if attributes.get("rpc.system.name") is None:
         return set()
     kind = span_kind.upper().removeprefix("SPAN_KIND_")
-    return (
-        {f"rpc.call.{kind.lower()}"} if kind in ("CLIENT", "SERVER") else set()
-    )
+    return set(_SPAN_TYPES.get(kind, ()))
 
 
 def classifier(
     coverage_model: Mapping[str, Any],
 ) -> Callable[[str, str, Mapping[str, object]], set[str]]:
-    """Return the RPC classifier for a run."""
-    del coverage_model
-    return classify_span
+    """Build a classifier restricted to span types in the resolved registry."""
+    declared = (_SPAN_TYPES["CLIENT"] | _SPAN_TYPES["SERVER"]) & set(
+        coverage_model["spans"]
+    )
+
+    def classify(
+        span_name: str, span_kind: str, attributes: Mapping[str, object]
+    ) -> set[str]:
+        return classify_span(span_name, span_kind, attributes) & declared
+
+    return classify
