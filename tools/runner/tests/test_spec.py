@@ -212,6 +212,7 @@ scenarios:
             http.request.method: GET
         expect:
           count: 4
+    metrics: [duration]
     events: []
 """
     )
@@ -225,6 +226,7 @@ scenario_contract: client.yaml
 scenarios:
   client:
     run: python client.py
+    allow_extra: [spans, metrics]
 """,
         )
     )
@@ -233,6 +235,8 @@ scenarios:
     assert scenario.run == ("python", "client.py")
     assert scenario.spans is not None
     assert scenario.spans[0].count == 4
+    assert scenario.metrics == ("duration",)
+    assert scenario.allow_extra == ("spans", "metrics")
     assert scenario.events == ()
 
 
@@ -287,10 +291,10 @@ def test_indexed_contract_overrides_only_expectations(tmp_path: Path) -> None:
 scenarios:
   - description: First
     action: {kind: query, sql: SELECT 1}
-    expect: {metrics: [duration], events: []}
+    expect: {metrics: [duration], events: [], allow_extra: [spans]}
   - description: Second
     action: {kind: query, sql: SELECT 2}
-    expect: {metrics: [duration]}
+    expect: {metrics: [duration], allow_extra: [metrics]}
 """
     )
     spec = load_spec(
@@ -303,6 +307,7 @@ scenario_contract: client.yaml
 scenario_run: run
 scenarios:
   "0000": {metrics: null}
+  "0001": {allow_extra: []}
 """,
         )
     )
@@ -310,8 +315,10 @@ scenarios:
     assert first.action == {"kind": "query", "sql": "SELECT 1"}
     assert first.metrics is None
     assert first.events == ()
+    assert first.allow_extra == ("spans",)
     assert second.action == {"kind": "query", "sql": "SELECT 2"}
     assert second.metrics == ("duration",)
+    assert second.allow_extra == ()
 
 
 @pytest.mark.parametrize(

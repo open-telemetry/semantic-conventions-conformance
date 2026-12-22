@@ -334,7 +334,8 @@ Each entry has two halves, declared separately so an attribute used to *find*
 a span never reads like one being *checked* on it. `match` selects by
 attribute value, span `kind`, or exact span `name`, such as
 `match: {name: Execute statement}`. `expect` then asserts over what it selected:
-`count` is exact, and a span no entry selects fails as undeclared.
+`count` is exact. By default, an unmatched span fails the scenario only
+when at least one selector declares a `count`.
 Set `allow_extra: [spans]` on a scenario to permit unmatched spans, or
 `allow_extra: [metrics]` to permit unlisted metrics. Use `[spans, metrics]`
 for both. Counts and listed metrics remain required. Weaver still checks
@@ -386,10 +387,12 @@ leaves `data.json` unchanged.
 requiring its presence. An emitted value rejected by Weaver still produces a
 finding. Ordinary `attributes` do not accept this matcher.
 
-`spans`, `metrics` and `events` follow the same rule. A key you leave out is
-**not checked** — a scenario with no expectations only has to run cleanly. A
-key you write is checked exactly: nothing missing, nothing extra, including
-when empty — `events: []` means "emits no events".
+Omitting `spans`, `metrics` or `events` skips that signal's contract checks.
+Declared span counts are exact. Unmatched spans fail by default only when
+at least one selector declares a `count`. Listed metrics and events are
+required, and extra names fail by default. For example, `events: []` requires
+no events. `allow_extra` permits unmatched spans or unlisted metrics without
+relaxing counts or required names. It does not apply to events.
 
 Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
 only in dedicated SDK scenarios that deliberately exercise the behavior those
@@ -397,8 +400,8 @@ metrics describe.
 
 Several implementations can share telemetry expectations while keeping their
 commands and configuration local. A named contract's only top-level key is
-`scenarios`; each scenario may declare `spans`, `metrics` and `events`, but not
-`run` or environment:
+`scenarios`. Each scenario may declare `spans`, `metrics`, `events` and
+`allow_extra`, but cannot specify a command or environment.
 
 ```yaml
 scenario_contract: ../../contracts/http-client.yaml
@@ -408,8 +411,9 @@ scenarios:
     run: node client.js
 ```
 
-The local scenario is merged over the contract by field, so it can replace one
-expectation when an implementation intentionally has a different contract.
+The local scenario inherits each field unless it supplies a replacement.
+For example, `allow_extra: []` clears the contract's allowances without
+changing the required metrics or span counts.
 Relative paths start at the directory containing `conformance.yaml`.
 
 A domain contract can instead use a `scenarios` list. Every entry must have
@@ -439,9 +443,11 @@ scenario_run: node client.js
 ```
 
 The runner creates one scenario per indexed entry. A package can override its
-`spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
+`spans`, `metrics`, `events` or `allow_extra` by field under `scenarios`, keyed by the
 quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
-override fields are rejected; the action and command remain shared.
+override fields are rejected. The action and command remain shared.
+As in named contracts, the package inherits `allow_extra` unless it replaces
+the whole list.
 Set a field to `null` to leave that signal unchecked instead of inheriting the
 shared expectation.
 Semantic-only span expectations may omit `count`, so they check every matching
