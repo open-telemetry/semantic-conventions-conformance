@@ -70,6 +70,26 @@
   "entities": {},
   "findings": [
     {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
       "id": "missing_metric",
       "message": "Metric does not exist in the registry.",
       "signal_type": "metric",
@@ -99,6 +119,26 @@
       "signal_name": "gen_ai.client.token.usage"
     },
     {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'chat gpt-4o-audio-preview' (operation 'chat') is missing expected attribute 'openai.api.type'",
       "signal_type": "span",
@@ -106,6 +146,26 @@
       "context": {
         "missing_attribute": "openai.api.type",
         "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
       }
     },
     {

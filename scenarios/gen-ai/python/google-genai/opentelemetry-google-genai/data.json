@@ -103,6 +103,26 @@
   "entities": {},
   "findings": [
     {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
       "id": "type_mismatch",
       "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
       "signal_type": "log",
@@ -111,6 +131,16 @@
         "attribute_key": "gen_ai.request.top_k",
         "attribute_type": "double",
         "expected": "int"
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.tool.definitions' value does not conform to the GenAI schema: {\"description\":\"Get the current weather in a given location.\\n\\nArgs:\\n    location: The city and state, e.g. Boston, MA\",\"name\":\"get_current_weather\",\"parameters\":null,\"type\":\"function\"} is not valid under any of the schemas listed in the 'anyOf' keyword",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute": "gen_ai.tool.definitions",
+        "errors": "{\"description\":\"Get the current weather in a given location.\\n\\nArgs:\\n    location: The city and state, e.g. Boston, MA\",\"name\":\"get_current_weather\",\"parameters\":null,\"type\":\"function\"} is not valid under any of the schemas listed in the 'anyOf' keyword"
       }
     },
     {
@@ -163,6 +193,26 @@
       }
     },
     {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-2.0-flash",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-2.0-flash",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
       "id": "type_mismatch",
       "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
       "signal_type": "span",
@@ -171,6 +221,56 @@
         "attribute_key": "gen_ai.request.top_k",
         "attribute_type": "double",
         "expected": "int"
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.tool.definitions' value does not conform to the GenAI schema: {\"description\":\"Get the current weather in a given location.\\n\\nArgs:\\n    location: The city and state, e.g. Boston, MA\",\"name\":\"get_current_weather\",\"parameters\":null,\"type\":\"function\"} is not valid under any of the schemas listed in the 'anyOf' keyword",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-2.0-flash",
+      "context": {
+        "attribute": "gen_ai.tool.definitions",
+        "errors": "{\"description\":\"Get the current weather in a given location.\\n\\nArgs:\\n    location: The city and state, e.g. Boston, MA\",\"name\":\"get_current_weather\",\"parameters\":null,\"type\":\"function\"} is not valid under any of the schemas listed in the 'anyOf' keyword"
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-2.0-flash-preview-image-generation",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-2.0-flash-preview-image-generation",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-3.8-flash",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-3.8-flash",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
       }
     }
   ]

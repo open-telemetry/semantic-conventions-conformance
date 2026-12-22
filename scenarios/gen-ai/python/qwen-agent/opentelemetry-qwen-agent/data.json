@@ -41,6 +41,16 @@
       }
     },
     {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "invoke_agent Memory",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'invoke_agent Memory' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
@@ -68,6 +78,26 @@
       "context": {
         "missing_attribute": "gen_ai.usage.output_tokens",
         "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "invoke_agent weather_assistant",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "invoke_agent weather_assistant",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
       }
     },
     {

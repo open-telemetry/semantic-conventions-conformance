@@ -77,6 +77,26 @@
   "entities": {},
   "findings": [
     {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.inference.operation.details",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.prompt.variable.question' does not exist in the registry.",
       "signal_type": "log",
@@ -129,6 +149,26 @@
       "signal_name": "gen_ai.invoke_workflow.duration"
     },
     {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.output.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.prompt.variable.question' does not exist in the registry.",
       "signal_type": "span",
@@ -155,6 +195,16 @@
       "context": {
         "missing_attribute": "server.address",
         "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "invoke_agent weather_assistant",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
       }
     },
     {
@@ -188,6 +238,16 @@
       }
     },
     {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.input.messages' value does not conform to the GenAI schema: null is not of type \"string\"",
+      "signal_type": "span",
+      "signal_name": "invoke_workflow conformance_workflow",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "errors": "null is not of type \"string\""
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
@@ -207,6 +267,16 @@
         "expected_form": "invoke_workflow",
         "operation": "invoke_workflow",
         "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "genai_content_schema",
+      "message": "Attribute 'gen_ai.retrieval.documents' value does not conform to the GenAI schema: null is not of type \"number\"",
+      "signal_type": "span",
+      "signal_name": "retrieval",
+      "context": {
+        "attribute": "gen_ai.retrieval.documents",
+        "errors": "null is not of type \"number\""
       }
     },
     {
