@@ -3226,7 +3226,7 @@ def test_google_stream_reports_text_completion_usage_and_identity(
         assert candidate["index"] == 0
         assert candidate["content"]["role"] == "model"
         count = chunk["usageMetadata"]["candidatesTokenCount"]
-        assert isinstance(count, int)
+        assert type(count) is int
         assert previous_count <= count <= 12
         previous_count = count
         expected_usage = {
