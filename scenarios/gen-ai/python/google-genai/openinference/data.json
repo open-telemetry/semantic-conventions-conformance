@@ -710,6 +710,15 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "GenerateContentStream",
+      "context": {
+        "attribute_key": "llm.token_count.completion_details.reasoning"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "GenerateContentStream",
