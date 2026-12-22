@@ -16,7 +16,7 @@ armeria-grpc = { module = "com.linecorp.armeria:armeria-grpc", version.ref = "ar
 dubbo = { module = "org.apache.dubbo:dubbo", version.ref = "dubbo" }
 grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded", version.ref = "grpc" }
 grpc-stub = { module = "io.grpc:grpc-stub", version.ref = "grpc" }
-slf4j-api = { module = "org.slf4j:slf4j-api", version = "1.7.36" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version = "2.0.20" }
 sofarpc = { module = "com.alipay.sofa:sofa-rpc-all", version.ref = "sofarpc" }
 thrift = { module = "org.apache.thrift:libthrift", version.ref = "thrift" }
 opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
