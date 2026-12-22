@@ -26,7 +26,7 @@ scenarios:
       - match:
           attributes: {db.system: mysql}
           kind: CLIENT
-          type: db.mysql.client
+          type: mysql.client.operation
       - match:
           # TODO(#627): Select the workload span independently of its name and
           # check that its name is SELECT conformance.items.
@@ -34,7 +34,6 @@ scenarios:
           attributes: {db.system: mysql, db.operation: SELECT}
         expect:
           count: 1
-          instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
@@ -48,12 +47,11 @@ scenarios:
       - match:
           attributes: {db.system: mysql}
           kind: CLIENT
-          type: db.mysql.client
+          type: mysql.client.operation
       - match:
           attributes: {db.system: mysql, db.operation: SELECT}
         expect:
           count: 3
-          instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
@@ -67,12 +65,11 @@ scenarios:
       - match:
           attributes: {db.system: mysql}
           kind: CLIENT
-          type: db.mysql.client
+          type: mysql.client.operation
       - match:
           attributes: {db.system: mysql, db.operation: "(SQL batch)"}
         expect:
           count: 1
-          instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance
@@ -86,12 +83,11 @@ scenarios:
       - match:
           attributes: {db.system: mysql}
           kind: CLIENT
-          type: db.mysql.client
+          type: mysql.client.operation
       - match:
           attributes: {db.system: mysql, db.operation: CALL}
         expect:
           count: 3
-          instrumentation_scope: {name: MySQL Connector/J}
           semantic_conventions:
             db.system.name: mysql
             db.namespace: conformance

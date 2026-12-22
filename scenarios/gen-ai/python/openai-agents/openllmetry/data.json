@@ -93,8 +93,8 @@
       "signal_name": "get_current_weather.tool",
       "context": {
         "expected_form": "execute_tool get_current_weather",
-        "keyed_attr": "gen_ai.tool.name",
-        "operation": "execute_tool"
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
       }
     },
     {
@@ -113,6 +113,26 @@
       "signal_name": "openai.response",
       "context": {
         "attribute_key": "gen_ai.usage.total_tokens"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.response' (operation 'chat') is missing expected attribute 'gen_ai.request.model'",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "missing_attribute": "gen_ai.request.model",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.response' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
       }
     },
     {
@@ -141,8 +161,8 @@
       "signal_name": "openai.response",
       "context": {
         "expected_form": "chat",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name}"
       }
     },
     {
@@ -200,8 +220,8 @@
       "signal_name": "weather_assistant.agent",
       "context": {
         "expected_form": "invoke_agent weather_assistant",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
     }
   ]

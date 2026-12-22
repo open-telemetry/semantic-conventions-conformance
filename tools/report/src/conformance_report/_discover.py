@@ -78,7 +78,7 @@ def _facets(
     """Return domain, language, library, instrumentation, side and backend."""
     parts = list(relative.parts)
     side = None
-    if parts and parts[0] == "http" and parts[-1] in _SIDES:
+    if parts and parts[0] in {"http", "rpc"} and parts[-1] in _SIDES:
         side = parts.pop()
     backend = None
     if len(parts) == 5 and parts[0] == "database":

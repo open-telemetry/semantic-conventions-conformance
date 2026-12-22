@@ -5,7 +5,7 @@ import json
 
 from flask import Blueprint, Response, request
 
-from ._common import mock_json_schema_value, mock_tool_arguments
+from ._common import mock_json_schema_value, mock_tool_arguments, sse
 
 bp = Blueprint("google_genai", __name__)
 
@@ -373,10 +373,21 @@ def _tool_response(body):
     return resp
 
 
-def _stream_chunks():
+def _with_traffic_type(response):
+    if "usageMetadata" not in response:
+        return response
+    return {
+        **response,
+        "usageMetadata": {**response["usageMetadata"], "trafficType": "ON_DEMAND"},
+    }
+
+
+def _stream_chunks(*, vertex=False):
     """Return the list of streaming chunks for Google GenAI / Vertex AI."""
     chunks = []
-    for word in ["This ", "is ", "a ", "mock ", "streamed ", "response."]:
+    words = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
+    for index, word in enumerate(words, start=1):
+        candidate_tokens = 2 * index
         chunks.append(
             {
                 "candidates": [
@@ -385,6 +396,12 @@ def _stream_chunks():
                         "index": 0,
                     }
                 ],
+                "usageMetadata": {
+                    "promptTokenCount": 25,
+                    "candidatesTokenCount": candidate_tokens,
+                    "thoughtsTokenCount": 3,
+                    "totalTokenCount": 25 + candidate_tokens + 3,
+                },
             }
         )
     chunks.append(
@@ -396,13 +413,11 @@ def _stream_chunks():
                     "index": 0,
                 }
             ],
-            "usageMetadata": {
-                "promptTokenCount": 25,
-                "candidatesTokenCount": 6,
-                "totalTokenCount": 31,
-            },
+            "usageMetadata": chunks[-1]["usageMetadata"].copy(),
         }
     )
+    if vertex:
+        chunks[-1] = _with_traffic_type(chunks[-1])
     # Real Gemini streams carry both on every chunk.
     for chunk in chunks:
         chunk["modelVersion"] = "gemini-2.0-flash"
@@ -422,7 +437,7 @@ def _stream_json_array():
     The Vertex AI gapic REST transport expects the streaming response body
     to be a JSON array (``[{chunk}, {chunk}, ...]``), not NDJSON.
     """
-    chunks = _stream_chunks()
+    chunks = _stream_chunks(vertex=True)
     yield "["
     for i, chunk in enumerate(chunks):
         if i > 0:
@@ -437,8 +452,8 @@ def _stream_sse():
     The JS ``@google-cloud/vertexai`` SDK requests ``?alt=sse`` and expects
     ``data: <json>\\n\\n`` framing.
     """
-    for chunk in _stream_chunks():
-        yield f"data: {json.dumps(chunk)}\n\n"
+    for chunk in _stream_chunks(vertex=True):
+        yield sse(chunk)
 
 
 @bp.route("/v1/models/<path:model_action>", methods=["POST"])
@@ -453,6 +468,10 @@ def google_genai(model_action):
     if ":embedContent" in model_action:
         return EMBEDDING_RESPONSE
     # :generateContent or any other action
+    return _generate_content_response(body)
+
+
+def _generate_content_response(body):
     if _has_function_response(body):
         return FUNCTION_RESPONSE
     if body.get("tools"):
@@ -561,12 +580,4 @@ def vertex_ai(rest):
             "predictions": predictions,
             "metadata": {"billableCharacterCount": 13},
         }
-    if _has_function_response(body):
-        return FUNCTION_RESPONSE
-    if body.get("tools"):
-        return _tool_response(body)
-    if _has_inline_media(body) or set(_response_modalities(body)) != {"TEXT"}:
-        return _multimodal_response(body)
-    if _wants_json(body):
-        return _structured_response(body)
-    return RESPONSE
+    return _with_traffic_type(_generate_content_response(body))

@@ -28,6 +28,7 @@ detect-same-package = false
 known-first-party = [
   "browser_conformance",
   "database_conformance",
+  "rpc_conformance",
   "opentelemetry",
   "conformance_report",
   "conftest",
@@ -59,6 +60,7 @@ include = [
   "tools/runner/src",
   "tools/browser/runner/src",
   "tools/database/runner/src",
+  "tools/rpc/runner/src",
   "tools/report/src",
   "tools/gen-ai/runner/src",
   "tools/http/runner/src",

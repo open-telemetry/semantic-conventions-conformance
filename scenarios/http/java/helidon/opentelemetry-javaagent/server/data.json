@@ -1,6 +1,6 @@
 {
   "spans": {
-    "http.server": [
+    "http.server.request": [
       "client.address",
       "error.type",
       "http.request.method",
@@ -68,54 +68,5 @@
       ]
     }
   },
-  "findings": [
-    {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'io.helidon.Main' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "io.helidon.Main",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    },
-    {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'io.helidon.common.features.HelidonFeatures' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "io.helidon.common.features.HelidonFeatures",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    },
-    {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'io.helidon.webserver.LoomServer' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "io.helidon.webserver.LoomServer",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    },
-    {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'io.helidon.webserver.SocketTransportBinding' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "io.helidon.webserver.SocketTransportBinding",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    }
-  ]
+  "findings": []
 }

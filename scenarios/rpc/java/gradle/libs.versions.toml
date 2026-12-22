@@ -1,0 +1,31 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+[versions]
+armeria = "1.44.0"
+dubbo = "3.3.7"
+grpc = "1.86.0"
+sofarpc = "5.14.3"
+thrift = "0.25.0"
+opentelemetry = "1.68.0"
+opentelemetry-instrumentation = "2.34.0"
+opentelemetry-instrumentation-alpha = "2.34.0-alpha"
+
+[libraries]
+armeria-grpc = { module = "com.linecorp.armeria:armeria-grpc", version.ref = "armeria" }
+dubbo = { module = "org.apache.dubbo:dubbo", version.ref = "dubbo" }
+grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded", version.ref = "grpc" }
+grpc-stub = { module = "io.grpc:grpc-stub", version.ref = "grpc" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version = "2.0.20" }
+sofarpc = { module = "com.alipay.sofa:sofa-rpc-all", version.ref = "sofarpc" }
+thrift = { module = "org.apache.thrift:libthrift", version.ref = "thrift" }
+opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
+opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api" }
+opentelemetry-exporter-otlp = { module = "io.opentelemetry:opentelemetry-exporter-otlp" }
+opentelemetry-sdk-extension-autoconfigure = { module = "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure" }
+opentelemetry-javaagent = { module = "io.opentelemetry.javaagent:opentelemetry-javaagent", version.ref = "opentelemetry-instrumentation" }
+opentelemetry-instrumentation-bom-alpha = { module = "io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom-alpha", version.ref = "opentelemetry-instrumentation-alpha" }
+opentelemetry-instrumentation-dubbo = { module = "io.opentelemetry.instrumentation:opentelemetry-apache-dubbo-2.7" }
+opentelemetry-instrumentation-grpc = { module = "io.opentelemetry.instrumentation:opentelemetry-grpc-1.6" }
+opentelemetry-instrumentation-sofarpc = { module = "io.opentelemetry.instrumentation:opentelemetry-sofa-rpc-5.4-autoconfigure" }
+opentelemetry-instrumentation-thrift = { module = "io.opentelemetry.instrumentation:opentelemetry-thrift-0.13" }

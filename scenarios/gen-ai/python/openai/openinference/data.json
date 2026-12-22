@@ -28,6 +28,7 @@
       "gen_ai.response.model",
       "gen_ai.tool.definitions",
       "gen_ai.usage.cache_read.input_tokens",
+      "gen_ai.usage.cache_write.input_tokens",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
     ]
@@ -382,6 +383,26 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'ChatCompletion' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "ChatCompletion",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'ChatCompletion' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "ChatCompletion",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'ChatCompletion' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
@@ -407,8 +428,8 @@
       "signal_name": "ChatCompletion",
       "context": {
         "expected_form": "chat gpt-4o-audio-preview",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -418,8 +439,8 @@
       "signal_name": "ChatCompletion",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -549,6 +570,36 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'CreateEmbeddings' (operation 'embeddings') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "CreateEmbeddings",
+      "context": {
+        "kind": "internal",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'CreateEmbeddings' (operation 'embeddings') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "CreateEmbeddings",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'CreateEmbeddings' (operation 'embeddings') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "CreateEmbeddings",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "embeddings"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'CreateEmbeddings' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -564,17 +615,8 @@
       "signal_name": "CreateEmbeddings",
       "context": {
         "expected_form": "embeddings text-embedding-3-small",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "embeddings"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
+        "operation": "embeddings",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -803,6 +845,26 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'Response' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "Response",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'Response' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "Response",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'Response' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
@@ -828,8 +890,8 @@
       "signal_name": "Response",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

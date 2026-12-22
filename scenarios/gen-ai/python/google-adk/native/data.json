@@ -103,15 +103,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'user.id' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "gen_ai.client.inference.operation.details",
-      "context": {
-        "attribute_key": "user.id"
-      }
-    },
-    {
       "id": "required_attribute_not_present",
       "message": "Required attribute 'gen_ai.operation.name' is not present.",
       "signal_type": "log",
@@ -172,12 +163,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.cache_read.input_tokens",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -196,12 +189,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.compactions",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -220,12 +215,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.inference_calls",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -244,12 +241,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.input_tokens",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -268,12 +267,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.output_tokens",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -292,12 +293,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.reasoning.output_tokens",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -316,12 +319,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.skill.loads",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -340,12 +345,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.tool.input_tokens",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -364,12 +371,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.tool_calls",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -388,12 +397,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "adk.experimental.invoke_workflow.total_tokens",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -403,12 +414,14 @@
       "signal_name": "adk.experimental.invoke_workflow.total_tokens"
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.token.type' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage",
       "context": {
-        "attribute_key": "gen_ai.token.type"
+        "attribute_key": "gen_ai.token.type",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -465,12 +478,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.invoke_workflow.duration",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -504,6 +519,16 @@
       "signal_name": "generate_content gemini-2.0-flash",
       "context": {
         "attribute_key": "gcp.vertex.agent.invocation_id"
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'generate_content gemini-2.0-flash' (operation 'generate_content') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "generate_content gemini-2.0-flash",
+      "context": {
+        "kind": "internal",
+        "operation": "generate_content"
       }
     },
     {
@@ -567,12 +592,14 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "invoke_workflow weather_assistant",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -582,8 +609,8 @@
       "signal_name": "invoke_workflow weather_assistant",
       "context": {
         "expected_form": "invoke_workflow",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_workflow"
+        "operation": "invoke_workflow",
+        "template": "{gen_ai.operation.name}"
       }
     }
   ]

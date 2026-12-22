@@ -60,6 +60,9 @@ travels out of its checkout still says what produced it. `runner:` is optional
 — leave it out to run against a registry passed on the command line; see
 [wrapping it](#wrapping-it-for-your-repo).
 
+Use the same `instrumented_library` across implementations that exercise the
+same library so the dashboard compares them as peers.
+
 **Write one scenario per thing you want to know about** — one operation, one
 code path. A scenario that exercises everything can only tell you that
 *something* is wrong; ten small ones tell you which one.
@@ -331,17 +334,25 @@ Each entry has two halves, declared separately so an attribute used to *find*
 a span never reads like one being *checked* on it. `match` selects by
 attribute value, span `kind`, or exact span `name`, such as
 `match: {name: Execute statement}`. `expect` then asserts over what it selected:
-`count` is exact, and a span no entry selects fails as undeclared. Each entry
-under `expect.attributes` takes one of three forms:
+`count` is exact, and a span no entry selects fails as undeclared.
+A `match` without `expect` allows matching spans without requiring them.
 
-| form | holds when |
+Under `expect.attributes`, give each attribute name either an exact value or
+a mapping with one check. In block YAML, indent `present` or `distinct`
+under the attribute name.
+
+| value or check | holds when |
 | --- | --- |
-| `gen_ai.request.stream: true` | every selected span carries the attribute, set to that value |
+| exact value, e.g. `true` | every selected span carries the attribute with that value |
 | `present: true` | every selected span carries it, whatever the value (`false`: none does) |
 | `distinct: 2` | across the selected spans the attribute took exactly 2 different values |
 
-So `gen_ai.tool.name: { distinct: 2 }` above says the two `execute_tool` spans
-called two *different* tools, without pinning down which.
+In the `tool_calling` scenario above, `distinct: 2` under `gen_ai.tool.name`
+requires the two `execute_tool` spans to name different tools, without
+pinning down which.
+
+Assert an attribute's expected value when the scenario determines it.
+Use `present: true` when you only need to check that the attribute is set.
 
 Use `expect.semantic_conventions` for attribute requirements that should become
 conformance findings:

@@ -54,6 +54,22 @@ CASES = [
     ],
     *[
         (
+            f"postgresql/vertx-sql/{mode}",
+            "0000",
+            0,
+            {
+                "db.namespace": "conformance|conformance",
+                "db.query.summary": "SELECT conformance.items",
+                "db.query.text": "SELECT count(*) >= ? FROM conformance.items",
+                "server.address": "127.0.0.1",
+                "server.port": 5432,
+            },
+            {"db.system.name": "postgresql"},
+        )
+        for mode in ["opentelemetry-javaagent", "native"]
+    ],
+    *[
+        (
             f"mongodb/{client}/{mode}",
             "error",
             0,
@@ -155,3 +171,70 @@ def test_database_semantics(
         entry["context"]["attribute_key"] for entry in findings.contract_checks
     } == (set(required) if expect_findings else set())
     assert bool(findings.violations) is expect_findings
+
+
+@pytest.mark.parametrize(
+    ("system", "operation", "expected_findings"),
+    [
+        ("opensearch", "POST", {"db.operation.name"}),
+        ("elasticsearch", "POST", {"db.system.name", "db.operation.name"}),
+        (None, "POST", {"db.system.name", "db.operation.name"}),
+        ("opensearch", "search", set()),
+        ("opensearch", "index", {"db.operation.name"}),
+        ("opensearch", None, {"db.operation.name"}),
+    ],
+)
+def test_opensearch_records_system_and_operation_mismatches(
+    system: str | None,
+    operation: str | None,
+    expected_findings: set[str],
+) -> None:
+    scenario = replace(
+        load_spec(
+            ROOT / "opensearch/opensearch-java/opentelemetry-javaagent"
+        ).scenarios["search"],
+        metrics=None,
+        events=None,
+    )
+    attributes = {
+        "db.collection.name": "conformance",
+        "db.query.text": '{"query":{"term":{"category":{"value":"?"}}}}',
+        "server.address": "127.0.0.1",
+        "server.port": 9200,
+    }
+    if system is not None:
+        attributes["db.system.name"] = system
+    if operation is not None:
+        attributes["db.operation.name"] = operation
+    report = LiveCheckReport(
+        {
+            "samples": [
+                {
+                    "span": {
+                        "name": "database search",
+                        "kind": "CLIENT",
+                        "attributes": [
+                            {"name": key, "value": value}
+                            for key, value in attributes.items()
+                        ],
+                    }
+                },
+                {
+                    "span": {
+                        "name": "POST",
+                        "kind": "CLIENT",
+                        "attributes": [
+                            {"name": "http.request.method", "value": "POST"}
+                        ],
+                    }
+                },
+            ],
+            "statistics": {},
+        }
+    )
+    findings = check(scenario, report)
+    assert not findings.failures
+    assert {
+        entry["context"]["attribute_key"] for entry in findings.contract_checks
+    } == expected_findings
+    assert bool(findings.violations) == bool(expected_findings)

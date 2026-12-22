@@ -78,8 +78,8 @@
       "signal_name": "anthropic.custom_tool_use get_current_weather",
       "context": {
         "expected_form": "execute_tool get_current_weather",
-        "keyed_attr": "gen_ai.tool.name",
-        "operation": "execute_tool"
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
       }
     },
     {
@@ -98,6 +98,24 @@
       "signal_name": "anthropic.messages.create",
       "context": {
         "attribute_key": "anthropic.message.stop_reason"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_1h_input_tokens' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute_key": "anthropic.usage.cache_creation.ephemeral_1h_input_tokens"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_5m_input_tokens' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute_key": "anthropic.usage.cache_creation.ephemeral_5m_input_tokens"
       }
     },
     {
@@ -126,8 +144,8 @@
       "signal_name": "anthropic.messages.create",
       "context": {
         "expected_form": "chat claude-sonnet-4-20250514",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -176,8 +194,8 @@
       "signal_name": "anthropic.messages.tool_runner",
       "context": {
         "expected_form": "invoke_agent",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
       }
     }
   ]

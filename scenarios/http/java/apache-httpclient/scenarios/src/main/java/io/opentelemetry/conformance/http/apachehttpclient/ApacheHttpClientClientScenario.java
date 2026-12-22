@@ -22,7 +22,7 @@ import org.apache.hc.core5.util.Timeout;
 public final class ApacheHttpClientClientScenario {
   private ApacheHttpClientClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     run(HttpClients::createDefault);
   }
 

@@ -1,6 +1,6 @@
 {
   "spans": {
-    "http.client": [
+    "http.client.request": [
       "http.request.method",
       "http.response.status_code",
       "server.address",
@@ -83,6 +83,38 @@
       "context": {
         "attribute_key": "network.protocol.version",
         "kind": "client"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
       }
     },
     {

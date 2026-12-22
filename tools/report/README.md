@@ -14,6 +14,7 @@ package has to be installed alongside this one. From the repo root, once:
 ```sh
 python -m pip install \
   -e tools/runner -e tools/database/runner \
+  -e tools/rpc/runner \
   -e tools/gen-ai/runner -e tools/gen-ai/mock-server \
   -e tools/browser/runner \
   -e tools/http/runner -e tools/http/mock-server \
@@ -44,6 +45,7 @@ instrumentation, one language. A target is any `conformance.yaml` with a
 ```text
 scenarios/<domain>/<language>/<library>/<instrumentation>
 scenarios/http/<language>/<library>/<instrumentation>/<client|server>
+scenarios/rpc/<language>/<library>/<instrumentation>/<client|server>
 scenarios/database/<language>/<backend>/<library>/<instrumentation>
 ```
 

@@ -18,6 +18,7 @@
       "gen_ai.request.seed",
       "gen_ai.request.stop_sequences",
       "gen_ai.request.temperature",
+      "gen_ai.request.top_k",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
       "gen_ai.tool.definitions",
@@ -133,6 +134,56 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'EmbedContent' (operation 'embeddings') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "EmbedContent",
+      "context": {
+        "kind": "internal",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'EmbedContent' (operation 'embeddings') is missing expected attribute 'gen_ai.request.encoding_formats'",
+      "signal_type": "span",
+      "signal_name": "EmbedContent",
+      "context": {
+        "missing_attribute": "gen_ai.request.encoding_formats",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'EmbedContent' (operation 'embeddings') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "EmbedContent",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'EmbedContent' (operation 'embeddings') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "EmbedContent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'EmbedContent' (operation 'embeddings') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "EmbedContent",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "embeddings"
+      }
+    },
+    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'EmbedContent' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -148,19 +199,8 @@
       "signal_name": "EmbedContent",
       "context": {
         "expected_form": "embeddings text-embedding-004",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "embeddings"
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-      "signal_type": "span",
-      "signal_name": "GenerateContent",
-      "context": {
-        "attribute_key": "gen_ai.request.top_k",
-        "attribute_type": "double",
-        "expected": "int"
+        "operation": "embeddings",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -333,6 +373,15 @@
       "signal_name": "GenerateContent",
       "context": {
         "attribute_key": "llm.input_messages.3.message.role"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.3.message.tool_call_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "GenerateContent",
+      "context": {
+        "attribute_key": "llm.input_messages.3.message.tool_call_id"
       }
     },
     {
@@ -543,6 +592,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'GenerateContent' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "GenerateContent",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'GenerateContent' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
@@ -588,19 +647,8 @@
       "signal_name": "GenerateContent",
       "context": {
         "expected_form": "chat gemini-2.0-flash",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-      "signal_type": "span",
-      "signal_name": "GenerateContentStream",
-      "context": {
-        "attribute_key": "gen_ai.request.top_k",
-        "attribute_type": "double",
-        "expected": "int"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -722,6 +770,15 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "GenerateContentStream",
+      "context": {
+        "attribute_key": "llm.token_count.completion_details.reasoning"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "GenerateContentStream",
@@ -763,6 +820,16 @@
       "signal_name": "GenerateContentStream",
       "context": {
         "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'GenerateContentStream' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "GenerateContentStream",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
       }
     },
     {
@@ -811,8 +878,8 @@
       "signal_name": "GenerateContentStream",
       "context": {
         "expected_form": "chat gemini-2.0-flash",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

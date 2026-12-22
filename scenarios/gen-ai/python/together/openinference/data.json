@@ -14,6 +14,7 @@
       "gen_ai.request.stop_sequences",
       "gen_ai.request.stream",
       "gen_ai.request.temperature",
+      "gen_ai.request.top_k",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
       "gen_ai.response.id",
@@ -37,17 +38,6 @@
         "expected": {
           "present": true
         }
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-      "signal_type": "span",
-      "signal_name": "Completions",
-      "context": {
-        "attribute_key": "gen_ai.request.top_k",
-        "attribute_type": "double",
-        "expected": "int"
       }
     },
     {
@@ -366,6 +356,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'Completions' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "Completions",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'Completions' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
@@ -411,8 +411,8 @@
       "signal_name": "Completions",
       "context": {
         "expected_form": "chat Qwen/Qwen2-Audio-7B-Instruct",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -422,8 +422,8 @@
       "signal_name": "Completions",
       "context": {
         "expected_form": "chat meta-llama/Llama-3.3-70B-Instruct-Turbo",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -433,8 +433,8 @@
       "signal_name": "Completions",
       "context": {
         "expected_form": "chat meta-llama/Llama-4-Scout-17B-16E-Instruct",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

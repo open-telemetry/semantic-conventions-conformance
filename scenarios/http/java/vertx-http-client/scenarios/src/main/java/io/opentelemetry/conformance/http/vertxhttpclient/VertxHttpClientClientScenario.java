@@ -17,9 +17,12 @@ import java.util.concurrent.TimeUnit;
 public final class VertxHttpClientClientScenario {
   private VertxHttpClientClientScenario() {}
 
-  public static void run() throws Exception {
+  public static void main(String[] args) throws Exception {
     Vertx vertx = Vertx.vertx();
-    HttpClient client = vertx.createHttpClient();
+    run(vertx, vertx.createHttpClient());
+  }
+
+  public static void run(Vertx vertx, HttpClient client) throws Exception {
     try {
       HttpClientWorkload.drive(
           ScenarioEnvironment.require("MOCK_SERVER_URL"),

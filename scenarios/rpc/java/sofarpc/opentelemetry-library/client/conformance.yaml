@@ -1,0 +1,15 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: rpc-conformance
+instrumented_library: com.alipay.sofa:sofa-rpc-all
+instrumentation_library: io.opentelemetry.instrumentation:opentelemetry-sofa-rpc-5.4-autoconfigure
+scenario_contract: ../../contracts/client.yaml
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: rpc
+weaver:
+  config: ../../../../../../tools/java/weaver.toml
+setup: otel-conformance-java prepare sofarpc:opentelemetry-library
+scenarios:
+  unary:
+    run: otel-conformance-java run sofarpc:opentelemetry-library SofaRpcLibraryScenario client

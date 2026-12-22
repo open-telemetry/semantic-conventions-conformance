@@ -1,0 +1,241 @@
+{
+  "spans": {
+    "http.client.request": [
+      "http.request.method",
+      "url.full"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'io.vertx' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "io.vertx",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "type_mismatch",
+      "message": "Attribute 'http.response.status_code' has type 'string'. Type should be 'int'.",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "http.response.status_code",
+        "attribute_type": "string",
+        "expected": "int"
+      }
+    },
+    {
+      "id": "recommended_attribute_not_present",
+      "message": "Span 'GET' is missing recommended attribute 'network.protocol.version'",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "network.protocol.version",
+        "kind": "client"
+      }
+    },
+    {
+      "id": "required_attribute_not_present",
+      "message": "Span 'GET' is missing required attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "server.address",
+        "kind": "client"
+      }
+    },
+    {
+      "id": "required_attribute_not_present",
+      "message": "Span 'GET' is missing required attribute 'server.port'",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "server.port",
+        "kind": "client"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "http.response.status_code expected 200 on every span, saw ['200' (rejected by Weaver)]",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "http.response.status_code",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "http.response.status_code expected 200 on every span, saw ['200' (rejected by Weaver)]",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "http.response.status_code",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "http.response.status_code expected 404 on every span, saw ['404' (rejected by Weaver)]",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "http.response.status_code",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "http.response.status_code expected 500 on every span, saw ['500' (rejected by Weaver)]",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "http.response.status_code",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
+      "id": "type_mismatch",
+      "message": "Attribute 'http.response.status_code' has type 'string'. Type should be 'int'.",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "http.response.status_code",
+        "attribute_type": "string",
+        "expected": "int"
+      }
+    },
+    {
+      "id": "recommended_attribute_not_present",
+      "message": "Span 'POST' is missing recommended attribute 'network.protocol.version'",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "network.protocol.version",
+        "kind": "client"
+      }
+    },
+    {
+      "id": "required_attribute_not_present",
+      "message": "Span 'POST' is missing required attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "server.address",
+        "kind": "client"
+      }
+    },
+    {
+      "id": "required_attribute_not_present",
+      "message": "Span 'POST' is missing required attribute 'server.port'",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "server.port",
+        "kind": "client"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "http.response.status_code expected 201 on every span, saw ['201' (rejected by Weaver)]",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "http.response.status_code",
+        "match": {
+          "attributes": {
+            "http.request.method": "POST"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0002"
+      }
+    }
+  ]
+}

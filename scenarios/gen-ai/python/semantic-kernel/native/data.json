@@ -87,43 +87,23 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'code.file.path' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'event.name' is deprecated; reason = 'uncategorized', note = 'The value of this attribute MUST now be set as the value of the EventName field on the LogRecord to indicate that the LogRecord represents an Event.\n'.",
       "signal_type": "log",
       "context": {
-        "attribute_key": "code.file.path"
+        "attribute_key": "event.name",
+        "deprecation_note": "The value of this attribute MUST now be set as the value of the EventName field on the LogRecord to indicate that the LogRecord represents an Event.\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'code.function.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "log",
       "context": {
-        "attribute_key": "code.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'code.line.number' does not exist in the registry.",
-      "signal_type": "log",
-      "context": {
-        "attribute_key": "code.line.number"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'event.name' does not exist in the registry.",
-      "signal_type": "log",
-      "context": {
-        "attribute_key": "event.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
-      "signal_type": "log",
-      "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
       }
     },
     {
@@ -160,12 +140,24 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+        "deprecation_reason": "uncategorized"
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
       }
     },
     {

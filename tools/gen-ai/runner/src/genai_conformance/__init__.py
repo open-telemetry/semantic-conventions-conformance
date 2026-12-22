@@ -12,6 +12,7 @@ The mock LLM server is not part of it: a directory declares the one it talks
 to under ``server:``.
 """
 
+import json
 import shutil
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from opentelemetry.conformance import (
     resolve_coverage_model,
 )
 
-from ._coverage import classifier
+from ._coverage import classifier, span_types
 
 _HERE = Path(__file__).parent
 
@@ -51,6 +52,10 @@ def _advice_data(registry: Path, model_path: Path | None = None) -> str:
     else:
         resolve_coverage_model(registry, staged / "coverage-model.json")
 
+    write_span_types(
+        staged / "coverage-model.json", staged / "span-types.json"
+    )
+
     for schema in sorted(source.glob("*.json")):
         text = schema.read_text(encoding="utf-8")
         (staged / schema.name).write_text(
@@ -60,13 +65,20 @@ def _advice_data(registry: Path, model_path: Path | None = None) -> str:
     return str(staged / "*.json")
 
 
+def write_span_types(model_path: Path, output: Path) -> None:
+    """Stage the span types the policies match spans to, for this model."""
+    model = json.loads(model_path.read_text(encoding="utf-8"))
+    output.write_text(
+        json.dumps(span_types(model).policy, indent=2), encoding="utf-8"
+    )
+
+
 DOMAIN = Domain(
     name="genai-conformance",
     repo="open-telemetry/semantic-conventions-genai",
     ref=require_pin(_HERE / "versions.env", "SEMCONV_GENAI_REF"),
     classifier=classifier,
     policies=_HERE / "policies",
-    config=_HERE / "weaver.toml",
     advice_data=_advice_data,
 )
 

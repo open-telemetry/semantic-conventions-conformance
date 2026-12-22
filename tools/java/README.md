@@ -99,26 +99,37 @@ the agent's startup logs and the prepared runtime's
 `agent/otel-conformance-agent-control.jar`. If the runtime is incomplete or
 stale, rerun `otel-conformance-java prepare <project>` before retrying.
 
+For the standard Java SDK and exporter finding filters in HTTP and database
+scenarios, point `weaver.config` at the [shared Weaver configuration](weaver.toml)
+instead of copying the filters into a domain.
+
 ## `otel-conformance-java`
 
 Builds and runs a JVM conformance scenario, so no `conformance.yaml` restates
 how Java is built. A scenario names its Gradle project and main class; the
 prepared runtime determines whether to attach an agent.
 
+When `run` attaches the Java agent, it defaults automatic JUL, Logback,
+Log4j, and JBoss LogManager log capture and JVM runtime telemetry to off.
+Application logging, log correlation, and export of explicitly emitted OpenTelemetry
+records remain available. To exercise one of these instrumentations, set its
+`OTEL_INSTRUMENTATION_*_ENABLED` value in the scenario's `env`, for example
+`OTEL_INSTRUMENTATION_LOGBACK_APPENDER_ENABLED: "true"`.
+
 ```yaml
 setup: otel-conformance-java prepare armeria:opentelemetry-javaagent
 
 scenarios:
   server:
-    run: otel-conformance-java run armeria:opentelemetry-javaagent ArmeriaJavaagentServerScenario
+    run: otel-conformance-java run armeria:opentelemetry-javaagent io.opentelemetry.conformance.http.armeria.ArmeriaServerScenario
 ```
 
 The project is a Gradle path, so everything belonging to one instrumented
 library can be grouped under it and two libraries can each have a `javaagent`
 project without colliding.
 
-Pass the main class's fully qualified name. Launcher entry points sit in the
-default package, so their names are unqualified.
+Pass the main class's fully qualified name. Some launcher entry points sit in
+the default package, so their names are unqualified.
 
 `prepare` invokes the committed Gradle wrapper's `prepareRuntime`, which syncs
 the resolved classpath and the Java agent into the build root's

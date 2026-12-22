@@ -38,12 +38,13 @@ scenarios:
             kind: CLIENT
             attributes:
               http.request.method: GET
-              http.response.status_code: 200
           expect:
             count: 1
             attributes:
               url.full:
                 present: true
+            semantic_conventions:
+              http.response.status_code: 200
       events: []
 ```
 
@@ -119,7 +120,8 @@ under test.
 
 - [`python/`](python) — `otel_http_test_client`: the `otel-http-drive` command
   every language's server scenarios are driven by, `respond()` for answering
-  concrete requests, and `serve()` for a Python server scenario.
+  concrete requests, and `serve()` for a Python server scenario. Client senders
+  use `mock_server_url()` and `client_headers(body)`.
 - [`java/`](java/README.md) — `HttpContract` reads the file, `HttpServerWorkload.respond`
   looks up answers for any JVM framework, and `HttpClientWorkload.drive` sends
   the one selected request. See its README for classpath setup and callback

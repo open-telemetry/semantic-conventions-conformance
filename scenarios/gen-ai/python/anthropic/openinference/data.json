@@ -10,12 +10,14 @@
       "gen_ai.request.stop_sequences",
       "gen_ai.request.stream",
       "gen_ai.request.temperature",
+      "gen_ai.request.top_k",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
       "gen_ai.response.id",
       "gen_ai.response.model",
       "gen_ai.tool.definitions",
       "gen_ai.usage.cache_read.input_tokens",
+      "gen_ai.usage.cache_write.input_tokens",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
     ]
@@ -34,15 +36,6 @@
         "expected": {
           "present": true
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "beta.messages.create",
-      "context": {
-        "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
       }
     },
     {
@@ -343,6 +336,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'beta.messages.create' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "beta.messages.create",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'beta.messages.create' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
@@ -368,28 +371,8 @@
       "signal_name": "beta.messages.create",
       "context": {
         "expected_form": "chat claude-sonnet-4-20250514",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-      "signal_type": "span",
-      "signal_name": "messages.create",
-      "context": {
-        "attribute_key": "gen_ai.request.top_k",
-        "attribute_type": "double",
-        "expected": "int"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "messages.create",
-      "context": {
-        "attribute_key": "gen_ai.usage.cache_creation.input_tokens"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -879,6 +862,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'messages.create' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "messages.create",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'messages.create' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
@@ -904,19 +897,8 @@
       "signal_name": "messages.create",
       "context": {
         "expected_form": "chat claude-sonnet-4-20250514",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.request.top_k' has type 'double'. Type should be 'int'.",
-      "signal_type": "span",
-      "signal_name": "messages.stream",
-      "context": {
-        "attribute_key": "gen_ai.request.top_k",
-        "attribute_type": "double",
-        "expected": "int"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -1127,6 +1109,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'messages.stream' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "messages.stream",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'messages.stream' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
@@ -1152,8 +1144,8 @@
       "signal_name": "messages.stream",
       "context": {
         "expected_form": "chat claude-sonnet-4-20250514",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

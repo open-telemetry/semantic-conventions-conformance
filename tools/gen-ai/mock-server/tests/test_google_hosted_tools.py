@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import pytest
+from flask import Response
 from flask.testing import FlaskClient
 
 from genai_mock_server import app
@@ -10,6 +11,14 @@ from genai_mock_server import app
 @pytest.fixture
 def client() -> FlaskClient:
     return app.test_client()
+
+
+def _assert_traffic_type(response: Response, endpoint: str) -> None:
+    usage = response.json["usageMetadata"]
+    if endpoint.startswith("/v1/projects/"):
+        assert usage.get("trafficType") == "ON_DEMAND"
+    else:
+        assert "trafficType" not in usage
 
 
 @pytest.mark.parametrize("tool_key", ["codeExecution", "code_execution"])
@@ -52,6 +61,7 @@ def test_code_execution_returns_a_call_and_result(
     ]
     assert response.json["candidates"][0]["finishReason"] == "STOP"
     assert response.json["usageMetadata"]["promptTokenCount"] > 0
+    _assert_traffic_type(response, endpoint)
 
 
 @pytest.mark.parametrize(
@@ -120,6 +130,7 @@ def test_google_search_returns_a_linked_call_and_result(
     assert result["toolResponse"]["response"]["results"]
     assert "text" in text
     assert candidate["groundingMetadata"]["webSearchQueries"] == ["OpenTelemetry"]
+    _assert_traffic_type(response, endpoint)
 
 
 @pytest.mark.parametrize(
@@ -145,6 +156,7 @@ def test_google_search_without_opt_in_returns_only_grounded_text(
     candidate = response.json["candidates"][0]
     assert [list(part) for part in candidate["content"]["parts"]] == [["text"]]
     assert candidate["groundingMetadata"]["groundingChunks"]
+    _assert_traffic_type(response, endpoint)
 
 
 def test_google_search_with_function_declarations_returns_search_then_function_call(
