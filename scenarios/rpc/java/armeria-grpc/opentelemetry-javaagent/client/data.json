@@ -1,6 +1,6 @@
 {
   "spans": {
-    "rpc.call.client": [
+    "rpc.client.call": [
       "rpc.method",
       "rpc.system.name",
       "server.address",

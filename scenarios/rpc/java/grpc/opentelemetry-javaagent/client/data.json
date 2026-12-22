@@ -1,6 +1,6 @@
 {
   "spans": {
-    "rpc.call.client": [
+    "rpc.client.call": [
       "network.peer.address",
       "network.peer.port",
       "rpc.method",
