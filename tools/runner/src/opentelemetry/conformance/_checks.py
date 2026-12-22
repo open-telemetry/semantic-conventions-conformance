@@ -144,7 +144,6 @@ def check(
                 else _check_names(
                     "metric",
                     expected=expected_metrics,
-                    allow_extra="metrics" in spec.allow_extra,
                     seen=_seen_expected_names(
                         statistics,
                         expected=expected_metrics,
@@ -325,7 +324,7 @@ def selects(expectation: SpanExpectation, span: ObservedSpan) -> bool:
 def _check_spans(
     spec: ScenarioSpec, spans: Sequence[ObservedSpan]
 ) -> list[str]:
-    """Check each expectation and, by default, reject unselected spans."""
+    """Check each declared expectation, and that no span went undeclared."""
     failures: list[str] = []
     expectations = spec.spans or ()
     # Spans some expectation selected, so undeclared ones can be reported
@@ -358,7 +357,7 @@ def _check_spans(
                     f"{spec.display_name}: {expectation.describe()}: {failure}"
                 )
 
-    if has_assertions and "spans" not in spec.allow_extra:
+    if has_assertions:
         undeclared = [
             span for index, span in enumerate(spans) if index not in selected
         ]
@@ -450,15 +449,15 @@ def _hashable(value: object) -> object:
 
 
 def _check_names(
-    kind: str, *, expected: set[str], seen: set[str], allow_extra: bool = False
+    kind: str, *, expected: set[str], seen: set[str]
 ) -> list[str]:
-    """Listed names are required even if other names are allowed."""
+    """A declared list is exact: nothing missing and nothing extra."""
     failures: list[str] = []
     if missing := expected - seen:
         failures.append(
             f"expected {kind}s {sorted(missing)} but they were not emitted"
         )
-    if not allow_extra and (extra := seen - expected):
+    if extra := seen - expected:
         failures.append(f"undeclared {kind}s emitted: {sorted(extra)}")
     return failures
 

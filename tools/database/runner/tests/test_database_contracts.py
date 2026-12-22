@@ -78,10 +78,13 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
 
     write = command(set_name, "SET conformance:value ?")
     read = command(get_name, "GET conformance:value")
-    setup = ObservedSpan("connect", "CLIENT", {})
+    setup = ObservedSpan(
+        "HELLO", "CLIENT", {"db.system.name": "redis", "db.operation.name": "HELLO"}
+    )
     assert not _check_spans(scenario, [write, read])
+    setup_spans = [setup] if mode == "opentelemetry-javaagent" else []
     report = Report(
-        [setup, write, read], {name: 1 for name in scenario.metrics or ()}
+        [*setup_spans, write, read], {name: 1 for name in scenario.metrics or ()}
     )
     findings = check(scenario, report)
     assert not findings.failures
@@ -95,6 +98,7 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
     }
     assert _check_spans(scenario, [setup, write])
     assert _check_spans(scenario, [write, read, read])
+    assert _check_spans(scenario, [write, read, ObservedSpan("unknown", "CLIENT", {})])
 
 
 @pytest.mark.parametrize(

@@ -24,6 +24,11 @@ scenarios:
   set_get:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario set_get
     spans:
+      # The Java agent also traces connection setup. These commands may vary
+      # with the client and server versions, so declare them without counts.
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: HELLO}}
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: CLIENT}}
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: SELECT}}
       - match:
           type: redis.client.operation
           attributes:
@@ -52,6 +57,9 @@ scenarios:
   pipeline:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario pipeline
     spans:
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: HELLO}}
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: CLIENT}}
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: SELECT}}
       - match:
           type: redis.client.operation
           attributes:
@@ -93,6 +101,9 @@ scenarios:
   error:
     run: otel-conformance-java run shared:redis:vertx:opentelemetry-javaagent VertxRedisJavaagentScenario error
     spans:
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: HELLO}}
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: CLIENT}}
+      - match: {kind: CLIENT, attributes: {db.system.name: redis, db.operation.name: SELECT}}
       - match:
           type: redis.client.operation
           attributes:
