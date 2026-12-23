@@ -78,13 +78,12 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
 
     write = command(set_name, "SET conformance:value ?")
     read = command(get_name, "GET conformance:value")
-    setup = ObservedSpan(
-        "HELLO", "CLIENT", {"db.system.name": "redis", "db.operation.name": "HELLO"}
-    )
+    setup = [command(name, name) for name in ("HELLO", "CLIENT", "SELECT")]
     assert not _check_spans(scenario, [write, read])
-    setup_spans = [setup] if mode == "opentelemetry-javaagent" else []
+    setup_spans = setup if mode == "opentelemetry-javaagent" else []
     report = Report(
-        [*setup_spans, write, read], {name: 1 for name in scenario.metrics or ()}
+        [*setup_spans, write, read],
+        {name: 1 for name in scenario.metrics or ()},
     )
     findings = check(scenario, report)
     assert not findings.failures
@@ -96,9 +95,64 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
         for name in (set_name, get_name)
         if name.isupper()
     }
-    assert _check_spans(scenario, [setup, write])
+    assert _check_spans(scenario, [*setup_spans, write])
     assert _check_spans(scenario, [write, read, read])
-    assert _check_spans(scenario, [write, read, ObservedSpan("unknown", "CLIENT", {})])
+    assert _check_spans(scenario, [write, read, command("PING", "PING")])
+
+
+@pytest.mark.parametrize("mode", ["native", "opentelemetry-javaagent"])
+@pytest.mark.parametrize("workload", ["pipeline", "error"])
+@pytest.mark.parametrize("with_setup", [False, True])
+def test_vertx_redis_other_workloads_reject_undeclared_commands(
+    mode: str, workload: str, with_setup: bool
+) -> None:
+    root = Path(__file__).resolve().parents[4]
+    scenario = load_spec(
+        root / "scenarios/database/java/redis/vertx" / mode
+    ).scenarios[workload]
+
+    def command(operation: str, query: str) -> ObservedSpan:
+        return ObservedSpan(
+            operation,
+            "CLIENT",
+            {
+                "db.system.name": "redis",
+                "db.operation.name": operation,
+                "db.query.text": query,
+                "db.namespace": "0",
+                "server.address": "127.0.0.1",
+                "server.port": 6379,
+                "error.type": "io.vertx.redis.client.impl.types.ErrorType",
+                "db.operation.batch.size": 2,
+            },
+        )
+
+    if workload == "pipeline":
+        spans = [
+            command(
+                "batch" if mode == "native" else "PIPELINE SET",
+                "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?",
+            ),
+            command("get", "GET conformance:pipeline:1"),
+            command("get", "GET conformance:pipeline:2"),
+        ]
+    else:
+        spans = [
+            command("set", "SET conformance:error ?"),
+            command("lpush", "LPUSH conformance:error ?"),
+        ]
+    setup = (
+        [command(name, name) for name in ("HELLO", "CLIENT", "SELECT")]
+        if with_setup and mode == "opentelemetry-javaagent"
+        else []
+    )
+    assert not _check_spans(scenario, [*setup, *spans])
+    assert _check_spans(scenario, [*setup, *spans, command("PING", "PING")])
+    for index, span in enumerate(spans):
+        assert _check_spans(
+            scenario, [*setup, *spans[:index], *spans[index + 1 :]]
+        )
+        assert _check_spans(scenario, [*setup, *spans, span])
 
 
 @pytest.mark.parametrize(
