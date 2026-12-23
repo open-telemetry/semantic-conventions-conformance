@@ -45,15 +45,20 @@ class NetHttpScenarioClientTest < Minitest::Test
 
   def setup
     FakeNetHTTP.reset
+    @index = ENV.fetch(HTTPContract::SCENARIO_INDEX_VARIABLE, nil)
   end
 
-  def test_runs_the_contract_over_one_connection
-    capture_io do
-      NetHttpScenario.run(
-        "https://example.test:8443",
-        http_class: FakeNetHTTP
-      )
-    end
+  def teardown
+    ENV[HTTPContract::SCENARIO_INDEX_VARIABLE] = @index
+  end
+
+  def run_scenario(index, base_url)
+    ENV[HTTPContract::SCENARIO_INDEX_VARIABLE] = index.to_s
+    capture_io { NetHttpScenario.run(base_url, http_class: FakeNetHTTP) }
+  end
+
+  def test_sends_the_selected_request_over_one_connection
+    run_scenario(1, "https://example.test:8443")
 
     assert_equal 1, FakeNetHTTP.instances.length
     connection = FakeNetHTTP.instances.fetch(0)
@@ -61,19 +66,19 @@ class NetHttpScenarioClientTest < Minitest::Test
     assert_equal 8443, connection.port
     assert_equal true, connection.use_ssl
     assert_equal 1, connection.starts
-    assert_equal HTTPContract.requests.length, connection.requests.length
     assert_equal(
-      HTTPContract.requests.map(&:path),
+      ["/users/456?fields=name&verbose=true"],
       connection.requests.map(&:path)
     )
   end
 
   def test_sends_the_shared_headers_and_body
-    capture_io do
-      NetHttpScenario.run("http://example.test", http_class: FakeNetHTTP)
+    HTTPContract.requests.each_index do |index|
+      run_scenario(index, "http://example.test")
     end
 
-    requests = FakeNetHTTP.instances.fetch(0).requests
+    requests = FakeNetHTTP.instances.flat_map(&:requests)
+    assert_equal HTTPContract.requests.length, requests.length
     requests.each do |request|
       assert_equal HTTPContract::USER_AGENT, request["User-Agent"]
     end
