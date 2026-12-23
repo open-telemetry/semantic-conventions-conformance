@@ -1,0 +1,115 @@
+{
+  "spans": {
+    "http.client.request": [
+      "http.request.method",
+      "http.response.status_code",
+      "server.address",
+      "server.port",
+      "url.full",
+      "url.scheme"
+    ]
+  },
+  "events": {},
+  "metrics": {},
+  "entities": {
+    "process.runtime": {
+      "identity": [
+        "process.runtime.name",
+        "process.runtime.version"
+      ],
+      "description": [
+        "process.runtime.description"
+      ]
+    },
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "instrumentation_scope_schema_url_missing",
+      "message": "Instrumentation scope 'OpenTelemetry::Instrumentation::Excon' does not have schema_url.",
+      "signal_type": "instrumentation_scope",
+      "signal_name": "OpenTelemetry::Instrumentation::Excon",
+      "context": {
+        "actual": null,
+        "expected": {
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "error_type_missing_on_error",
+      "message": "Span 'GET' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "status_code": "error"
+      }
+    },
+    {
+      "id": "recommended_attribute_not_present",
+      "message": "Span 'GET' is missing recommended attribute 'network.protocol.version'",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "network.protocol.version",
+        "kind": "client"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
+      "id": "recommended_attribute_not_present",
+      "message": "Span 'POST' is missing recommended attribute 'network.protocol.version'",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "network.protocol.version",
+        "kind": "client"
+      }
+    }
+  ]
+}
