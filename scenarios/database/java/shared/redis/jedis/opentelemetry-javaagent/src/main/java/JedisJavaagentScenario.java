@@ -15,10 +15,6 @@ public final class JedisJavaagentScenario {
 
   public static void main(String[] args) {
     int database = Integer.parseInt(ScenarioEnvironment.require("DATABASE_NAME"));
-    if (database < 0) {
-      throw new IllegalArgumentException(
-          "DATABASE_NAME must be a non-negative Redis database index");
-    }
     String user = ScenarioEnvironment.require("DATABASE_USER");
     String password = ScenarioEnvironment.requirePresent("DATABASE_PASSWORD");
     // Skip HELLO and CLIENT SETINFO to keep startup spans out of the contract.
