@@ -112,6 +112,9 @@ def test_vertx_redis_other_workloads_reject_undeclared_commands(
     ).scenarios[workload]
 
     def command(operation: str, query: str) -> ObservedSpan:
+        # The Java agent reports operation names in uppercase.
+        if mode == "opentelemetry-javaagent":
+            operation = operation.upper()
         return ObservedSpan(
             operation,
             "CLIENT",
@@ -143,9 +146,15 @@ def test_vertx_redis_other_workloads_reject_undeclared_commands(
         ]
     setup = (
         [command(name, name) for name in ("HELLO", "CLIENT", "SELECT")]
-        if with_setup and mode == "opentelemetry-javaagent"
+        if with_setup
         else []
     )
+    if mode == "native" and with_setup:
+        # Native Vert.x declares no connection spans, so reject each one.
+        assert not _check_spans(scenario, spans)
+        for span in setup:
+            assert _check_spans(scenario, [*spans, span])
+        return
     assert not _check_spans(scenario, [*setup, *spans])
     assert _check_spans(scenario, [*setup, *spans, command("PING", "PING")])
     for index, span in enumerate(spans):
