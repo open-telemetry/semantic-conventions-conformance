@@ -111,6 +111,14 @@ deny contains _genai_finding(
 
 # ─── Expected attributes (violation) ────────────────────────────────────────
 
+# Full-response cache hits skip the model. Prompt caching still incurs usage.
+_cached_usage(attr) if {
+	startswith(attr, "gen_ai.usage.")
+	_span.kind == "client"
+	_attrs["gen_ai.response.cached"] == true
+	_op in {"chat", "generate_content", "text_completion", "complete_text", "embeddings", "embed"}
+}
+
 deny contains _genai_finding(
 	"genai_expected_attribute_missing",
 	{"operation": _op, "missing_attribute": attr},
@@ -118,6 +126,7 @@ deny contains _genai_finding(
 ) if {
 	some attr in _definition.expected
 	not attr in object.keys(_attrs)
+	not _cached_usage(attr)
 }
 
 # ─── Span kind (violation) ──────────────────────────────────────────────────
