@@ -5,7 +5,9 @@
       "gen_ai.provider.name",
       "gen_ai.request.model",
       "gen_ai.response.model",
-      "gen_ai.usage.input_tokens"
+      "gen_ai.usage.input_tokens",
+      "server.address",
+      "server.port"
     ],
     "gen_ai.client.inference": [
       "gen_ai.input.messages",
@@ -24,7 +26,9 @@
       "gen_ai.response.id",
       "gen_ai.response.model",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens"
+      "gen_ai.usage.output_tokens",
+      "server.address",
+      "server.port"
     ]
   },
   "events": {},
@@ -446,6 +450,15 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'metadata.claude_subscription_usage' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute_key": "metadata.claude_subscription_usage"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'metadata.cold_storage_object_key' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
@@ -595,6 +608,33 @@
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
         "attribute_key": "metadata.user_api_key_budget_reset_at"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_member_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_member_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_org_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_org_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_team_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_team_id"
       }
     },
     {
@@ -766,16 +806,6 @@
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
         "missing_attribute": "openai.api.type",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'chat gpt-4o-audio-preview' (operation 'chat') is missing expected attribute 'server.address'",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "missing_attribute": "server.address",
         "operation": "chat"
       }
     },
@@ -1025,6 +1055,15 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'metadata.claude_subscription_usage' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "metadata.claude_subscription_usage"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'metadata.cold_storage_object_key' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
@@ -1174,6 +1213,33 @@
       "signal_name": "chat gpt-4o-mini",
       "context": {
         "attribute_key": "metadata.user_api_key_budget_reset_at"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_member_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_member_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_org_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_org_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_team_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_team_id"
       }
     },
     {
@@ -1349,16 +1415,6 @@
       }
     },
     {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'server.address'",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "missing_attribute": "server.address",
-        "operation": "chat"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'chat gpt-4o-mini' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -1522,6 +1578,15 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'metadata.claude_subscription_usage' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "metadata.claude_subscription_usage"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'metadata.cold_storage_object_key' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "embeddings text-embedding-3-small",
@@ -1671,6 +1736,33 @@
       "signal_name": "embeddings text-embedding-3-small",
       "context": {
         "attribute_key": "metadata.user_api_key_budget_reset_at"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_member_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_member_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_org_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_org_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'metadata.user_api_key_customer_team_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "metadata.user_api_key_customer_team_id"
       }
     },
     {
@@ -1852,16 +1944,6 @@
       "signal_name": "embeddings text-embedding-3-small",
       "context": {
         "missing_attribute": "gen_ai.request.encoding_formats",
-        "operation": "embeddings"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'server.address'",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "missing_attribute": "server.address",
         "operation": "embeddings"
       }
     },

@@ -23,46 +23,54 @@ IMAGE = (
 )
 AUDIO = "bW9jaw=="
 
+IMAGE_REQUEST = {
+    "model": "openai/gpt-4o-mini",
+    "messages": [
+        {"role": "system", "content": "You are a helpful assistant."},
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "What is in this image?"},
+                {"type": "image_url", "image_url": {"url": IMAGE}},
+            ],
+        },
+    ],
+    "max_tokens": 100,
+    "temperature": 0.5,
+}
+
+AUDIO_REQUEST = {
+    "model": "openai/gpt-4o-audio-preview",
+    "modalities": ["text", "audio"],
+    "audio": {"voice": "alloy", "format": "wav"},
+    "messages": [
+        {"role": "system", "content": "You are a helpful assistant."},
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "Repeat what you hear."},
+                {
+                    "type": "input_audio",
+                    "input_audio": {"data": AUDIO, "format": "wav"},
+                },
+            ],
+        },
+    ],
+    "max_tokens": 100,
+    "temperature": 0.5,
+}
+
 
 def run() -> None:
-    litellm.completion(
-        model="openai/gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": "You are a helpful assistant."},
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": "What is in this image?"},
-                    {"type": "image_url", "image_url": {"url": IMAGE}},
-                ],
-            },
-        ],
-        max_tokens=100,
-        temperature=0.5,
-    )
-
-    litellm.completion(
-        model="openai/gpt-4o-audio-preview",
-        modalities=["text", "audio"],
-        audio={"voice": "alloy", "format": "wav"},
-        messages=[
-            {"role": "system", "content": "You are a helpful assistant."},
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": "Repeat what you hear."},
-                    {
-                        "type": "input_audio",
-                        "input_audio": {"data": AUDIO, "format": "wav"},
-                    },
-                ],
-            },
-        ],
-        max_tokens=100,
-        temperature=0.5,
-    )
+    litellm.completion(**IMAGE_REQUEST)
+    litellm.completion(**AUDIO_REQUEST)
     # shut down the thread pool executor to ensure all instrumentation callbacks are completed
     executor.shutdown(wait=True)
+
+
+async def arun() -> None:
+    await litellm.acompletion(**IMAGE_REQUEST)
+    await litellm.acompletion(**AUDIO_REQUEST)
 
 
 if __name__ == "__main__":

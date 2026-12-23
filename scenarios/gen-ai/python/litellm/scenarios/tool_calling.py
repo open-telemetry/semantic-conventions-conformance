@@ -35,21 +35,14 @@ TOOL = {
 }
 
 
-def run() -> None:
-    messages = [
+def _initial_messages() -> list[dict[str, object]]:
+    return [
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "What's the weather in Seattle today?"},
     ]
 
-    first = litellm.completion(
-        model=MODEL,
-        messages=messages,
-        tools=[TOOL],
-        tool_choice="auto",
-        max_tokens=100,
-        temperature=0.5,
-    )
 
+def _append_tool_results(messages: list[dict[str, object]], first) -> None:
     assistant_message = first.choices[0].message
     if not assistant_message.tool_calls:
         raise ValueError("Expected at least one tool call in the first turn")
@@ -64,6 +57,18 @@ def run() -> None:
             }
         )
 
+
+def run() -> None:
+    messages = _initial_messages()
+    first = litellm.completion(
+        model=MODEL,
+        messages=messages,
+        tools=[TOOL],
+        tool_choice="auto",
+        max_tokens=100,
+        temperature=0.5,
+    )
+    _append_tool_results(messages, first)
     litellm.completion(
         model=MODEL,
         messages=messages,
@@ -73,6 +78,26 @@ def run() -> None:
     )
     # shut down the thread pool executor to ensure all instrumentation callbacks are completed
     executor.shutdown(wait=True)
+
+
+async def arun() -> None:
+    messages = _initial_messages()
+    first = await litellm.acompletion(
+        model=MODEL,
+        messages=messages,
+        tools=[TOOL],
+        tool_choice="auto",
+        max_tokens=100,
+        temperature=0.5,
+    )
+    _append_tool_results(messages, first)
+    await litellm.acompletion(
+        model=MODEL,
+        messages=messages,
+        tools=[TOOL],
+        max_tokens=100,
+        temperature=0.5,
+    )
 
 
 if __name__ == "__main__":
