@@ -10,6 +10,7 @@
       "server.port"
     ],
     "gen_ai.client.inference": [
+      "error.type",
       "gen_ai.input.messages",
       "gen_ai.operation.name",
       "gen_ai.output.messages",
@@ -31,11 +32,30 @@
       "gen_ai.usage.output_tokens",
       "server.address",
       "server.port"
+    ],
+    "gen_ai.fetch_response.client": [
+      "gen_ai.operation.name",
+      "gen_ai.output.messages",
+      "gen_ai.provider.name",
+      "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
+      "gen_ai.response.model",
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.output_tokens",
+      "server.address",
+      "server.port"
     ]
   },
-  "events": {},
+  "events": {
+    "gen_ai.client.operation.exception": [
+      "exception.message",
+      "exception.stacktrace",
+      "exception.type"
+    ]
+  },
   "metrics": {
     "gen_ai.client.operation.duration": [
+      "error.type",
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.model"
@@ -62,6 +82,19 @@
         "actual": null,
         "expected": {
           "present": true
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'event.name' is deprecated; reason = 'uncategorized', note = 'The value of this attribute MUST now be set as the value of the EventName field on the LogRecord to indicate that the LogRecord represents an Event.\n'.",
+      "signal_type": "log",
+      "signal_name": "gen_ai.client.operation.exception",
+      "context": {
+        "attribute_key": "event.name",
+        "deprecated": {
+          "note": "The value of this attribute MUST now be set as the value of the EventName field on the LogRecord to indicate that the LogRecord represents an Event.\n",
+          "reason": "uncategorized"
         }
       }
     },
@@ -275,6 +308,19 @@
       }
     },
     {
+      "id": "deprecated",
+      "message": "Attribute 'error.message' is deprecated; reason = 'obsoleted', note = 'Use domain-specific error message attribute. For example, use `feature_flag.error.message` for feature flag errors.'.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "error.message",
+        "deprecated": {
+          "note": "Use domain-specific error message attribute. For example, use `feature_flag.error.message` for feature flag errors.",
+          "reason": "obsoleted"
+        }
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.tool.0.description' does not exist in the registry.",
       "signal_type": "span",
@@ -302,6 +348,19 @@
       }
     },
     {
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.usage.cache_creation.input_tokens' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "gen_ai.usage.cache_creation.input_tokens",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'litellm.cache_hit' does not exist in the registry.",
       "signal_type": "span",
@@ -326,6 +385,24 @@
       "signal_name": "chat gpt-4o-mini",
       "context": {
         "attribute_key": "litellm.call_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.cache_creation' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.cache_creation"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.cache_read' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.cache_read"
       }
     },
     {
@@ -420,6 +497,33 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'litellm.provider.error.code' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.provider.error.code"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.provider.error.llm_provider' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.provider.error.llm_provider"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.provider.error.stack_trace' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.provider.error.stack_trace"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'litellm.provider.model' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
@@ -446,12 +550,61 @@
       }
     },
     {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.saved_cache_cost' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.saved_cache_cost"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "missing_attribute": "gen_ai.response.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'openai.api.type'",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
         "missing_attribute": "openai.api.type",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "missing_attribute": "server.address",
         "operation": "chat"
       }
     },
@@ -582,6 +735,15 @@
       }
     },
     {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.saved_cache_cost' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.saved_cache_cost"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'gen_ai.embeddings.dimension.count'",
       "signal_type": "span",
@@ -599,6 +761,61 @@
       "context": {
         "missing_attribute": "gen_ai.request.encoding_formats",
         "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cache_hit' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "litellm.responses_management",
+      "context": {
+        "attribute_key": "litellm.cache_hit"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.call_id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "litellm.responses_management",
+      "context": {
+        "attribute_key": "litellm.call_id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.call_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "litellm.responses_management",
+      "context": {
+        "attribute_key": "litellm.call_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.total' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "litellm.responses_management",
+      "context": {
+        "attribute_key": "litellm.cost.total"
+      }
+    },
+    {
+      "id": "genai_operation_name_unknown",
+      "message": "Span 'litellm.responses_management' has gen_ai.operation.name='litellm.responses_management' which is not a documented enum value",
+      "signal_type": "span",
+      "signal_name": "litellm.responses_management",
+      "context": {
+        "operation": "litellm.responses_management"
       }
     }
   ]

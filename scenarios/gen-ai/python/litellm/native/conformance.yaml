@@ -41,3 +41,12 @@ scenarios:
 
   embeddings:
     run: uv run --frozen --project . otel-conformance-python embeddings.py
+
+  fetch_response:
+    run: uv run --frozen --project . otel-conformance-python fetch_response.py
+
+  error:
+    run: uv run --frozen --project . otel-conformance-python error.py
+
+  cached:
+    run: uv run --frozen --project . otel-conformance-python cached.py

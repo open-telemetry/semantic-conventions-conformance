@@ -45,3 +45,24 @@ scenarios:
 
   embeddings:
     run: uv run --frozen --project . otel-conformance-python embeddings.py
+
+  fetch_response:
+    run: uv run --frozen --project . otel-conformance-python fetch_response.py
+    # LiteLLM OTel v2 sets `gen_ai.operation.name` to
+    # `litellm.responses_management` on `aget_responses`, which the reducer
+    # cannot classify, so this span would otherwise be dropped from coverage.
+    # `type` says which type it is; with no `expect` beside it this asserts
+    # nothing, and the unknown-operation finding is still recorded. Drop it
+    # once the span emits `fetch_response`.
+    spans:
+      - match:
+          kind: client
+          attributes:
+            gen_ai.operation.name: litellm.responses_management
+          type: gen_ai.fetch_response.client
+
+  error:
+    run: uv run --frozen --project . otel-conformance-python error.py
+
+  cached:
+    run: uv run --frozen --project . otel-conformance-python cached.py

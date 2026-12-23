@@ -88,6 +88,9 @@ exchange, and the sampling attributes are already covered.
 | `embeddings` | llm client | one batched call with an explicit encoding format and dimension count | the embeddings span type |
 | `tool_calling` | llm client | two round trips: tool definitions and the requested call, then the tool result travelling back as input | tool definitions and calls on both sides of the exchange |
 | `server_tool_calling` | llm client | one call enabling the provider's hosted web search; the provider runs it and returns the call and, where the API exposes one, its result | server tool call and result message parts, with no `execute_tool` span |
+| `fetch_response` | llm client | one non-streaming response creation followed by one read of that response by ID | the response-fetch span type and `gen_ai.response.id` |
+| `error` | llm client | one non-streaming call rejected by the server with HTTP 400 (`[MOCK_BAD_REQUEST]`) | `error.type` and error span status |
+| `cached` | llm client | with the client's local response cache enabled, a cache miss followed by a cache hit for non-streaming inference, streaming inference, and embeddings | client-side cached response attributes and usage reporting |
 | `automatic_tool_calling` | llm client; agentic | the same exchange, with the SDK or framework running the tool and sending the result back | tool execution as a span, not a message |
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
@@ -138,11 +141,11 @@ classes than the row, the row says so.
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
 | `crewai` | workflow, invoke_agent, automatic_tool_calling | `openinference`, `openllmetry` |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
-| `google-genai` | every client class, plus automatic_tool_calling | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
+| `google-genai` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings, automatic_tool_calling | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
 | `haystack` | workflow, invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry`: does not support Haystack 3 |
 | `langchain` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-langchain`, `openinference`, `openllmetry` |
-| `litellm` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `native`, `native-v2` (opt-in `LITELLM_OTEL_V2=true` with `LITELLM_OTEL_LEGACY_COMPAT=false`; calls the async API because OTel v2 only implements async callbacks), `openinference`, `openllmetry` |
+| `litellm` | inference, streaming, tool_calling, structured_output, multimodal, embeddings, fetch_response, error, cached. fetch_response and the non-streaming cached call use the Responses API | `native`, `native-v2` (opt-in `LITELLM_OTEL_V2=true` with `LITELLM_OTEL_LEGACY_COMPAT=false`; calls the async API because OTel v2 only implements async callbacks), `openinference`, `openllmetry` |
 | `llama-index` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-llama-index`, `native`, `openinference`<br>no `openllmetry`:  does not record anything for modern versions |
 | `mistral` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `native`, `openinference`<br>no `openllmetry`: does not support mistralai 3's client namespace |
 | `ollama` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
