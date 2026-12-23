@@ -254,6 +254,16 @@
       }
     },
     {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'MistralClient.chat' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "MistralClient.chat",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'MistralClient.chat' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
@@ -299,8 +309,8 @@
       "signal_name": "MistralClient.chat",
       "context": {
         "expected_form": "chat mistral-small-latest",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -310,8 +320,8 @@
       "signal_name": "MistralClient.chat",
       "context": {
         "expected_form": "chat pixtral-12b-latest",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -321,8 +331,8 @@
       "signal_name": "MistralClient.chat",
       "context": {
         "expected_form": "chat voxtral-mini-latest",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     }
   ]

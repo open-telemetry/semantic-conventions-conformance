@@ -53,12 +53,16 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.token.type' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage",
       "context": {
-        "attribute_key": "gen_ai.token.type"
+        "attribute_key": "gen_ai.token.type",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -84,6 +88,16 @@
       "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
       "context": {
         "attribute_key": "gen_ai.usage.total_tokens"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat claude-3-5-sonnet-20240620-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+      "context": {
+        "missing_attribute": "aws.bedrock.guardrail.id",
+        "operation": "chat"
       }
     },
     {

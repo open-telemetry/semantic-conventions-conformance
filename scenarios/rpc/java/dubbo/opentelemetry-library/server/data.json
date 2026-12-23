@@ -1,6 +1,6 @@
 {
   "spans": {
-    "rpc.call.server": [
+    "rpc.server.call": [
       "error.type",
       "network.peer.address",
       "network.peer.port",

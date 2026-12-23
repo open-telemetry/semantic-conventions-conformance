@@ -3214,31 +3214,32 @@ def test_google_stream_reports_text_completion_usage_and_identity(
     else:
         chunks = response.get_json()
 
-    assert len(chunks) > 1
+    candidate_counts = [2, 4, 6, 8, 10, 12, 12]
+    assert len(chunks) == len(candidate_counts)
     response_id = chunks[0]["responseId"]
     assert response_id
     candidates = []
     pieces = []
-    for chunk in chunks:
+    for chunk, count in zip(chunks, candidate_counts):
         assert chunk["responseId"] == response_id
         assert chunk["modelVersion"] == "gemini-2.0-flash"
         (candidate,) = chunk["candidates"]
         assert candidate["index"] == 0
         assert candidate["content"]["role"] == "model"
+        expected_usage = {
+            "promptTokenCount": 25,
+            "candidatesTokenCount": count,
+            "thoughtsTokenCount": 3,
+            "totalTokenCount": 28 + count,
+        }
+        if traffic_type is not None and chunk is chunks[-1]:
+            expected_usage["trafficType"] = traffic_type
+        assert chunk["usageMetadata"] == expected_usage
         candidates.append(candidate)
         pieces.append("".join(part["text"] for part in candidate["content"]["parts"]))
     assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert not any(candidate.get("finishReason") for candidate in candidates[:-1])
     assert candidates[-1]["finishReason"] == "STOP"
-    assert all("trafficType" not in chunk.get("usageMetadata", {}) for chunk in chunks[:-1])
-    expected_usage = {
-        "promptTokenCount": 25,
-        "candidatesTokenCount": 6,
-        "totalTokenCount": 31,
-    }
-    if traffic_type is not None:
-        expected_usage["trafficType"] = traffic_type
-    assert chunks[-1]["usageMetadata"] == expected_usage
 
 
 def test_ollama_chat_calls_an_offered_tool(client):

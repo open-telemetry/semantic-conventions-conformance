@@ -57,8 +57,10 @@
       "signal_name": "GET",
       "context": {
         "attribute_key": "peer.service",
-        "deprecation_note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -101,14 +103,48 @@
       }
     },
     {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'peer.service' is deprecated; reason = 'uncategorized', note = 'Use `server.service.name` on the client side or `client.service.name` on the server side.'.",
       "signal_type": "span",
       "signal_name": "POST",
       "context": {
         "attribute_key": "peer.service",
-        "deprecation_note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
+          "reason": "uncategorized"
+        }
       }
     },
     {

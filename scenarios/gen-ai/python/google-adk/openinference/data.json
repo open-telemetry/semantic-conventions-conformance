@@ -116,15 +116,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'user.id' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "gen_ai.client.inference.operation.details",
-      "context": {
-        "attribute_key": "user.id"
-      }
-    },
-    {
       "id": "required_attribute_not_present",
       "message": "Required attribute 'gen_ai.operation.name' is not present.",
       "signal_type": "log",
@@ -134,12 +125,16 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.token.type' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage",
       "context": {
-        "attribute_key": "gen_ai.token.type"
+        "attribute_key": "gen_ai.token.type",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -196,12 +191,16 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.workflow.name' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.invoke_workflow.duration",
       "context": {
-        "attribute_key": "gen_ai.workflow.name"
+        "attribute_key": "gen_ai.workflow.name",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -247,21 +246,16 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
       "signal_type": "span",
       "signal_name": "agent_run [weather_assistant]",
       "context": {
-        "attribute_key": "session.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'user.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "agent_run [weather_assistant]",
-      "context": {
-        "attribute_key": "user.id"
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -310,8 +304,8 @@
       "signal_name": "agent_run [weather_assistant]",
       "context": {
         "expected_form": "invoke_agent weather_assistant",
-        "keyed_attr": "gen_ai.agent.name",
-        "operation": "invoke_agent"
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
     },
     {
@@ -621,21 +615,26 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
       "signal_type": "span",
       "signal_name": "call_llm",
       "context": {
-        "attribute_key": "session.id"
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'user.id' does not exist in the registry.",
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'call_llm' (operation 'generate_content') has kind 'internal'; semconv expects one of [\"client\"]",
       "signal_type": "span",
       "signal_name": "call_llm",
       "context": {
-        "attribute_key": "user.id"
+        "kind": "internal",
+        "operation": "generate_content"
       }
     },
     {
@@ -684,8 +683,8 @@
       "signal_name": "call_llm",
       "context": {
         "expected_form": "generate_content gemini-2.0-flash",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "generate_content"
+        "operation": "generate_content",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -743,12 +742,16 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
       "signal_type": "span",
       "signal_name": "execute_tool get_current_weather",
       "context": {
-        "attribute_key": "session.id"
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -785,15 +788,6 @@
       "signal_name": "execute_tool get_current_weather",
       "context": {
         "attribute_key": "tool.parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'user.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "user.id"
       }
     },
     {
@@ -851,21 +845,16 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
       "signal_type": "span",
       "signal_name": "invocation [conformance]",
       "context": {
-        "attribute_key": "session.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'user.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "invocation [conformance]",
-      "context": {
-        "attribute_key": "user.id"
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {

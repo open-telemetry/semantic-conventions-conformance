@@ -18,3 +18,17 @@ server:
 
 scenario_contract: ../../../../../../tools/http/test-client/contract.yaml
 scenario_run: php ../client.php
+
+expected_violations:
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0003"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: error.type
+    reason: The client omits error.type on the 404 response.
+  - id: contract_attribute_mismatch
+    context:
+      scenario: "0004"
+      match: {kind: CLIENT, attributes: {http.request.method: GET}}
+      attribute_key: error.type
+    reason: The client omits error.type on the 500 response.

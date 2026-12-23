@@ -26,12 +26,16 @@
   "entities": {},
   "findings": [
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "log",
       "signal_name": "gen_ai.assistant.message",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -41,12 +45,16 @@
       "signal_name": "gen_ai.assistant.message"
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "log",
       "signal_name": "gen_ai.choice",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -56,12 +64,16 @@
       "signal_name": "gen_ai.choice"
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "log",
       "signal_name": "gen_ai.system.message",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -71,12 +83,16 @@
       "signal_name": "gen_ai.system.message"
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "log",
       "signal_name": "gen_ai.tool.message",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -86,12 +102,16 @@
       "signal_name": "gen_ai.tool.message"
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "log",
       "signal_name": "gen_ai.user.message",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -101,30 +121,42 @@
       "signal_name": "gen_ai.user.message"
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.operation.duration",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.token.type' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage",
       "context": {
-        "attribute_key": "gen_ai.token.type"
+        "attribute_key": "gen_ai.token.type",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -134,21 +166,29 @@
       "signal_name": "gen_ai.client.token.usage"
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
       "context": {
-        "attribute_key": "gen_ai.system"
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.status_code' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
       "signal_type": "span",
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
       "context": {
-        "attribute_key": "http.status_code"
+        "attribute_key": "http.status_code",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
       }
     },
     {
@@ -161,21 +201,29 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'rpc.service' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
       "signal_type": "span",
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
       "context": {
-        "attribute_key": "rpc.service"
+        "attribute_key": "rpc.service",
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'rpc.system' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
       "signal_type": "span",
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
       "context": {
-        "attribute_key": "rpc.system"
+        "attribute_key": "rpc.system",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
       }
     },
     {

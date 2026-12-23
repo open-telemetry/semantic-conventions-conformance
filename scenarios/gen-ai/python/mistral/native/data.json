@@ -58,12 +58,26 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.url' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
       "signal_name": "chat mistral-small-latest",
       "context": {
-        "attribute_key": "http.url"
+        "attribute_key": "http.url",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat mistral-small-latest' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat mistral-small-latest",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
       }
     },
     {
@@ -85,12 +99,26 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.url' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
       "signal_name": "chat pixtral-12b-latest",
       "context": {
-        "attribute_key": "http.url"
+        "attribute_key": "http.url",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat pixtral-12b-latest' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat pixtral-12b-latest",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
       }
     },
     {
@@ -112,12 +140,26 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.url' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
       "signal_name": "chat voxtral-mini-latest",
       "context": {
-        "attribute_key": "http.url"
+        "attribute_key": "http.url",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'chat voxtral-mini-latest' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "chat voxtral-mini-latest",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
       }
     },
     {
@@ -139,12 +181,46 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.url' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
       "signal_name": "embeddings mistral-embed",
       "context": {
-        "attribute_key": "http.url"
+        "attribute_key": "http.url",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "url.full"
+        }
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'embeddings mistral-embed' (operation 'embeddings') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "embeddings mistral-embed",
+      "context": {
+        "kind": "internal",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'embeddings mistral-embed' (operation 'embeddings') is missing expected attribute 'gen_ai.embeddings.dimension.count'",
+      "signal_type": "span",
+      "signal_name": "embeddings mistral-embed",
+      "context": {
+        "missing_attribute": "gen_ai.embeddings.dimension.count",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'embeddings mistral-embed' (operation 'embeddings') is missing expected attribute 'gen_ai.request.encoding_formats'",
+      "signal_type": "span",
+      "signal_name": "embeddings mistral-embed",
+      "context": {
+        "missing_attribute": "gen_ai.request.encoding_formats",
+        "operation": "embeddings"
       }
     },
     {

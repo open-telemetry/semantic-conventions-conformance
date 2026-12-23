@@ -342,12 +342,26 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
       "signal_type": "span",
       "signal_name": "ChatOpenAI",
       "context": {
-        "attribute_key": "session.id"
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'ChatOpenAI' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "ChatOpenAI",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
       }
     },
     {
@@ -367,6 +381,16 @@
       "signal_name": "ChatOpenAI",
       "context": {
         "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'ChatOpenAI' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "ChatOpenAI",
+      "context": {
+        "missing_attribute": "openai.api.type",
         "operation": "chat"
       }
     },
@@ -396,8 +420,8 @@
       "signal_name": "ChatOpenAI",
       "context": {
         "expected_form": "chat gpt-4o-mini",
-        "keyed_attr": "gen_ai.request.model",
-        "operation": "chat"
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
       }
     },
     {
@@ -543,8 +567,8 @@
       "signal_name": "VectorStoreRetriever",
       "context": {
         "expected_form": "retrieval",
-        "keyed_attr": "",
-        "operation": "retrieval"
+        "operation": "retrieval",
+        "template": "{gen_ai.operation.name}"
       }
     },
     {
@@ -671,8 +695,8 @@
       "signal_name": "get_current_weather",
       "context": {
         "expected_form": "execute_tool get_current_weather",
-        "keyed_attr": "gen_ai.tool.name",
-        "operation": "execute_tool"
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
       }
     },
     {
@@ -748,12 +772,16 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
       "signal_type": "span",
       "signal_name": "model",
       "context": {
-        "attribute_key": "session.id"
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -892,12 +920,16 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'session.id' does not exist in the registry.",
+      "id": "deprecated",
+      "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
       "signal_type": "span",
       "signal_name": "weather_assistant",
       "context": {
-        "attribute_key": "session.id"
+        "attribute_key": "session.id",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {

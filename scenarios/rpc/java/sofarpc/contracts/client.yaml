@@ -1,0 +1,23 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+scenarios:
+  unary:
+    spans:
+      - match: {kind: client, name: "io.opentelemetry.conformance.rpc.sofarpc.SofaRpcEcho/success"}
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: sofarpc
+            rpc.method: io.opentelemetry.conformance.rpc.sofarpc.SofaRpcEcho/success
+            server.address: 127.0.0.1
+            server.port: {present: true}
+      - match: {kind: client, name: "io.opentelemetry.conformance.rpc.sofarpc.SofaRpcEcho/failure"}
+        expect:
+          count: 1
+          semantic_conventions:
+            rpc.system.name: sofarpc
+            rpc.method: io.opentelemetry.conformance.rpc.sofarpc.SofaRpcEcho/failure
+            error.type: java.lang.IllegalArgumentException
+    metrics:
+      - rpc.client.call.duration

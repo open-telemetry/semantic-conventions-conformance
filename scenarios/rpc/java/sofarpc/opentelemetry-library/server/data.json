@@ -1,0 +1,40 @@
+{
+  "spans": {
+    "rpc.server.call": [
+      "error.type",
+      "rpc.method",
+      "rpc.system.name"
+    ]
+  },
+  "events": {},
+  "metrics": {
+    "rpc.server.call.duration": [
+      "rpc.method",
+      "rpc.system.name"
+    ]
+  },
+  "entities": {
+    "service": {
+      "identity": [
+        "service.name"
+      ],
+      "description": []
+    },
+    "service.instance": {
+      "identity": [
+        "service.instance.id"
+      ],
+      "description": []
+    },
+    "telemetry.sdk": {
+      "identity": [
+        "telemetry.sdk.language",
+        "telemetry.sdk.name"
+      ],
+      "description": [
+        "telemetry.sdk.version"
+      ]
+    }
+  },
+  "findings": []
+}
