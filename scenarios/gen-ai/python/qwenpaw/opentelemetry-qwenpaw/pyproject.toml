@@ -1,0 +1,17 @@
+[project]
+name = "qwenpaw-opentelemetry-conformance"
+version = "0.0.0"
+# qwenpaw declares Requires-Python <3.14.
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "qwenpaw==2.3.1",
+    "opentelemetry-api==1.46.2",
+    "opentelemetry-sdk==1.46.2",
+    "opentelemetry-exporter-otlp-proto-grpc==1.46.2",
+    "opentelemetry-distro==0.67b2",
+    "opentelemetry-util-genai==1.4b0",
+    "opentelemetry-instrumentation-genai-qwenpaw==1.4b0",
+]
+
+[tool.uv]
+package = false
