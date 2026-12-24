@@ -89,9 +89,14 @@ exchange, and the sampling attributes are already covered.
 | `tool_calling` | llm client | two round trips: tool definitions and the requested call, then the tool result travelling back as input | tool definitions and calls on both sides of the exchange |
 | `server_tool_calling` | llm client | one call enabling the provider's hosted web search; the provider runs it and returns the call and, where the API exposes one, its result | server tool call and result message parts, with no `execute_tool` span |
 | `automatic_tool_calling` | llm client; agentic | the same exchange, with the SDK or framework running the tool and sending the result back | tool execution as a span, not a message |
-| `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
+| `invoke_agent` | agentic; bedrock | one agent run, no tools | the agent span on its own |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
-| `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
+| `retrieval` | agentic; bedrock | one retriever query over a small fixed document set or knowledge base, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
+| `invoke_model` | bedrock | one Bedrock `invoke_model` chat call | InvokeModel chat request, response and usage attributes |
+| `invoke_model_streaming` | bedrock | one streamed Bedrock `invoke_model_with_response_stream` call, consumed to the end | streaming InvokeModel response and usage attributes |
+| `invoke_inline_agent` | bedrock | one Bedrock Agent Runtime `invoke_inline_agent` call | inline agent invocation span and attributes |
+| `retrieve_and_generate` | bedrock | one Bedrock Agent Runtime `retrieve_and_generate` call | knowledge-base retrieve-and-generate exchange |
+| `retrieve_and_generate_streaming` | bedrock | one streamed Bedrock Agent Runtime `retrieve_and_generate_stream` call, consumed to the end | streamed retrieve-and-generate exchange |
 | `send_message` | agent protocol | one blocking message send, which the agent answers by completing a task | client and server spans, with the task, message and agent attributes |
 | `send_streaming_message` | agent protocol | the same send, streamed, consumed to the end | what an instrumentation can only report from the stream's events |
 | `get_task` | agent protocol | one read of a task the agent already holds | the task attributes without a message exchange |
@@ -134,7 +139,7 @@ classes than the row, the row says so.
 | `agno` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
 | `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`<br>no automatic_tool_calling in `opentelemetry-langchain-anthropic`: langchain binds tools but does not run them outside an agent |
 | `autogen` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
-| `bedrock` | Bedrock Converse: inference, streaming, tool_calling | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
+| `bedrock` | Converse (inference, streaming, tool_calling), InvokeModel (embeddings, invoke_model, invoke_model_streaming), Agent Runtime (invoke_agent, invoke_inline_agent, retrieval, retrieve_and_generate, retrieve_and_generate_streaming) | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
 | `crewai` | workflow, invoke_agent, automatic_tool_calling | `openinference`, `openllmetry` |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |

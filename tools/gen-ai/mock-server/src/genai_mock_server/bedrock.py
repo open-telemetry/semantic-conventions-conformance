@@ -131,9 +131,21 @@ def bedrock_converse_stream(model_id):
 
 # InvokeModel passes the model's own request and response bodies through
 # unchanged, so the payload shape is the model family's, not Bedrock's.
-def _invoke_body(model_id):
+def _invoke_body(model_id, body):
     if "embed" in model_id:
-        return {"embedding": [0.001] * 256, "inputTextTokenCount": 8}, 8, None
+        dimensions = body.get("dimensions")
+        if not isinstance(dimensions, int) or isinstance(dimensions, bool) or dimensions <= 0:
+            dimensions = 256
+        vector = [0.001] * dimensions
+        resp = {"embedding": vector, "inputTextTokenCount": 8}
+        embedding_types = body.get("embeddingTypes")
+        if isinstance(embedding_types, list) and embedding_types:
+            resp["embeddingsByType"] = {
+                kind: [0] * dimensions if kind == "binary" else vector
+                for kind in embedding_types
+                if isinstance(kind, str)
+            }
+        return resp, 8, None
     if model_id.startswith("anthropic."):
         resp = {
             "id": "msg_bdrk_mock001",
@@ -149,6 +161,14 @@ def _invoke_body(model_id):
             "stop_reason": "end_turn",
             "stop_sequence": None,
             "usage": {"input_tokens": 5, "output_tokens": 10},
+        }
+        return resp, 5, 10
+    if model_id.startswith("meta."):
+        resp = {
+            "generation": "This is a response from the mock server.",
+            "prompt_token_count": 5,
+            "generation_token_count": 10,
+            "stop_reason": "stop",
         }
         return resp, 5, 10
     resp = {
@@ -194,7 +214,27 @@ def _titan_stream_chunks():
     ]
 
 
-def _anthropic_stream_chunks():
+def _llama_stream_chunks():
+    # Llama reports a running `generation_token_count` and sets
+    # `stop_reason` only on the last chunk.
+    return [
+        {
+            "generation": "This is ",
+            "prompt_token_count": 5,
+            "generation_token_count": 3,
+            "stop_reason": None,
+        },
+        {
+            "generation": "a test",
+            "prompt_token_count": None,
+            "generation_token_count": 10,
+            "stop_reason": "stop",
+            "amazon-bedrock-invocationMetrics": _INVOCATION_METRICS,
+        },
+    ]
+
+
+def _anthropic_stream_chunks(model_id):
     return [
         {
             "type": "message_start",
@@ -202,6 +242,7 @@ def _anthropic_stream_chunks():
                 "id": "msg_bdrk_mock001",
                 "type": "message",
                 "role": "assistant",
+                "model": model_id,
                 "content": [],
                 "stop_reason": None,
                 "usage": {"input_tokens": 5, "output_tokens": 0},
@@ -238,7 +279,9 @@ def _anthropic_stream_chunks():
 @bp.route("/model/<path:model_id>/invoke", methods=["POST"])
 def bedrock_invoke(model_id):
     """Handle Bedrock InvokeModel."""
-    resp, input_tokens, output_tokens = _invoke_body(model_id)
+    resp, input_tokens, output_tokens = _invoke_body(
+        model_id, request.get_json(force=True, silent=True) or {}
+    )
     headers = {
         "x-amzn-bedrock-input-token-count": str(input_tokens),
         "x-amzn-bedrock-content-type": "application/json",
@@ -250,11 +293,12 @@ def bedrock_invoke(model_id):
 
 def _stream_invoke(model_id):
     """Yield InvokeModelWithResponseStream chunks, each a framed model payload."""
-    chunks = (
-        _anthropic_stream_chunks()
-        if model_id.startswith("anthropic.")
-        else _titan_stream_chunks()
-    )
+    if model_id.startswith("anthropic."):
+        chunks = _anthropic_stream_chunks(model_id)
+    elif model_id.startswith("meta."):
+        chunks = _llama_stream_chunks()
+    else:
+        chunks = _titan_stream_chunks()
     for chunk in chunks:
         raw_bytes = json.dumps(chunk).encode("utf-8")
         payload = json.dumps({"bytes": base64.b64encode(raw_bytes).decode("ascii")}).encode("utf-8")
