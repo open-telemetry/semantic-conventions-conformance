@@ -38,6 +38,42 @@
       }
     },
     {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",

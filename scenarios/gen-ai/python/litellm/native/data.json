@@ -20,11 +20,13 @@
       "gen_ai.request.presence_penalty",
       "gen_ai.request.seed",
       "gen_ai.request.stop_sequences",
-      "gen_ai.request.stream",
       "gen_ai.request.temperature",
       "gen_ai.request.top_p",
+      "gen_ai.response.finish_reasons",
       "gen_ai.response.id",
       "gen_ai.response.model",
+      "gen_ai.response.time_to_first_chunk",
+      "gen_ai.usage.cache_read.input_tokens",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens",
       "server.address",
@@ -35,14 +37,17 @@
   "metrics": {
     "gen_ai.client.operation.duration": [
       "gen_ai.operation.name",
+      "gen_ai.provider.name",
       "gen_ai.request.model"
     ],
     "gen_ai.server.time_per_output_token": [
       "gen_ai.operation.name",
+      "gen_ai.provider.name",
       "gen_ai.request.model"
     ],
     "gen_ai.server.time_to_first_token": [
       "gen_ai.operation.name",
+      "gen_ai.provider.name",
       "gen_ai.request.model"
     ]
   },
@@ -61,18 +66,6 @@
       }
     },
     {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope 'litellm.integrations.opentelemetry' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "litellm.integrations.opentelemetry",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    },
-    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.framework' does not exist in the registry.",
       "signal_type": "metric",
@@ -96,24 +89,6 @@
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.duration",
-      "context": {
-        "attribute_key": "hidden_params"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.duration",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
-      }
-    },
-    {
-      "id": "missing_attribute",
       "message": "Attribute 'gen_ai.framework' does not exist in the registry.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.response.duration",
@@ -132,24 +107,6 @@
           "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.response.duration",
-      "context": {
-        "attribute_key": "hidden_params"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.response.duration",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
       }
     },
     {
@@ -194,24 +151,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage",
-      "context": {
-        "attribute_key": "hidden_params"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
-      }
-    },
-    {
       "id": "missing_metric",
       "message": "Metric does not exist in the registry.",
       "signal_type": "metric",
@@ -241,33 +180,6 @@
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.server.time_per_output_token",
-      "context": {
-        "attribute_key": "hidden_params"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.server.time_per_output_token",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'gen_ai.provider.name' is not present.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.server.time_per_output_token",
-      "context": {
-        "attribute_key": "gen_ai.provider.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
       "message": "Attribute 'gen_ai.framework' does not exist in the registry.",
       "signal_type": "metric",
       "signal_name": "gen_ai.server.time_to_first_token",
@@ -290,33 +202,6 @@
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.server.time_to_first_token",
-      "context": {
-        "attribute_key": "hidden_params"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.server.time_to_first_token",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'gen_ai.provider.name' is not present.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.server.time_to_first_token",
-      "context": {
-        "attribute_key": "gen_ai.provider.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
       "message": "Attribute 'gen_ai.framework' does not exist in the registry.",
       "signal_type": "metric",
       "signal_name": "gen_ai.usage.cost",
@@ -335,24 +220,6 @@
           "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.usage.cost",
-      "context": {
-        "attribute_key": "hidden_params"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.usage.cost",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
       }
     },
     {
@@ -362,45 +229,39 @@
       "signal_name": "gen_ai.usage.cost"
     },
     {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.openai.response.service_tier' is deprecated; reason = 'uncategorized', note = 'Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
-        "attribute_key": "gen_ai.openai.response.service_tier",
-        "deprecated": {
-          "note": "Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-          "reason": "uncategorized"
-        }
+        "attribute": "gen_ai.input.messages"
       }
     },
     {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.response.finish_reasons' has type 'string'. Type should be 'string[]'.",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
-        "attribute_key": "gen_ai.response.finish_reasons",
-        "attribute_type": "string",
-        "expected": "string[]"
+        "attribute": "gen_ai.input.messages"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
-        "attribute_key": "hidden_params"
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
@@ -423,380 +284,20 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'litellm.call_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute_key": "litellm.call_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'litellm.provider.model' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
         "attribute_key": "litellm.provider.model"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.request.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "llm.request.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.claude_subscription_usage' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.claude_subscription_usage"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.cold_storage_object_key' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.cold_storage_object_key"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.kubernetes_pod_routing' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.kubernetes_pod_routing"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.mcp_tool_call_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.mcp_tool_call_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.prompt_management_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.prompt_management_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_custom_headers' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.requester_custom_headers"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_ip_address' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.requester_ip_address"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.requester_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.routing_decision' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.routing_decision"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.spend_logs_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.spend_logs_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.team_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.team_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.usage_object' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.usage_object"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.used_client_oauth_token' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.used_client_oauth_token"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_agent' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_agent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_auth_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_auth_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_budget_reset_at' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_budget_reset_at"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_member_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_member_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_org_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_org_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_end_user_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_end_user_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_hash' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_hash"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_org_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_org_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_org_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_org_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_project_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_project_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_project_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_project_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_request_route' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_request_route"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_email' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_email"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.vector_store_request_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
-      "context": {
-        "attribute_key": "metadata.vector_store_request_metadata"
       }
     },
     {
@@ -810,175 +311,66 @@
       }
     },
     {
-      "id": "span_status_ok_set_by_instrumentation",
-      "message": "Span 'chat gpt-4o-audio-preview' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
       "signal_type": "span",
-      "signal_name": "chat gpt-4o-audio-preview",
+      "signal_name": "chat gpt-4o-mini",
       "context": {
-        "status_code": "ok"
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.completion.0.function_call.arguments' does not exist in the registry.",
+      "message": "Attribute 'gen_ai.tool.0.description' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "gen_ai.completion.0.function_call.arguments"
+        "attribute_key": "gen_ai.tool.0.description"
       }
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.completion.0.function_call.name' does not exist in the registry.",
+      "message": "Attribute 'gen_ai.tool.0.name' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "gen_ai.completion.0.function_call.name"
+        "attribute_key": "gen_ai.tool.0.name"
       }
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.discount_amount' does not exist in the registry.",
+      "message": "Attribute 'gen_ai.tool.0.parameters' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "gen_ai.cost.discount_amount"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.discount_percent' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.discount_percent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.input_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.input_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.margin_fixed_amount' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.margin_fixed_amount"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.margin_percent' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.margin_percent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.margin_total_amount' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.margin_total_amount"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.original_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.original_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.output_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.output_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.tool_usage_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.tool_usage_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.total_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.cost.total_cost"
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.openai.request.service_tier' is deprecated; reason = 'uncategorized', note = 'Replaced by `openai.request.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.openai.request.service_tier",
-        "deprecated": {
-          "note": "Replaced by `openai.request.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-          "reason": "uncategorized"
-        }
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.openai.response.service_tier' is deprecated; reason = 'uncategorized', note = 'Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.openai.response.service_tier",
-        "deprecated": {
-          "note": "Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-          "reason": "uncategorized"
-        }
-      }
-    },
-    {
-      "id": "type_mismatch",
-      "message": "Attribute 'gen_ai.response.finish_reasons' has type 'string'. Type should be 'string[]'.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.response.finish_reasons",
-        "attribute_type": "string",
-        "expected": "string[]"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "hidden_params"
+        "attribute_key": "gen_ai.tool.0.parameters"
       }
     },
     {
@@ -1001,6 +393,105 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'litellm.call_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.call_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.discount_amount' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.discount_amount"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.discount_percent' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.discount_percent"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.input' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.input"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.margin_fixed_amount' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.margin_fixed_amount"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.margin_percent' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.margin_percent"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.margin_total_amount' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.margin_total_amount"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.original' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.original"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.output' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.output"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.tool_usage' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.tool_usage"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.total' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute_key": "litellm.cost.total"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'litellm.provider.model' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
@@ -1010,398 +501,20 @@
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'llm.request.functions.0.description' does not exist in the registry.",
+      "message": "Attribute 'litellm.request.streaming' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "llm.request.functions.0.description"
+        "attribute_key": "litellm.request.streaming"
       }
     },
     {
       "id": "missing_attribute",
-      "message": "Attribute 'llm.request.functions.0.name' does not exist in the registry.",
+      "message": "Attribute 'litellm.request.tools.declared' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "llm.request.functions.0.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.request.functions.0.parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "llm.request.functions.0.parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.request.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "llm.request.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.claude_subscription_usage' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.claude_subscription_usage"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.cold_storage_object_key' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.cold_storage_object_key"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.kubernetes_pod_routing' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.kubernetes_pod_routing"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.mcp_tool_call_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.mcp_tool_call_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.prompt_management_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.prompt_management_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_custom_headers' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.requester_custom_headers"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_ip_address' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.requester_ip_address"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.requester_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.routing_decision' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.routing_decision"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.spend_logs_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.spend_logs_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.team_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.team_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.usage_object' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.usage_object"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.used_client_oauth_token' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.used_client_oauth_token"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_agent' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_agent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_auth_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_auth_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_budget_reset_at' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_budget_reset_at"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_member_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_member_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_org_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_org_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_end_user_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_end_user_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_hash' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_hash"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_org_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_org_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_org_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_org_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_project_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_project_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_project_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_project_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_request_route' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_request_route"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_email' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_email"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.vector_store_request_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "metadata.vector_store_request_metadata"
+        "attribute_key": "litellm.request.tools.declared"
       }
     },
     {
@@ -1415,120 +528,21 @@
       }
     },
     {
-      "id": "span_status_ok_set_by_instrumentation",
-      "message": "Span 'chat gpt-4o-mini' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "status_code": "ok"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.discount_amount' does not exist in the registry.",
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
       "signal_type": "span",
       "signal_name": "embeddings text-embedding-3-small",
       "context": {
-        "attribute_key": "gen_ai.cost.discount_amount"
+        "attribute": "gen_ai.input.messages"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.discount_percent' does not exist in the registry.",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "embeddings text-embedding-3-small",
       "context": {
-        "attribute_key": "gen_ai.cost.discount_percent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.input_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.cost.input_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.margin_fixed_amount' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.cost.margin_fixed_amount"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.margin_percent' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.cost.margin_percent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.margin_total_amount' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.cost.margin_total_amount"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.original_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.cost.original_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.output_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.cost.output_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.tool_usage_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.cost.tool_usage_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.cost.total_cost' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.cost.total_cost"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'hidden_params' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "hidden_params"
+        "attribute": "gen_ai.input.messages"
       }
     },
     {
@@ -1551,380 +565,110 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'litellm.call_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.call_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.discount_amount' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.discount_amount"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.discount_percent' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.discount_percent"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.input' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.input"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.margin_fixed_amount' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.margin_fixed_amount"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.margin_percent' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.margin_percent"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.margin_total_amount' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.margin_total_amount"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.original' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.original"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.output' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.output"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.tool_usage' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.tool_usage"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'litellm.cost.total' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute_key": "litellm.cost.total"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'litellm.provider.model' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "embeddings text-embedding-3-small",
       "context": {
         "attribute_key": "litellm.provider.model"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.request.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "llm.request.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.applied_guardrails' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.applied_guardrails"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.claude_subscription_usage' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.claude_subscription_usage"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.cold_storage_object_key' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.cold_storage_object_key"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.kubernetes_pod_routing' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.kubernetes_pod_routing"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.mcp_tool_call_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.mcp_tool_call_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.prompt_management_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.prompt_management_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_custom_headers' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.requester_custom_headers"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_ip_address' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.requester_ip_address"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.requester_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.requester_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.routing_decision' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.routing_decision"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.spend_logs_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.spend_logs_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.team_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.team_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.usage_object' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.usage_object"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.used_client_oauth_token' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.used_client_oauth_token"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_agent' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_agent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_auth_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_auth_metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_budget_reset_at' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_budget_reset_at"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_member_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_member_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_org_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_org_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_customer_team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_customer_team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_end_user_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_end_user_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_hash' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_hash"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_org_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_org_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_org_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_org_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_project_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_project_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_project_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_project_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_request_route' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_request_route"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_alias' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_alias"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_team_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_team_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_email' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_email"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_max_budget' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_max_budget"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.user_api_key_user_spend' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.user_api_key_user_spend"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata.vector_store_request_metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "metadata.vector_store_request_metadata"
       }
     },
     {
@@ -1945,15 +689,6 @@
       "context": {
         "missing_attribute": "gen_ai.request.encoding_formats",
         "operation": "embeddings"
-      }
-    },
-    {
-      "id": "span_status_ok_set_by_instrumentation",
-      "message": "Span 'embeddings text-embedding-3-small' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "status_code": "ok"
       }
     }
   ]

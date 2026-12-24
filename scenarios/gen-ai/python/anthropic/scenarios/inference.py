@@ -22,5 +22,6 @@ Anthropic().messages.create(
     messages=[{"role": "user", "content": "Say this is a test"}],
     max_tokens=100,
     stop_sequences=["\n\n"],
+    service_tier="auto",
     extra_body={"temperature": 0.5, "top_p": 0.9, "top_k": 10},
 )

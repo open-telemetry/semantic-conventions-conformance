@@ -63,26 +63,23 @@ def _stream_invoke(agent_id, alias_id, session_id, *, enable_trace=False, stream
         for text in parts
     ]
     if enable_trace:
-        events.append(
-            (
-                "trace",
-                {
-                    "agentId": agent_id,
-                    "agentAliasId": alias_id,
-                    "agentVersion": "1",
-                    "sessionId": session_id,
-                    "eventTime": "2026-04-08T00:00:00Z",
-                    "trace": {
-                        "customOrchestrationTrace": {
-                            "traceId": "trace-mock-001",
-                            "event": {
-                                "text": "Mock orchestration trace",
-                            },
-                        }
+        trace_payload = {
+            "sessionId": session_id,
+            "eventTime": "2026-04-08T00:00:00Z",
+            "trace": {
+                "customOrchestrationTrace": {
+                    "traceId": "trace-mock-001",
+                    "event": {
+                        "text": "Mock orchestration trace",
                     },
-                },
-            )
-        )
+                }
+            },
+        }
+        if agent_id is not None:
+            trace_payload["agentId"] = agent_id
+            trace_payload["agentAliasId"] = alias_id
+            trace_payload["agentVersion"] = "1"
+        events.append(("trace", trace_payload))
     for event_type, body in events:
         payload = json.dumps(body).encode("utf-8")
         yield encode_aws_event_stream_message(event_type, payload)
@@ -105,6 +102,27 @@ def bedrock_agent_invoke(agent_id, alias_id, session_id):
         headers={
             "x-amzn-bedrock-agent-session-id": session_id,
             "x-amz-bedrock-agent-content-type": "application/json",
+        },
+    )
+
+
+@bp.route("/agents/<session_id>", methods=["POST"])
+def bedrock_inline_agent_invoke(session_id):
+    """Handle Bedrock Agent Runtime InvokeInlineAgent."""
+    body = request.get_json(silent=True) or {}
+    streaming = body.get("streamingConfigurations") or {}
+    return Response(
+        _stream_invoke(
+            None,
+            None,
+            session_id,
+            enable_trace=bool(body.get("enableTrace")),
+            stream_final_response=bool(streaming.get("streamFinalResponse")),
+        ),
+        mimetype="application/vnd.amazon.eventstream",
+        headers={
+            "x-amz-bedrock-agent-session-id": session_id,
+            "x-amzn-bedrock-agent-content-type": "application/json",
         },
     )
 
@@ -133,11 +151,39 @@ def bedrock_retrieve(knowledge_base_id: str) -> dict[str, object]:
     }
 
 
+def _knowledge_base_id(body: dict[str, object]) -> str:
+    config = body.get("retrieveAndGenerateConfiguration") or {}
+    kb_config = config.get("knowledgeBaseConfiguration") or {} if isinstance(config, dict) else {}
+    return (kb_config.get("knowledgeBaseId") if isinstance(kb_config, dict) else None) or "KB12345678"
+
+
+def _knowledge_base_citation(kb_id: str, text: str) -> dict[str, object]:
+    return {
+        "generatedResponsePart": {
+            "textResponsePart": {
+                "span": {"start": 0, "end": len(text)},
+                "text": text,
+            }
+        },
+        "retrievedReferences": [
+            {
+                "content": {"type": "TEXT", "text": text},
+                "location": {
+                    "type": "S3",
+                    "s3Location": {"uri": f"s3://{kb_id}/document-1.txt"},
+                },
+            }
+        ],
+    }
+
+
 @bp.route("/retrieveAndGenerate", methods=["POST"])
 def bedrock_retrieve_and_generate() -> dict[str, object]:
     body = request.get_json(silent=True) or {}
+    text = "Paris is the capital of France."
     return {
-        "output": {"text": "Paris is the capital of France."},
+        "output": {"text": text},
+        "citations": [_knowledge_base_citation(_knowledge_base_id(body), text)],
         "sessionId": body.get("sessionId", "mock-session-001"),
     }
 
@@ -145,9 +191,15 @@ def bedrock_retrieve_and_generate() -> dict[str, object]:
 @bp.route("/retrieveAndGenerateStream", methods=["POST"])
 def bedrock_retrieve_and_generate_stream() -> Response:
     body = request.get_json(silent=True) or {}
+    text = "Paris is the capital of France."
+    events = [
+        ("output", {"text": "Paris is the capital "}),
+        ("output", {"text": "of France."}),
+        ("citation", _knowledge_base_citation(_knowledge_base_id(body), text)),
+    ]
     chunks = (
-        encode_aws_event_stream_message("output", json.dumps({"text": text}).encode("utf-8"))
-        for text in ["Paris is the capital ", "of France."]
+        encode_aws_event_stream_message(event_type, json.dumps(payload).encode("utf-8"))
+        for event_type, payload in events
     )
     return Response(
         chunks,

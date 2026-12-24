@@ -58,6 +58,33 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat mistral-small-latest",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat mistral-small-latest",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat mistral-small-latest",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
@@ -99,6 +126,24 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat pixtral-12b-latest",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat pixtral-12b-latest",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'http.url' is deprecated; reason = 'renamed', note = 'Replaced by `url.full`.'.",
       "signal_type": "span",
@@ -137,6 +182,34 @@
       "signal_name": "chat voxtral-mini-latest",
       "context": {
         "attribute_key": "agent.trace.public"
+      }
+    },
+    {
+      "id": "genai_content_part_type",
+      "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'input_audio'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+      "signal_type": "span",
+      "signal_name": "chat voxtral-mini-latest",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "part_type": "input_audio"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat voxtral-mini-latest",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat voxtral-mini-latest",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {

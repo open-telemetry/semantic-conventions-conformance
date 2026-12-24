@@ -167,6 +167,337 @@
     },
     {
       "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.InvokeAgent",
+      "context": {
+        "attribute_key": "http.status_code",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retry_attempts' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.InvokeAgent",
+      "context": {
+        "attribute_key": "retry_attempts"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.InvokeAgent",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.InvokeAgent",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.InvokeInlineAgent",
+      "context": {
+        "attribute_key": "http.status_code",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retry_attempts' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.InvokeInlineAgent",
+      "context": {
+        "attribute_key": "retry_attempts"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.InvokeInlineAgent",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.InvokeInlineAgent",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.Retrieve",
+      "context": {
+        "attribute_key": "http.status_code",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retry_attempts' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.Retrieve",
+      "context": {
+        "attribute_key": "retry_attempts"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.Retrieve",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.Retrieve",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.RetrieveAndGenerate",
+      "context": {
+        "attribute_key": "http.status_code",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retry_attempts' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.RetrieveAndGenerate",
+      "context": {
+        "attribute_key": "retry_attempts"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.RetrieveAndGenerate",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.RetrieveAndGenerate",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.RetrieveAndGenerateStream",
+      "context": {
+        "attribute_key": "http.status_code",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retry_attempts' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.RetrieveAndGenerateStream",
+      "context": {
+        "attribute_key": "retry_attempts"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.RetrieveAndGenerateStream",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "Bedrock Agent Runtime.RetrieveAndGenerateStream",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute_key": "http.status_code",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retry_attempts' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute_key": "retry_attempts"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat anthropic.claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.provider.name'",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.provider.name",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat anthropic.claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat anthropic.claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "deprecated",
       "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
@@ -254,6 +585,117 @@
       "context": {
         "missing_attribute": "gen_ai.response.model",
         "operation": "chat"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "attribute_key": "gen_ai.system",
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'http.status_code' is deprecated; reason = 'renamed', note = 'Replaced by `http.response.status_code`.'.",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "attribute_key": "http.status_code",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "http.response.status_code"
+        }
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retry_attempts' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "attribute_key": "retry_attempts"
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "attribute_key": "rpc.service",
+        "deprecated": {
+          "note": "Value should be included in `rpc.method` which is expected to be a fully-qualified name.",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
+      "message": "Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "attribute_key": "rpc.system",
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "rpc.system.name"
+        }
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion amazon.titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'gen_ai.provider.name'",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.provider.name",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion amazon.titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion amazon.titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'gen_ai.response.id'",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.id",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion amazon.titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion amazon.titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "text_completion amazon.titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "text_completion"
       }
     }
   ]

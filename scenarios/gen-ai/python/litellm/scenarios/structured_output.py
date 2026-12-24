@@ -7,6 +7,8 @@ Asking for a schema is what ``gen_ai.output.type`` describes, so the request
 names one rather than only asking for "some JSON".
 """
 
+import asyncio
+
 import litellm
 from litellm.litellm_core_utils.thread_pool_executor import executor
 
@@ -36,15 +38,11 @@ REQUEST = {
 }
 
 
-def run() -> None:
-    litellm.completion(**REQUEST)
-    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
-    executor.shutdown(wait=True)
-
-
-async def arun() -> None:
+async def run() -> None:
     await litellm.acompletion(**REQUEST)
 
 
 if __name__ == "__main__":
-    run()
+    asyncio.run(run())
+    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
+    executor.shutdown(wait=True)

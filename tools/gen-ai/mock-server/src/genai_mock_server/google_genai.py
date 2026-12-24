@@ -373,6 +373,37 @@ def _tool_response(body):
     return resp
 
 
+_VALID_GENERATE_SERVICE_TIERS = ("standard", "flex", "priority")
+_VALID_INTERACTION_SERVICE_TIERS = ("standard", "flex", "priority", "deferred")
+_CONTINUATION_MARKER = "[MOCK_REQUIRES_CONTINUATION]"
+_INTERACTION_MEDIA_TYPES = ("image", "audio", "video", "document")
+_INTERACTION_MEDIA_TOKENS = {
+    "image": 258,
+    "audio": 120,
+    "video": 300,
+    "document": 180,
+}
+
+
+def _served_service_tier(body, valid=_VALID_GENERATE_SERVICE_TIERS):
+    requested = body.get("serviceTier") or body.get("service_tier")
+    if requested in valid:
+        return requested
+    return "standard"
+
+
+def _with_service_tier(response, body):
+    if "usageMetadata" not in response:
+        return response
+    return {
+        **response,
+        "usageMetadata": {
+            **response["usageMetadata"],
+            "serviceTier": _served_service_tier(body),
+        },
+    }
+
+
 def _with_traffic_type(response):
     if "usageMetadata" not in response:
         return response
@@ -382,9 +413,52 @@ def _with_traffic_type(response):
     }
 
 
-def _stream_chunks(*, vertex=False):
+def _stream_chunks(*, vertex=False, body=None):
     """Return the list of streaming chunks for Google GenAI / Vertex AI."""
+    body = body or {}
     chunks = []
+    if (
+        not vertex
+        and body.get("tools")
+        and not _has_function_response(body)
+        and (call_part := _function_call_part(body)) is not None
+    ):
+        base_usage = {
+            "promptTokenCount": 25,
+            "candidatesTokenCount": 12,
+            "thoughtsTokenCount": 3,
+            "totalTokenCount": 40,
+        }
+        chunks = [
+            {
+                "candidates": [
+                    {
+                        "content": {"role": "model", "parts": [call_part]},
+                        "index": 0,
+                    }
+                ],
+                "usageMetadata": base_usage.copy(),
+                "modelVersion": "gemini-2.0-flash",
+                "responseId": "resp-mock-stream-call-001",
+            },
+            {
+                "candidates": [
+                    {
+                        "content": {"role": "model", "parts": [{"text": ""}]},
+                        "finishReason": "STOP",
+                        "index": 0,
+                    }
+                ],
+                "usageMetadata": {
+                    **base_usage,
+                    "serviceTier": _served_service_tier(body),
+                },
+                "modelVersion": "gemini-2.0-flash",
+                "responseId": "resp-mock-stream-call-001",
+            },
+        ]
+        return chunks
+
     words = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
     for index, word in enumerate(words, start=1):
         candidate_tokens = 2 * index
@@ -418,6 +492,8 @@ def _stream_chunks(*, vertex=False):
     )
     if vertex:
         chunks[-1] = _with_traffic_type(chunks[-1])
+    else:
+        chunks[-1] = _with_service_tier(chunks[-1], body)
     # Real Gemini streams carry both on every chunk.
     for chunk in chunks:
         chunk["modelVersion"] = "gemini-2.0-flash"
@@ -425,9 +501,9 @@ def _stream_chunks(*, vertex=False):
     return chunks
 
 
-def _stream_ndjson():
+def _stream_ndjson(body=None):
     """Yield line-delimited JSON chunks for Google GenAI streaming."""
-    for chunk in _stream_chunks():
+    for chunk in _stream_chunks(body=body):
         yield json.dumps(chunk) + "\n"
 
 
@@ -462,13 +538,13 @@ def google_genai(model_action):
     """Handle Google GenAI API requests (generateContent, streamGenerateContent, embedContent)."""
     body = request.get_json(silent=True) or {}
     if ":streamGenerateContent" in model_action:
-        return Response(_stream_ndjson(), mimetype="application/x-ndjson")
+        return Response(_stream_ndjson(body), mimetype="application/x-ndjson")
     if ":batchEmbedContents" in model_action:
         return _batch_embedding_response(body)
     if ":embedContent" in model_action:
         return EMBEDDING_RESPONSE
     # :generateContent or any other action
-    return _generate_content_response(body)
+    return _with_service_tier(_generate_content_response(body), body)
 
 
 def _generate_content_response(body):
@@ -504,7 +580,26 @@ def google_genai_interactions():
         "interaction-mock-123",
         body.get("model", "gemini-2.0-flash"),
         body.get("previous_interaction_id"),
+        service_tier=_served_service_tier(body, _VALID_INTERACTION_SERVICE_TIERS),
     )
+    if body.get("agent"):
+        del resp["model"]
+        resp["agent"] = body["agent"]
+    _apply_interaction_usage(resp, body)
+    if body.get("continuation_token"):
+        resp["id"] = "interaction-mock-continuation-2"
+    elif _CONTINUATION_MARKER in _interaction_input_text(body.get("input")):
+        resp["id"] = "interaction-mock-continuation-1"
+        resp["status"] = "requires_continuation"
+        resp["continuation_token"] = "mock-continuation-token"
+    function_call = (
+        None
+        if resp["status"] == "requires_continuation"
+        else _interaction_function_call(body)
+    )
+    if function_call:
+        resp["steps"] = [function_call]
+        resp["status"] = "requires_action"
     if any(tool.get("type") == "google_search" for tool in body.get("tools") or []):
         resp["steps"] = [
             {
@@ -521,23 +616,161 @@ def google_genai_interactions():
             },
             *resp["steps"],
         ]
+    if body.get("stream") is True:
+        return _interaction_sse(resp)
     return resp
 
 
 @bp.route("/v1/interactions/<interaction_id>", methods=["GET"])
 @bp.route("/v1beta/interactions/<interaction_id>", methods=["GET"])
-def google_genai_get_interaction(interaction_id: str) -> dict[str, object]:
+def google_genai_get_interaction(interaction_id: str):
     """Return a completed interaction without requiring a preceding create."""
-    return _interaction_response(interaction_id, "gemini-2.0-flash")
+    resp = _interaction_response(interaction_id, "gemini-2.0-flash")
+    if request.args.get("stream") == "true":
+        return _interaction_sse(resp)
+    return resp
+
+
+def _interaction_input_items(value):
+    """Flatten interaction input (a string, steps or content blocks) into items."""
+    if isinstance(value, dict):
+        return [value, *_interaction_input_items(value.get("content"))]
+    if isinstance(value, list):
+        return [item for entry in value for item in _interaction_input_items(entry)]
+    return []
+
+
+def _interaction_input_text(value):
+    if isinstance(value, str):
+        return value
+    return " ".join(
+        item["text"]
+        for item in _interaction_input_items(value)
+        if isinstance(item.get("text"), str)
+    )
+
+
+def _apply_interaction_usage(resp, body):
+    """Report thought tokens when thinking is enabled and modality tokens for media input."""
+    usage = resp["usage"]
+    config = body.get("generation_config") or {}
+    thinking_level = config.get("thinking_level")
+    if thinking_level and thinking_level != "minimal":
+        usage["total_thought_tokens"] = 3
+        usage["total_tokens"] += 3
+    media_totals: dict[str, int] = {}
+    for item in _interaction_input_items(body.get("input")):
+        kind = item.get("type")
+        if kind in _INTERACTION_MEDIA_TYPES:
+            media_totals[kind] = media_totals.get(kind, 0) + _INTERACTION_MEDIA_TOKENS[kind]
+    if media_totals:
+        input_by_modality = [{"modality": "text", "tokens": 12}]
+        input_by_modality.extend(
+            {"modality": modality, "tokens": count}
+            for modality, count in media_totals.items()
+        )
+        total_input = sum(entry["tokens"] for entry in input_by_modality)
+        usage["total_input_tokens"] = total_input
+        usage["input_tokens_by_modality"] = input_by_modality
+        usage["output_tokens_by_modality"] = [{"modality": "text", "tokens": usage["total_output_tokens"]}]
+        usage["total_cached_tokens"] = 6
+        usage["cached_tokens_by_modality"] = [{"modality": "text", "tokens": 6}]
+        usage["total_tokens"] = (
+            total_input + usage["total_output_tokens"] + usage["total_thought_tokens"]
+        )
+
+
+def _interaction_function_call(body):
+    """Call the first declared function, unless the input already answers one."""
+    if any(
+        item.get("type") == "function_result"
+        for item in _interaction_input_items(body.get("input"))
+    ):
+        return None
+    function = next(
+        (tool for tool in body.get("tools") or [] if tool.get("type") == "function"),
+        None,
+    )
+    if function is None:
+        return None
+    return {
+        "type": "function_call",
+        "id": "call_mock_001",
+        "name": function.get("name"),
+        "arguments": mock_tool_arguments({"parameters": function.get("parameters") or {}}),
+    }
+
+
+def _interaction_sse(resp):
+    """Stream an interaction as Interactions API server-sent events."""
+    owner = {key: resp[key] for key in ("model", "agent") if key in resp}
+    events = [
+        {
+            "event_type": "interaction.created",
+            "interaction": {
+                "id": resp["id"],
+                "object": "interaction",
+                "status": "in_progress",
+                **owner,
+            },
+        },
+        {
+            "event_type": "interaction.status_update",
+            "interaction_id": resp["id"],
+            "status": "in_progress",
+        },
+    ]
+    for index, step in enumerate(resp["steps"]):
+        if step["type"] == "model_output":
+            events.append(
+                {"event_type": "step.start", "index": index, "step": {"type": "model_output"}}
+            )
+            for content in step["content"]:
+                if content.get("type") == "text" and isinstance(content.get("text"), str):
+                    words = content["text"].split(" ")
+                    for word_index, word in enumerate(words):
+                        piece = word if word_index == len(words) - 1 else f"{word} "
+                        events.append(
+                            {
+                                "event_type": "step.delta",
+                                "index": index,
+                                "delta": {"type": "text", "text": piece},
+                            }
+                        )
+                else:
+                    events.append({"event_type": "step.delta", "index": index, "delta": content})
+        else:
+            events.append({"event_type": "step.start", "index": index, "step": step})
+        events.append({"event_type": "step.stop", "index": index})
+    completed = {
+        key: value
+        for key, value in resp.items()
+        if key != "steps" and (key != "previous_interaction_id" or value is not None)
+    }
+    events.append(
+        {"event_type": "interaction.completed", "interaction": {**completed, "object": "interaction"}}
+    )
+
+    def generate():
+        for event in events:
+            yield f"event: {event['event_type']}\n{sse(event)}"
+        yield "event: done\ndata: [DONE]\n\n"
+
+    return Response(generate(), mimetype="text/event-stream")
 
 
 def _interaction_response(
-    interaction_id: str, model: str, previous_interaction_id: str | None = None
+    interaction_id: str,
+    model: str,
+    previous_interaction_id: str | None = None,
+    *,
+    service_tier: str = "standard",
 ) -> dict[str, object]:
     return {
         "id": interaction_id,
         "model": model,
         "status": "completed",
+        "service_tier": service_tier,
         "previous_interaction_id": previous_interaction_id,
         "steps": [
             {
