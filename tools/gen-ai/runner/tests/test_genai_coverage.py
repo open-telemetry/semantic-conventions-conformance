@@ -86,7 +86,7 @@ def _reduce_for(model):
                 spans=signals(span_types, "spans"),
                 events=signals(events, "events"),
                 metrics=signals(metrics, "metrics"),
-                resources=resources,
+                resources={frozenset(resources)},
             ),
             model,
         )

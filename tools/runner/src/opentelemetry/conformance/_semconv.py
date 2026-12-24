@@ -18,7 +18,7 @@ recognise its span types — and gets a ``build_data`` back.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Mapping
+from typing import TYPE_CHECKING, Any, Callable, Collection, Mapping
 
 from ._report import ClassifySpan, Observed, finding_list, read
 
@@ -92,7 +92,7 @@ def _signals(
 
 
 def _entities(
-    resources: set[str],
+    resources: Collection[frozenset[str]],
     declared: Mapping[str, Any],
 ) -> dict[str, dict[str, list[str]]]:
     """Which of each declared entity's identity and description attributes the run carried on its resources.
@@ -104,12 +104,15 @@ def _entities(
     """
     recorded: dict[str, dict[str, list[str]]] = {}
     for name, entity in sorted(declared.items()):
-        identity = entity.get("identity", {})
-        if not identity or not set(identity).issubset(resources):
+        identity = set(entity.get("identity", {}))
+        identified = [r for r in resources if identity and identity <= r]
+        if not identified:
             continue
-        description = entity.get("description", {})
+        carried = frozenset[str]().union(*identified)
         recorded[name] = {
-            "identity": sorted(identity.keys() & resources),
-            "description": sorted(description.keys() & resources),
+            "identity": sorted(identity),
+            "description": sorted(
+                entity.get("description", {}).keys() & carried
+            ),
         }
     return recorded

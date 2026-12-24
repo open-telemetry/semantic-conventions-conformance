@@ -410,7 +410,7 @@ def test_a_resource_carries_its_valid_attributes(tmp_path) -> None:
 
     resources = read(tmp_path, by_kind).resources
 
-    assert resources == {"k8s.pod.uid", "k8s.pod.name"}
+    assert resources == {frozenset({"k8s.pod.uid", "k8s.pod.name"})}
 # ── reducing against the model ─────────────────────────────────────
 
 
@@ -458,7 +458,7 @@ def test_a_metric_the_run_emitted_bare_is_still_recorded() -> None:
 
 def test_an_entity_is_recorded_when_its_identity_attribute_is_present() -> None:
     data = _reduce(
-        Observed(resources={"k8s.pod.uid", "k8s.pod.name"}),
+        Observed(resources={frozenset({"k8s.pod.uid", "k8s.pod.name"})}),
         MODEL,
     )
 
@@ -470,7 +470,7 @@ def test_an_entity_is_recorded_when_its_identity_attribute_is_present() -> None:
 
 def test_an_entity_with_no_description_attributes_records_empty_description() -> None:
     data = _reduce(
-        Observed(resources={"k8s.pod.uid"}),
+        Observed(resources={frozenset({"k8s.pod.uid"})}),
         MODEL,
     )
 
@@ -483,7 +483,7 @@ def test_an_entity_with_no_description_attributes_records_empty_description() ->
 def test_an_entity_is_not_recorded_if_only_descriptive_attributes_are_present() -> None:
     """An entity is recognised by its identifying attributes; description alone is not presence."""
     data = _reduce(
-        Observed(resources={"k8s.pod.name"}),
+        Observed(resources={frozenset({"k8s.pod.name"})}),
         MODEL,
     )
 
@@ -504,18 +504,18 @@ def test_an_entity_with_multiple_identity_attributes_requires_all_of_them() -> N
     }
 
     partial = _reduce(
-        Observed(resources={"service.name", "service.version"}),
+        Observed(resources={frozenset({"service.name", "service.version"})}),
         model,
     )
     assert partial["entities"] == {}
 
     complete = _reduce(
         Observed(
-            resources={
+            resources={frozenset({
                 "service.name",
                 "service.instance.id",
                 "service.version",
-            }
+            })}
         ),
         model,
     )
@@ -530,9 +530,44 @@ def test_an_entity_with_multiple_identity_attributes_requires_all_of_them() -> N
     }
 
 
+def test_an_entity_is_identified_by_one_resource(tmp_path: Path) -> None:
+    """Two resources with half an identity each don't make a whole one."""
+    model = {
+        "entities": {
+            "service.instance": {
+                "identity": {
+                    "service.name": "required",
+                    "service.instance.id": "required",
+                },
+                "description": {"service.version": "recommended"},
+            }
+        }
+    }
+    name, instance, version = (
+        attribute(f"service.{part}") for part in ("name", "instance.id", "version")
+    )
+
+    def reduced() -> dict[str, object]:
+        observed = read(tmp_path, by_kind)
+        return _reduce(observed, model)["entities"]
+
+    write_report(tmp_path, "one", samples=[resource_sample(name, version)])
+    write_report(tmp_path, "two", samples=[resource_sample(instance)])
+    assert reduced() == {}
+
+    # And what describes it comes from a resource that identifies it.
+    write_report(tmp_path, "two", samples=[resource_sample(name, instance)])
+    assert reduced() == {
+        "service.instance": {
+            "identity": ["service.instance.id", "service.name"],
+            "description": [],
+        }
+    }
+
+
 def test_an_entity_the_run_did_not_emit_attributes_for_is_dropped() -> None:
     data = _reduce(
-        Observed(resources={"unrelated.resource.attr"}),
+        Observed(resources={frozenset({"unrelated.resource.attr"})}),
         MODEL,
     )
 
@@ -560,7 +595,7 @@ def test_the_file_is_written_in_a_stable_order() -> None:
                 )
             },
             metrics={"http.server.request.duration": signal("error.type")},
-            resources={"k8s.pod.name", "k8s.pod.uid"},
+            resources={frozenset({"k8s.pod.name", "k8s.pod.uid"})},
         ),
         MODEL,
     )

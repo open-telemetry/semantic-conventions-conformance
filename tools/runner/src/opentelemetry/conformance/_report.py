@@ -93,7 +93,9 @@ class Observed:
     metrics: Carried = field(default_factory=dict[str, "set[str]"])
     events: Carried = field(default_factory=dict[str, "set[str]"])
     findings: "set[Finding]" = field(default_factory=set["Finding"])
-    resources: set[str] = field(default_factory=set[str])
+    # The attribute names of each distinct resource, kept apart because an
+    # entity is identified by one resource.
+    resources: set[frozenset[str]] = field(default_factory=set[frozenset[str]])
 
 
 def collect_findings(document: object) -> set[Finding]:
@@ -198,7 +200,7 @@ def _read_sample(
 
     resource = _mapping(entry.get("resource"))
     if resource:
-        observed.resources.update(carried_attributes(resource))
+        observed.resources.add(frozenset(carried_attributes(resource)))
 
     span = _mapping(entry.get("span"))
     if span:
