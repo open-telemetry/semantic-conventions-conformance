@@ -1717,7 +1717,10 @@ def test_bedrock_invoke_answers_in_the_model_family_shape(client):
 @pytest.mark.parametrize(
     ("model_id", "body", "expected_dimensions", "expected_types"),
     [
-        pytest.param("amazon.titan-embed-text-v1", {"inputText": "hi"}, 256, None, id="default"),
+        pytest.param("amazon.titan-embed-text-v1", {"inputText": "hi"}, 1536, None, id="v1"),
+        pytest.param(
+            "amazon.titan-embed-text-v2:0", {"inputText": "hi"}, 1024, ["float"], id="v2-default"
+        ),
         pytest.param(
             "amazon.titan-embed-text-v2:0",
             {"inputText": "hi", "dimensions": 512, "embeddingTypes": ["float"]},
@@ -1744,6 +1747,18 @@ def test_bedrock_invoke_embeddings_return_a_vector_and_input_tokens(
     else:
         assert set(payload["embeddingsByType"]) == set(expected_types)
         assert len(payload["embeddingsByType"]["float"]) == expected_dimensions
+
+
+def test_bedrock_invoke_titan_v2_binary_only_omits_float_embedding(client):
+    response = client.post(
+        "/model/amazon.titan-embed-text-v2:0/invoke",
+        json={"inputText": "hi", "embeddingTypes": ["binary"]},
+    )
+    assert response.status_code == 200
+    payload = response.json
+    assert "embedding" not in payload
+    assert set(payload["embeddingsByType"]) == {"binary"}
+    assert len(payload["embeddingsByType"]["binary"]) == 1024
 
 
 def test_bedrock_invoke_parses_json_body_without_json_content_type(client):

@@ -135,16 +135,21 @@ def _invoke_body(model_id, body):
     if "embed" in model_id:
         dimensions = body.get("dimensions")
         if not isinstance(dimensions, int) or isinstance(dimensions, bool) or dimensions <= 0:
-            dimensions = 256
-        vector = [0.001] * dimensions
-        resp = {"embedding": vector, "inputTextTokenCount": 8}
+            dimensions = 1024
+        if "titan-embed-text-v1" in model_id:
+            return {"embedding": [0.001] * 1536, "inputTextTokenCount": 8}, 8, None
         embedding_types = body.get("embeddingTypes")
-        if isinstance(embedding_types, list) and embedding_types:
-            resp["embeddingsByType"] = {
-                kind: [0] * dimensions if kind == "binary" else vector
-                for kind in embedding_types
-                if isinstance(kind, str)
-            }
+        if not isinstance(embedding_types, list) or not embedding_types:
+            embedding_types = ["float"]
+        vector = [0.001] * dimensions
+        by_type = {
+            kind: [0] * dimensions if kind == "binary" else vector
+            for kind in embedding_types
+            if isinstance(kind, str)
+        }
+        resp = {"inputTextTokenCount": 8, "embeddingsByType": by_type}
+        if "float" in by_type:
+            resp["embedding"] = vector
         return resp, 8, None
     if model_id.startswith("anthropic."):
         resp = {
