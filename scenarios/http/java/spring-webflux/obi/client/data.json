@@ -167,8 +167,10 @@
       "signal_name": "GET /status/{code}",
       "context": {
         "attribute_key": "service.peer.name",
-        "deprecation_note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -178,8 +180,10 @@
       "signal_name": "GET /users/{userId}",
       "context": {
         "attribute_key": "service.peer.name",
-        "deprecation_note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -189,8 +193,10 @@
       "signal_name": "POST /items",
       "context": {
         "attribute_key": "service.peer.name",
-        "deprecation_note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Use `server.service.name` on the client side or `client.service.name` on the server side.",
+          "reason": "uncategorized"
+        }
       }
     }
   ]

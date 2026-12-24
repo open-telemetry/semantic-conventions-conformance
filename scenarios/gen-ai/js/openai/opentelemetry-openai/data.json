@@ -1,7 +1,9 @@
 {
   "spans": {
     "gen_ai.client.embeddings": [
+      "gen_ai.embeddings.dimension.count",
       "gen_ai.operation.name",
+      "gen_ai.provider.name",
       "gen_ai.request.encoding_formats",
       "gen_ai.request.model",
       "gen_ai.response.model",
@@ -10,34 +12,129 @@
       "server.port"
     ],
     "gen_ai.client.inference": [
+      "gen_ai.input.messages",
       "gen_ai.operation.name",
+      "gen_ai.output.messages",
+      "gen_ai.output.type",
       "gen_ai.provider.name",
       "gen_ai.request.frequency_penalty",
       "gen_ai.request.max_tokens",
       "gen_ai.request.model",
       "gen_ai.request.presence_penalty",
+      "gen_ai.request.seed",
       "gen_ai.request.stop_sequences",
+      "gen_ai.request.stream",
       "gen_ai.request.temperature",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
       "gen_ai.response.id",
       "gen_ai.response.model",
+      "gen_ai.response.time_to_first_chunk",
       "gen_ai.system_instructions",
+      "gen_ai.usage.cache_read.input_tokens",
+      "gen_ai.usage.cache_write.input_tokens",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens",
+      "gen_ai.usage.reasoning.output_tokens",
       "server.address",
       "server.port"
     ]
   },
-  "events": {
-    "gen_ai.client.inference.operation.details": [
-      "gen_ai.input.messages",
-      "gen_ai.output.messages",
-      "gen_ai.provider.name"
-    ]
-  },
+  "events": {},
   "metrics": {
-    "gen_ai.client.operation.duration": [
+    "gen_ai.client.embeddings.duration": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.embeddings.operation.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.duration": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.operation.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.operation.output_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.time_per_output_chunk": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.time_to_first_chunk": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.usage.cache_read.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.modality",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.usage.cache_write.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.modality",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.usage.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.modality",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.usage.output_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.modality",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.inference.usage.reasoning.output_tokens": [
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.model",
@@ -49,174 +146,58 @@
   "entities": {},
   "findings": [
     {
-      "id": "instrumentation_scope_schema_url_missing",
-      "message": "Instrumentation scope '@opentelemetry/instrumentation-openai' does not have schema_url.",
-      "signal_type": "instrumentation_scope",
-      "signal_name": "@opentelemetry/instrumentation-openai",
-      "context": {
-        "actual": null,
-        "expected": {
-          "present": true
-        }
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'event.name' is deprecated; reason = 'uncategorized', note = 'The value of this attribute MUST now be set as the value of the EventName field on the LogRecord to indicate that the LogRecord represents an Event.\n'.",
-      "signal_type": "log",
-      "context": {
-        "attribute_key": "event.name",
-        "deprecation_note": "The value of this attribute MUST now be set as the value of the EventName field on the LogRecord to indicate that the LogRecord represents an Event.\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "log",
-      "context": {
-        "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "required_attribute_not_present",
-      "message": "Required attribute 'gen_ai.operation.name' is not present.",
-      "signal_type": "log",
-      "signal_name": "gen_ai.client.inference.operation.details",
-      "context": {
-        "attribute_key": "gen_ai.operation.name"
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.duration",
-      "context": {
-        "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "genai_histogram_bucket_boundaries",
-      "message": "Histogram 'gen_ai.client.operation.duration' has explicit bucket boundaries [0.01,0.02,0.04,0.08,0.16,0.32,0.64,1.28,2.56,5.12,10.24,20.48,40.96,81.92]; expected [0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10,30,60].",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.duration",
-      "context": {
-        "actual": [
-          0.01,
-          0.02,
-          0.04,
-          0.08,
-          0.16,
-          0.32,
-          0.64,
-          1.28,
-          2.56,
-          5.12,
-          10.24,
-          20.48,
-          40.96,
-          81.92
-        ],
-        "expected": [
-          0.01,
-          0.025,
-          0.05,
-          0.1,
-          0.25,
-          0.5,
-          1,
-          2.5,
-          5,
-          10,
-          30,
-          60
-        ],
-        "metric": "gen_ai.client.operation.duration"
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage",
-      "context": {
-        "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage",
-      "context": {
-        "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
-        "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'chat gpt-4o-audio-preview' (operation 'chat') is missing expected attribute 'gen_ai.provider.name'",
+      "message": "Span 'chat gpt-4o-audio-preview' (operation 'chat') is missing expected attribute 'openai.api.type'",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
-        "missing_attribute": "gen_ai.provider.name",
+        "missing_attribute": "openai.api.type",
         "operation": "chat"
       }
     },
     {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "attribute": "gen_ai.input.messages"
       }
     },
     {
-      "id": "genai_content_schema",
-      "message": "Attribute 'gen_ai.system_instructions' value is not JSON, so it cannot carry the GenAI content schema",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute": "gen_ai.system_instructions",
-        "errors": "value is not JSON"
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'chat gpt-4o-mini' (operation 'chat') is missing expected attribute 'gen_ai.provider.name'",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "missing_attribute": "gen_ai.provider.name",
-        "operation": "chat"
+        "attribute": "gen_ai.system_instructions"
       }
     },
     {
@@ -227,37 +208,6 @@
       "context": {
         "missing_attribute": "openai.api.type",
         "operation": "chat"
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'gen_ai.embeddings.dimension.count'",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "missing_attribute": "gen_ai.embeddings.dimension.count",
-        "operation": "embeddings"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'gen_ai.provider.name'",
-      "signal_type": "span",
-      "signal_name": "embeddings text-embedding-3-small",
-      "context": {
-        "missing_attribute": "gen_ai.provider.name",
-        "operation": "embeddings"
       }
     }
   ]

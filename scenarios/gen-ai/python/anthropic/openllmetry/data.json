@@ -54,7 +54,7 @@
       "signal_name": "gen_ai.client.generation.choices"
     },
     {
-      "id": "genai_histogram_bucket_boundaries",
+      "id": "histogram_bucket_boundaries",
       "message": "Histogram 'gen_ai.client.operation.duration' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10,30,60].",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.operation.duration",
@@ -109,8 +109,10 @@
       "signal_name": "gen_ai.client.token.usage",
       "context": {
         "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -118,6 +120,71 @@
       "message": "Metric does not exist in the registry.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage"
+    },
+    {
+      "id": "genai_content_part_type",
+      "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'document'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "part_type": "document"
+      }
+    },
+    {
+      "id": "genai_content_part_type",
+      "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'image'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "part_type": "image"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "attribute_key": "gen_ai.is_streaming"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
+      }
     },
     {
       "id": "genai_content_schema",
@@ -156,8 +223,10 @@
       "signal_name": "anthropic.chat",
       "context": {
         "attribute_key": "gen_ai.usage.cache_creation.input_tokens",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -167,6 +236,36 @@
       "signal_name": "anthropic.chat",
       "context": {
         "attribute_key": "gen_ai.usage.total_tokens"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'anthropic.chat' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'anthropic.chat' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "missing_attribute": "gen_ai.response.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'anthropic.chat' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "anthropic.chat",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
       }
     },
     {

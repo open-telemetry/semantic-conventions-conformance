@@ -228,6 +228,24 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.server.time_to_first_token' does not exist in the registry.",
       "signal_type": "span",
@@ -237,14 +255,25 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.usage.completion_tokens' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.usage.output_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "chat",
       "context": {
         "attribute_key": "gen_ai.usage.completion_tokens",
-        "deprecation_note": "Replaced by `gen_ai.usage.output_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.usage.output_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -254,8 +283,10 @@
       "signal_name": "chat",
       "context": {
         "attribute_key": "gen_ai.usage.prompt_tokens",
-        "deprecation_note": "Replaced by `gen_ai.usage.input_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.usage.input_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -374,6 +405,15 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "execute_event_loop_cycle",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
       "id": "genai_operation_name_unknown",
       "message": "Span 'execute_event_loop_cycle' has gen_ai.operation.name='execute_event_loop_cycle' which is not a documented enum value",
       "signal_type": "span",
@@ -407,6 +447,24 @@
       "signal_name": "execute_tool get_current_weather",
       "context": {
         "attribute_key": "gen_ai.event.start_time"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
@@ -464,6 +522,42 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent weather_assistant",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent weather_assistant",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent weather_assistant",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent weather_assistant",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
+      }
+    },
+    {
       "id": "genai_content_schema",
       "message": "Attribute 'gen_ai.tool.definitions' value does not conform to the GenAI schema: {\"description\":\"Get the current weather in a given location.\",\"inputSchema\":{\"json\":{\"properties\":{\"location\":{\"description\":\"Parameter location\",\"type\":\"string\"}},\"required\":[\"location\"],\"type\":\"object\"}},\"name\":\"get_current_weather\",\"outputSchema\":null} is not valid under any of the schemas listed in the 'anyOf' keyword",
       "signal_type": "span",
@@ -480,8 +574,10 @@
       "signal_name": "invoke_agent weather_assistant",
       "context": {
         "attribute_key": "gen_ai.usage.cache_creation.input_tokens",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -491,8 +587,10 @@
       "signal_name": "invoke_agent weather_assistant",
       "context": {
         "attribute_key": "gen_ai.usage.completion_tokens",
-        "deprecation_note": "Replaced by `gen_ai.usage.output_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.usage.output_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -502,8 +600,10 @@
       "signal_name": "invoke_agent weather_assistant",
       "context": {
         "attribute_key": "gen_ai.usage.prompt_tokens",
-        "deprecation_note": "Replaced by `gen_ai.usage.input_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.usage.input_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {

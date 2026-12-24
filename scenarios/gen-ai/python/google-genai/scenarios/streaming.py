@@ -25,6 +25,7 @@ stream = client.models.generate_content_stream(
         presence_penalty=0.2,
         stop_sequences=["\n\n"],
         seed=42,
+        service_tier="flex",
     ),
 )
 

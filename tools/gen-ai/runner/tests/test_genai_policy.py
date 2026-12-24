@@ -294,7 +294,7 @@ def test_agent_conditional_recommendations_apply_to_invoke_agent_only(
 
 
 def _named_span(
-    name: str, kind: str, operation: str, **attributes: str
+    name: str, kind: str, operation: str, **attributes: str | int | bool
 ) -> dict[str, Any]:
     return {
         "span": {
@@ -306,6 +306,52 @@ def _named_span(
             ],
         }
     }
+
+
+def test_cached_responses_skip_only_usage_checks(tmp_path: Path) -> None:
+    check_weaver()
+    inputs = "gen_ai.usage.input_tokens"
+    outputs = "gen_ai.usage.output_tokens"
+    provider = "gen_ai.provider.name"
+    model = {
+        "spans": {
+            "gen_ai.client.inference": {
+                "kind": "client",
+                "attributes": {
+                    inputs: "recommended",
+                    outputs: "recommended",
+                    provider: "required",
+                },
+            },
+            "gen_ai.client.embeddings": {
+                "kind": "client",
+                "attributes": {inputs: "recommended"},
+            },
+        }
+    }
+    cached = {"gen_ai.response.cached": True}
+    miss = {"gen_ai.response.cached": False}
+    prompt_cache = {"gen_ai.usage.cache_read.input_tokens": 10}
+    missing = _missing_attributes(
+        tmp_path,
+        DOMAIN.registry,
+        model,
+        [
+            _named_span("chat", "client", "chat"),
+            _named_span("hit", "client", "chat", **cached),
+            _named_span("miss", "client", "chat", **miss),
+            _named_span("prompt cache", "client", "chat", **prompt_cache),
+            _named_span("cached embeddings", "client", "embeddings", **cached),
+            _named_span("embeddings", "client", "embeddings"),
+        ],
+    )
+
+    assert missing["chat"] == {provider, inputs, outputs}
+    assert missing["hit"] == {provider}
+    assert missing["miss"] == {provider, inputs, outputs}
+    assert missing["prompt cache"] == {provider, inputs, outputs}
+    assert missing["cached embeddings"] == set()
+    assert missing["embeddings"] == {inputs}
 
 
 @pytest.fixture(scope="module")

@@ -51,7 +51,6 @@ scenarios:
             db.couchbase.collection: _default
             db.couchbase.document_id: conformance:kv
             db.operation: upsert
-            db.couchbase.retries: 0
           semantic_conventions:
             db.system.name: couchbase
             db.namespace: conformance
@@ -71,7 +70,6 @@ scenarios:
             db.couchbase.collection: _default
             db.couchbase.document_id: conformance:kv
             db.operation: get
-            db.couchbase.retries: 0
           semantic_conventions:
             db.system.name: couchbase
             db.namespace: conformance

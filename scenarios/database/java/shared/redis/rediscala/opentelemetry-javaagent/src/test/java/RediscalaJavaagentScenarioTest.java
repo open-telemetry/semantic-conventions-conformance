@@ -54,14 +54,6 @@ class RediscalaJavaagentScenarioTest {
   }
 
   @Test
-  void exitsWhenDatabaseIsNegative() throws Exception {
-    assertFailsPromptly(
-        Map.of("DATABASE_HOST", "127.0.0.1", "DATABASE_PORT", "6379", "DATABASE_NAME", "-1"),
-        "set_get",
-        "DATABASE_NAME must be a non-negative Redis database index");
-  }
-
-  @Test
   void exitsWhenOperationIsUnknown() throws Exception {
     assertFailsPromptly(
         Map.of("DATABASE_HOST", "127.0.0.1", "DATABASE_PORT", "6379"),

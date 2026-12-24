@@ -1,7 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""GenAI histogram explicit bucket boundary advice policy."""
+"""Shared histogram explicit bucket boundary advice policy."""
 
 from __future__ import annotations
 
@@ -12,10 +12,11 @@ from typing import Any
 
 import pytest
 
-from genai_conformance import DOMAIN
-from opentelemetry.conformance import check_weaver, coverage_model_for
+from opentelemetry.conformance import check_weaver
+from opentelemetry.conformance._domain import _RUNNER_POLICIES
 
-_FINDING_ID = "genai_histogram_bucket_boundaries"
+_FINDING_ID = "histogram_bucket_boundaries"
+_EXPECTED_BOUNDS: list[float | int] = [0.01, 0.1, 1, 10]
 _SDK_DEFAULT_BOUNDS = [
     0.0,
     5.0,
@@ -33,22 +34,7 @@ _SDK_DEFAULT_BOUNDS = [
     7500.0,
     10000.0,
 ]
-_LEGACY_DURATION_BOUNDS = [
-    0.01,
-    0.02,
-    0.04,
-    0.08,
-    0.16,
-    0.32,
-    0.64,
-    1.28,
-    2.56,
-    5.12,
-    10.24,
-    20.48,
-    40.96,
-    81.92,
-]
+_LEGACY_DURATION_BOUNDS = [0.01, 0.02, 0.04, 0.08]
 
 
 def _histogram(
@@ -73,8 +59,6 @@ def _histogram(
 def _live_check(
     root: Path,
     registry: Path,
-    policies: tuple[str, ...],
-    advice_data: str,
     samples: list[dict[str, Any]],
 ) -> list[list[dict[str, Any]]]:
     input_path = root / "input.json"
@@ -92,8 +76,8 @@ def _live_check(
         str(registry),
         "--input-source",
         str(input_path),
-        "--advice-data",
-        advice_data,
+        "--advice-policies",
+        str(_RUNNER_POLICIES),
         "--format",
         "json",
         "--fail-on",
@@ -102,8 +86,6 @@ def _live_check(
         "--output",
         str(report_dir),
     ]
-    for policy in policies:
-        cmd.extend(["--advice-policies", policy])
 
     result = subprocess.run(cmd, capture_output=True, text=True, check=False)
     assert result.returncode == 0, result.stderr
@@ -127,43 +109,52 @@ def _live_check(
 @pytest.fixture(scope="module")
 def metric_advice(
     tmp_path_factory: pytest.TempPathFactory,
-) -> tuple[list[float | int], list[list[dict[str, Any]]]]:
+) -> list[list[dict[str, Any]]]:
     check_weaver()
-    registry = DOMAIN.registry
-    model_path = coverage_model_for(registry, pin=DOMAIN._pin)
-    defaults = DOMAIN.weaver_defaults(registry, model_path)
-    assert defaults.advice_data is not None
-
-    model = DOMAIN.coverage_model
-    expected: list[float | int] = model["metrics"][
-        "gen_ai.client.operation.duration"
-    ]["explicit_bucket_boundaries"]
-    # OTLP carries explicit_bounds as doubles, so whole-number bounds like 1
-    # arrive as 1.0 while the registry writes 1.
-    matching_floats = [float(bound) for bound in expected]
-
-    without_advisory = next(
-        name
-        for name, entry in sorted(model["metrics"].items())
-        if "explicit_bucket_boundaries" not in entry
+    root = tmp_path_factory.mktemp("metric-policy")
+    registry = root / "registry"
+    registry.mkdir()
+    (registry / "manifest.yaml").write_text(
+        "name: demo\nschema_url: https://example.com/schemas/1.0.0\n",
+        encoding="utf-8",
+    )
+    (registry / "metrics.yaml").write_text(
+        """\
+file_format: definition/2
+metrics:
+  - name: demo.operation.duration
+    instrument: histogram
+    unit: s
+    brief: Duration with bucket advisory.
+    stability: development
+    annotations:
+      code_generation:
+        explicit_bucket_boundaries: [0.01, 0.1, 1, 10]
+  - name: demo.payload.size
+    instrument: histogram
+    unit: By
+    brief: Histogram without bucket advisory.
+    stability: development
+""",
+        encoding="utf-8",
     )
 
+    # OTLP carries explicit_bounds as doubles, so whole-number bounds like 1
+    # arrive as 1.0 while the registry writes 1.
+    matching_floats = [float(bound) for bound in _EXPECTED_BOUNDS]
+
     samples = [
-        _histogram("gen_ai.client.operation.duration", "s", matching_floats),
-        _histogram(
-            "gen_ai.client.operation.duration", "s", _SDK_DEFAULT_BOUNDS
-        ),
-        _histogram(
-            "gen_ai.client.operation.duration", "s", _LEGACY_DURATION_BOUNDS
-        ),
-        _histogram("gen_ai.client.operation.duration", "s", []),
+        _histogram("demo.operation.duration", "s", matching_floats),
+        _histogram("demo.operation.duration", "s", _SDK_DEFAULT_BOUNDS),
+        _histogram("demo.operation.duration", "s", _LEGACY_DURATION_BOUNDS),
+        _histogram("demo.operation.duration", "s", []),
         # Weaver's JSON input parses untagged DataPoints with `count` as
         # HistogramDataPoint (defaulting `explicit_bounds` to []), so use a
         # number data point to exercise a point without `explicit_bounds`
         # (like an OTLP exponential histogram).
         {
             "metric": {
-                "name": "gen_ai.client.operation.duration",
+                "name": "demo.operation.duration",
                 "instrument": "histogram",
                 "unit": "s",
                 "data_points": [{"attributes": [], "value": 1}],
@@ -171,7 +162,7 @@ def metric_advice(
         },
         {
             "metric": {
-                "name": "gen_ai.client.operation.duration",
+                "name": "demo.operation.duration",
                 "instrument": "counter",
                 "unit": "s",
                 "data_points": [
@@ -188,41 +179,28 @@ def metric_advice(
                 ],
             }
         },
-        _histogram(without_advisory, "1", _SDK_DEFAULT_BOUNDS),
+        _histogram("demo.payload.size", "By", _SDK_DEFAULT_BOUNDS),
         _histogram("custom.unregistered.duration", "s", _SDK_DEFAULT_BOUNDS),
     ]
-    # Load the full policy directories so helper-name collisions across
-    # `package live_check_advice` fail here.
-    advice = _live_check(
-        tmp_path_factory.mktemp("genai-metric-policy"),
-        registry,
-        defaults.policies,
-        defaults.advice_data,
-        samples,
-    )
-    return expected, advice
+    return _live_check(root, registry, samples)
 
 
 def test_matching_float_bounds_pass(
-    metric_advice: tuple[list[float | int], list[list[dict[str, Any]]]],
+    metric_advice: list[list[dict[str, Any]]],
 ) -> None:
-    _, advice = metric_advice
-    assert advice[0] == []
+    assert metric_advice[0] == []
 
 
 def test_mismatched_and_empty_bounds_are_flagged(
-    metric_advice: tuple[list[float | int], list[list[dict[str, Any]]]],
+    metric_advice: list[list[dict[str, Any]]],
 ) -> None:
-    expected, advice = metric_advice
-    (sdk_default,) = advice[1]
+    (sdk_default,) = metric_advice[1]
     assert sdk_default["level"] == "violation"
     assert sdk_default["signal_type"] == "metric"
-    assert sdk_default["signal_name"] == "gen_ai.client.operation.duration"
-    assert sdk_default["context"]["metric"] == (
-        "gen_ai.client.operation.duration"
-    )
+    assert sdk_default["signal_name"] == "demo.operation.duration"
+    assert sdk_default["context"]["metric"] == "demo.operation.duration"
     assert sdk_default["context"]["actual"] == _SDK_DEFAULT_BOUNDS
-    assert sdk_default["context"]["expected"] == expected
+    assert sdk_default["context"]["expected"] == _EXPECTED_BOUNDS
     actual_json = json.dumps(
         sdk_default["context"]["actual"], separators=(",", ":")
     )
@@ -230,21 +208,20 @@ def test_mismatched_and_empty_bounds_are_flagged(
         sdk_default["context"]["expected"], separators=(",", ":")
     )
     assert sdk_default["message"] == (
-        "Histogram 'gen_ai.client.operation.duration' has explicit bucket "
+        "Histogram 'demo.operation.duration' has explicit bucket "
         f"boundaries {actual_json}; expected {expected_json}."
     )
 
-    (legacy,) = advice[2]
+    (legacy,) = metric_advice[2]
     assert legacy["context"]["actual"] == _LEGACY_DURATION_BOUNDS
 
-    (empty,) = advice[3]
+    (empty,) = metric_advice[3]
     assert empty["context"]["actual"] == []
 
 
 def test_points_without_explicit_bounds_and_other_metrics_are_skipped(
-    metric_advice: tuple[list[float | int], list[list[dict[str, Any]]]],
+    metric_advice: list[list[dict[str, Any]]],
 ) -> None:
-    _, advice = metric_advice
     # Exponential histogram (no explicit_bounds), counter, metric without
     # advisory, and unregistered metric.
-    assert advice[4:] == [[], [], [], []]
+    assert metric_advice[4:] == [[], [], [], []]

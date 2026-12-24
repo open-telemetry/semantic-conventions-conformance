@@ -10,6 +10,8 @@
       "gen_ai.request.temperature",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
+      "gen_ai.response.model",
       "gen_ai.system_instructions",
       "gen_ai.tool.definitions",
       "gen_ai.usage.input_tokens",
@@ -44,7 +46,7 @@
       "signal_name": "gen_ai.bedrock.guardrail.activation"
     },
     {
-      "id": "genai_histogram_bucket_boundaries",
+      "id": "histogram_bucket_boundaries",
       "message": "Histogram 'gen_ai.client.operation.duration' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10,30,60].",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.operation.duration",
@@ -99,8 +101,10 @@
       "signal_name": "gen_ai.client.token.usage",
       "context": {
         "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -108,6 +112,98 @@
       "message": "Metric does not exist in the registry.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.token.usage"
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "missing_attribute": "aws.bedrock.guardrail.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
+      }
     },
     {
       "id": "genai_content_schema",
@@ -166,6 +262,74 @@
       "context": {
         "missing_attribute": "server.address",
         "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "text_completion titan-embed-text-v2:0",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "text_completion titan-embed-text-v2:0",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'aws.bedrock.guardrail.id'",
+      "signal_type": "span",
+      "signal_name": "text_completion titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "aws.bedrock.guardrail.id",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "text_completion titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'gen_ai.response.id'",
+      "signal_type": "span",
+      "signal_name": "text_completion titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.id",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "text_completion titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'text_completion titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "text_completion titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "text_completion"
       }
     }
   ]

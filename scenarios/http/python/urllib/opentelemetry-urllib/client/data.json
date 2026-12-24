@@ -76,8 +76,10 @@
       "signal_name": "GET",
       "context": {
         "attribute_key": "exception.escaped",
-        "deprecation_note": "It's no longer recommended to record exceptions that are handled and do not escape the scope of a span.\n",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "It's no longer recommended to record exceptions that are handled and do not escape the scope of a span.\n",
+          "reason": "obsoleted"
+        }
       }
     },
     {
