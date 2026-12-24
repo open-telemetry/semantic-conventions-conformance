@@ -101,9 +101,10 @@ exchange, and the sampling attributes are already covered.
 *agentic* means a framework that drives a run, such as `langchain` or
 `openai-agents`. *agent protocol* means an SDK for an agent-to-agent
 protocol, such as `a2a-sdk`. Keep the groups in separate directories: a
-directory covers one group. `automatic_tool_calling` is the one class the
-llm client and agentic groups share, so it is the one that compares across
-them.
+directory covers one group, except when an agentic framework exposes its own
+model adapters and runs the matching client classes too.
+`automatic_tool_calling` is the one class the llm client and agentic groups
+share, so it is the one that compares across them.
 
 An agent protocol program serves a stub agent and calls it in the same
 process, so one run records both the client and the server side. No model
@@ -152,7 +153,7 @@ classes than the row, the row says so.
 | `pydantic-ai` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `qwen-agent` | invoke_agent, automatic_tool_calling. Assistant runs its Memory sub-agent, so each run carries a second agent span | `opentelemetry-qwen-agent`<br>no `openinference` or `openllmetry` for this library |
 | `semantic-kernel` | invoke_agent, automatic_tool_calling | `native` (behind the library's experimental `SEMANTICKERNEL_EXPERIMENTAL_GENAI_*` switches)<br>no `openinference` or `openllmetry` for this library |
-| `smolagents` | invoke_agent, automatic_tool_calling | `opentelemetry-smolagents`, `openinference`<br>no `openllmetry` for this library |
+| `smolagents` | invoke_agent, automatic_tool_calling, inference, streaming, tool_calling, structured_output, multimodal | `opentelemetry-smolagents`, `openinference`<br>no `openllmetry` for this library |
 | `strands-agents` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `together` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: not compatible with together 2 |
 
