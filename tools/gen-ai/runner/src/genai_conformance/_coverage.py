@@ -384,10 +384,30 @@ def _candidates(
     ] + [candidate(base, None)]
 
 
+def _a2a_transport_span_type(
+    attributes: Mapping[str, object], present: set[str]
+) -> str | None:
+    """The A2A refinement of a transport's server span, if it is one.
+
+    An A2A request handled within an instrumented HTTP or gRPC server call
+    enriches that call's span instead of nesting an ``a2a.server`` span, and
+    the registry refines ``http.server`` and ``rpc.grpc.call.server`` for it.
+    """
+    rpc_system = attributes.get(
+        "rpc.system.name", attributes.get("rpc.system")
+    )
+    if rpc_system == "grpc":
+        return "a2a.grpc.server"
+    if {"http.request.method", "http.method"} & present:
+        return "a2a.http.server"
+    return None
+
+
 def classifier(
     coverage_model: Mapping[str, Any],
 ) -> Callable[[str, str, Mapping[str, object]], set[str]]:
     """Build the classifier, reading span kinds out of the coverage model."""
+    spans = coverage_model["spans"]
     resolved = span_types(coverage_model)
 
     def classify_span(
@@ -398,10 +418,12 @@ def classifier(
         ``mcp.method.name`` or ``a2a.method.name`` identifies an MCP or A2A
         span before GenAI attributes are considered: MCP spans can carry GenAI
         compatibility attributes, and A2A spans carry the agent's
-        ``gen_ai.agent.*`` attributes. Otherwise, ``gen_ai.operation.name`` names
-        the type. If the operation is absent, attributes specific to the type
-        identify it. When the operation is present, it takes precedence: an
-        inference span holding ``gen_ai.agent.id`` is not an agent invocation.
+        ``gen_ai.agent.*`` attributes. An A2A server span that is also the
+        transport's HTTP or gRPC server span is that transport's A2A
+        refinement. Otherwise, ``gen_ai.operation.name`` names the type. If the
+        operation is absent, attributes specific to the type identify it. When
+        the operation is present, it takes precedence: an inference span holding
+        ``gen_ai.agent.id`` is not an agent invocation.
 
         ``span_name`` is unused; it is accepted to match the runner's
         signature.
@@ -411,6 +433,11 @@ def classifier(
             name for name, value in attributes.items() if value is not None
         }
         kind = span_kind.lower()
+
+        if "a2a.method.name" in present and kind == "server":
+            transport_span_type = _a2a_transport_span_type(attributes, present)
+            if transport_span_type is not None and transport_span_type in spans:
+                return {transport_span_type}
 
         for method, by_kind in resolved.protocols.items():
             if method in present and kind in by_kind:

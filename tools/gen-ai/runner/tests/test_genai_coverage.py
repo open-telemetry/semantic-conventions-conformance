@@ -58,6 +58,8 @@ def _a2a_classify_span():
                 "gen_ai.invoke_agent.internal": {"kind": "internal"},
                 "a2a.client": {"kind": "client"},
                 "a2a.server": {"kind": "server"},
+                "a2a.http.server": {"kind": "server"},
+                "a2a.grpc.server": {"kind": "server"},
             }
         }
     )
@@ -191,9 +193,90 @@ def test_a2a_method_falls_back_when_registry_has_no_a2a_span_type() -> None:
     ) == {"gen_ai.client.invoke_agent"}
 
 
+@pytest.mark.parametrize(
+    ("transport", "span_type"),
+    [
+        ({"http.request.method": "POST"}, "a2a.http.server"),
+        ({"http.method": "POST"}, "a2a.http.server"),
+        ({"rpc.system.name": "grpc"}, "a2a.grpc.server"),
+        ({"rpc.system": "grpc"}, "a2a.grpc.server"),
+        (
+            {
+                "rpc.system.name": "",
+                "rpc.system": "grpc",
+                "http.request.method": "POST",
+            },
+            "a2a.http.server",
+        ),
+    ],
+)
+def test_an_enriched_transport_server_span_is_its_a2a_refinement(
+    a2a_classify_span, transport, span_type
+) -> None:
+    assert a2a_classify_span(
+        "SendMessage",
+        "server",
+        {"a2a.method.name": "SendMessage", **transport},
+    ) == {span_type}
+
+
+@pytest.mark.parametrize(
+    "transport",
+    [
+        {},
+        {"rpc.system.name": "connect_rpc"},
+    ],
+)
+def test_a_server_span_without_a_known_transport_stays_a2a_server(
+    a2a_classify_span, transport
+) -> None:
+    assert a2a_classify_span(
+        "SendMessage",
+        "server",
+        {"a2a.method.name": "SendMessage", **transport},
+    ) == {"a2a.server"}
+
+
+def test_an_a2a_client_span_over_http_stays_a2a_client(
+    a2a_classify_span,
+) -> None:
+    assert a2a_classify_span(
+        "SendMessage",
+        "client",
+        {"a2a.method.name": "SendMessage", "http.request.method": "POST"},
+    ) == {"a2a.client"}
+
+
+@pytest.mark.parametrize(
+    ("span_kind", "attributes"),
+    [
+        ("server", {"http.request.method": "POST"}),
+        ("internal", {"asgi.event.type": "http.response.body"}),
+    ],
+)
+def test_a_transport_span_without_an_a2a_method_has_no_type(
+    a2a_classify_span, span_kind, attributes
+) -> None:
+    assert a2a_classify_span("POST /", span_kind, attributes) == set()
+
+
+def test_an_enriched_span_falls_back_when_registry_has_no_refinement() -> None:
+    classify_span = DOMAIN.classifier(
+        {"spans": {"a2a.server": {"kind": "server"}}}
+    )
+
+    assert classify_span(
+        "SendMessage",
+        "server",
+        {"a2a.method.name": "SendMessage", "http.request.method": "POST"},
+    ) == {"a2a.server"}
+
+
 def test_the_registry_declares_the_a2a_span_types(model) -> None:
     assert model["spans"]["a2a.client"]["kind"] == "client"
     assert model["spans"]["a2a.server"]["kind"] == "server"
+    assert model["spans"]["a2a.http.server"]["kind"] == "server"
+    assert model["spans"]["a2a.grpc.server"]["kind"] == "server"
 
 
 def test_a_span_without_an_operation_name_is_identified_by_its_attributes(
