@@ -19,6 +19,7 @@ model = ChatOpenAI(
     presence_penalty=0.2,
     stop=["\n\n"],
     seed=42,
+    service_tier="default",
 )
 
 model.invoke(
