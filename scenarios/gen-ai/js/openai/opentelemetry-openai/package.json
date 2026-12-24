@@ -6,6 +6,6 @@
   "dependencies": {
     "@otel-conformance/openai-scenarios": "*",
     "@otel-conformance/scenario-sdk": "file:../../../../../tools/js/scenario-sdk",
-    "@opentelemetry/instrumentation-openai": "0.24.1"
+    "@opentelemetry/instrumentation-openai": "0.25.0"
   }
 }
