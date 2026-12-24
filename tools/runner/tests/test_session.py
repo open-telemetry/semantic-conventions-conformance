@@ -330,6 +330,7 @@ def test_weaver_gets_startup_timeout_and_config(
 ) -> None:
     pytest.importorskip("opentelemetry.test.weaver_live_check")
     monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", "2.5")
+    monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_INACTIVITY_TIMEOUT", "0.5")
     received: dict[str, object] = {}
 
     def construct(**kwargs: object) -> None:
@@ -348,6 +349,8 @@ def test_weaver_gets_startup_timeout_and_config(
         opened.run("inference")
 
     assert received["startup_timeout"] == 2.5
+    # Whole seconds, and never 0.
+    assert received["inactivity_timeout"] == 1
     assert received["config"] == str(directory / "weaver.toml")
     assert received["advice_data"] == str(directory / "advice.json")
     extra_args = cast("list[str]", received["extra_args"])

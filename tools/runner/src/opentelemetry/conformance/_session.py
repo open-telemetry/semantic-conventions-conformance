@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import shlex
 import shutil
 import socket
@@ -213,7 +214,8 @@ class ConformanceSession:
 
         def start_weaver(policies: list[str]) -> WeaverLiveCheck:
             return WeaverLiveCheck(
-                inactivity_timeout=int(
+                # Whole seconds, rounded up: 0 would turn the timeout off.
+                inactivity_timeout=math.ceil(
                     timeout_seconds(*_WEAVER_INACTIVITY_TIMEOUT)
                 ),
                 registry=str(
@@ -252,7 +254,7 @@ class ConformanceSession:
             else:
                 completed = self._execute(scenario, weaver.otlp_endpoint)
             report = weaver.end(
-                timeout=int(timeout_seconds(*_WEAVER_STOP_TIMEOUT))
+                timeout=math.ceil(timeout_seconds(*_WEAVER_STOP_TIMEOUT))
             )
 
         # Record semantic findings even when the scenario fails.
