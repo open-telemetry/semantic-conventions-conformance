@@ -39,8 +39,10 @@ later `GET`s return the completed response. Storage is on by default.
 ## Google interactions and hosted tools
 
 `GET /v1/interactions/{id}` (or `/v1beta/…`) returns a completed interaction with the requested
-ID, model output, and token usage. No create request is needed, so a fetch
-scenario emits only retrieval telemetry.
+ID, model output, and token usage, or an SSE stream when called with `stream=true`. No create
+request is needed, so a fetch scenario emits only retrieval telemetry. `POST /v1/interactions`
+(or `/v1beta/…`) also supports managed agents (`agent`), function tool calls, streaming SSE,
+and two-hop continuation triggered by `[MOCK_REQUIRES_CONTINUATION]` in the input.
 
 Non-streaming Gemini and Vertex `generateContent` requests with `codeExecution`
 return fixed code and execution results. With `googleSearch` they return
