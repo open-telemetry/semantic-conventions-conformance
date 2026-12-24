@@ -21,13 +21,6 @@
       "network.peer.port",
       "server.address",
       "server.port"
-    ],
-    "http.client.request.duration": [
-      "http.request.method",
-      "http.response.status_code",
-      "network.protocol.version",
-      "server.address",
-      "server.port"
     ]
   },
   "entities": {
