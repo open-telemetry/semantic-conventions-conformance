@@ -96,8 +96,19 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
         if name.isupper()
     }
     assert _check_spans(scenario, [*setup_spans, write])
+    assert _check_spans(scenario, [*setup_spans, read])
+    assert _check_spans(scenario, [write, write, read])
     assert _check_spans(scenario, [write, read, read])
     assert _check_spans(scenario, [write, read, command("PING", "PING")])
+    postgres_select = ObservedSpan(
+        "SELECT",
+        "CLIENT",
+        {"db.system.name": "postgresql", "db.operation.name": "SELECT"},
+    )
+    assert _check_spans(scenario, [write, read, postgres_select])
+    if mode == "native":
+        for span in setup:
+            assert _check_spans(scenario, [write, read, span])
 
 
 @pytest.mark.parametrize("mode", ["native", "opentelemetry-javaagent"])
