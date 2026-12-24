@@ -585,7 +585,7 @@ def _tool_call_response(body, tool, tool_name, call_id):
     return resp
 
 
-def _stream_tool_call(model, chunk_id, tool, name, call_id):
+def _stream_tool_call(model, chunk_id, tool, name, call_id, user_text=""):
     """Yield the SSE chunks of a streamed tool call.
 
     The call arrives split across deltas, name first and arguments after, the
@@ -621,14 +621,87 @@ def _stream_tool_call(model, chunk_id, tool, name, call_id):
             "created": 1700000000,
             "model": model,
             "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}],
-            "usage": {
-                "prompt_tokens": 50,
-                "completion_tokens": 20,
-                "total_tokens": 70,
-            },
+            "usage": _with_usage_details(
+                {
+                    "prompt_tokens": 50,
+                    "completion_tokens": 20,
+                    "total_tokens": 70,
+                },
+                user_text,
+            ),
         }
     )
 
+    yield "data: [DONE]\n\n"
+
+
+# A real 1x1 PNG, so a client that decodes the generated image gets one.
+CHAT_OUTPUT_IMAGE_URL = (
+    "data:image/png;base64,"
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC"
+)
+
+
+def _with_usage_details(usage, user_text):
+    """Break usage down by cache and reasoning for ``[MOCK_USAGE_DETAILS]``."""
+    if "[MOCK_USAGE_DETAILS]" in user_text:
+        usage["prompt_tokens_details"] = {"cached_tokens": 8, "cache_write_tokens": 3}
+        usage["completion_tokens_details"] = {"reasoning_tokens": 5}
+    return usage
+
+
+def _with_chat_message_extras(body, message, user_text):
+    """Add DeepSeek-style ``reasoning_content`` for ``[MOCK_REASONING_CONTENT]``,
+    and OpenRouter-style generated ``images`` when ``modalities`` asks for images."""
+    if "[MOCK_REASONING_CONTENT]" in user_text:
+        message["reasoning_content"] = "The user asked a question; answer it."
+    if "image" in (body.get("modalities") or []):
+        message["images"] = [{"type": "image_url", "image_url": {"url": CHAT_OUTPUT_IMAGE_URL}}]
+    return message
+
+
+def _stream_chat_audio(model, chunk_id, body):
+    """Yield the SSE chunks of a streamed audio answer.
+
+    Audio arrives in ``delta.audio`` with no ``delta.content``, base64 data and
+    transcript split across chunks, the way OpenAI streams it.
+    """
+    part = CHAT_AUDIO_MESSAGE_PART
+    transcript = part["transcript"].split(" ", 2)
+    deltas = (
+        {"id": part["id"], "data": part["data"][:4], "transcript": " ".join(transcript[:2]) + " "},
+        {"data": part["data"][4:], "transcript": transcript[2]},
+        {"expires_at": part["expires_at"]},
+    )
+    for audio in deltas:
+        yield sse(
+            {
+                "id": chunk_id,
+                "object": "chat.completion.chunk",
+                "created": 1700000000,
+                "model": model,
+                "choices": [{"index": 0, "delta": {"audio": audio}, "finish_reason": None}],
+            }
+        )
+    yield sse(
+        {
+            "id": chunk_id,
+            "object": "chat.completion.chunk",
+            "created": 1700000000,
+            "model": model,
+            "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+            "usage": {
+                "prompt_tokens": 40,
+                "prompt_tokens_details": {
+                    "audio_tokens": 10 if _has_audio_input(body) else 0,
+                    "cached_tokens": 0,
+                },
+                "completion_tokens": 20,
+                "completion_tokens_details": {"audio_tokens": 15, "reasoning_tokens": 0},
+                "total_tokens": 60,
+            },
+        }
+    )
     yield "data: [DONE]\n\n"
 
 
@@ -636,6 +709,7 @@ def _stream_chat(body):
     """Yield SSE chunks for an OpenAI streaming chat completion."""
     model = body.get("model", "gpt-4o-mini")
     chunk_id = "chatcmpl-mock-stream-001"
+    role_delta = {"role": "assistant"} if _wants_audio_output(body) else {"role": "assistant", "content": ""}
 
     yield sse(
         {
@@ -644,7 +718,7 @@ def _stream_chat(body):
             "created": 1700000000,
             "model": model,
             "service_tier": _served_service_tier(body),
-            "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": None}],
+            "choices": [{"index": 0, "delta": role_delta, "finish_reason": None}],
         }
     )
 
@@ -657,9 +731,29 @@ def _stream_chat(body):
     empty = "[MOCK_EMPTY_COMPLETION]" in user_text
     sentinel_finish_reason = None if empty else _chat_sentinel_finish_reason(user_text)
 
+    if not (empty or sentinel_finish_reason) and "[MOCK_REASONING_CONTENT]" in user_text:
+        yield sse(
+            {
+                "id": chunk_id,
+                "object": "chat.completion.chunk",
+                "created": 1700000000,
+                "model": model,
+                "choices": [
+                    {
+                        "index": 0,
+                        "delta": {"reasoning_content": "The user asked a question; answer it."},
+                        "finish_reason": None,
+                    }
+                ],
+            }
+        )
+
     tool_call = None if (empty or sentinel_finish_reason) else _next_tool_call(body)
     if tool_call:
-        yield from _stream_tool_call(model, chunk_id, *tool_call)
+        yield from _stream_tool_call(model, chunk_id, *tool_call, user_text=user_text)
+        return
+    if not (empty or sentinel_finish_reason) and _wants_audio_output(body):
+        yield from _stream_chat_audio(model, chunk_id, body)
         return
 
     content = None if (empty or sentinel_finish_reason) else _text_protocol_tool_call(body, message_text)
@@ -701,11 +795,14 @@ def _stream_chat(body):
                     "finish_reason": sentinel_finish_reason or "stop",
                 }
             ],
-            "usage": {
-                "prompt_tokens": 25,
-                "completion_tokens": 0 if empty else 6,
-                "total_tokens": 25 if empty else 31,
-            },
+            "usage": _with_usage_details(
+                {
+                    "prompt_tokens": 25,
+                    "completion_tokens": 0 if empty else 6,
+                    "total_tokens": 25 if empty else 31,
+                },
+                "" if empty else user_text,
+            ),
         }
     )
 
@@ -750,7 +847,10 @@ def chat_completions(deployment=None):
     # Offered tools with no result for them in this turn: call the tool.
     tool_call = _next_tool_call(body)
     if tool_call:
-        return _tool_call_response(body, *tool_call)
+        resp = _tool_call_response(body, *tool_call)
+        _with_usage_details(resp["usage"], user_text)
+        _with_chat_message_extras(body, resp["choices"][0]["message"], user_text)
+        return resp
 
     # CrewAI planner natural-retry path: a refusal, then a schema-invalid
     # answer, drives CrewAI through three LLM round-trips under one plan span.
@@ -788,6 +888,7 @@ def chat_completions(deployment=None):
         resp = _chat_audio_response(body)
         resp["model"] = body.get("model", resp["model"])
         resp["service_tier"] = _served_service_tier(body)
+        _with_chat_message_extras(body, resp["choices"][0]["message"], user_text)
         return resp
 
     resp = copy.deepcopy(CHAT_RESPONSE)
@@ -796,7 +897,28 @@ def chat_completions(deployment=None):
     resp["choices"][0]["message"]["content"] = _text_protocol_tool_call(
         body, message_text
     ) or _mock_chat_content(body, message_text)
+    _with_usage_details(resp["usage"], user_text)
+    _with_chat_message_extras(body, resp["choices"][0]["message"], user_text)
     return resp
+
+
+@bp.route("/v1/files", methods=["POST"])
+@bp.route("/openai/v1/files", methods=["POST"])
+@bp.route("/files", methods=["POST"])
+def create_file():
+    upload = request.files.get("file")
+    data = upload.read() if upload is not None else request.get_data()
+    filename = (upload.filename if upload is not None and upload.filename else None) or "upload.bin"
+    purpose = request.form.get("purpose") or "assistants"
+    return {
+        "id": "file-mock-001",
+        "object": "file",
+        "bytes": len(data),
+        "created_at": 1700000000,
+        "filename": filename,
+        "purpose": purpose,
+        "status": "processed",
+    }
 
 
 @bp.route("/v1/embeddings", methods=["POST"])
