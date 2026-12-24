@@ -13150,6 +13150,42 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini #0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.system",
             "deprecated": {
               "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
@@ -13253,6 +13289,42 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'content' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "chat gpt-4o-mini #1",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat gpt-4o-mini #1",
           "signal_type": "span"
         },
@@ -13416,6 +13488,42 @@
           "id": "genai_expected_attribute_missing",
           "message": "Span 'embeddings text-embedding-3-small' (operation 'embeddings') is missing expected attribute 'server.address'",
           "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "execute_tool get_current_weather",
           "signal_type": "span"
         },
         {
@@ -13686,7 +13794,7 @@
         }
       ],
       "summary": {
-        "findings": 43,
+        "findings": 55,
         "recommended": {
           "declared": 19,
           "emitted": 8
@@ -13725,6 +13833,33 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "missing_attribute": "openai.api.type",
             "operation": "chat"
           },
@@ -13757,6 +13892,42 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.client.operation.time_to_first_chunk' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat gpt-4o-mini",
           "signal_type": "span"
         },
@@ -13854,6 +14025,33 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "expected_form": "invoke_agent",
             "operation": "invoke_agent",
             "template": "{gen_ai.operation.name}"
@@ -13861,6 +14059,33 @@
           "id": "genai_span_name_format",
           "message": "invoke_agent span name should be 'invoke_agent', got 'invoke_agent gpt-4o-audio-preview'",
           "signal_name": "invoke_agent gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent gpt-4o-mini",
           "signal_type": "span"
         },
         {
@@ -14226,7 +14451,7 @@
         }
       ],
       "summary": {
-        "findings": 20,
+        "findings": 33,
         "recommended": {
           "declared": 20,
           "emitted": 14
@@ -14411,6 +14636,42 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'ag2.span.type' does not exist in the registry.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat gpt-4o-mini",
           "signal_type": "span"
         },
@@ -14743,7 +15004,7 @@
         }
       ],
       "summary": {
-        "findings": 13,
+        "findings": 17,
         "recommended": {
           "declared": 12,
           "emitted": 4
@@ -14902,12 +15163,39 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.response.finish_reasons",
             "attribute_type": "string",
             "expected": "string[]"
           },
           "id": "type_mismatch",
           "message": "Attribute 'gen_ai.response.finish_reasons' has type 'string'. Type should be 'string[]'.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat gpt-4o-mini",
           "signal_type": "span"
         },
@@ -14942,12 +15230,48 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.response.finish_reasons",
             "attribute_type": "string",
             "expected": "string[]"
           },
           "id": "type_mismatch",
           "message": "Attribute 'gen_ai.response.finish_reasons' has type 'string'. Type should be 'string[]'.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "invoke_agent weather_assistant",
           "signal_type": "span"
         }
@@ -15206,7 +15530,7 @@
         }
       ],
       "summary": {
-        "findings": 20,
+        "findings": 27,
         "recommended": {
           "declared": 14,
           "emitted": 7
@@ -15233,6 +15557,33 @@
           "message": "Instrumentation scope 'openinference.instrumentation.agno' does not have schema_url.",
           "signal_name": "openinference.instrumentation.agno",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIChat.invoke",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIChat.invoke",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIChat.invoke",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -16220,7 +16571,7 @@
         }
       ],
       "summary": {
-        "findings": 84,
+        "findings": 87,
         "recommended": {
           "declared": 12,
           "emitted": 5
@@ -17530,6 +17881,53 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages",
+            "part_type": "anthropic_document"
+          },
+          "id": "genai_content_part_type",
+          "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'anthropic_document'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+          "signal_name": "anthropic.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages",
+            "part_type": "anthropic_image"
+          },
+          "id": "genai_content_part_type",
+          "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'anthropic_image'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+          "signal_name": "anthropic.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "anthropic.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "anthropic.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "anthropic.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "missing_attribute": "gen_ai.response.finish_reasons",
             "operation": "chat"
           },
@@ -17839,7 +18237,7 @@
         }
       ],
       "summary": {
-        "findings": 16,
+        "findings": 21,
         "recommended": {
           "declared": 12,
           "emitted": 9
@@ -17866,6 +18264,33 @@
           "message": "Instrumentation scope 'openinference.instrumentation.anthropic' does not have schema_url.",
           "signal_name": "openinference.instrumentation.anthropic",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "beta.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "beta.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "beta.messages.create",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -18202,6 +18627,33 @@
           "id": "genai_span_name_format",
           "message": "chat span name should be 'chat claude-sonnet-4-20250514', got 'beta.messages.create'",
           "signal_name": "beta.messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "messages.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "messages.create",
           "signal_type": "span"
         },
         {
@@ -18732,6 +19184,24 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "messages.stream",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "messages.stream",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -19105,7 +19575,7 @@
         }
       ],
       "summary": {
-        "findings": 123,
+        "findings": 131,
         "recommended": {
           "declared": 12,
           "emitted": 9
@@ -19175,6 +19645,52 @@
           "message": "Metric does not exist in the registry.",
           "signal_name": "gen_ai.client.token.usage",
           "signal_type": "metric"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages",
+            "part_type": "document"
+          },
+          "id": "genai_content_part_type",
+          "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'document'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+          "signal_name": "anthropic.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "anthropic.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "anthropic.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "anthropic.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "anthropic.chat",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -19410,7 +19926,7 @@
         }
       ],
       "summary": {
-        "findings": 14,
+        "findings": 19,
         "recommended": {
           "declared": 14,
           "emitted": 7
@@ -20894,6 +21410,24 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIChatCompletionClient.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIChatCompletionClient.create",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "llm.input_messages.0.message.content"
           },
           "id": "missing_attribute",
@@ -21584,7 +22118,7 @@
         }
       ],
       "summary": {
-        "findings": 52,
+        "findings": 54,
         "recommended": {
           "declared": 12,
           "emitted": 3
@@ -21611,6 +22145,33 @@
           "message": "Instrumentation scope 'openinference.instrumentation.bedrock' does not have schema_url.",
           "signal_name": "openinference.instrumentation.bedrock",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "bedrock.converse",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "bedrock.converse",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "bedrock.converse",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -21978,6 +22539,24 @@
           "id": "genai_span_name_format",
           "message": "chat span name should be 'chat anthropic.claude-3-5-sonnet-20240620-v1:0', got 'bedrock.converse'",
           "signal_name": "bedrock.converse",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "bedrock.converse_stream",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "bedrock.converse_stream",
           "signal_type": "span"
         },
         {
@@ -22355,7 +22934,7 @@
         }
       ],
       "summary": {
-        "findings": 69,
+        "findings": 74,
         "recommended": {
           "declared": 12,
           "emitted": 4
@@ -22416,6 +22995,42 @@
           "message": "Metric does not exist in the registry.",
           "signal_name": "gen_ai.client.token.usage",
           "signal_type": "metric"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -22624,7 +23239,7 @@
         }
       ],
       "summary": {
-        "findings": 11,
+        "findings": 15,
         "recommended": {
           "declared": 14,
           "emitted": 7
@@ -23533,6 +24148,33 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ClientV2.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ClientV2.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ClientV2.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -23860,6 +24502,24 @@
           "id": "genai_span_name_format",
           "message": "chat span name should be 'chat command-a-vision-07-2025', got 'ClientV2.chat'",
           "signal_name": "ClientV2.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ClientV2.chat_stream",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ClientV2.chat_stream",
           "signal_type": "span"
         },
         {
@@ -24434,7 +25094,7 @@
         }
       ],
       "summary": {
-        "findings": 80,
+        "findings": 85,
         "recommended": {
           "declared": 17,
           "emitted": 10
@@ -26231,6 +26891,42 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "kind": "internal",
             "operation": "generate_content"
           },
@@ -26753,7 +27449,7 @@
         }
       ],
       "summary": {
-        "findings": 62,
+        "findings": 66,
         "recommended": {
           "declared": 26,
           "emitted": 8
@@ -27019,6 +27715,42 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'gcp.vertex.agent.invocation_id' does not exist in the registry.",
+          "signal_name": "call_llm",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "call_llm",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "call_llm",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "call_llm",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "call_llm",
           "signal_type": "span"
         },
@@ -27993,7 +28725,7 @@
         }
       ],
       "summary": {
-        "findings": 84,
+        "findings": 88,
         "recommended": {
           "declared": 26,
           "emitted": 9
@@ -28179,6 +28911,33 @@
           "id": "genai_span_name_format",
           "message": "embeddings span name should be 'embeddings text-embedding-004', got 'EmbedContent'",
           "signal_name": "EmbedContent",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "GenerateContent",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "GenerateContent",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "GenerateContent",
           "signal_type": "span"
         },
         {
@@ -28631,6 +29390,24 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "GenerateContentStream",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "GenerateContentStream",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -29035,7 +29812,7 @@
         }
       ],
       "summary": {
-        "findings": 92,
+        "findings": 97,
         "recommended": {
           "declared": 17,
           "emitted": 10
@@ -29081,6 +29858,42 @@
           "message": "Metric does not exist in the registry.",
           "signal_name": "gen_ai.client.token.usage",
           "signal_type": "metric"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -29132,6 +29945,33 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash-preview-image-generation",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash-preview-image-generation",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-2.0-flash-preview-image-generation",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.usage.total_tokens"
           },
           "id": "missing_attribute",
@@ -29156,6 +29996,42 @@
           "id": "span_status_ok_set_by_instrumentation",
           "message": "Span 'generate_content gemini-2.0-flash-preview-image-generation' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
           "signal_name": "generate_content gemini-2.0-flash-preview-image-generation",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-3.8-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-3.8-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-3.8-flash",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "generate_content gemini-3.8-flash",
           "signal_type": "span"
         },
         {
@@ -29349,7 +30225,7 @@
         }
       ],
       "summary": {
-        "findings": 15,
+        "findings": 26,
         "recommended": {
           "declared": 14,
           "emitted": 6
@@ -30130,6 +31006,33 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -30666,7 +31569,7 @@
         }
       ],
       "summary": {
-        "findings": 45,
+        "findings": 48,
         "recommended": {
           "declared": 12,
           "emitted": 11
@@ -30724,10 +31627,37 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat llama-3.3-70b-versatile",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.is_streaming"
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
+          "signal_name": "chat llama-3.3-70b-versatile",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat llama-3.3-70b-versatile",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat llama-3.3-70b-versatile",
           "signal_type": "span"
         },
@@ -30801,10 +31731,28 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat meta-llama/llama-4-scout-17b-16e-instruct",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.is_streaming"
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
+          "signal_name": "chat meta-llama/llama-4-scout-17b-16e-instruct",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat meta-llama/llama-4-scout-17b-16e-instruct",
           "signal_type": "span"
         },
@@ -30838,10 +31786,28 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat openai/gpt-oss-20b",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.is_streaming"
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
+          "signal_name": "chat openai/gpt-oss-20b",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat openai/gpt-oss-20b",
           "signal_type": "span"
         },
@@ -31027,7 +31993,7 @@
         }
       ],
       "summary": {
-        "findings": 20,
+        "findings": 27,
         "recommended": {
           "declared": 14,
           "emitted": 11
@@ -31461,6 +32427,24 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIChatGenerator.run",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIChatGenerator.run",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -31859,7 +32843,7 @@
         }
       ],
       "summary": {
-        "findings": 44,
+        "findings": 46,
         "recommended": {
           "declared": 12,
           "emitted": 2
@@ -31886,6 +32870,33 @@
           "message": "Instrumentation scope 'openinference.instrumentation.langchain' does not have schema_url.",
           "signal_name": "openinference.instrumentation.langchain",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatOpenAI",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatOpenAI",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatOpenAI",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -32323,6 +33334,15 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.retrieval.documents"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.retrieval.documents' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "VectorStoreRetriever",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.value"
           },
           "id": "missing_attribute",
@@ -32540,6 +33560,15 @@
           "id": "genai_span_name_format",
           "message": "execute_tool span name should be 'execute_tool get_current_weather', got 'get_current_weather'",
           "signal_name": "get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "model",
           "signal_type": "span"
         },
         {
@@ -32993,7 +34022,7 @@
         }
       ],
       "summary": {
-        "findings": 98,
+        "findings": 103,
         "recommended": {
           "declared": 13,
           "emitted": 5
@@ -33048,6 +34077,42 @@
           "message": "Metric does not exist in the registry.",
           "signal_name": "gen_ai.client.token.usage",
           "signal_type": "metric"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatOpenAI.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatOpenAI.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatOpenAI.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatOpenAI.chat",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -33381,6 +34446,15 @@
           },
           "id": "genai_content_schema",
           "message": "Attribute 'gen_ai.system_instructions' value is not JSON, so it cannot carry the GenAI content schema",
+          "signal_name": "create_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "create_agent weather_assistant",
           "signal_type": "span"
         },
@@ -34638,7 +35712,7 @@
         }
       ],
       "summary": {
-        "findings": 145,
+        "findings": 150,
         "recommended": {
           "declared": 15,
           "emitted": 8
@@ -35696,6 +36770,34 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_text_part",
+          "message": "Attribute 'gen_ai.input.messages' contains a 'text' part with a 'text' field instead of 'content'.",
+          "signal_name": "chat gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages",
+            "part_type": "input_audio"
+          },
+          "id": "genai_content_part_type",
+          "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'input_audio'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+          "signal_name": "chat gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.openai.response.service_tier",
             "deprecated": {
               "note": "Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
@@ -35704,6 +36806,15 @@
           },
           "id": "deprecated",
           "message": "Attribute 'gen_ai.openai.response.service_tier' is deprecated; reason = 'uncategorized', note = 'Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+          "signal_name": "chat gpt-4o-audio-preview",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat gpt-4o-audio-preview",
           "signal_type": "span"
         },
@@ -36235,6 +37346,34 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_text_part",
+          "message": "Attribute 'gen_ai.input.messages' contains a 'text' part with a 'text' field instead of 'content'.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages",
+            "part_type": "image_url"
+          },
+          "id": "genai_content_part_type",
+          "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'image_url'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.openai.request.service_tier",
             "deprecated": {
               "note": "Replaced by `openai.request.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
@@ -36256,6 +37395,15 @@
           },
           "id": "deprecated",
           "message": "Attribute 'gen_ai.openai.response.service_tier' is deprecated; reason = 'uncategorized', note = 'Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat gpt-4o-mini",
           "signal_type": "span"
         },
@@ -36791,6 +37939,15 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.cost.total_cost' does not exist in the registry.",
+          "signal_name": "embeddings text-embedding-3-small",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "embeddings text-embedding-3-small",
           "signal_type": "span"
         },
@@ -37469,7 +38626,7 @@
         }
       ],
       "summary": {
-        "findings": 198,
+        "findings": 207,
         "recommended": {
           "declared": 23,
           "emitted": 12
@@ -37654,6 +38811,33 @@
           "id": "genai_span_name_format",
           "message": "embeddings span name should be 'embeddings text-embedding-3-small', got 'CreateEmbeddings'",
           "signal_name": "CreateEmbeddings",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "completion",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "completion",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "completion",
           "signal_type": "span"
         },
         {
@@ -38247,7 +39431,7 @@
         }
       ],
       "summary": {
-        "findings": 63,
+        "findings": 66,
         "recommended": {
           "declared": 17,
           "emitted": 14
@@ -38304,6 +39488,43 @@
           "message": "Metric does not exist in the registry.",
           "signal_name": "gen_ai.client.token.usage",
           "signal_type": "metric"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages",
+            "part_type": "input_audio"
+          },
+          "id": "genai_content_part_type",
+          "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'input_audio'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+          "signal_name": "litellm.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "litellm.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "litellm.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "litellm.chat",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -38372,6 +39593,15 @@
           "id": "genai_span_name_format",
           "message": "chat span name should be 'chat openai/gpt-4o-mini', got 'litellm.chat'",
           "signal_name": "litellm.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "litellm.embeddings",
           "signal_type": "span"
         },
         {
@@ -38642,7 +39872,7 @@
         }
       ],
       "summary": {
-        "findings": 19,
+        "findings": 24,
         "recommended": {
           "declared": 19,
           "emitted": 10
@@ -41240,6 +42470,24 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAI.achat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAI.achat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -41468,6 +42716,33 @@
           "id": "genai_span_name_format",
           "message": "chat span name should be 'chat gpt-4o-mini', got 'OpenAI.achat'",
           "signal_name": "OpenAI.achat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAI.astream_chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAI.astream_chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAI.astream_chat",
           "signal_type": "span"
         },
         {
@@ -42344,6 +43619,15 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.retrieval.documents"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.retrieval.documents' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "VectorIndexRetriever.retrieve",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.value"
           },
           "id": "missing_attribute",
@@ -42713,7 +43997,7 @@
         }
       ],
       "summary": {
-        "findings": 215,
+        "findings": 221,
         "recommended": {
           "declared": 18,
           "emitted": 4
@@ -43054,6 +44338,33 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat mistral-small-latest",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat mistral-small-latest",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat mistral-small-latest",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "http.url",
             "deprecated": {
               "reason": "renamed",
@@ -43095,6 +44406,24 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat pixtral-12b-latest",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat pixtral-12b-latest",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "http.url",
             "deprecated": {
               "reason": "renamed",
@@ -43131,6 +44460,34 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'agent.trace.public' does not exist in the registry.",
+          "signal_name": "chat voxtral-mini-latest",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages",
+            "part_type": "input_audio"
+          },
+          "id": "genai_content_part_type",
+          "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'input_audio'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+          "signal_name": "chat voxtral-mini-latest",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat voxtral-mini-latest",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat voxtral-mini-latest",
           "signal_type": "span"
         },
@@ -43405,7 +44762,7 @@
         }
       ],
       "summary": {
-        "findings": 19,
+        "findings": 27,
         "recommended": {
           "declared": 17,
           "emitted": 15
@@ -43432,6 +44789,24 @@
           "message": "Instrumentation scope 'openinference.instrumentation.mistralai' does not have schema_url.",
           "signal_name": "openinference.instrumentation.mistralai",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "MistralClient.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "MistralClient.chat",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -43858,7 +45233,7 @@
         }
       ],
       "summary": {
-        "findings": 33,
+        "findings": 35,
         "recommended": {
           "declared": 12,
           "emitted": 11
@@ -43885,6 +45260,33 @@
           "message": "Instrumentation scope 'openinference.instrumentation.ollama' does not have schema_url.",
           "signal_name": "openinference.instrumentation.ollama",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Chat",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -44310,7 +45712,7 @@
         }
       ],
       "summary": {
-        "findings": 34,
+        "findings": 37,
         "recommended": {
           "declared": 12,
           "emitted": 4
@@ -44813,6 +46215,33 @@
           "message": "Instrumentation scope 'openinference.instrumentation.openai' does not have schema_url.",
           "signal_name": "openinference.instrumentation.openai",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatCompletion",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatCompletion",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "ChatCompletion",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -45386,6 +46815,33 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -45839,7 +47295,7 @@
         }
       ],
       "summary": {
-        "findings": 93,
+        "findings": 99,
         "recommended": {
           "declared": 17,
           "emitted": 14
@@ -45969,6 +47425,25 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages",
+            "part_type": "input_audio"
+          },
+          "id": "genai_content_part_type",
+          "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'input_audio'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+          "signal_name": "openai.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "openai.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.is_streaming"
           },
           "id": "missing_attribute",
@@ -45987,10 +47462,28 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "openai.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.request.structured_output_schema"
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.request.structured_output_schema' does not exist in the registry.",
+          "signal_name": "openai.chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "openai.chat",
           "signal_type": "span"
         },
@@ -46091,6 +47584,15 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "openai.embeddings",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.is_streaming"
           },
           "id": "missing_attribute",
@@ -46159,10 +47661,28 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "openai.response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.is_streaming"
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
+          "signal_name": "openai.response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "openai.response",
           "signal_type": "span"
         },
@@ -46459,7 +47979,7 @@
         }
       ],
       "summary": {
-        "findings": 39,
+        "findings": 46,
         "recommended": {
           "declared": 21,
           "emitted": 16
@@ -48010,6 +49530,33 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "input.mime_type"
           },
           "id": "missing_attribute",
@@ -48678,7 +50225,7 @@
         }
       ],
       "summary": {
-        "findings": 65,
+        "findings": 68,
         "recommended": {
           "declared": 12,
           "emitted": 5
@@ -48760,6 +50307,33 @@
           "id": "genai_span_name_format",
           "message": "execute_tool span name should be 'execute_tool get_current_weather', got 'get_current_weather.tool'",
           "signal_name": "get_current_weather.tool",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "openai.response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "openai.response",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "openai.response",
           "signal_type": "span"
         },
         {
@@ -49105,7 +50679,7 @@
         }
       ],
       "summary": {
-        "findings": 20,
+        "findings": 23,
         "recommended": {
           "declared": 12,
           "emitted": 5
@@ -49370,6 +50944,33 @@
           "message": "Instrumentation scope 'openinference.instrumentation.portkey' does not have schema_url.",
           "signal_name": "openinference.instrumentation.portkey",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -49881,7 +51482,7 @@
         }
       ],
       "summary": {
-        "findings": 42,
+        "findings": 45,
         "recommended": {
           "declared": 12,
           "emitted": 11
@@ -50486,6 +52087,24 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.system",
             "deprecated": {
               "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
@@ -50494,6 +52113,15 @@
           },
           "id": "deprecated",
           "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+          "signal_name": "chat gpt-4o-mini",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat gpt-4o-mini",
           "signal_type": "span"
         },
@@ -50901,7 +52529,7 @@
         }
       ],
       "summary": {
-        "findings": 30,
+        "findings": 33,
         "recommended": {
           "declared": 12,
           "emitted": 11
@@ -51436,6 +53064,51 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_missing_parts",
+          "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "missing_attribute": "gen_ai.response.finish_reasons",
             "operation": "invoke_agent"
           },
@@ -51681,7 +53354,7 @@
         }
       ],
       "summary": {
-        "findings": 30,
+        "findings": 35,
         "recommended": {
           "declared": 12,
           "emitted": 6
@@ -51790,6 +53463,33 @@
           "id": "genai_span_name_format",
           "message": "execute_tool span name should be 'execute_tool final_answer', got 'FinalAnswerTool'",
           "signal_name": "FinalAnswerTool",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIModel.generate",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIModel.generate",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "OpenAIModel.generate",
           "signal_type": "span"
         },
         {
@@ -52607,7 +54307,7 @@
         }
       ],
       "summary": {
-        "findings": 75,
+        "findings": 78,
         "recommended": {
           "declared": 12,
           "emitted": 5
@@ -52961,10 +54661,37 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "gen_ai.server.time_to_first_token"
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.server.time_to_first_token' does not exist in the registry.",
+          "signal_name": "chat",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "chat",
           "signal_type": "span"
         },
@@ -53111,6 +54838,15 @@
         },
         {
           "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "execute_event_loop_cycle",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "operation": "execute_event_loop_cycle"
           },
           "id": "genai_operation_name_unknown",
@@ -53142,6 +54878,24 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.event.start_time' does not exist in the registry.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "execute_tool get_current_weather",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "execute_tool get_current_weather",
           "signal_type": "span"
         },
@@ -53196,6 +54950,42 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.event.start_time' does not exist in the registry.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.system_instructions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "invoke_agent weather_assistant",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "invoke_agent weather_assistant",
           "signal_type": "span"
         },
@@ -53492,7 +55282,7 @@
         }
       ],
       "summary": {
-        "findings": 57,
+        "findings": 67,
         "recommended": {
           "declared": 12,
           "emitted": 2
@@ -53519,6 +55309,33 @@
           "message": "Instrumentation scope 'openinference.instrumentation.together' does not have schema_url.",
           "signal_name": "openinference.instrumentation.together",
           "signal_type": "instrumentation_scope"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.tool.definitions"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "Completions",
+          "signal_type": "span"
         },
         {
           "context": {
@@ -54047,7 +55864,7 @@
         }
       ],
       "summary": {
-        "findings": 44,
+        "findings": 47,
         "recommended": {
           "declared": 12,
           "emitted": 11
