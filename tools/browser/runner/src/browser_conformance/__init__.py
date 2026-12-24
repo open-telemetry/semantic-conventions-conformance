@@ -20,8 +20,8 @@ def classifier(_coverage_model: Mapping[str, Any]) -> ClassifySpan:
 
 DOMAIN = Domain(
     name="browser-conformance",
-    repo="open-telemetry/semantic-conventions",
-    ref=require_pin(_HERE / "versions.env", "SEMCONV_REF"),
+    repo="open-telemetry/semantic-conventions-client-side",
+    ref=require_pin(_HERE / "versions.env", "SEMCONV_CLIENT_SIDE_REF"),
     classifier=classifier,
 )
 

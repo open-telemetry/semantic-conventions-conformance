@@ -1,10 +1,14 @@
 {
   "spans": {},
   "events": {
+    "browser.console": [
+      "browser.console.method"
+    ],
     "browser.web_vital": [
       "browser.web_vital.delta",
       "browser.web_vital.id",
       "browser.web_vital.name",
+      "browser.web_vital.navigation_id",
       "browser.web_vital.navigation_type",
       "browser.web_vital.rating",
       "browser.web_vital.value"
@@ -16,23 +20,7 @@
     ]
   },
   "metrics": {},
-  "entities": {
-    "service": {
-      "identity": [
-        "service.name"
-      ],
-      "description": []
-    },
-    "telemetry.sdk": {
-      "identity": [
-        "telemetry.sdk.language",
-        "telemetry.sdk.name"
-      ],
-      "description": [
-        "telemetry.sdk.version"
-      ]
-    }
-  },
+  "entities": {},
   "findings": [
     {
       "id": "instrumentation_scope_schema_url_missing",
@@ -68,121 +56,6 @@
         "expected": {
           "present": true
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'browser.console.method' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "browser.console",
-      "context": {
-        "attribute_key": "browser.console.method"
-      }
-    },
-    {
-      "id": "missing_event",
-      "message": "Event 'browser.console' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "browser.console"
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'browser.web_vital.delta' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "attribute_key": "browser.web_vital.delta",
-        "deprecated": {
-          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-          "reason": "uncategorized"
-        }
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'browser.web_vital.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "attribute_key": "browser.web_vital.id",
-        "deprecated": {
-          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-          "reason": "uncategorized"
-        }
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'browser.web_vital.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "attribute_key": "browser.web_vital.name",
-        "deprecated": {
-          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-          "reason": "uncategorized"
-        }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'browser.web_vital.navigation_id' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "attribute_key": "browser.web_vital.navigation_id"
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'browser.web_vital.navigation_type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "attribute_key": "browser.web_vital.navigation_type",
-        "deprecated": {
-          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-          "reason": "uncategorized"
-        }
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'browser.web_vital.rating' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "attribute_key": "browser.web_vital.rating",
-        "deprecated": {
-          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-          "reason": "uncategorized"
-        }
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Attribute 'browser.web_vital.value' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "attribute_key": "browser.web_vital.value",
-        "deprecated": {
-          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-          "reason": "uncategorized"
-        }
-      }
-    },
-    {
-      "id": "deprecated",
-      "message": "Event 'browser.web_vital' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "deprecated": {
-          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-          "reason": "uncategorized"
-        },
-        "event_name": "browser.web_vital"
       }
     }
   ]

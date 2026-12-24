@@ -123,6 +123,20 @@ test("attributes link to the registry that declares them", () => {
     attributeUrl("error.type", pin),
     `${docs}/attributes/error/#error-type`,
   );
+
+  const clientSide = {
+    registry_repo: "open-telemetry/semantic-conventions-client-side",
+    registry_ref: "652971d2",
+    registry_dir: "model",
+  };
+  assert.equal(
+    attributeUrl("browser.console.method", clientSide),
+    "https://github.com/open-telemetry/semantic-conventions-client-side/tree/652971d2/model/browser",
+  );
+  assert.equal(
+    attributeUrl("exception.type", clientSide),
+    `${docs}/attributes/exception/#exception-type`,
+  );
 });
 
 test("every attribute in the committed report resolves to a link", async () => {
