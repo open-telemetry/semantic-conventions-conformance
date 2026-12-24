@@ -49,13 +49,42 @@ def test_retrieve_returns_ranked_documents(
 def test_retrieve_and_generate_preserves_the_session(
     client: FlaskClient, session_id: str | None
 ) -> None:
-    body = {"input": {"text": "What is the capital of France?"}}
+    body = {
+        "input": {"text": "What is the capital of France?"},
+        "retrieveAndGenerateConfiguration": {
+            "type": "KNOWLEDGE_BASE",
+            "knowledgeBaseConfiguration": {
+                "knowledgeBaseId": "KB99999999",
+                "modelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0",
+            },
+        },
+    }
     if session_id is not None:
         body["sessionId"] = session_id
     response = client.post("/retrieveAndGenerate", json=body)
     assert response.status_code == 200
+    text = "Paris is the capital of France."
     assert response.json == {
-        "output": {"text": "Paris is the capital of France."},
+        "output": {"text": text},
+        "citations": [
+            {
+                "generatedResponsePart": {
+                    "textResponsePart": {
+                        "span": {"start": 0, "end": len(text)},
+                        "text": text,
+                    }
+                },
+                "retrievedReferences": [
+                    {
+                        "content": {"type": "TEXT", "text": text},
+                        "location": {
+                            "type": "S3",
+                            "s3Location": {"uri": "s3://KB99999999/document-1.txt"},
+                        },
+                    }
+                ],
+            }
+        ],
         "sessionId": session_id or "mock-session-001",
     }
     assert response.data == client.post("/retrieveAndGenerate", json=body).data
@@ -65,7 +94,16 @@ def test_retrieve_and_generate_preserves_the_session(
 def test_retrieve_and_generate_stream_uses_output_events(
     client: FlaskClient, session_id: str | None
 ) -> None:
-    body = {"input": {"text": "What is the capital of France?"}}
+    body = {
+        "input": {"text": "What is the capital of France?"},
+        "retrieveAndGenerateConfiguration": {
+            "type": "KNOWLEDGE_BASE",
+            "knowledgeBaseConfiguration": {
+                "knowledgeBaseId": "KB99999999",
+                "modelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0",
+            },
+        },
+    }
     if session_id is not None:
         body["sessionId"] = session_id
     response = client.post("/retrieveAndGenerateStream", json=body)
@@ -78,6 +116,28 @@ def test_retrieve_and_generate_stream_uses_output_events(
         == client.post("/retrieveAndGenerateStream", json=body).data
     )
     events = aws_events(response)
-    assert all(event_type == "output" for event_type, _ in events)
-    pieces = [chunk["text"] for _, chunk in events]
-    assert join_fragmented_text(pieces) == "Paris is the capital of France."
+    output_events = [chunk for event_type, chunk in events if event_type == "output"]
+    citation_events = [chunk for event_type, chunk in events if event_type == "citation"]
+    assert len(output_events) + len(citation_events) == len(events)
+    pieces = [chunk["text"] for chunk in output_events]
+    text = "Paris is the capital of France."
+    assert join_fragmented_text(pieces) == text
+    assert citation_events == [
+        {
+            "generatedResponsePart": {
+                "textResponsePart": {
+                    "span": {"start": 0, "end": len(text)},
+                    "text": text,
+                }
+            },
+            "retrievedReferences": [
+                {
+                    "content": {"type": "TEXT", "text": text},
+                    "location": {
+                        "type": "S3",
+                        "s3Location": {"uri": "s3://KB99999999/document-1.txt"},
+                    },
+                }
+            ],
+        }
+    ]

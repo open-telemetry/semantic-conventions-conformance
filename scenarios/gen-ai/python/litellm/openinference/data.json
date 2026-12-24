@@ -210,7 +210,7 @@
       "id": "type_mismatch",
       "message": "Attribute 'exception.escaped' has type 'string'. Type should be 'boolean'.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "exception.escaped",
         "attribute_type": "string",
@@ -221,7 +221,7 @@
       "id": "deprecated",
       "message": "Attribute 'exception.escaped' is deprecated; reason = 'obsoleted', note = 'It's no longer recommended to record exceptions that are handled and do not escape the scope of a span.\n'.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "exception.escaped",
         "deprecated": {
@@ -231,10 +231,37 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "acompletion",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "acompletion",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "acompletion",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'input.mime_type' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "input.mime_type"
       }
@@ -243,7 +270,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'input.value' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "input.value"
       }
@@ -252,7 +279,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.cost.total' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.cost.total"
       }
@@ -261,7 +288,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.finish_reason' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.finish_reason"
       }
@@ -270,7 +297,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.0.message.content"
       }
@@ -279,7 +306,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.0.message.role"
       }
@@ -288,7 +315,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.1.message.content' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.1.message.content"
       }
@@ -297,7 +324,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.text' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.1.message.contents.0.message_content.text"
       }
@@ -306,7 +333,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.type' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.1.message.contents.0.message_content.type"
       }
@@ -315,7 +342,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.1.message.contents.1.message_content.image.image.url' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.1.message.contents.1.message_content.image.image.url"
       }
@@ -324,7 +351,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.1.message.contents.1.message_content.type' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.1.message.contents.1.message_content.type"
       }
@@ -333,7 +360,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.1.message.role"
       }
@@ -342,7 +369,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.2.message.role' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.2.message.role"
       }
@@ -351,7 +378,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments"
       }
@@ -360,7 +387,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.name"
       }
@@ -369,7 +396,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.id' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.id"
       }
@@ -378,7 +405,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.3.message.content' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.3.message.content"
       }
@@ -387,7 +414,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.3.message.role' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.input_messages.3.message.role"
       }
@@ -396,7 +423,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.invocation_parameters"
       }
@@ -405,7 +432,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.model_name' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.model_name"
       }
@@ -414,7 +441,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.output_messages.0.message.content' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.output_messages.0.message.content"
       }
@@ -423,7 +450,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.output_messages.0.message.role"
       }
@@ -432,7 +459,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments"
       }
@@ -441,7 +468,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name"
       }
@@ -450,7 +477,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.id' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.id"
       }
@@ -459,7 +486,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.provider' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.provider"
       }
@@ -468,7 +495,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.token_count.completion"
       }
@@ -477,7 +504,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.completion_details.audio' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.token_count.completion_details.audio"
       }
@@ -486,7 +513,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.token_count.completion_details.reasoning"
       }
@@ -495,7 +522,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.token_count.prompt"
       }
@@ -504,7 +531,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt_details.audio' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.token_count.prompt_details.audio"
       }
@@ -513,7 +540,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt_details.cache_read' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.token_count.prompt_details.cache_read"
       }
@@ -522,7 +549,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.token_count.total"
       }
@@ -531,7 +558,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.tools.0.tool.json_schema' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "llm.tools.0.tool.json_schema"
       }
@@ -540,7 +567,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "openinference.span.kind"
       }
@@ -549,7 +576,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'output.mime_type' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "output.mime_type"
       }
@@ -558,16 +585,16 @@
       "id": "missing_attribute",
       "message": "Attribute 'output.value' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "attribute_key": "output.value"
       }
     },
     {
       "id": "genai_span_kind_unexpected",
-      "message": "Span 'completion' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "message": "Span 'acompletion' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "kind": "internal",
         "operation": "chat"
@@ -575,9 +602,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'completion' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "message": "Span 'acompletion' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "missing_attribute": "gen_ai.response.finish_reasons",
         "operation": "chat"
@@ -585,9 +612,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'completion' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+      "message": "Span 'acompletion' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "missing_attribute": "gen_ai.response.id",
         "operation": "chat"
@@ -595,9 +622,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'completion' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+      "message": "Span 'acompletion' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "missing_attribute": "gen_ai.response.model",
         "operation": "chat"
@@ -605,9 +632,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'completion' (operation 'chat') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "message": "Span 'acompletion' (operation 'chat') is missing expected attribute 'gen_ai.usage.input_tokens'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "missing_attribute": "gen_ai.usage.input_tokens",
         "operation": "chat"
@@ -615,9 +642,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'completion' (operation 'chat') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "message": "Span 'acompletion' (operation 'chat') is missing expected attribute 'gen_ai.usage.output_tokens'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "missing_attribute": "gen_ai.usage.output_tokens",
         "operation": "chat"
@@ -625,9 +652,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'completion' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "message": "Span 'acompletion' (operation 'chat') is missing expected attribute 'openai.api.type'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "missing_attribute": "openai.api.type",
         "operation": "chat"
@@ -635,9 +662,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'completion' (operation 'chat') is missing expected attribute 'server.address'",
+      "message": "Span 'acompletion' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "missing_attribute": "server.address",
         "operation": "chat"
@@ -645,27 +672,27 @@
     },
     {
       "id": "error_type_missing_on_error",
-      "message": "Span 'completion' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
+      "message": "Span 'acompletion' has status.code='error' but is missing 'error.type'; it MUST be set when the operation fails.",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "status_code": "error"
       }
     },
     {
       "id": "span_status_ok_set_by_instrumentation",
-      "message": "Span 'completion' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "message": "Span 'acompletion' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "status_code": "ok"
       }
     },
     {
       "id": "genai_span_name_format",
-      "message": "chat span name should be 'chat openai/gpt-4o-audio-preview', got 'completion'",
+      "message": "chat span name should be 'chat openai/gpt-4o-audio-preview', got 'acompletion'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "expected_form": "chat openai/gpt-4o-audio-preview",
         "operation": "chat",
@@ -674,9 +701,9 @@
     },
     {
       "id": "genai_span_name_format",
-      "message": "chat span name should be 'chat openai/gpt-4o-mini', got 'completion'",
+      "message": "chat span name should be 'chat openai/gpt-4o-mini', got 'acompletion'",
       "signal_type": "span",
-      "signal_name": "completion",
+      "signal_name": "acompletion",
       "context": {
         "expected_form": "chat openai/gpt-4o-mini",
         "operation": "chat",
@@ -684,10 +711,28 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "aresponses",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "aresponses",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'input.mime_type' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "input.mime_type"
       }
@@ -696,7 +741,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'input.value' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "input.value"
       }
@@ -705,7 +750,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.cost.total' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.cost.total"
       }
@@ -714,7 +759,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.input_messages.0.message.content"
       }
@@ -723,7 +768,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.input_messages.0.message.role"
       }
@@ -732,7 +777,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.1.message.content' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.input_messages.1.message.content"
       }
@@ -741,7 +786,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.input_messages.1.message.role"
       }
@@ -750,7 +795,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.invocation_parameters"
       }
@@ -759,7 +804,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.model_name' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.model_name"
       }
@@ -768,7 +813,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.output_messages.0.message.contents.0.message_content.text' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.output_messages.0.message.contents.0.message_content.text"
       }
@@ -777,7 +822,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.output_messages.0.message.contents.0.message_content.type' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.output_messages.0.message.contents.0.message_content.type"
       }
@@ -786,7 +831,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.output_messages.0.message.role"
       }
@@ -795,7 +840,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.provider' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.provider"
       }
@@ -804,7 +849,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.token_count.completion"
       }
@@ -813,7 +858,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.token_count.completion_details.reasoning"
       }
@@ -822,7 +867,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.token_count.prompt"
       }
@@ -831,7 +876,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.prompt_details.cache_read' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.token_count.prompt_details.cache_read"
       }
@@ -840,7 +885,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "llm.token_count.total"
       }
@@ -849,7 +894,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "openinference.span.kind"
       }
@@ -858,7 +903,7 @@
       "id": "missing_attribute",
       "message": "Attribute 'output.mime_type' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "output.mime_type"
       }
@@ -867,16 +912,16 @@
       "id": "missing_attribute",
       "message": "Attribute 'output.value' does not exist in the registry.",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "attribute_key": "output.value"
       }
     },
     {
       "id": "genai_span_kind_unexpected",
-      "message": "Span 'responses' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "message": "Span 'aresponses' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "kind": "internal",
         "operation": "chat"
@@ -884,9 +929,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'responses' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "message": "Span 'aresponses' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "missing_attribute": "gen_ai.response.finish_reasons",
         "operation": "chat"
@@ -894,9 +939,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'responses' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+      "message": "Span 'aresponses' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "missing_attribute": "gen_ai.response.id",
         "operation": "chat"
@@ -904,9 +949,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'responses' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+      "message": "Span 'aresponses' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "missing_attribute": "gen_ai.response.model",
         "operation": "chat"
@@ -914,9 +959,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'responses' (operation 'chat') is missing expected attribute 'openai.api.type'",
+      "message": "Span 'aresponses' (operation 'chat') is missing expected attribute 'openai.api.type'",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "missing_attribute": "openai.api.type",
         "operation": "chat"
@@ -924,9 +969,9 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'responses' (operation 'chat') is missing expected attribute 'server.address'",
+      "message": "Span 'aresponses' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "missing_attribute": "server.address",
         "operation": "chat"
@@ -934,18 +979,18 @@
     },
     {
       "id": "span_status_ok_set_by_instrumentation",
-      "message": "Span 'responses' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "message": "Span 'aresponses' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "status_code": "ok"
       }
     },
     {
       "id": "genai_span_name_format",
-      "message": "chat span name should be 'chat gpt-4o-mini', got 'responses'",
+      "message": "chat span name should be 'chat gpt-4o-mini', got 'aresponses'",
       "signal_type": "span",
-      "signal_name": "responses",
+      "signal_name": "aresponses",
       "context": {
         "expected_form": "chat gpt-4o-mini",
         "operation": "chat",

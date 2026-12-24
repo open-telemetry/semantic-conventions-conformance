@@ -39,3 +39,33 @@ scenarios:
 
   embeddings:
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/embeddings.py
+
+  automatic_tool_calling_streaming:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/automatic_tool_calling_streaming.py
+
+  interactions_inference:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_inference.py
+
+  interactions_tool_calling:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_tool_calling.py
+
+  interactions_server_tool_calling:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_server_tool_calling.py
+
+  interactions_multimodal:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_multimodal.py
+
+  interactions_fetch:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_fetch.py
+
+  interactions_fetch_streaming:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_fetch_streaming.py
+
+  interactions_agent_streaming:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_agent_streaming.py
+
+  interactions_continuation:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_continuation.py
+
+  interactions_continuation_streaming:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/interactions_continuation_streaming.py

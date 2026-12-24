@@ -7,6 +7,8 @@ Sends the mock server's ``[MOCK_BAD_REQUEST]`` trigger so the request fails
 with HTTP 400 and exercises error telemetry (``error.type`` and span status).
 """
 
+import asyncio
+
 import litellm
 from litellm.litellm_core_utils.thread_pool_executor import executor
 
@@ -21,19 +23,7 @@ REQUEST = {
 }
 
 
-def run() -> None:
-    try:
-        litellm.completion(**REQUEST)
-    except litellm.BadRequestError:
-        pass
-    else:
-        raise RuntimeError("Expected BadRequestError from [MOCK_BAD_REQUEST]")
-    finally:
-        # shut down the thread pool executor to ensure all instrumentation callbacks are completed
-        executor.shutdown(wait=True)
-
-
-async def arun() -> None:
+async def run() -> None:
     try:
         await litellm.acompletion(**REQUEST)
     except litellm.BadRequestError:
@@ -43,4 +33,6 @@ async def arun() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    asyncio.run(run())
+    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
+    executor.shutdown(wait=True)

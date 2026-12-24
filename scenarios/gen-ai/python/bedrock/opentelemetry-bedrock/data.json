@@ -1,6 +1,18 @@
 {
   "spans": {
+    "gen_ai.client.embeddings": [
+      "gen_ai.embeddings.dimension.count",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.encoding_formats",
+      "gen_ai.request.model",
+      "gen_ai.usage.input_tokens",
+      "server.address",
+      "server.port"
+    ],
     "gen_ai.client.inference": [
+      "aws.bedrock.knowledge_base.id",
+      "gen_ai.conversation.id",
       "gen_ai.input.messages",
       "gen_ai.operation.name",
       "gen_ai.output.messages",
@@ -10,8 +22,10 @@
       "gen_ai.request.stop_sequences",
       "gen_ai.request.stream",
       "gen_ai.request.temperature",
+      "gen_ai.request.top_k",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
       "gen_ai.response.time_to_first_chunk",
       "gen_ai.system_instructions",
       "gen_ai.tool.definitions",
@@ -19,10 +33,36 @@
       "gen_ai.usage.output_tokens",
       "server.address",
       "server.port"
+    ],
+    "gen_ai.client.invoke_agent": [
+      "gen_ai.agent.id",
+      "gen_ai.agent.name",
+      "gen_ai.conversation.id",
+      "gen_ai.input.messages",
+      "gen_ai.operation.name",
+      "gen_ai.output.messages",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.request.stream",
+      "gen_ai.system_instructions",
+      "gen_ai.tool.definitions",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.retrieval.client": [
+      "gen_ai.data_source.id",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.retrieval.documents",
+      "gen_ai.retrieval.query.text",
+      "gen_ai.retrieval.top_k",
+      "server.address",
+      "server.port"
     ]
   },
   "events": {
     "gen_ai.client.inference.operation.details": [
+      "gen_ai.conversation.id",
       "gen_ai.input.messages",
       "gen_ai.operation.name",
       "gen_ai.output.messages",
@@ -32,8 +72,10 @@
       "gen_ai.request.stop_sequences",
       "gen_ai.request.stream",
       "gen_ai.request.temperature",
+      "gen_ai.request.top_k",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
       "gen_ai.response.time_to_first_chunk",
       "gen_ai.system_instructions",
       "gen_ai.tool.definitions",
@@ -44,6 +86,20 @@
     ]
   },
   "metrics": {
+    "gen_ai.client.embeddings.duration": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.client.embeddings.operation.input_tokens": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "server.address",
+      "server.port"
+    ],
     "gen_ai.client.inference.duration": [
       "gen_ai.operation.name",
       "gen_ai.provider.name",
@@ -94,10 +150,101 @@
       "gen_ai.token.modality",
       "server.address",
       "server.port"
+    ],
+    "gen_ai.client.invoke_agent.duration": [
+      "gen_ai.agent.name",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "server.address",
+      "server.port"
+    ],
+    "gen_ai.retrieval.duration": [
+      "gen_ai.operation.name"
     ]
   },
   "entities": {},
   "findings": [
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat amazon.nova-micro-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
+      "signal_type": "span",
+      "signal_name": "chat amazon.nova-micro-v1:0",
+      "context": {
+        "missing_attribute": "aws.bedrock.guardrail.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat amazon.nova-micro-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+      "signal_type": "span",
+      "signal_name": "chat amazon.nova-micro-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat amazon.nova-micro-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "chat amazon.nova-micro-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat amazon.nova-micro-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "chat amazon.nova-micro-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat amazon.nova-micro-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "chat amazon.nova-micro-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat anthropic.claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "missing_attribute": "aws.bedrock.guardrail.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat anthropic.claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'chat anthropic.claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
+      }
+    },
     {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'chat anthropic.claude-3-5-sonnet-20240620-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
@@ -126,6 +273,76 @@
       "context": {
         "missing_attribute": "gen_ai.response.model",
         "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'embeddings amazon.titan-embed-text-v2:0' (operation 'embeddings') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "embeddings amazon.titan-embed-text-v2:0",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'invoke_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "invoke_agent",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'invoke_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "invoke_agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'invoke_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "invoke_agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'invoke_agent test-inline-agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "invoke_agent test-inline-agent",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'invoke_agent test-inline-agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "invoke_agent test-inline-agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'invoke_agent test-inline-agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "invoke_agent test-inline-agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
       }
     }
   ]

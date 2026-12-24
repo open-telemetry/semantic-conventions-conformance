@@ -9,6 +9,8 @@ before the last chunk arrives, so a scenario that abandoned the iterator would
 measure the abandonment rather than the instrumentation.
 """
 
+import asyncio
+
 import litellm
 from litellm.litellm_core_utils.thread_pool_executor import executor
 
@@ -31,19 +33,13 @@ REQUEST = {
 }
 
 
-def run() -> None:
-    stream = litellm.completion(**REQUEST)
-    for _ in stream:
-        pass
-    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
-    executor.shutdown(wait=True)
-
-
-async def arun() -> None:
+async def run() -> None:
     stream = await litellm.acompletion(**REQUEST)
     async for _ in stream:
         pass
 
 
 if __name__ == "__main__":
-    run()
+    asyncio.run(run())
+    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
+    executor.shutdown(wait=True)

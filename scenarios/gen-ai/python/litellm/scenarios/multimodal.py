@@ -12,6 +12,8 @@ registry schemas. It also covers the per-modality token counts the provider
 reports back.
 """
 
+import asyncio
+
 import litellm
 from litellm.litellm_core_utils.thread_pool_executor import executor
 
@@ -61,17 +63,12 @@ AUDIO_REQUEST = {
 }
 
 
-def run() -> None:
-    litellm.completion(**IMAGE_REQUEST)
-    litellm.completion(**AUDIO_REQUEST)
-    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
-    executor.shutdown(wait=True)
-
-
-async def arun() -> None:
+async def run() -> None:
     await litellm.acompletion(**IMAGE_REQUEST)
     await litellm.acompletion(**AUDIO_REQUEST)
 
 
 if __name__ == "__main__":
-    run()
+    asyncio.run(run())
+    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
+    executor.shutdown(wait=True)

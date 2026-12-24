@@ -334,7 +334,9 @@ Each entry has two halves, declared separately so an attribute used to *find*
 a span never reads like one being *checked* on it. `match` selects by
 attribute value, span `kind`, or exact span `name`, such as
 `match: {name: Execute statement}`. `expect` then asserts over what it selected:
-`count` is exact, and a span no entry selects fails as undeclared.
+`count` is exact. Once any entry asserts a `count`, a span no entry selects is
+recorded as a `contract_undeclared_span` finding with context
+`{scenario, kind, name}`, handled like the semantic findings below.
 A `match` without `expect` allows matching spans without requiring them.
 
 Under `expect.attributes`, give each attribute name either an exact value or
@@ -383,8 +385,11 @@ finding. Ordinary `attributes` do not accept this matcher.
 
 `spans`, `metrics` and `events` follow the same rule. A key you leave out is
 **not checked** — a scenario with no expectations only has to run cleanly. A
-key you write is checked exactly: nothing missing, nothing extra, including
-when empty — `events: []` means "emits no events".
+key you write fails the run when anything declared is missing. Extra metrics
+and events are recorded as `contract_undeclared_metric` and
+`contract_undeclared_event` findings, including when the list is empty, so
+`events: []` records every emitted event. Extra spans follow the `count` rule
+above.
 
 Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
 only in dedicated SDK scenarios that deliberately exercise the behavior those

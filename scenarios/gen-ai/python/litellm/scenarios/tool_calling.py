@@ -9,6 +9,7 @@ travelling back as input. An instrumentation that only records one side of
 that exchange is visible here and nowhere else.
 """
 
+import asyncio
 import json
 
 import litellm
@@ -58,29 +59,7 @@ def _append_tool_results(messages: list[dict[str, object]], first) -> None:
         )
 
 
-def run() -> None:
-    messages = _initial_messages()
-    first = litellm.completion(
-        model=MODEL,
-        messages=messages,
-        tools=[TOOL],
-        tool_choice="auto",
-        max_tokens=100,
-        temperature=0.5,
-    )
-    _append_tool_results(messages, first)
-    litellm.completion(
-        model=MODEL,
-        messages=messages,
-        tools=[TOOL],
-        max_tokens=100,
-        temperature=0.5,
-    )
-    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
-    executor.shutdown(wait=True)
-
-
-async def arun() -> None:
+async def run() -> None:
     messages = _initial_messages()
     first = await litellm.acompletion(
         model=MODEL,
@@ -101,4 +80,6 @@ async def arun() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    asyncio.run(run())
+    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
+    executor.shutdown(wait=True)

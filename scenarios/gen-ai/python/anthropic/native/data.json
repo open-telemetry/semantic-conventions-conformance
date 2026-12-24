@@ -102,6 +102,24 @@
     },
     {
       "id": "missing_attribute",
+      "message": "Attribute 'anthropic.request.service_tier' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute_key": "anthropic.request.service_tier"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'anthropic.response.service_tier' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute_key": "anthropic.response.service_tier"
+      }
+    },
+    {
+      "id": "missing_attribute",
       "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_1h_input_tokens' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "anthropic.messages.create",
@@ -116,6 +134,53 @@
       "signal_name": "anthropic.messages.create",
       "context": {
         "attribute_key": "anthropic.usage.cache_creation.ephemeral_5m_input_tokens"
+      }
+    },
+    {
+      "id": "genai_content_part_type",
+      "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'anthropic_document'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "part_type": "anthropic_document"
+      }
+    },
+    {
+      "id": "genai_content_part_type",
+      "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'anthropic_image'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "part_type": "anthropic_image"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "anthropic.messages.create",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
       }
     },
     {

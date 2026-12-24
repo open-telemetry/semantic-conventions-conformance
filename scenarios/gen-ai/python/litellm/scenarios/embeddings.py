@@ -9,6 +9,8 @@ explicit encoding format and an explicit dimension count, since each is an
 attribute the conventions declare for this operation.
 """
 
+import asyncio
+
 import litellm
 from litellm.litellm_core_utils.thread_pool_executor import executor
 
@@ -20,15 +22,11 @@ REQUEST = {
 }
 
 
-def run() -> None:
-    litellm.embedding(**REQUEST)
-    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
-    executor.shutdown(wait=True)
-
-
-async def arun() -> None:
+async def run() -> None:
     await litellm.aembedding(**REQUEST)
 
 
 if __name__ == "__main__":
-    run()
+    asyncio.run(run())
+    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
+    executor.shutdown(wait=True)

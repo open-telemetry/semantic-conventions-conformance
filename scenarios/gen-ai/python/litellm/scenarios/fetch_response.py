@@ -7,6 +7,8 @@ Uses the Responses API, which is the OpenAI-compatible surface that stores a
 response and exposes a follow-up read by ID.
 """
 
+import asyncio
+
 import litellm
 from litellm.litellm_core_utils.thread_pool_executor import executor
 
@@ -19,14 +21,7 @@ REQUEST = {
 }
 
 
-def run() -> None:
-    created = litellm.responses(**REQUEST)
-    litellm.get_responses(response_id=created.id, custom_llm_provider="openai")
-    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
-    executor.shutdown(wait=True)
-
-
-async def arun() -> None:
+async def run() -> None:
     created = await litellm.aresponses(**REQUEST)
     await litellm.aget_responses(
         response_id=created.id, custom_llm_provider="openai"
@@ -34,4 +29,6 @@ async def arun() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    asyncio.run(run())
+    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
+    executor.shutdown(wait=True)

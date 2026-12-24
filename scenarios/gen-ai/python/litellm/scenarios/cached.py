@@ -56,36 +56,13 @@ def _check_cache_hit(label: str, response: object, *, expected: bool) -> None:
         )
 
 
-def run() -> None:
-    previous_cache = litellm.cache
-    litellm.cache = Cache(type="local")
-    try:
-        for attempt in range(2):
-            response = litellm.responses(**RESPONSES_REQUEST)
-            _check_cache_hit("responses", response, expected=attempt == 1)
-
-        for attempt in range(2):
-            stream = litellm.completion(**STREAMING_REQUEST)
-            _check_cache_hit("streaming", stream, expected=attempt == 1)
-            for _ in stream:
-                pass
-
-        for attempt in range(2):
-            embedding = litellm.embedding(**EMBEDDING_REQUEST)
-            _check_cache_hit("embedding", embedding, expected=attempt == 1)
-    finally:
-        litellm.cache = previous_cache
-        # shut down the thread pool executor to ensure all instrumentation callbacks are completed
-        executor.shutdown(wait=True)
-
-
 async def _flush_async_cache_write() -> None:
     # LiteLLM writes to the cache from async post-call logging tasks.
     await asyncio.sleep(0)
     await GLOBAL_LOGGING_WORKER.flush()
 
 
-async def arun() -> None:
+async def run() -> None:
     previous_cache = litellm.cache
     litellm.cache = Cache(type="local")
     try:
@@ -110,4 +87,6 @@ async def arun() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    asyncio.run(run())
+    # shut down the thread pool executor to ensure all instrumentation callbacks are completed
+    executor.shutdown(wait=True)
