@@ -1114,6 +1114,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
     handoff_call = first.json["content"][0]
     assert handoff_call["type"] == "tool_use"
     assert handoff_call["id"] == "toolu_mock_001"
+    assert first.json["usage"]["service_tier"] == "standard"
 
     handoff = [
         {"role": "user", "content": "weather?"},
@@ -1328,7 +1329,11 @@ def test_anthropic_text_stream_events(client):
     assert message["role"] == "assistant"
     assert message["content"] == []
     assert message["stop_reason"] is None
-    assert message["usage"] == {"input_tokens": 25, "output_tokens": 0}
+    assert message["usage"] == {
+        "input_tokens": 25,
+        "output_tokens": 0,
+        "service_tier": "standard",
+    }
     assert block_start == {
         "type": "content_block_start", "index": 0,
         "content_block": {"type": "text", "text": ""},
@@ -1382,11 +1387,33 @@ def test_anthropic_compaction_response(client):
     }]
     assert response.json["usage"] == {
         "input_tokens": 25, "output_tokens": 8,
+        "service_tier": "standard",
         "iterations": [{
             "type": "compaction", "input_tokens": 80, "output_tokens": 8,
             "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
         }],
     }
+
+
+@pytest.mark.parametrize("stream", [False, True], ids=["sync", "stream"])
+@pytest.mark.parametrize("requested", [None, "auto", "standard_only"])
+def test_anthropic_reports_service_tier(client, stream, requested):
+    body = {
+        "model": "claude-sonnet-4-20250514",
+        "max_tokens": 100,
+        "messages": [{"role": "user", "content": "hi"}],
+    }
+    if requested is not None:
+        body["service_tier"] = requested
+    if stream:
+        body["stream"] = True
+
+    response = _post_deterministically(client, "/v1/messages", body)
+    if stream:
+        start = _named_sse_events(response)[0]
+        assert start["message"]["usage"]["service_tier"] == "standard"
+    else:
+        assert response.json["usage"]["service_tier"] == "standard"
 
 
 def test_chat_echoes_the_requested_model(client):
