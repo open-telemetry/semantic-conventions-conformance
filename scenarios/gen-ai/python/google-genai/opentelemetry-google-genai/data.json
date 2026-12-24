@@ -18,6 +18,7 @@
       "gen_ai.request.max_tokens",
       "gen_ai.request.model",
       "gen_ai.request.presence_penalty",
+      "gen_ai.request.previous_response.id",
       "gen_ai.request.seed",
       "gen_ai.request.stop_sequences",
       "gen_ai.request.stream",
@@ -44,6 +45,18 @@
       "gen_ai.usage.text.output_tokens",
       "server.address"
     ],
+    "gen_ai.client.invoke_agent": [
+      "gen_ai.agent.name",
+      "gen_ai.input.messages",
+      "gen_ai.operation.name",
+      "gen_ai.output.messages",
+      "gen_ai.provider.name",
+      "gen_ai.request.stream",
+      "gen_ai.response.finish_reasons",
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.output_tokens",
+      "server.address"
+    ],
     "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
@@ -51,6 +64,17 @@
       "gen_ai.tool.description",
       "gen_ai.tool.name",
       "gen_ai.tool.type"
+    ],
+    "gen_ai.fetch_response.client": [
+      "gen_ai.operation.name",
+      "gen_ai.output.messages",
+      "gen_ai.provider.name",
+      "gen_ai.request.stream",
+      "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
+      "gen_ai.response.model",
+      "gen_ai.response.status",
+      "server.address"
     ]
   },
   "events": {
@@ -64,6 +88,7 @@
       "gen_ai.request.max_tokens",
       "gen_ai.request.model",
       "gen_ai.request.presence_penalty",
+      "gen_ai.request.previous_response.id",
       "gen_ai.request.seed",
       "gen_ai.request.stop_sequences",
       "gen_ai.request.stream",
@@ -170,6 +195,18 @@
       "gen_ai.response.model",
       "server.address"
     ],
+    "gen_ai.client.invoke_agent.duration": [
+      "gen_ai.agent.name",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "server.address"
+    ],
+    "gen_ai.client.operation.duration": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.response.model",
+      "server.address"
+    ],
     "gen_ai.execute_tool.duration": [
       "gen_ai.tool.name",
       "gen_ai.tool.type"
@@ -195,6 +232,26 @@
       "context": {
         "missing_attribute": "gen_ai.response.model",
         "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'fetch_response' (operation 'fetch_response') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "fetch_response",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "fetch_response"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'fetch_response' (operation 'fetch_response') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "fetch_response",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "fetch_response"
       }
     }
   ]

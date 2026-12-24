@@ -97,6 +97,16 @@ exchange, and the sampling attributes are already covered.
 | `streaming_raw_response` | llm client | same as `streaming`, through `with_raw_response` and `parse()` | deferred streaming response parsing path |
 | `inference_beta_raw_response` | llm client | same as `inference_beta`, through `with_raw_response` and `parse()` | beta deferred response parsing path |
 | `streaming_beta_raw_response` | llm client | same as `streaming_beta`, through `with_raw_response` and `parse()` | beta deferred streaming response parsing path |
+| `automatic_tool_calling_streaming` | llm client | streamed automatic tool calling | streaming timing metrics alongside automatic tool execution |
+| `interactions_inference` | llm client | one Interactions API inference call with sampling options and output format | Interactions API `chat` span and request/response attributes |
+| `interactions_tool_calling` | llm client | two Interactions API round trips with function declarations and `FunctionResultStep` | tool definitions and calls on the Interactions API |
+| `interactions_server_tool_calling` | llm client | one Interactions API call enabling hosted Google Search | server tool call and result steps on the Interactions API |
+| `interactions_multimodal` | llm client | one Interactions API call carrying inline and URI image, audio, video, and document inputs | non-text content part shapes on the Interactions API |
+| `interactions_fetch` | llm client | one non-streaming `interactions.get()` call by id | `fetch_response` span and operation duration without inference |
+| `interactions_fetch_streaming` | llm client | one streaming `interactions.get(..., stream=True)` call | streaming `fetch_response` coverage without inference |
+| `interactions_agent_streaming` | llm client | one streamed background managed-agent interaction (`interactions.create(agent=..., stream=True)`) | remote `invoke_agent` span and duration metric |
+| `interactions_continuation` | llm client | one Interactions API call that spans two automatic continuation hops | single inference span across SDK continuation hops |
+| `interactions_continuation_streaming` | llm client | the same two-hop continuation exchange, streamed to completion | streaming timing metrics across SDK continuation hops |
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
 | `execute_tool` | agentic | one tool invoked directly outside any agent | standalone tool execution span |
 | `runtime_error` | agentic | one agent runtime turn that raises an error | `error.type` and error status on an agent span |
@@ -149,7 +159,7 @@ classes than the row, the row says so.
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
 | `crewai` | workflow, invoke_agent, automatic_tool_calling, multimodal, execute_tool, plus `agent_kickoff` (standalone `Agent.kickoff` with a tool outside a Crew) | `openinference`, `openllmetry`<br>no `opentelemetry-crewai` yet: `opentelemetry-instrumentation-genai-crewai` is not published to PyPI yet |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
-| `google-genai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
+| `google-genai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, automatic_tool_calling_streaming, structured_output, multimodal, embeddings, interactions_inference, interactions_tool_calling, interactions_server_tool_calling, interactions_multimodal, interactions_fetch, interactions_fetch_streaming, interactions_agent_streaming, interactions_continuation, interactions_continuation_streaming | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
 | `haystack` | workflow, invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry`: does not support Haystack 3 |
 | `langchain` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-langchain`, `openinference`, `openllmetry` |
