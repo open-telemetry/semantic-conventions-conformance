@@ -90,6 +90,7 @@ exchange, and the sampling attributes are already covered.
 | `server_tool_calling` | llm client | one call enabling the provider's hosted web search; the provider runs it and returns the call and, where the API exposes one, its result | server tool call and result message parts, with no `execute_tool` span |
 | `automatic_tool_calling` | llm client; agentic | the same exchange, with the SDK or framework running the tool and sending the result back | tool execution as a span, not a message |
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
+| `execute_tool` | agentic | one tool invoked directly outside any agent | standalone tool execution span |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
 | `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
 | `send_message` | agent protocol | one blocking message send, which the agent answers by completing a task | client and server spans, with the task, message and agent attributes |
@@ -101,9 +102,10 @@ exchange, and the sampling attributes are already covered.
 *agentic* means a framework that drives a run, such as `langchain` or
 `openai-agents`. *agent protocol* means an SDK for an agent-to-agent
 protocol, such as `a2a-sdk`. Keep the groups in separate directories: a
-directory covers one group. `automatic_tool_calling` is the one class the
-llm client and agentic groups share, so it is the one that compares across
-them.
+directory covers one group, except when an agentic framework exposes its own
+model or embedder adapters and runs the matching client classes too.
+`automatic_tool_calling` is the one class the llm client and agentic groups
+share, so it is the one that compares across them.
 
 An agent protocol program serves a stub agent and calls it in the same
 process, so one run records both the client and the server side. No model
@@ -137,6 +139,7 @@ classes than the row, the row says so.
 | `bedrock` | Bedrock Converse: inference, streaming, tool_calling | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
 | `crewai` | workflow, invoke_agent, automatic_tool_calling | `openinference`, `openllmetry` |
+| `dspy` | invoke_agent, automatic_tool_calling, inference, streaming, tool_calling, structured_output, multimodal, embeddings, retrieval, execute_tool | `opentelemetry-dspy`, `openinference`<br>no `openllmetry` for this library |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
 | `google-genai` | every client class, plus automatic_tool_calling | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |

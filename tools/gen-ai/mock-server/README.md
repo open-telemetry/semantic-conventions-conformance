@@ -22,6 +22,7 @@ and supplies its URL as `${MOCK_SERVER_URL}`.
 | `bedrock` | `converse`, `converse-stream`, `invoke` |
 | `bedrock_agent`, `bedrock_agentcore` | agent invocation, knowledge-base retrieval/generation (including streaming), the memory APIs, and evaluator lookup and evaluation |
 | `cohere` | `/v1` and `/v2` chat and embed |
+| `colbert` | `/colbert/api/search` (`GET` and `POST` ColBERTv2 passage search) |
 | `google_genai` | Gemini and Vertex content generation, code execution, and interaction creation/retrieval with Google Search; Gemini under both `/v1/…` (google-genai 3) and `/v1beta/…` (google-genai 2), except agent creation, which is `/v1beta/agents` only because `/v1/agents` is Anthropic's |
 | `mistral` | chat completions, FIM and embeddings, under `/mistral/v1/…` |
 | `ollama` | `/api/chat`, including tool use and NDJSON streaming, and `/api/embed` |
@@ -62,7 +63,7 @@ Markers in earlier turns or in system, assistant, or tool messages are ignored.
 
 `POST /v1/responses` (and `/openai/v1/responses`) also honors `[MOCK_BAD_REQUEST]` (400 `invalid_request_error`)
 and `[MOCK_INCOMPLETE]` (`status: "incomplete"` with `incomplete_details.reason: "max_output_tokens"` and partial output)
-in the last user input. Responses and their tool definitions are stored by default.
+in the last user input, as well as `tool_choice` naming a specific function tool. Responses and their tool definitions are stored by default.
 Set `store: false` to skip storage unless the request creates a background
 stream. The mock keeps background stream responses in memory until it exits so
 clients can resume them with `stream=true&starting_after=<seq>`, even when the
