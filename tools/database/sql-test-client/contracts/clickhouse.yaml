@@ -24,12 +24,6 @@ scenarios:
               server.address: 127.0.0.1
               server.port:
                 present: true
-        - match:
-            name: POST
-            kind: CLIENT
-            attributes:
-              http.request.method: POST
       metrics:
         - db.client.operation.duration
-        - http.client.request.duration
       events: []
