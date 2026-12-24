@@ -1612,7 +1612,7 @@ def _agent_orchestration_steps(foundation_model):
             "traceId": "trace-mock-001",
             "type": "ORCHESTRATION",
             "foundationModel": foundation_model,
-            "text": "hi",
+            "text": json.dumps({"messages": [{"role": "user", "content": "hi"}]}),
         }},
         {"modelInvocationOutput": {
             "traceId": "trace-mock-001",

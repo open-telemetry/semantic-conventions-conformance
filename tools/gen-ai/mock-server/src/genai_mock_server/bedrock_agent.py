@@ -78,7 +78,7 @@ def _stream_invoke(
                     "traceId": "trace-mock-001",
                     "type": "ORCHESTRATION",
                     "foundationModel": foundation_model,
-                    "text": input_text,
+                    "text": json.dumps({"messages": [{"role": "user", "content": input_text}]}),
                 }
             },
             {
