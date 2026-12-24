@@ -391,12 +391,56 @@ def _responses_called_tool_info(items):
     return called_names, call_ids
 
 
-def _responses_tool_call_response(body, call_index=1):
+def _responses_forced_tool(body):
+    """The tool ``tool_choice`` forces, or ``None`` when none is forced."""
+    tools = body.get("tools") or []
+    tool_choice = body.get("tool_choice")
+    if isinstance(tool_choice, dict) and tool_choice.get("type") == "function":
+        forced = tool_choice.get("name")
+        for tool in tools:
+            if (tool.get("name") or (tool.get("function") or {}).get("name")) == forced:
+                return tool
+    return None
+
+
+def _responses_submit_after_tool(body, request_input):
+    """For DSPy ReAct follow-up turns, call ``submit`` after a tool output."""
+    tools = body.get("tools") or []
+    submit_tool = next(
+        (
+            tool
+            for tool in tools
+            if (tool.get("name") or (tool.get("function") or {}).get("name")) == "submit"
+        ),
+        None,
+    )
+    if submit_tool is None or len(tools) < 2 or not request_input:
+        return None
+    last = request_input[-1]
+    if last.get("role") != "user" or "turn_budget" not in _extract_text_content(last.get("content")):
+        return None
+    # Only the latest call matters: a `submit` from an earlier question in the
+    # history means this is a new question that still needs the tool.
+    last_call = next(
+        (item for item in reversed(request_input[:-1]) if item.get("type") == "function_call"),
+        None,
+    )
+    if last_call is None or last_call.get("name") == "submit":
+        return None
+    if any(
+        item.get("type") == "function_call_output" and item.get("call_id") == last_call.get("call_id")
+        for item in request_input[:-1]
+    ):
+        return submit_tool
+    return None
+
+
+def _responses_tool_call_response(body, call_index=1, tool=None):
     response = copy.deepcopy(RESPONSES_RESPONSE)
     response["id"] = "resp-mock-tool-001"
     response["model"] = body.get("model", response["model"])
     response["tools"] = body.get("tools") or []
-    tool = body.get("tools", [{}])[0]
+    tool = tool if tool is not None else body.get("tools", [{}])[0]
     function = tool.get("function", {})
     tool_name = tool.get("name") or function.get("name")
     response["output"] = [
@@ -1039,8 +1083,16 @@ def responses():
     # from being called again after the user asks a second question.
     called, _ = _responses_called_tool_info(_responses_current_turn(request_input))
     _, call_ids = _responses_called_tool_info(request_input)
-    if not incomplete and body.get("tools") and "agent_reference" not in body and not (offered & called):
-        resp = _responses_tool_call_response(body, call_index=len(set(call_ids)) + 1)
+    forced_tool = _responses_forced_tool(body) or _responses_submit_after_tool(body, request_input)
+    if (
+        not incomplete
+        and body.get("tools")
+        and "agent_reference" not in body
+        and (forced_tool is not None or not (offered & called))
+    ):
+        resp = _responses_tool_call_response(
+            body, call_index=len(set(call_ids)) + 1, tool=forced_tool
+        )
         if background_stream:
             return _start_background_stream(body, resp)
         if store:
