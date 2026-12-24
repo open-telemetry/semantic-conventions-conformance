@@ -84,12 +84,13 @@ exchange, and the sampling attributes are already covered.
 | `inference` | llm client | one non-streaming call | request, response and usage attributes, and both metrics |
 | `streaming` | llm client | the same call, streamed, consumed to the end | what an instrumentation can only report once the last chunk lands |
 | `structured_output` | llm client | one call naming a JSON schema | `gen_ai.output.type` |
-| `multimodal` | llm client | one call per non-text content kind the client, provider endpoint, and model support together | the *shape* of recorded content, per-modality token counts |
+| `multimodal` | llm client; agentic | one call per non-text content kind the client, provider endpoint, and model support together | the *shape* of recorded content, per-modality token counts |
 | `embeddings` | llm client | one batched call with an explicit encoding format and dimension count | the embeddings span type |
 | `tool_calling` | llm client | two round trips: tool definitions and the requested call, then the tool result travelling back as input | tool definitions and calls on both sides of the exchange |
 | `server_tool_calling` | llm client | one call enabling the provider's hosted web search; the provider runs it and returns the call and, where the API exposes one, its result | server tool call and result message parts, with no `execute_tool` span |
 | `automatic_tool_calling` | llm client; agentic | the same exchange, with the SDK or framework running the tool and sending the result back | tool execution as a span, not a message |
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
+| `execute_tool` | agentic | one tool invoked directly outside any agent | standalone tool execution span |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
 | `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
 | `send_message` | agent protocol | one blocking message send, which the agent answers by completing a task | client and server spans, with the task, message and agent attributes |
@@ -136,7 +137,7 @@ classes than the row, the row says so.
 | `autogen` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
 | `bedrock` | Bedrock Converse: inference, streaming, tool_calling | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
-| `crewai` | workflow, invoke_agent, automatic_tool_calling | `openinference`, `openllmetry` |
+| `crewai` | workflow, invoke_agent, automatic_tool_calling, multimodal, execute_tool, plus `agent_kickoff` (standalone `Agent.kickoff` with a tool outside a Crew) | `openinference`, `openllmetry`<br>no `opentelemetry-crewai` yet: `opentelemetry-instrumentation-genai-crewai` is not published to PyPI yet |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
 | `google-genai` | every client class, plus automatic_tool_calling | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
