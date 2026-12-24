@@ -326,7 +326,7 @@ def test_weaver_gets_distinct_ports(
     assert len(ports) == 3
 
 
-def test_weaver_stop_timeout_rounds_up(
+def test_weaver_stop_timeout_ignores_fractional_seconds(
     directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     live_check = pytest.importorskip("opentelemetry.test.weaver_live_check")
@@ -346,7 +346,7 @@ def test_weaver_stop_timeout_rounds_up(
 
     session(directory, tmp_path / "data.json").run("inference")
 
-    weaver.end.assert_called_once_with(timeout=1)
+    weaver.end.assert_called_once_with(timeout=120)
 
 
 def test_weaver_gets_startup_timeout_and_config(
@@ -373,8 +373,7 @@ def test_weaver_gets_startup_timeout_and_config(
         opened.run("inference")
 
     assert received["startup_timeout"] == 2.5
-    # Whole seconds, and never 0.
-    assert received["inactivity_timeout"] == 1
+    assert received["inactivity_timeout"] == 300
     assert received["config"] == str(directory / "weaver.toml")
     assert received["advice_data"] == str(directory / "advice.json")
     extra_args = cast("list[str]", received["extra_args"])

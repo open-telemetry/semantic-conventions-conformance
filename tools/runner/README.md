@@ -145,6 +145,11 @@ to change that limit:
 OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT=240 otel-conformance path/to/directory
 ```
 
+Weaver inactivity and shutdown use whole seconds. Set
+`OTEL_CONFORMANCE_WEAVER_INACTIVITY_TIMEOUT` (default 300) and
+`OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT` (default 120) to positive integers.
+Fractional values produce a warning and leave the default in effect.
+
 Each health request is limited to one second or the remaining startup time,
 whichever is smaller. Startup uses one process; a timeout or an unexpected
 exit raises an error with Weaver's logs and cleans up the process.
