@@ -52,8 +52,10 @@
       "signal_name": "Command",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {

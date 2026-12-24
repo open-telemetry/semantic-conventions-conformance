@@ -131,8 +131,10 @@
       "signal_name": "gen_ai.client.token.usage",
       "context": {
         "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -195,8 +197,10 @@
       "signal_name": "gen_ai.invoke_workflow.duration",
       "context": {
         "attribute_key": "gen_ai.workflow.name",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -248,8 +252,10 @@
       "signal_name": "agent_run [weather_assistant]",
       "context": {
         "attribute_key": "session.id",
-        "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -318,6 +324,42 @@
       "signal_name": "call_llm",
       "context": {
         "attribute_key": "gcp.vertex.agent.invocation_id"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "call_llm",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
       }
     },
     {
@@ -615,8 +657,10 @@
       "signal_name": "call_llm",
       "context": {
         "attribute_key": "session.id",
-        "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -740,8 +784,10 @@
       "signal_name": "execute_tool get_current_weather",
       "context": {
         "attribute_key": "session.id",
-        "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -841,8 +887,10 @@
       "signal_name": "invocation [conformance]",
       "context": {
         "attribute_key": "session.id",
-        "deprecation_note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {

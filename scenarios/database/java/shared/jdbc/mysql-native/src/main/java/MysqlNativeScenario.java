@@ -9,9 +9,6 @@ public final class MysqlNativeScenario {
   private MysqlNativeScenario() {}
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 0) {
-      throw new IllegalArgumentException("expected no JDBC operation arguments");
-    }
     try (ScenarioSdk sdk = ScenarioSdk.initialize()) {
       JdbcScenario.run();
     }

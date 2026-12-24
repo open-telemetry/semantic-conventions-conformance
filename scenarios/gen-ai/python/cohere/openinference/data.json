@@ -42,6 +42,33 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "ClientV2.chat",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "ClientV2.chat",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "ClientV2.chat",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'input.mime_type' does not exist in the registry.",
       "signal_type": "span",
@@ -370,6 +397,24 @@
         "expected_form": "chat command-a-vision-07-2025",
         "operation": "chat",
         "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "ClientV2.chat_stream",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "ClientV2.chat_stream",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {

@@ -40,9 +40,6 @@ scenarios:
               http.request.method: GET
           expect:
             count: 1
-            attributes:
-              url.full:
-                present: true
             semantic_conventions:
               http.response.status_code: 200
       events: []

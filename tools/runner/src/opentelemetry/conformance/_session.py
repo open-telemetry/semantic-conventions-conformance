@@ -170,7 +170,6 @@ class ConformanceSession:
         env: Mapping[str, str],
         data_file: Path,
         build_data: Callable[[Path, PackageSpec], object],
-        check_empty: bool = False,
     ) -> None:
         if weaver.registry is None:
             raise SpecError(
@@ -185,7 +184,6 @@ class ConformanceSession:
         self._default_env = dict(env)
         self._data_file = data_file
         self._build_data = build_data
-        self._check_empty = check_empty
         self._ran: set[str] = set()
         self._saw_telemetry = False
 
@@ -270,7 +268,6 @@ class ConformanceSession:
                 scenario,
                 report,
                 variables=self._variables,
-                check_empty=self._check_empty,
             )
             contract_checks = findings.contract_checks
         finally:
@@ -437,13 +434,12 @@ class ConformanceSession:
     def package_failures(self) -> list[str]:
         """Failures that only apply once every declared scenario has run.
 
-        When ``check_empty`` is enabled, a single silent scenario is recorded
-        as a violation, while a complete run that produced no telemetry at all
-        fails the package outright (even under ``--report-only``).
+        A single silent scenario is recorded as a violation, while a complete
+        run that produced no telemetry at all fails the package outright (even
+        under ``--report-only``).
         """
         if (
-            self._check_empty
-            and self._spec.scenarios
+            self._spec.scenarios
             and self._ran == set(self._spec.scenarios)
             and not self._saw_telemetry
             and any(
@@ -579,7 +575,6 @@ def conformance_session(
     env: Mapping[str, str] | None = None,
     build_data: Callable[[Path, PackageSpec], object] = coverage,
     spec: PackageSpec | None = None,
-    check_empty: bool = False,
 ) -> Generator[ConformanceSession, None, None]:
     """Open a session over the conformance directory at ``directory``.
 
@@ -634,7 +629,6 @@ def conformance_session(
             if data_file is not None
             else Path(directory) / DEFAULT_DATA_FILE,
             build_data=build_data,
-            check_empty=check_empty,
         )
         session.setup()
         stack.enter_context(session)

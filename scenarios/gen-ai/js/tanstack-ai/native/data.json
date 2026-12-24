@@ -52,8 +52,10 @@
       "signal_name": "gen_ai.client.operation.duration",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -63,8 +65,10 @@
       "signal_name": "gen_ai.client.token.usage",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -74,8 +78,10 @@
       "signal_name": "gen_ai.client.token.usage",
       "context": {
         "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -91,8 +97,10 @@
       "signal_name": "chat gpt-4o-mini",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -159,14 +167,52 @@
       }
     },
     {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini #0",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini #0",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini #0",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini #0",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini #0",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -265,14 +311,52 @@
       }
     },
     {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini #1",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini #1",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini #1",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini #1",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini #1",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -359,8 +443,10 @@
       "signal_name": "embeddings text-embedding-3-small",
       "context": {
         "attribute_key": "gen_ai.system",
-        "deprecation_note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -420,6 +506,42 @@
       "context": {
         "missing_attribute": "server.address",
         "operation": "embeddings"
+      }
+    },
+    {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_missing_parts",
+      "message": "Attribute 'gen_ai.output.messages' contains a message with unmapped content fields instead of a 'parts' array.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {

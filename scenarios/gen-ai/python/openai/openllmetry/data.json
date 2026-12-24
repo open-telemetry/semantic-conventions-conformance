@@ -96,8 +96,10 @@
       "signal_name": "gen_ai.client.token.usage",
       "context": {
         "attribute_key": "gen_ai.token.type",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -155,6 +157,25 @@
       "signal_name": "llm.openai.embeddings.vector_size"
     },
     {
+      "id": "genai_content_part_type",
+      "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'input_audio'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "part_type": "input_audio"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
       "signal_type": "span",
@@ -173,12 +194,30 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.request.structured_output_schema' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "openai.chat",
       "context": {
         "attribute_key": "gen_ai.request.structured_output_schema"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
       }
     },
     {
@@ -206,8 +245,10 @@
       "signal_name": "openai.chat",
       "context": {
         "attribute_key": "openai.request.service_tier",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -217,8 +258,10 @@
       "signal_name": "openai.chat",
       "context": {
         "attribute_key": "openai.response.service_tier",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -270,6 +313,15 @@
         "expected_form": "chat gpt-4o-mini",
         "operation": "chat",
         "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "openai.embeddings",
+      "context": {
+        "attribute": "gen_ai.input.messages"
       }
     },
     {
@@ -341,12 +393,30 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "openai.response",
       "context": {
         "attribute_key": "gen_ai.is_streaming"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
@@ -374,8 +444,10 @@
       "signal_name": "openai.response",
       "context": {
         "attribute_key": "openai.response.service_tier",
-        "deprecation_note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {

@@ -106,7 +106,9 @@ defines those fields, its three severity levels and every built-in `id`.
 Weaver also produces findings from the runner's and each domain's
 [advice policies](../runner/README.md#advice-policies). Separately, the runner
 records `contract_attribute_mismatch` findings for failures under
-[`expect.semantic_conventions`](../runner/README.md#expectations).
+[`expect.semantic_conventions`](../runner/README.md#expectations), and
+`contract_undeclared_span`, `contract_undeclared_metric` and
+`contract_undeclared_event` findings for telemetry a scenario doesn't declare.
 
 Only `violation` findings reach the data files (`_RECORDED_LEVEL` in
 [`_report.py`](../runner/src/opentelemetry/conformance/_report.py)).

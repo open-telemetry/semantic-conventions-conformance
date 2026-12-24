@@ -50,8 +50,10 @@
       "signal_name": "Batch execute statement",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -61,8 +63,10 @@
       "signal_name": "Batch execute statement",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -72,8 +76,10 @@
       "signal_name": "Batch execute statement",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -83,8 +89,10 @@
       "signal_name": "Batch execute statement",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -94,8 +102,10 @@
       "signal_name": "Batch execute statement",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -201,8 +211,10 @@
       "signal_name": "Create connection",
       "context": {
         "attribute_key": "db.connection_string",
-        "deprecation_note": "Replaced by `server.address` and `server.port`.\n",
-        "deprecation_reason": "uncategorized"
+        "deprecated": {
+          "note": "Replaced by `server.address` and `server.port`.\n",
+          "reason": "uncategorized"
+        }
       }
     },
     {
@@ -212,8 +224,10 @@
       "signal_name": "Create connection",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -223,8 +237,10 @@
       "signal_name": "Create connection",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -234,8 +250,10 @@
       "signal_name": "Execute prepared statement",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -245,8 +263,10 @@
       "signal_name": "Execute prepared statement",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -256,8 +276,10 @@
       "signal_name": "Execute prepared statement",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -267,8 +289,10 @@
       "signal_name": "Execute prepared statement",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -278,8 +302,10 @@
       "signal_name": "Execute prepared statement",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -497,8 +523,10 @@
       "signal_name": "Execute statement",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -508,8 +536,10 @@
       "signal_name": "Execute statement",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -519,8 +549,10 @@
       "signal_name": "Execute statement",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -530,8 +562,10 @@
       "signal_name": "Execute statement",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -541,8 +575,10 @@
       "signal_name": "Execute statement",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -654,8 +690,10 @@
       "signal_name": "Execute stored routine",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -665,8 +703,10 @@
       "signal_name": "Execute stored routine",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -676,8 +716,10 @@
       "signal_name": "Execute stored routine",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -687,8 +729,10 @@
       "signal_name": "Execute stored routine",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -698,8 +742,10 @@
       "signal_name": "Execute stored routine",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -821,8 +867,10 @@
       "signal_name": "Get variable '@@session.transaction_read_only'",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -832,8 +880,10 @@
       "signal_name": "Get variable '@@session.transaction_read_only'",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -843,8 +893,10 @@
       "signal_name": "Get variable '@@session.transaction_read_only'",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -854,8 +906,10 @@
       "signal_name": "Get variable '@@session.transaction_read_only'",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -865,8 +919,10 @@
       "signal_name": "Get variable '@@session.transaction_read_only'",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -876,8 +932,10 @@
       "signal_name": "Load server variables",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -887,8 +945,10 @@
       "signal_name": "Load server variables",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -898,8 +958,10 @@
       "signal_name": "Load server variables",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -909,8 +971,10 @@
       "signal_name": "Load server variables",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -920,8 +984,10 @@
       "signal_name": "Load server variables",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -1027,8 +1093,10 @@
       "signal_name": "Prepare statement",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -1038,8 +1106,10 @@
       "signal_name": "Prepare statement",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -1049,8 +1119,10 @@
       "signal_name": "Prepare statement",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -1060,8 +1132,10 @@
       "signal_name": "Prepare statement",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -1071,8 +1145,10 @@
       "signal_name": "Prepare statement",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -1178,8 +1254,10 @@
       "signal_name": "Prepare stored routine",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -1189,8 +1267,10 @@
       "signal_name": "Prepare stored routine",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -1200,8 +1280,10 @@
       "signal_name": "Prepare stored routine",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -1211,8 +1293,10 @@
       "signal_name": "Prepare stored routine",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -1222,8 +1306,10 @@
       "signal_name": "Prepare stored routine",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -1345,8 +1431,10 @@
       "signal_name": "Set variable 'autocommit'",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -1356,8 +1444,10 @@
       "signal_name": "Set variable 'autocommit'",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -1367,8 +1457,10 @@
       "signal_name": "Set variable 'autocommit'",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -1378,8 +1470,10 @@
       "signal_name": "Set variable 'autocommit'",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -1389,8 +1483,10 @@
       "signal_name": "Set variable 'autocommit'",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     },
     {
@@ -1400,8 +1496,10 @@
       "signal_name": "Set variable 'character_set_results'",
       "context": {
         "attribute_key": "db.name",
-        "deprecation_note": "Replaced by `db.namespace`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.namespace"
+        }
       }
     },
     {
@@ -1411,8 +1509,10 @@
       "signal_name": "Set variable 'character_set_results'",
       "context": {
         "attribute_key": "db.operation",
-        "deprecation_note": "Replaced by `db.operation.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.operation.name"
+        }
       }
     },
     {
@@ -1422,8 +1522,10 @@
       "signal_name": "Set variable 'character_set_results'",
       "context": {
         "attribute_key": "db.statement",
-        "deprecation_note": "Replaced by `db.query.text`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.query.text"
+        }
       }
     },
     {
@@ -1433,8 +1535,10 @@
       "signal_name": "Set variable 'character_set_results'",
       "context": {
         "attribute_key": "db.system",
-        "deprecation_note": "Replaced by `db.system.name`.",
-        "deprecation_reason": "renamed"
+        "deprecated": {
+          "reason": "renamed",
+          "renamed_to": "db.system.name"
+        }
       }
     },
     {
@@ -1444,8 +1548,10 @@
       "signal_name": "Set variable 'character_set_results'",
       "context": {
         "attribute_key": "db.user",
-        "deprecation_note": "Removed, no replacement at this time.",
-        "deprecation_reason": "obsoleted"
+        "deprecated": {
+          "note": "Removed, no replacement at this time.",
+          "reason": "obsoleted"
+        }
       }
     }
   ]

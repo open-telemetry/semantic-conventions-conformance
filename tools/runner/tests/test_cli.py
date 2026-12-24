@@ -417,7 +417,6 @@ def _empty_check_session(
     monkeypatch: pytest.MonkeyPatch,
     reports: list[dict[str, Any]],
     *,
-    check_empty: bool = True,
     spec_text: str | None = None,
 ) -> tuple[Path, Callable[..., Any]]:
     directory = tmp_path / "pkg"
@@ -464,7 +463,6 @@ def _empty_check_session(
             env={},
             data_file=directory / "data.json",
             build_data=coverage,
-            check_empty=check_empty,
         ) as opened:
             yield opened
 

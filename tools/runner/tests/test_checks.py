@@ -107,20 +107,90 @@ def test_span_count_must_be_exact() -> None:
     assert "saw 2" in failure
 
 
-def test_undeclared_span_fails() -> None:
+def test_undeclared_span_is_a_finding_not_a_failure() -> None:
     report = Report(
         samples=[
             span_sample(**{"gen_ai.operation.name": "chat"}),
             span_sample(
                 name="execute_tool lookup",
+                kind="INTERNAL",
                 **{"gen_ai.operation.name": "execute_tool"},
             ),
         ]
     )
 
-    (failure,) = check(scenario(spans=(CHAT,)), report)
-    assert "1 undeclared span(s)" in failure
-    assert "execute_tool lookup" in failure
+    findings = _check(scenario(spans=(CHAT,)), report)
+
+    assert not findings.failures
+    assert findings.violations == [
+        "[contract_undeclared_span] INTERNAL span 'execute_tool lookup' "
+        "is not declared"
+    ]
+    assert findings.contract_checks == [
+        {
+            "id": "contract_undeclared_span",
+            "level": "violation",
+            "message": "INTERNAL span 'execute_tool lookup' is not declared",
+            "context": {
+                "scenario": "inference",
+                "kind": "INTERNAL",
+                "name": "execute_tool lookup",
+            },
+            "signal_type": "span",
+            "signal_name": "execute_tool lookup",
+        }
+    ]
+
+
+def test_undeclared_span_kind_and_port_are_stable() -> None:
+    report = Report(
+        samples=[
+            span_sample(**{"gen_ai.operation.name": "chat"}),
+            span_sample(
+                name="connect 127.0.0.1:32802",
+                kind="internal",
+                **{"server.address": "127.0.0.1", "server.port": 32802},
+            ),
+        ]
+    )
+
+    (finding,) = _check(
+        scenario(spans=(CHAT,)),
+        report,
+        variables={"SERVER_HOST": "127.0.0.1", "SERVER_PORT": "32802"},
+    ).contract_checks
+
+    assert finding["context"] == {
+        "scenario": "inference",
+        "kind": "INTERNAL",
+        "name": "connect 127.0.0.1:${SERVER_PORT}",
+    }
+
+
+def test_undeclared_span_can_be_accepted() -> None:
+    report = Report(
+        samples=[
+            span_sample(**{"gen_ai.operation.name": "chat"}),
+            span_sample(name="connect", kind="INTERNAL"),
+            span_sample(name="connect", kind="INTERNAL"),
+        ]
+    )
+    accepted = ExpectedViolation(
+        id="contract_undeclared_span",
+        context={
+            "scenario": "inference",
+            "kind": "INTERNAL",
+            "name": "connect",
+        },
+        reason="the client traces the connection it opens",
+    )
+
+    findings = _check(
+        scenario(spans=(CHAT,), expected_violations=(accepted,)), report
+    )
+
+    assert findings.all() == []
+    assert len(findings.contract_checks) == 1
 
 
 def test_match_on_kind() -> None:
@@ -245,8 +315,8 @@ def test_list_valued_attributes_are_comparable() -> None:
 
 
 @pytest.mark.parametrize("signal", ["metrics", "events"])
-def test_declared_signal_lists_are_exact(signal: str) -> None:
-    """A declared metric or event list fails both ways — same rule for both."""
+def test_declared_signal_lists_require_and_record(signal: str) -> None:
+    """Missing names fail; extra ones are findings — same rule for both."""
     statistics = {
         "seen_registry_metrics": {"gen_ai.client.operation.duration": 1},
         "seen_registry_events": {
@@ -265,8 +335,19 @@ def test_declared_signal_lists_are_exact(signal: str) -> None:
     (missing,) = check(scenario(**{signal: (emitted, "other")}), report)
     assert "not emitted" in missing
 
-    (extra,) = check(scenario(**{signal: ()}), report)
-    assert "undeclared" in extra
+    extra = _check(scenario(**{signal: ()}), report)
+    assert not extra.failures
+    kind = signal.removesuffix("s")
+    assert extra.contract_checks == [
+        {
+            "id": f"contract_undeclared_{kind}",
+            "level": "violation",
+            "message": f"{kind} '{emitted}' is not declared",
+            "context": {"scenario": "inference", "name": emitted},
+            "signal_type": "log" if kind == "event" else kind,
+            "signal_name": emitted,
+        }
+    ]
 
 
 @pytest.mark.parametrize("optional_count", [0, 1])
@@ -316,7 +397,8 @@ def test_java_sdk_metrics_do_not_weaken_required_or_undeclared_checks() -> None:
         report,
     ) == [
         "expected metrics ['db.client.operation.duration'] but they were not emitted",
-        "undeclared metrics emitted: ['db.client.connection.count']",
+        "[contract_undeclared_metric] metric 'db.client.connection.count' "
+        "is not declared",
     ]
 
 
@@ -344,13 +426,14 @@ def test_declared_non_registry_metric_is_still_expected() -> None:
 
 def test_undeclared_violation_fails() -> None:
     report = Report(
+        samples=[span_sample()],
         violations=[
             {
                 "id": "genai_expected_attribute_missing",
                 "context": {"operation": "chat"},
                 "message": "server.address is missing",
             }
-        ]
+        ],
     )
 
     (failure,) = check(scenario(), report)
@@ -371,9 +454,12 @@ def test_declared_violation_is_accepted_then_required() -> None:
         "context": {"operation": "chat"},
     }
 
-    assert check(spec, Report(violations=[reported])) == []
+    assert (
+        check(spec, Report(samples=[span_sample()], violations=[reported]))
+        == []
+    )
 
-    (failure,) = check(spec, Report(violations=[]))
+    (failure,) = check(spec, Report(samples=[span_sample()], violations=[]))
     assert "no longer reported" in failure
 
 
@@ -385,6 +471,7 @@ def test_violation_context_must_match_in_full() -> None:
         reason="known",
     )
     report = Report(
+        samples=[span_sample()],
         violations=[
             {
                 "id": "genai_expected_attribute_missing",
@@ -393,7 +480,7 @@ def test_violation_context_must_match_in_full() -> None:
                     "missing_attribute": "server.port",
                 },
             }
-        ]
+        ],
     )
 
     failures = check(scenario(expected_violations=(declared,)), report)
@@ -529,10 +616,11 @@ def test_a_violation_without_context_accepts_every_finding_with_that_id() -> (
     )
     spec = scenario(expected_violations=(declared,))
     report = Report(
+        samples=[span_sample()],
         violations=[
             {"id": "missing_attribute", "context": {"attribute_key": "llm.a"}},
             {"id": "missing_attribute", "context": {"attribute_key": "llm.b"}},
-        ]
+        ],
     )
 
     assert check(spec, report) == []
@@ -547,7 +635,7 @@ def test_a_violation_without_context_still_fails_once_the_class_empties() -> (
     )
     spec = scenario(expected_violations=(declared,))
 
-    (failure,) = check(spec, Report(violations=[]))
+    (failure,) = check(spec, Report(samples=[span_sample()], violations=[]))
 
     assert "no longer reported" in failure
     assert "any context" in failure
@@ -559,13 +647,14 @@ def test_a_violation_without_context_does_not_accept_other_ids() -> None:
     )
     spec = scenario(expected_violations=(declared,))
     report = Report(
+        samples=[span_sample()],
         violations=[
             {"id": "missing_attribute", "context": {"attribute_key": "llm.a"}},
             {
                 "id": "genai_span_kind_unexpected",
                 "context": {"kind": "internal"},
             },
-        ]
+        ],
     )
 
     (failure,) = check(spec, report)
@@ -580,9 +669,10 @@ def test_an_empty_context_still_means_a_finding_carried_none() -> None:
     )
     spec = scenario(expected_violations=(declared,))
     report = Report(
+        samples=[span_sample()],
         violations=[
             {"id": "missing_attribute", "context": {"attribute_key": "llm.a"}}
-        ]
+        ],
     )
 
     assert check(spec, report) != []
@@ -599,9 +689,10 @@ def test_a_package_violation_suppresses_in_every_scenario() -> None:
         )
     )
     report = Report(
+        samples=[span_sample()],
         violations=[
             {"id": "missing_attribute", "context": {"attribute_key": "llm.a"}}
-        ]
+        ],
     )
 
     assert check(spec, report) == []
@@ -617,7 +708,7 @@ def test_a_package_violation_no_scenario_reaches_is_not_a_failure() -> None:
         )
     )
 
-    assert check(spec, Report(violations=[])) == []
+    assert check(spec, Report(samples=[span_sample()], violations=[])) == []
 
 
 def test_a_scenario_violation_is_still_required_alongside_package_ones() -> (
@@ -638,7 +729,7 @@ def test_a_scenario_violation_is_still_required_alongside_package_ones() -> (
         ),
     )
 
-    (failure,) = check(spec, Report(violations=[]))
+    (failure,) = check(spec, Report(samples=[span_sample()], violations=[]))
 
     assert "genai_span_kind_unexpected" in failure
     assert "no longer reported" in failure
@@ -724,12 +815,8 @@ def test_mapping_only_expectation_does_not_enforce_exact_validation() -> None:
     assert check(spec, report) == []
 
 
-def test_empty_scenario_is_flagged_only_when_check_empty_is_enabled() -> None:
-    empty = Report()
-
-    assert _check(scenario(), empty).all() == []
-
-    findings = _check(scenario(name="embeddings"), empty, check_empty=True)
+def test_empty_scenario_is_flagged() -> None:
+    findings = _check(scenario(name="embeddings"), Report())
     assert findings.failures == []
     assert findings.violations == [
         "[scenario_no_telemetry] Scenario 'embeddings' emitted no telemetry"
@@ -755,7 +842,7 @@ def test_empty_scenario_with_mapping_only_span_is_still_flagged() -> None:
         count=None,
     )
 
-    findings = _check(scenario(spans=(mapping,)), Report(), check_empty=True)
+    findings = _check(scenario(spans=(mapping,)), Report())
     assert [f["id"] for f in findings.contract_checks] == [
         "scenario_no_telemetry"
     ]
@@ -785,7 +872,7 @@ def test_empty_scenario_with_mapping_only_span_is_still_flagged() -> None:
 def test_empty_scenario_with_signal_assertions_is_not_flagged(
     kwargs: dict[str, Any],
 ) -> None:
-    findings = _check(scenario(**kwargs), Report(), check_empty=True)
+    findings = _check(scenario(**kwargs), Report())
     assert findings.contract_checks == []
 
 
@@ -820,5 +907,5 @@ def test_empty_scenario_with_signal_assertions_is_not_flagged(
 def test_empty_scenario_telemetry_detection(
     report: Report, expected_empty: bool
 ) -> None:
-    findings = _check(scenario(), report, check_empty=True)
+    findings = _check(scenario(), report)
     assert bool(findings.contract_checks) is expected_empty

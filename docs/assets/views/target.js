@@ -58,6 +58,10 @@ const FINDING_LABEL = {
   type_mismatch: "Attribute type mismatch",
   unit_mismatch: "Metric unit mismatch",
   genai_content_schema: "GenAI content schema",
+  genai_content_json_string: "GenAI content encoded as JSON string",
+  genai_content_missing_parts: "GenAI message missing parts",
+  genai_content_part_type: "Unmapped GenAI content part type",
+  genai_content_text_part: "GenAI text part uses text field",
   genai_operation_name_unknown: "Unknown GenAI operation",
   deprecated: "Deprecated convention",
 };

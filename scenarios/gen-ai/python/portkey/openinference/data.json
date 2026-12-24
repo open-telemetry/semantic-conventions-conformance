@@ -39,21 +39,30 @@
       }
     },
     {
-      "id": "scenario_no_telemetry",
-      "message": "Scenario 'embeddings' emitted no telemetry.",
-      "signal_type": "scenario",
-      "signal_name": "embeddings",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "Completions",
       "context": {
-        "scenario": "embeddings"
+        "attribute": "gen_ai.input.messages"
       }
     },
     {
-      "id": "scenario_no_telemetry",
-      "message": "Scenario 'server_tool_calling' emitted no telemetry.",
-      "signal_type": "scenario",
-      "signal_name": "server_tool_calling",
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "Completions",
       "context": {
-        "scenario": "server_tool_calling"
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "Completions",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
       }
     },
     {

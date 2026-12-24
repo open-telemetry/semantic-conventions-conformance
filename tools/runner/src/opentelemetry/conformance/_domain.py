@@ -68,9 +68,6 @@ class Domain:
     # GenAI domain. It must not write into the registry it is given: that is
     # somebody's working tree whenever the pin has been overridden.
     advice_data: Callable[..., str] | None = None
-    # Record a violation when a scenario without signal assertions emits no
-    # telemetry, and fail a complete run when the whole package emits none.
-    check_empty: bool = False
 
     @cached_property
     def checkout(self) -> Path:
@@ -221,7 +218,6 @@ class Domain:
             env=env,
             build_data=build_data,
             spec=spec,
-            check_empty=self.check_empty,
         ) as session:
             yield session
 
