@@ -201,6 +201,12 @@ ENDPOINTS = [
         },
     ),
     (
+        "bedrock-invoke-llama",
+        "post",
+        "/model/meta.llama3-8b-instruct-v1:0/invoke",
+        {"prompt": "hi", "max_gen_len": 32},
+    ),
+    (
         "bedrock-invoke-embeddings",
         "post",
         "/model/amazon.titan-embed-text-v1/invoke",
@@ -211,6 +217,12 @@ ENDPOINTS = [
         "post",
         "/model/amazon.titan-text-express-v1/invoke-with-response-stream",
         {"inputText": "hi"},
+    ),
+    (
+        "bedrock-invoke-stream-llama",
+        "post",
+        "/model/meta.llama3-8b-instruct-v1:0/invoke-with-response-stream",
+        {"prompt": "hi", "max_gen_len": 32},
     ),
     (
         "cohere",
@@ -1637,6 +1649,52 @@ def test_bedrock_agent_invocation_events(client, options):
         assert traces == []
 
 
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param({}, id="default"),
+        pytest.param({"enableTrace": False}, id="trace-disabled"),
+        pytest.param({"enableTrace": True}, id="trace-enabled"),
+        pytest.param({"streamingConfigurations": {"streamFinalResponse": False}}, id="stream-disabled"),
+        pytest.param({"streamingConfigurations": {"streamFinalResponse": True}}, id="stream-enabled"),
+    ],
+)
+def test_bedrock_inline_agent_invocation_events(client, options):
+    body = {
+        "foundationModel": "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-haiku-20241022-v1:0",
+        "instruction": "You are a helpful inline assistant that answers questions clearly.",
+        "inputText": "hi",
+        **options,
+    }
+    response = _post_deterministically(client, "/agents/inline-session-test", body)
+    assert response.headers["x-amz-bedrock-agent-session-id"] == "inline-session-test"
+    assert response.headers["x-amzn-bedrock-agent-content-type"] == "application/json"
+    events = aws_events(response)
+    assert all(name in {"chunk", "trace"} for name, _ in events)
+    pieces = [
+        base64.b64decode(event["bytes"]).decode("utf-8")
+        for name, event in events
+        if name == "chunk"
+    ]
+    if options.get("streamingConfigurations", {}).get("streamFinalResponse"):
+        text = join_fragmented_text(pieces)
+    else:
+        (text,) = pieces
+    assert text == "This is a response from the mock server."
+    traces = [event for name, event in events if name == "trace"]
+    if options.get("enableTrace"):
+        assert traces == [{
+            "sessionId": "inline-session-test",
+            "eventTime": "2026-04-08T00:00:00Z",
+            "trace": {"customOrchestrationTrace": {
+                "traceId": "trace-mock-001",
+                "event": {"text": "Mock orchestration trace"},
+            }},
+        }]
+    else:
+        assert traces == []
+
+
 def _event_stream_chunks(response):
     """Decode the model payloads out of a Bedrock binary event stream."""
     chunks = []
@@ -1658,7 +1716,7 @@ def test_bedrock_invoke_reports_tokens_in_headers(client):
 
 
 def test_bedrock_invoke_answers_in_the_model_family_shape(client):
-    """InvokeModel passes the model's own body through, so Claude is not Titan-shaped."""
+    """InvokeModel passes the model's own body through, so each family has its own shape."""
     titan = client.post(
         "/model/amazon.titan-text-express-v1/invoke", json={"inputText": "hi"}
     ).json
@@ -1670,23 +1728,74 @@ def test_bedrock_invoke_answers_in_the_model_family_shape(client):
             "messages": [{"role": "user", "content": "hi"}],
         },
     ).json
+    llama = client.post(
+        "/model/meta.llama3-8b-instruct-v1:0/invoke",
+        json={"prompt": "hi", "max_gen_len": 32},
+    ).json
     assert titan["results"][0]["outputText"]
     assert claude["content"][0]["text"]
     assert claude["usage"]["output_tokens"] == 10
+    assert llama["generation"]
+    assert llama["prompt_token_count"] == 5
+    assert llama["generation_token_count"] == 10
+    assert llama["stop_reason"] == "stop"
 
 
-def test_bedrock_invoke_embeddings_return_a_vector_and_input_tokens(client):
-    response = client.post(
-        "/model/amazon.titan-embed-text-v1/invoke", json={"inputText": "hi"}
-    )
+@pytest.mark.parametrize(
+    ("model_id", "body", "expected_dimensions", "expected_types"),
+    [
+        pytest.param("amazon.titan-embed-text-v1", {"inputText": "hi"}, 1536, None, id="v1"),
+        pytest.param(
+            "amazon.titan-embed-text-v2:0", {"inputText": "hi"}, 1024, ["float"], id="v2-default"
+        ),
+        pytest.param(
+            "amazon.titan-embed-text-v2:0",
+            {"inputText": "hi", "dimensions": 512, "embeddingTypes": ["float"]},
+            512,
+            ["float"],
+            id="explicit-dimensions-and-types",
+        ),
+    ],
+)
+def test_bedrock_invoke_embeddings_return_a_vector_and_input_tokens(
+    client, model_id, body, expected_dimensions, expected_types
+):
+    response = client.post(f"/model/{model_id}/invoke", json=body)
     assert response.status_code == 200
     assert response.headers["x-amzn-bedrock-input-token-count"] == "8"
     payload = response.json
     assert payload["inputTextTokenCount"] == 8
     embedding = payload["embedding"]
     assert isinstance(embedding, list)
-    assert len(embedding) == 256
+    assert len(embedding) == expected_dimensions
     assert all(type(value) in (int, float) for value in embedding)
+    if expected_types is None:
+        assert "embeddingsByType" not in payload
+    else:
+        assert set(payload["embeddingsByType"]) == set(expected_types)
+        assert len(payload["embeddingsByType"]["float"]) == expected_dimensions
+
+
+def test_bedrock_invoke_titan_v2_binary_only_omits_float_embedding(client):
+    response = client.post(
+        "/model/amazon.titan-embed-text-v2:0/invoke",
+        json={"inputText": "hi", "embeddingTypes": ["binary"]},
+    )
+    assert response.status_code == 200
+    payload = response.json
+    assert "embedding" not in payload
+    assert set(payload["embeddingsByType"]) == {"binary"}
+    assert len(payload["embeddingsByType"]["binary"]) == 1024
+
+
+def test_bedrock_invoke_parses_json_body_without_json_content_type(client):
+    response = client.post(
+        "/model/amazon.titan-embed-text-v2:0/invoke",
+        data=json.dumps({"inputText": "hi", "dimensions": 512}),
+        content_type="application/octet-stream",
+    )
+    assert response.status_code == 200
+    assert len(response.json["embedding"]) == 512
 
 
 def test_bedrock_invoke_stream_frames_titan_chunks(client):
@@ -1722,6 +1831,7 @@ def test_bedrock_invoke_stream_frames_anthropic_events(client):
     assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
     start, block_start, *deltas, block_stop, end, stop = _event_stream_chunks(response)
     assert start["type"] == "message_start"
+    assert start["message"]["model"] == model_id
     assert block_start["type"] == "content_block_start"
     assert all(chunk["type"] == "content_block_delta" for chunk in deltas)
     pieces = [chunk["delta"]["text"] for chunk in deltas]
@@ -1731,6 +1841,24 @@ def test_bedrock_invoke_stream_frames_anthropic_events(client):
     assert end["delta"]["stop_reason"] == "end_turn"
     assert end["usage"]["output_tokens"] == 10
     assert stop["type"] == "message_stop"
+
+
+def test_bedrock_invoke_stream_frames_llama_chunks(client):
+    response = client.post(
+        "/model/meta.llama3-8b-instruct-v1:0/invoke-with-response-stream",
+        json={"prompt": "hi", "max_gen_len": 32},
+    )
+    assert response.status_code == 200
+    assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
+
+    chunks = _event_stream_chunks(response)
+    *deltas, end = chunks
+    pieces = [chunk["generation"] for chunk in chunks]
+    assert join_fragmented_text(pieces) == "This is a test"
+    assert all(chunk["stop_reason"] is None for chunk in deltas)
+    assert end["generation_token_count"] == 10
+    assert end["stop_reason"] == "stop"
+    assert end["amazon-bedrock-invocationMetrics"]["outputTokenCount"] == 10
 
 
 def test_embeddings_treat_token_ids_as_one_input(client):

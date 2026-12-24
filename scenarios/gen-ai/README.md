@@ -107,7 +107,7 @@ exchange, and the sampling attributes are already covered.
 | `interactions_agent_streaming` | llm client | one streamed background managed-agent interaction (`interactions.create(agent=..., stream=True)`) | remote `invoke_agent` span and duration metric |
 | `interactions_continuation` | llm client | one Interactions API call that spans two automatic continuation hops | single inference span across SDK continuation hops |
 | `interactions_continuation_streaming` | llm client | the same two-hop continuation exchange, streamed to completion | streaming timing metrics across SDK continuation hops |
-| `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
+| `invoke_agent` | agentic; bedrock | one agent run, no tools | the agent span on its own |
 | `execute_tool` | agentic | one tool invoked directly outside any agent | standalone tool execution span |
 | `runtime_error` | agentic | one agent runtime turn that raises an error | `error.type` and error status on an agent span |
 | `agent_streaming` | agentic | one streamed agent run with a tool, consumed to the end | streaming agent and tool execution telemetry |
@@ -116,7 +116,12 @@ exchange, and the sampling attributes are already covered.
 | `workflow_background` | agentic | one background workflow run awaited to completion | background workflow execution telemetry |
 | `responses` | openai-compatible | one OpenAI Responses API model call with tool execution | Responses API model and tool telemetry |
 | `responses_streaming` | openai-compatible | one streamed OpenAI Responses API model call, consumed to the end | streamed Responses API model telemetry |
-| `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
+| `retrieval` | agentic; bedrock | one retriever query over a small fixed document set or knowledge base, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
+| `invoke_model` | bedrock | one Bedrock `invoke_model` chat call | InvokeModel chat request, response and usage attributes |
+| `invoke_model_streaming` | bedrock | one streamed Bedrock `invoke_model_with_response_stream` call, consumed to the end | streaming InvokeModel response and usage attributes |
+| `invoke_inline_agent` | bedrock | one Bedrock Agent Runtime `invoke_inline_agent` call | inline agent invocation span and attributes |
+| `retrieve_and_generate` | bedrock | one Bedrock Agent Runtime `retrieve_and_generate` call | knowledge-base retrieve-and-generate exchange |
+| `retrieve_and_generate_streaming` | bedrock | one streamed Bedrock Agent Runtime `retrieve_and_generate_stream` call, consumed to the end | streamed retrieve-and-generate exchange |
 | `send_message` | agent protocol | one blocking message send, which the agent answers by completing a task | client and server spans, with the task, message and agent attributes |
 | `send_streaming_message` | agent protocol | the same send, streamed, consumed to the end | what an instrumentation can only report from the stream's events |
 | `get_task` | agent protocol | one read of a task the agent already holds | the task attributes without a message exchange |
@@ -160,7 +165,7 @@ classes than the row, the row says so.
 | `agno` | workflow, workflow_streaming, workflow_background, invoke_agent, agent_streaming, automatic_tool_calling, inference, streaming, responses, responses_streaming, multimodal, embeddings, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
 | `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal, inference_beta, streaming_beta, tool_calling_beta, server_tool_calling_beta, inference_raw_response, streaming_raw_response, inference_beta_raw_response, streaming_beta_raw_response | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`, `native`<br>no automatic_tool_calling, beta, or raw_response in `opentelemetry-langchain-anthropic`: langchain binds tools without running them outside an agent and does not expose Anthropic's beta or raw-response SDK wrappers |
 | `autogen` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
-| `bedrock` | Bedrock Converse: inference, streaming, tool_calling | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
+| `bedrock` | Converse (inference, streaming, tool_calling), InvokeModel (embeddings, invoke_model, invoke_model_streaming), Agent Runtime (invoke_agent, invoke_inline_agent, retrieval, retrieve_and_generate, retrieve_and_generate_streaming) | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
 | `crewai` | workflow, invoke_agent, automatic_tool_calling, multimodal, execute_tool, plus `agent_kickoff` (standalone `Agent.kickoff` with a tool outside a Crew) | `openinference`, `openllmetry`<br>no `opentelemetry-crewai` yet: `opentelemetry-instrumentation-genai-crewai` is not published to PyPI yet |
 | `dspy` | invoke_agent, automatic_tool_calling, inference, streaming, tool_calling, structured_output, multimodal, embeddings, retrieval, execute_tool | `opentelemetry-dspy`, `openinference`<br>no `openllmetry` for this library |

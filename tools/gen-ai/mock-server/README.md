@@ -19,8 +19,8 @@ and supplies its URL as `${MOCK_SERVER_URL}`.
 | `anthropic` | `/v1/messages`, including client tools, non-streaming web search, streaming text and compaction |
 | `anthropic_agents`, `mistral_agents` | hosted-agent creation |
 | `assistants` | OpenAI Assistants, threads and runs, including streamed runs and tool output submission |
-| `bedrock` | `converse`, `converse-stream`, `invoke` |
-| `bedrock_agent`, `bedrock_agentcore` | agent invocation, knowledge-base retrieval/generation (including streaming), the memory APIs, and evaluator lookup and evaluation |
+| `bedrock` | `converse`, `converse-stream`, `invoke`, `invoke-with-response-stream` |
+| `bedrock_agent`, `bedrock_agentcore` | agent and inline agent invocation, knowledge-base retrieval/generation (including streaming), the memory APIs, and evaluator lookup and evaluation |
 | `cohere` | `/v1` and `/v2` chat and embed |
 | `colbert` | `/colbert/api/search` (`GET` and `POST` ColBERTv2 passage search) |
 | `google_genai` | Gemini and Vertex content generation, code execution, and interaction creation/retrieval with Google Search; Gemini under both `/v1/…` (google-genai 3) and `/v1beta/…` (google-genai 2), except agent creation, which is `/v1beta/agents` only because `/v1/agents` is Anthropic's |
