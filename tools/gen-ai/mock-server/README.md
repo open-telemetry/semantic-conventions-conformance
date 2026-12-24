@@ -59,6 +59,10 @@ For OpenAI chat completions, streamed or not, markers in the last user message s
 - `[MOCK_BAD_REQUEST]` returns a 400 `invalid_request_error` with no usage.
 - `[MOCK_INCOMPLETE]` returns `finish_reason: "length"` with partial output.
 - `[MOCK_CONTENT_FILTER]` returns `finish_reason: "content_filter"`.
+- `[MOCK_USAGE_DETAILS]` adds cached, cache-write, and reasoning token breakdowns to `usage`.
+- `[MOCK_REASONING_CONTENT]` adds `reasoning_content` to assistant messages or stream deltas.
+
+Chat completions also return OpenRouter-style generated `images` when `modalities` includes `"image"`, and stream `delta.audio` chunks when `stream: true` and `modalities` includes `"audio"`. `POST /v1/files` (and `/openai/v1/files`, `/files`) accepts file uploads and returns a fixed `file-mock-001` metadata object.
 
 Markers in earlier turns or in system, assistant, or tool messages are ignored.
 

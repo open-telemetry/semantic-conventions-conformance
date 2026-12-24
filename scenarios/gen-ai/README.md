@@ -110,7 +110,12 @@ exchange, and the sampling attributes are already covered.
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
 | `execute_tool` | agentic | one tool invoked directly outside any agent | standalone tool execution span |
 | `runtime_error` | agentic | one agent runtime turn that raises an error | `error.type` and error status on an agent span |
+| `agent_streaming` | agentic | one streamed agent run with a tool, consumed to the end | streaming agent and tool execution telemetry |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
+| `workflow_streaming` | agentic | one streamed workflow run, consumed to the end | streaming workflow execution telemetry |
+| `workflow_background` | agentic | one background workflow run awaited to completion | background workflow execution telemetry |
+| `responses` | openai-compatible | one OpenAI Responses API model call with tool execution | Responses API model and tool telemetry |
+| `responses_streaming` | openai-compatible | one streamed OpenAI Responses API model call, consumed to the end | streamed Responses API model telemetry |
 | `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
 | `send_message` | agent protocol | one blocking message send, which the agent answers by completing a task | client and server spans, with the task, message and agent attributes |
 | `send_streaming_message` | agent protocol | the same send, streamed, consumed to the end | what an instrumentation can only report from the stream's events |
@@ -122,7 +127,7 @@ exchange, and the sampling attributes are already covered.
 `openai-agents`. *agent protocol* means an SDK for an agent-to-agent
 protocol, such as `a2a-sdk`. Keep the groups in separate directories: a
 directory covers one group, except when an agentic framework exposes its own
-model adapters and runs the matching client classes too.
+model or embedder adapters and runs the matching client classes too.
 `automatic_tool_calling` is the one class the llm client and agentic groups
 share, so it is the one that compares across them.
 
@@ -152,7 +157,7 @@ classes than the row, the row says so.
 | `a2a-sdk` | send_message, send_streaming_message, get_task, task_not_found, over JSON-RPC | `native` (`a2a.plugins.otel`, the SDK's OpenTelemetry plugin) |
 | `ag2` | invoke_agent, automatic_tool_calling | `native` (the library's `TelemetryMiddleware`)<br>no `openinference`: its AG2 instrumentation supports only AG2 below 1.0<br>no `openllmetry` for this library |
 | `agent-framework` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
-| `agno` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
+| `agno` | workflow, workflow_streaming, workflow_background, invoke_agent, agent_streaming, automatic_tool_calling, inference, streaming, responses, responses_streaming, multimodal, embeddings, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
 | `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal, inference_beta, streaming_beta, tool_calling_beta, server_tool_calling_beta, inference_raw_response, streaming_raw_response, inference_beta_raw_response, streaming_beta_raw_response | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`, `native`<br>no automatic_tool_calling, beta, or raw_response in `opentelemetry-langchain-anthropic`: langchain binds tools without running them outside an agent and does not expose Anthropic's beta or raw-response SDK wrappers |
 | `autogen` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
 | `bedrock` | Bedrock Converse: inference, streaming, tool_calling | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
