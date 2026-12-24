@@ -89,6 +89,14 @@ exchange, and the sampling attributes are already covered.
 | `tool_calling` | llm client | two round trips: tool definitions and the requested call, then the tool result travelling back as input | tool definitions and calls on both sides of the exchange |
 | `server_tool_calling` | llm client | one call enabling the provider's hosted web search; the provider runs it and returns the call and, where the API exposes one, its result | server tool call and result message parts, with no `execute_tool` span |
 | `automatic_tool_calling` | llm client; agentic | the same exchange, with the SDK or framework running the tool and sending the result back | tool execution as a span, not a message |
+| `inference_beta` | llm client | same as `inference`, through the SDK's beta API | coverage of beta inference endpoints |
+| `streaming_beta` | llm client | same as `streaming`, through the SDK's beta API | coverage of beta streaming endpoints |
+| `tool_calling_beta` | llm client | same as `tool_calling`, through the SDK's beta API | coverage of beta tool calling |
+| `server_tool_calling_beta` | llm client | same as `server_tool_calling`, through the SDK's beta API | coverage of beta hosted tools |
+| `inference_raw_response` | llm client | same as `inference`, through `with_raw_response` and `parse()` | deferred response parsing path |
+| `streaming_raw_response` | llm client | same as `streaming`, through `with_raw_response` and `parse()` | deferred streaming response parsing path |
+| `inference_beta_raw_response` | llm client | same as `inference_beta`, through `with_raw_response` and `parse()` | beta deferred response parsing path |
+| `streaming_beta_raw_response` | llm client | same as `streaming_beta`, through `with_raw_response` and `parse()` | beta deferred streaming response parsing path |
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
 | `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
@@ -132,13 +140,13 @@ classes than the row, the row says so.
 | `ag2` | invoke_agent, automatic_tool_calling | `native` (the library's `TelemetryMiddleware`)<br>no `openinference`: its AG2 instrumentation supports only AG2 below 1.0<br>no `openllmetry` for this library |
 | `agent-framework` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `agno` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
-| `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`<br>no automatic_tool_calling in `opentelemetry-langchain-anthropic`: langchain binds tools but does not run them outside an agent |
+| `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal, inference_beta, streaming_beta, tool_calling_beta, server_tool_calling_beta, inference_raw_response, streaming_raw_response, inference_beta_raw_response, streaming_beta_raw_response | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`, `native`<br>no automatic_tool_calling, beta, or raw_response in `opentelemetry-langchain-anthropic`: langchain binds tools without running them outside an agent and does not expose Anthropic's beta or raw-response SDK wrappers |
 | `autogen` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
 | `bedrock` | Bedrock Converse: inference, streaming, tool_calling | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
 | `crewai` | workflow, invoke_agent, automatic_tool_calling | `openinference`, `openllmetry` |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
-| `google-genai` | every client class, plus automatic_tool_calling | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
+| `google-genai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
 | `haystack` | workflow, invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry`: does not support Haystack 3 |
 | `langchain` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-langchain`, `openinference`, `openllmetry` |

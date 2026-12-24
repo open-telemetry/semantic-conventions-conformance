@@ -33,6 +33,7 @@ MESSAGE_RESPONSE = {
             "ephemeral_1h_input_tokens": 2,
         },
         "output_tokens_details": {"thinking_tokens": 4},
+        "service_tier": "standard",
     },
 }
 
@@ -55,6 +56,7 @@ MESSAGE_TOOL_USE_RESPONSE = {
         "input_tokens": 50,
         "output_tokens": 20,
         "output_tokens_details": {"thinking_tokens": 4},
+        "service_tier": "standard",
     },
 }
 
@@ -75,6 +77,7 @@ MESSAGE_COMPACTION_RESPONSE = {
     "usage": {
         "input_tokens": 25,
         "output_tokens": 8,
+        "service_tier": "standard",
         "iterations": [
             {
                 "type": "compaction",
@@ -176,7 +179,11 @@ def _stream_message(body):
                 "model": model,
                 "stop_reason": None,
                 "stop_sequence": None,
-                "usage": {"input_tokens": 25, "output_tokens": 0},
+                "usage": {
+                    "input_tokens": 25,
+                    "output_tokens": 0,
+                    "service_tier": "standard",
+                },
             },
         },
     )
