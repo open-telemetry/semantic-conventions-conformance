@@ -12,13 +12,14 @@ The mock LLM server is not part of it: a directory declares the one it talks
 to under ``server:``.
 """
 
+import atexit
 import json
 import shutil
+import tempfile
 from pathlib import Path
 
 from opentelemetry.conformance import (
     Domain,
-    cache_dir,
     require_pin,
     resolve_coverage_model,
 )
@@ -39,13 +40,12 @@ def _advice_data(registry: Path, model_path: Path | None = None) -> str:
     the $ref has to be rewritten to a local object. The registry may be
     somebody's working tree, which is not ours to edit — so the rewrite
     happens on the copy. Rebuilt each time, since the source moves whenever
-    the registry does.
+    the registry does, and into a directory of this process's own, since weaver
+    reads it for as long as the run lasts and another run may be staging too.
     """
     source = registry / "gen-ai"
-    staged = cache_dir() / "advice-data" / "genai"
-    if staged.exists():
-        shutil.rmtree(staged)
-    staged.mkdir(parents=True)
+    staged = Path(tempfile.mkdtemp(prefix="otel-conformance-advice-"))
+    atexit.register(shutil.rmtree, staged, ignore_errors=True)
 
     if model_path is not None:
         shutil.copy(model_path, staged / "coverage-model.json")

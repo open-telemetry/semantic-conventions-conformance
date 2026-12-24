@@ -40,3 +40,15 @@ def test_the_registry_is_left_alone(registry) -> None:
 
     source = registry / "gen-ai" / "gen-ai-tool-definitions.json"
     assert source.read_text() == SCHEMA
+
+
+def test_staging_again_leaves_what_an_earlier_run_reads(registry) -> None:
+    """Two runs can share a cache, and weaver reads its copy all along."""
+    first = Path(_advice_data(registry)).parent
+    before = {path.name: path.read_text() for path in first.iterdir()}
+    (registry / "gen-ai" / "gen-ai-tool-definitions.json").write_text("{}")
+
+    second = Path(_advice_data(registry)).parent
+
+    assert second != first
+    assert before == {path.name: path.read_text() for path in first.iterdir()}
