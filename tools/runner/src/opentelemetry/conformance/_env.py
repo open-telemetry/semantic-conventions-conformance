@@ -26,30 +26,34 @@ _logger = logging.getLogger(__name__)
 METRIC_EXPORT_INTERVAL_MILLIS = 2**31 - 1
 
 
-def timeout_seconds(variable: str, default: float) -> float:
+def timeout_seconds(
+    variable: str, default: float, *, whole_seconds: bool = False
+) -> float:
     """A timeout, overridable through the environment.
 
     The defaults suit a laptop running one scenario; a loaded CI machine, a
     cold dependency install or a real provider behind a scenario can all need
     more, and none of those should need a code change. A value that isn't a
     finite positive number is reported and ignored rather than failing the run.
+    Weaver inactivity and stop timeouts only accept whole seconds.
     """
     raw = os.environ.get(variable)
     if not raw:
         return default
     try:
-        seconds = float(raw)
-    except ValueError:
-        seconds = 0
-    if not math.isfinite(seconds) or seconds <= 0:
-        _logger.warning(
-            "%s=%r is not a finite positive number of seconds; using %s",
-            variable,
-            raw,
-            default,
-        )
-        return default
-    return seconds
+        seconds = int(raw) if whole_seconds else float(raw)
+        if seconds > 0 and math.isfinite(seconds):
+            return seconds
+    except (ValueError, OverflowError):
+        pass
+    _logger.warning(
+        "%s=%r is not a %s of seconds; using %s",
+        variable,
+        raw,
+        "positive integer" if whole_seconds else "finite positive number",
+        default,
+    )
+    return default
 
 
 def build_env(

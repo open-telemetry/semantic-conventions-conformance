@@ -214,7 +214,9 @@ class ConformanceSession:
         def start_weaver(policies: list[str]) -> WeaverLiveCheck:
             return WeaverLiveCheck(
                 inactivity_timeout=int(
-                    timeout_seconds(*_WEAVER_INACTIVITY_TIMEOUT)
+                    timeout_seconds(
+                        *_WEAVER_INACTIVITY_TIMEOUT, whole_seconds=True
+                    )
                 ),
                 registry=str(
                     registry_path(
@@ -252,7 +254,9 @@ class ConformanceSession:
             else:
                 completed = self._execute(scenario, weaver.otlp_endpoint)
             report = weaver.end(
-                timeout=int(timeout_seconds(*_WEAVER_STOP_TIMEOUT))
+                timeout=int(
+                    timeout_seconds(*_WEAVER_STOP_TIMEOUT, whole_seconds=True)
+                )
             )
 
         # Record semantic findings even when the scenario fails.

@@ -20,6 +20,7 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Literal, cast
+from unittest.mock import Mock
 
 import pytest
 
@@ -325,11 +326,35 @@ def test_weaver_gets_distinct_ports(
     assert len(ports) == 3
 
 
+def test_weaver_stop_timeout_ignores_fractional_seconds(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    live_check = pytest.importorskip("opentelemetry.test.weaver_live_check")
+    monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT", "0.5")
+    weaver = Mock(otlp_endpoint="http://127.0.0.1:4317")
+    weaver.end.return_value = live_check.LiveCheckReport(
+        {"statistics": {}, "samples": []}
+    )
+    monkeypatch.setattr(
+        live_check, "WeaverLiveCheck", Mock(return_value=weaver)
+    )
+    monkeypatch.setattr(
+        _session,
+        "_run_command",
+        Mock(return_value=subprocess.CompletedProcess([], 0)),
+    )
+
+    session(directory, tmp_path / "data.json").run("inference")
+
+    weaver.end.assert_called_once_with(timeout=120)
+
+
 def test_weaver_gets_startup_timeout_and_config(
     directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("opentelemetry.test.weaver_live_check")
     monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", "2.5")
+    monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_INACTIVITY_TIMEOUT", "0.5")
     received: dict[str, object] = {}
 
     def construct(**kwargs: object) -> None:
@@ -348,6 +373,7 @@ def test_weaver_gets_startup_timeout_and_config(
         opened.run("inference")
 
     assert received["startup_timeout"] == 2.5
+    assert received["inactivity_timeout"] == 300
     assert received["config"] == str(directory / "weaver.toml")
     assert received["advice_data"] == str(directory / "advice.json")
     extra_args = cast("list[str]", received["extra_args"])
