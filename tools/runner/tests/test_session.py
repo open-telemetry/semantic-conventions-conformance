@@ -20,6 +20,7 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Literal, cast
+from unittest.mock import Mock
 
 import pytest
 
@@ -323,6 +324,29 @@ def test_weaver_gets_distinct_ports(
         int(http_args[0].partition("=")[2]),
     }
     assert len(ports) == 3
+
+
+def test_weaver_stop_timeout_rounds_up(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    live_check = pytest.importorskip("opentelemetry.test.weaver_live_check")
+    monkeypatch.setenv("OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT", "0.5")
+    weaver = Mock(otlp_endpoint="http://127.0.0.1:4317")
+    weaver.end.return_value = live_check.LiveCheckReport(
+        {"statistics": {}, "samples": []}
+    )
+    monkeypatch.setattr(
+        live_check, "WeaverLiveCheck", Mock(return_value=weaver)
+    )
+    monkeypatch.setattr(
+        _session,
+        "_run_command",
+        Mock(return_value=subprocess.CompletedProcess([], 0)),
+    )
+
+    session(directory, tmp_path / "data.json").run("inference")
+
+    weaver.end.assert_called_once_with(timeout=1)
 
 
 def test_weaver_gets_startup_timeout_and_config(
