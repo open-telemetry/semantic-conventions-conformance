@@ -419,7 +419,18 @@ def _responses_submit_after_tool(body, request_input):
     last = request_input[-1]
     if last.get("role") != "user" or "turn_budget" not in _extract_text_content(last.get("content")):
         return None
-    if any(item.get("type") == "function_call_output" for item in request_input[:-1]):
+    # Only the latest call matters: a `submit` from an earlier question in the
+    # history means this is a new question that still needs the tool.
+    last_call = next(
+        (item for item in reversed(request_input[:-1]) if item.get("type") == "function_call"),
+        None,
+    )
+    if last_call is None or last_call.get("name") == "submit":
+        return None
+    if any(
+        item.get("type") == "function_call_output" and item.get("call_id") == last_call.get("call_id")
+        for item in request_input[:-1]
+    ):
         return submit_tool
     return None
 
