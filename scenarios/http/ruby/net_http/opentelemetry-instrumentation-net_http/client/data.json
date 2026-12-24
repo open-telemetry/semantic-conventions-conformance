@@ -88,6 +88,38 @@
       }
     },
     {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
       "id": "recommended_attribute_not_present",
       "message": "Span 'POST' is missing recommended attribute 'network.protocol.version'",
       "signal_type": "span",
@@ -105,6 +137,61 @@
       "context": {
         "attribute_key": "url.full",
         "kind": "client"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "INTERNAL span 'connect' is not declared",
+      "signal_type": "span",
+      "signal_name": "connect",
+      "context": {
+        "kind": "INTERNAL",
+        "name": "connect",
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "INTERNAL span 'connect' is not declared",
+      "signal_type": "span",
+      "signal_name": "connect",
+      "context": {
+        "kind": "INTERNAL",
+        "name": "connect",
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "INTERNAL span 'connect' is not declared",
+      "signal_type": "span",
+      "signal_name": "connect",
+      "context": {
+        "kind": "INTERNAL",
+        "name": "connect",
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "INTERNAL span 'connect' is not declared",
+      "signal_type": "span",
+      "signal_name": "connect",
+      "context": {
+        "kind": "INTERNAL",
+        "name": "connect",
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "INTERNAL span 'connect' is not declared",
+      "signal_type": "span",
+      "signal_name": "connect",
+      "context": {
+        "kind": "INTERNAL",
+        "name": "connect",
+        "scenario": "0004"
       }
     }
   ]
