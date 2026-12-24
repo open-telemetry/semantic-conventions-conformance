@@ -98,6 +98,7 @@ exchange, and the sampling attributes are already covered.
 | `inference_beta_raw_response` | llm client | same as `inference_beta`, through `with_raw_response` and `parse()` | beta deferred response parsing path |
 | `streaming_beta_raw_response` | llm client | same as `streaming_beta`, through `with_raw_response` and `parse()` | beta deferred streaming response parsing path |
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
+| `execute_tool` | agentic | one tool invoked directly outside any agent | standalone tool execution span |
 | `runtime_error` | agentic | one agent runtime turn that raises an error | `error.type` and error status on an agent span |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
 | `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
@@ -146,7 +147,7 @@ classes than the row, the row says so.
 | `autogen` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
 | `bedrock` | Bedrock Converse: inference, streaming, tool_calling | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
-| `crewai` | workflow, invoke_agent, automatic_tool_calling | `openinference`, `openllmetry` |
+| `crewai` | workflow, invoke_agent, automatic_tool_calling, multimodal, execute_tool, plus `agent_kickoff` (standalone `Agent.kickoff` with a tool outside a Crew) | `openinference`, `openllmetry`<br>no `opentelemetry-crewai` yet: `opentelemetry-instrumentation-genai-crewai` is not published to PyPI yet |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
 | `google-genai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
