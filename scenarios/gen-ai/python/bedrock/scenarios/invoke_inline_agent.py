@@ -10,6 +10,7 @@ response = boto3.client("bedrock-agent-runtime").invoke_inline_agent(
     instruction="You are a helpful inline assistant that answers questions clearly.",
     sessionId="conformance-inline-session-1",
     inputText="What is the capital of France?",
+    enableTrace=True,
     agentName="test-inline-agent",
     actionGroups=[
         {
