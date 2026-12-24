@@ -39,8 +39,10 @@ later `GET`s return the completed response. Storage is on by default.
 ## Google interactions and hosted tools
 
 `GET /v1/interactions/{id}` (or `/v1beta/…`) returns a completed interaction with the requested
-ID, model output, and token usage. No create request is needed, so a fetch
-scenario emits only retrieval telemetry.
+ID, model output, and token usage, or an SSE stream when called with `stream=true`. No create
+request is needed, so a fetch scenario emits only retrieval telemetry. `POST /v1/interactions`
+(or `/v1beta/…`) also supports managed agents (`agent`), function tool calls, streaming SSE,
+and two-hop continuation triggered by `[MOCK_REQUIRES_CONTINUATION]` in the input.
 
 Non-streaming Gemini and Vertex `generateContent` requests with `codeExecution`
 return fixed code and execution results. With `googleSearch` they return
@@ -57,6 +59,10 @@ For OpenAI chat completions, streamed or not, markers in the last user message s
 - `[MOCK_BAD_REQUEST]` returns a 400 `invalid_request_error` with no usage.
 - `[MOCK_INCOMPLETE]` returns `finish_reason: "length"` with partial output.
 - `[MOCK_CONTENT_FILTER]` returns `finish_reason: "content_filter"`.
+- `[MOCK_USAGE_DETAILS]` adds cached, cache-write, and reasoning token breakdowns to `usage`.
+- `[MOCK_REASONING_CONTENT]` adds `reasoning_content` to assistant messages or stream deltas.
+
+Chat completions also return OpenRouter-style generated `images` when `modalities` includes `"image"`, and stream `delta.audio` chunks when `stream: true` and `modalities` includes `"audio"`. `POST /v1/files` (and `/openai/v1/files`, `/files`) accepts file uploads and returns a fixed `file-mock-001` metadata object.
 
 Markers in earlier turns or in system, assistant, or tool messages are ignored.
 

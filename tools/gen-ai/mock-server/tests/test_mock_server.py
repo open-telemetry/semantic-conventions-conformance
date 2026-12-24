@@ -1114,6 +1114,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
     handoff_call = first.json["content"][0]
     assert handoff_call["type"] == "tool_use"
     assert handoff_call["id"] == "toolu_mock_001"
+    assert first.json["usage"]["service_tier"] == "standard"
 
     handoff = [
         {"role": "user", "content": "weather?"},
@@ -1328,7 +1329,11 @@ def test_anthropic_text_stream_events(client):
     assert message["role"] == "assistant"
     assert message["content"] == []
     assert message["stop_reason"] is None
-    assert message["usage"] == {"input_tokens": 25, "output_tokens": 0}
+    assert message["usage"] == {
+        "input_tokens": 25,
+        "output_tokens": 0,
+        "service_tier": "standard",
+    }
     assert block_start == {
         "type": "content_block_start", "index": 0,
         "content_block": {"type": "text", "text": ""},
@@ -1382,11 +1387,33 @@ def test_anthropic_compaction_response(client):
     }]
     assert response.json["usage"] == {
         "input_tokens": 25, "output_tokens": 8,
+        "service_tier": "standard",
         "iterations": [{
             "type": "compaction", "input_tokens": 80, "output_tokens": 8,
             "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
         }],
     }
+
+
+@pytest.mark.parametrize("stream", [False, True], ids=["sync", "stream"])
+@pytest.mark.parametrize("requested", [None, "auto", "standard_only"])
+def test_anthropic_reports_service_tier(client, stream, requested):
+    body = {
+        "model": "claude-sonnet-4-20250514",
+        "max_tokens": 100,
+        "messages": [{"role": "user", "content": "hi"}],
+    }
+    if requested is not None:
+        body["service_tier"] = requested
+    if stream:
+        body["stream"] = True
+
+    response = _post_deterministically(client, "/v1/messages", body)
+    if stream:
+        start = _named_sse_events(response)[0]
+        assert start["message"]["usage"]["service_tier"] == "standard"
+    else:
+        assert response.json["usage"]["service_tier"] == "standard"
 
 
 def test_chat_echoes_the_requested_model(client):
@@ -2958,9 +2985,12 @@ def test_vertex_reports_traffic_type_only_on_its_own_route(client, body, expecte
 
     assert vertex.status_code == gemini.status_code == 200
     vertex_body = vertex.json
+    gemini_body = gemini.json
     assert vertex_body["usageMetadata"].pop("trafficType", None) == "ON_DEMAND"
-    assert "trafficType" not in gemini.json["usageMetadata"]
-    assert vertex_body == gemini.json
+    assert "trafficType" not in gemini_body["usageMetadata"]
+    assert gemini_body["usageMetadata"].pop("serviceTier", None) == "standard"
+    assert "serviceTier" not in vertex_body["usageMetadata"]
+    assert vertex_body == gemini_body
     parts = vertex_body["candidates"][0]["content"]["parts"]
     assert [key for part in parts for key in part] == expected_parts
     if config.get("responseMimeType") == "application/json":
@@ -3234,12 +3264,118 @@ def test_google_stream_reports_text_completion_usage_and_identity(
         }
         if traffic_type is not None and chunk is chunks[-1]:
             expected_usage["trafficType"] = traffic_type
+        elif traffic_type is None and chunk is chunks[-1]:
+            expected_usage["serviceTier"] = "standard"
         assert chunk["usageMetadata"] == expected_usage
         candidates.append(candidate)
         pieces.append("".join(part["text"] for part in candidate["content"]["parts"]))
     assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert not any(candidate.get("finishReason") for candidate in candidates[:-1])
     assert candidates[-1]["finishReason"] == "STOP"
+
+
+@pytest.mark.parametrize(
+    ("requested", "expected"),
+    [
+        (None, "standard"),
+        ("standard", "standard"),
+        ("flex", "flex"),
+        ("priority", "priority"),
+    ],
+)
+@pytest.mark.parametrize("stream", [False, True], ids=["sync", "stream"])
+def test_google_generate_content_reports_service_tier(
+    client, stream, requested, expected
+):
+    action = "streamGenerateContent" if stream else "generateContent"
+    body = {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]}
+    if requested is not None:
+        body["serviceTier"] = requested
+    response = _post_deterministically(
+        client, f"/v1beta/models/gemini-2.5-flash:{action}", body
+    )
+    if stream:
+        chunks = [json.loads(line) for line in response.get_data(as_text=True).splitlines()]
+        assert chunks[-1]["usageMetadata"]["serviceTier"] == expected
+    else:
+        assert response.json["usageMetadata"]["serviceTier"] == expected
+
+
+def test_google_stream_generate_content_tool_calling_round_trip(client):
+    tools = [
+        {
+            "functionDeclarations": [
+                {
+                    "name": "get_current_weather",
+                    "parameters": {
+                        "type": "OBJECT",
+                        "properties": {"location": {"type": "STRING"}},
+                        "required": ["location"],
+                    },
+                }
+            ]
+        }
+    ]
+    first = _post_deterministically(
+        client,
+        "/v1beta/models/gemini-2.0-flash:streamGenerateContent",
+        {
+            "contents": [{"role": "user", "parts": [{"text": "Weather in Seattle?"}]}],
+            "tools": tools,
+            "serviceTier": "flex",
+        },
+    )
+    assert first.mimetype == "application/x-ndjson"
+    first_chunks = [json.loads(line) for line in first.get_data(as_text=True).splitlines()]
+    assert first_chunks[0]["candidates"][0]["content"]["parts"][0]["functionCall"] == {
+        "id": "call_mock_001",
+        "name": "get_current_weather",
+        "args": {"location": "Seattle"},
+    }
+    assert first_chunks[-1]["candidates"][0]["finishReason"] == "STOP"
+    assert first_chunks[-1]["usageMetadata"]["serviceTier"] == "flex"
+
+    second = _post_deterministically(
+        client,
+        "/v1beta/models/gemini-2.0-flash:streamGenerateContent",
+        {
+            "contents": [
+                {"role": "user", "parts": [{"text": "Weather in Seattle?"}]},
+                {
+                    "role": "model",
+                    "parts": [
+                        {
+                            "functionCall": {
+                                "id": "call_mock_001",
+                                "name": "get_current_weather",
+                                "args": {"location": "Seattle"},
+                            }
+                        }
+                    ],
+                },
+                {
+                    "role": "user",
+                    "parts": [
+                        {
+                            "functionResponse": {
+                                "id": "call_mock_001",
+                                "name": "get_current_weather",
+                                "response": {"weather": "70F and sunny"},
+                            }
+                        }
+                    ],
+                },
+            ],
+            "tools": tools,
+        },
+    )
+    second_chunks = [json.loads(line) for line in second.get_data(as_text=True).splitlines()]
+    pieces = [
+        part["text"]
+        for chunk in second_chunks
+        for part in chunk["candidates"][0]["content"]["parts"]
+    ]
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
 
 
 def test_ollama_chat_calls_an_offered_tool(client):

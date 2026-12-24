@@ -15,6 +15,7 @@ model = ChatAnthropic(
     top_p=0.9,
     top_k=10,
     stop=["\n\n"],
+    model_kwargs={"service_tier": "auto"},
 )
 
 for _ in model.stream(

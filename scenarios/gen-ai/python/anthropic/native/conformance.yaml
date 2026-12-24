@@ -25,8 +25,35 @@ scenarios:
   tool_calling:
     run: uv run --frozen --project . otel-conformance-python ../scenarios/tool_calling.py
 
+  server_tool_calling:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/server_tool_calling.py
+
   automatic_tool_calling:
     run: uv run --frozen --project . otel-conformance-python ../scenarios/automatic_tool_calling.py
 
   multimodal:
     run: uv run --frozen --project . otel-conformance-python ../scenarios/multimodal.py
+
+  inference_beta:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/inference_beta.py
+
+  streaming_beta:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/streaming_beta.py
+
+  tool_calling_beta:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/tool_calling_beta.py
+
+  server_tool_calling_beta:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/server_tool_calling_beta.py
+
+  inference_raw_response:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/inference_raw_response.py
+
+  streaming_raw_response:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/streaming_raw_response.py
+
+  inference_beta_raw_response:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/inference_beta_raw_response.py
+
+  streaming_beta_raw_response:
+    run: uv run --frozen --project . otel-conformance-python ../scenarios/streaming_beta_raw_response.py
