@@ -221,6 +221,134 @@
       "id": "missing_attribute",
       "message": "Attribute 'input.mime_type' does not exist in the registry.",
       "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.cache_function' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "tool.cache_function"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.current_usage_count' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "tool.current_usage_count"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.description' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "tool.description"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.description_updated' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "tool.description_updated"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "tool.name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.parameters' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "tool.parameters"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.result_as_answer' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "attribute_key": "tool.result_as_answer"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'add.run' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "execute_tool span name should be 'execute_tool add', got 'add.run'",
+      "signal_type": "span",
+      "signal_name": "add.run",
+      "context": {
+        "expected_form": "execute_tool add",
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
       "signal_name": "get_current_weather.run",
       "context": {
         "attribute_key": "input.mime_type"
@@ -343,6 +471,128 @@
         "expected_form": "execute_tool get_current_weather",
         "operation": "execute_tool",
         "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'agent.backstory' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "attribute_key": "agent.backstory"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'agent.goal' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "attribute_key": "agent.goal"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'graph.node.id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "attribute_key": "graph.node.id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'media_assistant.kickoff' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'media_assistant.kickoff' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'media_assistant.kickoff' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'media_assistant.kickoff' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent', got 'media_assistant.kickoff'",
+      "signal_type": "span",
+      "signal_name": "media_assistant.kickoff",
+      "context": {
+        "expected_form": "invoke_agent",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
       }
     },
     {
@@ -479,6 +729,137 @@
       "message": "invoke_agent span name should be 'invoke_agent', got 'weather_assistant._execute_core'",
       "signal_type": "span",
       "signal_name": "weather_assistant._execute_core",
+      "context": {
+        "expected_form": "invoke_agent",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'agent.backstory' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "agent.backstory"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'agent.goal' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "agent.goal"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'agent.tools' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "agent.tools"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'graph.node.id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "graph.node.id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'weather_assistant.kickoff' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'weather_assistant.kickoff' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'weather_assistant.kickoff' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'weather_assistant.kickoff' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent', got 'weather_assistant.kickoff'",
+      "signal_type": "span",
+      "signal_name": "weather_assistant.kickoff",
       "context": {
         "expected_form": "invoke_agent",
         "operation": "invoke_agent",
