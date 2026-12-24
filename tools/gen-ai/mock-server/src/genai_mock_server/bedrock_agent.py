@@ -53,33 +53,66 @@ def bedrock_agent_create():
 # Data plane ----------------------------------------------------------------
 
 
-def _stream_invoke(agent_id, alias_id, session_id, *, enable_trace=False, stream_final_response=False):
+_AGENT_FOUNDATION_MODEL = "anthropic.claude-3-5-haiku-20241022-v1:0"
+
+
+def _stream_invoke(
+    agent_id,
+    alias_id,
+    session_id,
+    *,
+    input_text="",
+    foundation_model=_AGENT_FOUNDATION_MODEL,
+    enable_trace=False,
+    stream_final_response=False,
+):
     """Yield Bedrock Agent invoke_agent event-stream chunks in binary format."""
     parts = ("This is a response ", "from the mock server.")
-    if not stream_final_response:
-        parts = ("".join(parts),)
-    events = [
-        ("chunk", {"bytes": base64.b64encode(text.encode("utf-8")).decode("ascii")})
-        for text in parts
-    ]
+    events = []
     if enable_trace:
-        trace_payload = {
-            "sessionId": session_id,
-            "eventTime": "2026-04-08T00:00:00Z",
-            "trace": {
-                "customOrchestrationTrace": {
+        # Each trace event carries one orchestration step, and the service sends
+        # them all before the final answer. Token usage is reported only here.
+        steps = (
+            {
+                "modelInvocationInput": {
                     "traceId": "trace-mock-001",
-                    "event": {
-                        "text": "Mock orchestration trace",
-                    },
+                    "type": "ORCHESTRATION",
+                    "foundationModel": foundation_model,
+                    "text": input_text,
                 }
             },
-        }
-        if agent_id is not None:
-            trace_payload["agentId"] = agent_id
-            trace_payload["agentAliasId"] = alias_id
-            trace_payload["agentVersion"] = "1"
-        events.append(("trace", trace_payload))
+            {
+                "modelInvocationOutput": {
+                    "traceId": "trace-mock-001",
+                    "rawResponse": {"content": "".join(parts)},
+                    "metadata": {"usage": {"inputTokens": 25, "outputTokens": 10}},
+                }
+            },
+            {
+                "observation": {
+                    "traceId": "trace-mock-001",
+                    "type": "FINISH",
+                    "finalResponse": {"text": "".join(parts)},
+                }
+            },
+        )
+        for step in steps:
+            trace_payload = {
+                "sessionId": session_id,
+                "eventTime": "2026-04-08T00:00:00Z",
+                "trace": {"orchestrationTrace": step},
+            }
+            if agent_id is not None:
+                trace_payload["agentId"] = agent_id
+                trace_payload["agentAliasId"] = alias_id
+                trace_payload["agentVersion"] = "1"
+            events.append(("trace", trace_payload))
+    if not stream_final_response:
+        parts = ("".join(parts),)
+    events.extend(
+        ("chunk", {"bytes": base64.b64encode(text.encode("utf-8")).decode("ascii")})
+        for text in parts
+    )
     for event_type, body in events:
         payload = json.dumps(body).encode("utf-8")
         yield encode_aws_event_stream_message(event_type, payload)
@@ -95,6 +128,7 @@ def bedrock_agent_invoke(agent_id, alias_id, session_id):
             agent_id,
             alias_id,
             session_id,
+            input_text=body.get("inputText", ""),
             enable_trace=bool(body.get("enableTrace")),
             stream_final_response=bool(streaming.get("streamFinalResponse")),
         ),
@@ -116,6 +150,8 @@ def bedrock_inline_agent_invoke(session_id):
             None,
             None,
             session_id,
+            input_text=body.get("inputText", ""),
+            foundation_model=body.get("foundationModel") or _AGENT_FOUNDATION_MODEL,
             enable_trace=bool(body.get("enableTrace")),
             stream_final_response=bool(streaming.get("streamFinalResponse")),
         ),

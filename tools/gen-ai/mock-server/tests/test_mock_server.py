@@ -1605,6 +1605,28 @@ def test_bedrock_agent_creation_preserves_configuration_and_reports_status(clien
     assert second_id != agent["agentId"]
 
 
+def _agent_orchestration_steps(foundation_model):
+    text = "This is a response from the mock server."
+    return [
+        {"modelInvocationInput": {
+            "traceId": "trace-mock-001",
+            "type": "ORCHESTRATION",
+            "foundationModel": foundation_model,
+            "text": "hi",
+        }},
+        {"modelInvocationOutput": {
+            "traceId": "trace-mock-001",
+            "rawResponse": {"content": text},
+            "metadata": {"usage": {"inputTokens": 25, "outputTokens": 10}},
+        }},
+        {"observation": {
+            "traceId": "trace-mock-001",
+            "type": "FINISH",
+            "finalResponse": {"text": text},
+        }},
+    ]
+
+
 @pytest.mark.parametrize(
     "options",
     [
@@ -1634,17 +1656,18 @@ def test_bedrock_agent_invocation_events(client, options):
     assert text == "This is a response from the mock server."
     traces = [event for name, event in events if name == "trace"]
     if options.get("enableTrace"):
-        assert traces == [{
-            "agentId": "AGENT00001",
-            "agentAliasId": "ALIAS00001",
-            "agentVersion": "1",
-            "sessionId": "session-test",
-            "eventTime": "2026-04-08T00:00:00Z",
-            "trace": {"customOrchestrationTrace": {
-                "traceId": "trace-mock-001",
-                "event": {"text": "Mock orchestration trace"},
-            }},
-        }]
+        assert traces == [
+            {
+                "agentId": "AGENT00001",
+                "agentAliasId": "ALIAS00001",
+                "agentVersion": "1",
+                "sessionId": "session-test",
+                "eventTime": "2026-04-08T00:00:00Z",
+                "trace": {"orchestrationTrace": step},
+            }
+            for step in _agent_orchestration_steps("anthropic.claude-3-5-haiku-20241022-v1:0")
+        ]
+        assert [name for name, _ in events].index("chunk") == len(traces)
     else:
         assert traces == []
 
@@ -1683,14 +1706,15 @@ def test_bedrock_inline_agent_invocation_events(client, options):
     assert text == "This is a response from the mock server."
     traces = [event for name, event in events if name == "trace"]
     if options.get("enableTrace"):
-        assert traces == [{
-            "sessionId": "inline-session-test",
-            "eventTime": "2026-04-08T00:00:00Z",
-            "trace": {"customOrchestrationTrace": {
-                "traceId": "trace-mock-001",
-                "event": {"text": "Mock orchestration trace"},
-            }},
-        }]
+        assert traces == [
+            {
+                "sessionId": "inline-session-test",
+                "eventTime": "2026-04-08T00:00:00Z",
+                "trace": {"orchestrationTrace": step},
+            }
+            for step in _agent_orchestration_steps(body["foundationModel"])
+        ]
+        assert [name for name, _ in events].index("chunk") == len(traces)
     else:
         assert traces == []
 
