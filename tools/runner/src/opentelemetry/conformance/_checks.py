@@ -466,7 +466,7 @@ def _undeclared_names(
             "level": "violation",
             "message": f"{kind} '{name}' is not declared",
             "context": {"scenario": spec.name, "name": name},
-            "signal_type": kind,
+            "signal_type": "log" if kind == "event" else kind,
             "signal_name": name,
         }
         for name in sorted(extra)

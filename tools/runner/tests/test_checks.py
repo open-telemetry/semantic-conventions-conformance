@@ -344,7 +344,7 @@ def test_declared_signal_lists_require_and_record(signal: str) -> None:
             "level": "violation",
             "message": f"{kind} '{emitted}' is not declared",
             "context": {"scenario": "inference", "name": emitted},
-            "signal_type": kind,
+            "signal_type": "log" if kind == "event" else kind,
             "signal_name": emitted,
         }
     ]
