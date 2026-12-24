@@ -121,6 +121,8 @@ exchange, and the sampling attributes are already covered.
 | `send_streaming_message` | agent protocol | the same send, streamed, consumed to the end | what an instrumentation can only report from the stream's events |
 | `get_task` | agent protocol | one read of a task the agent already holds | the task attributes without a message exchange |
 | `task_not_found` | agent protocol | one read of a task ID the agent does not hold, failing | `error.type` on both sides |
+| `cancel_task` | agent protocol | one streamed send the agent keeps working on, then a cancellation of its task, which ends the stream | `CancelTask` on both sides, ending in a cancelled task |
+| `input_required` | agent protocol | one send the agent answers by asking for input, then the reply on the same task, which completes it | a task interrupted for input, then resumed |
 
 *llm client* means an LLM client SDK such as `openai` or `anthropic`.
 *agentic* means a framework that drives a run, such as `langchain` or
@@ -133,10 +135,10 @@ share, so it is the one that compares across them.
 
 An agent protocol program serves a stub agent and calls it in the same
 process, so one run records both the client and the server side. No model
-is involved, so it needs no mock server, and its message is one user turn
-with no system instruction or sampling options. Every request is scoped to a
-tenant and the message references an earlier task, because the conventions
-have an attribute for each.
+is involved, so it needs no mock server, and every message it sends is a
+user turn with no system instruction or sampling options. Every request is
+scoped to a tenant and the first message references an earlier task,
+because the conventions have an attribute for each.
 
 A library gets a scenario for every class its API supports. Anthropic has no
 embeddings API, so `anthropic/` has no embeddings scenario. The OpenAI Python
@@ -154,7 +156,7 @@ classes than the row, the row says so.
 
 | Library | Classes | Implementations |
 | --- | --- | --- |
-| `a2a-sdk` | send_message, send_streaming_message, get_task, task_not_found, over JSON-RPC | `native` (`a2a.plugins.otel`, the SDK's OpenTelemetry plugin) |
+| `a2a-sdk` | send_message, send_streaming_message, get_task, task_not_found, cancel_task, input_required, over JSON-RPC | `native` (`a2a.plugins.otel`, the SDK's OpenTelemetry plugin) |
 | `ag2` | invoke_agent, automatic_tool_calling | `native` (the library's `TelemetryMiddleware`)<br>no `openinference`: its AG2 instrumentation supports only AG2 below 1.0<br>no `openllmetry` for this library |
 | `agent-framework` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `agno` | workflow, workflow_streaming, workflow_background, invoke_agent, agent_streaming, automatic_tool_calling, inference, streaming, responses, responses_streaming, multimodal, embeddings, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
