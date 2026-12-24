@@ -191,9 +191,11 @@ directory compares with the ones beside it.
 
 Each directory measures with content capture enabled, by default or through
 an opt-in. This lets one run measure content on spans and, where emitted, in
-the `gen_ai.client.inference.operation.details` event. OpenTelemetry
-instrumentations read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`;
-third-party and native ones use their own settings when needed.
+the `gen_ai.client.inference.operation.details` event. OpenTelemetry Python
+instrumentations read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` and
+`@opentelemetry/instrumentation-openai` reads
+`OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`; third-party and native ones use
+their own settings when needed.
 
 `a2a-sdk/native` is the exception: the A2A plugin records no message
 content, so there is nothing to turn on.
