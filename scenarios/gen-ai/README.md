@@ -107,9 +107,10 @@ exchange, and the sampling attributes are already covered.
 | `interactions_agent_streaming` | llm client | one streamed background managed-agent interaction (`interactions.create(agent=..., stream=True)`) | remote `invoke_agent` span and duration metric |
 | `interactions_continuation` | llm client | one Interactions API call that spans two automatic continuation hops | single inference span across SDK continuation hops |
 | `interactions_continuation_streaming` | llm client | the same two-hop continuation exchange, streamed to completion | streaming timing metrics across SDK continuation hops |
+| `invoke_agent` | agentic; bedrock | one agent run, no tools | the agent span on its own |
 | `text_completion` | llm client | one non-streaming legacy text completion call | `text_completion` operation on legacy completion endpoints |
 | `text_completion_streaming` | llm client | the same legacy completion, streamed, consumed to the end | streaming timing metrics and final usage on legacy completions |
-| `responses_streaming` | llm client | one streamed Responses API call via `responses.create(..., stream=True)` | streaming Responses API coverage |
+| `responses_streaming` | llm client; openai-compatible | one streamed Responses API call via `responses.create(..., stream=True)`, consumed to the end | streaming Responses API coverage |
 | `responses_tool_calling` | llm client | two Responses API round trips with function tool definitions and `function_call_output` | tool definitions and calls on the Responses API |
 | `responses_conversation` | llm client | Responses API turns using `previous_response_id` and `conversation` | `gen_ai.request.previous_response.id` and `gen_ai.conversation.id` |
 | `responses_compaction` | llm client | one Responses API call requesting server-side context compaction | `gen_ai.conversation.compacted` |
@@ -117,7 +118,6 @@ exchange, and the sampling attributes are already covered.
 | `responses_fetch_streaming` | llm client | one streaming `responses.retrieve(..., stream=True, starting_after=...)` call | streaming `fetch_response` coverage without inference |
 | `responses_multimodal` | llm client | one Responses API call carrying an `input_image` content block | non-text content part shape on the Responses API |
 | `responses_structured_output` | llm client | one `responses.parse()` call naming a structured output schema | `gen_ai.output.type` on the Responses parse path |
-| `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
 | `execute_tool` | agentic | one tool invoked directly outside any agent | standalone tool execution span |
 | `runtime_error` | agentic | one agent runtime turn that raises an error | `error.type` and error status on an agent span |
 | `agent_streaming` | agentic | one streamed agent run with a tool, consumed to the end | streaming agent and tool execution telemetry |
@@ -125,8 +125,12 @@ exchange, and the sampling attributes are already covered.
 | `workflow_streaming` | agentic | one streamed workflow run, consumed to the end | streaming workflow execution telemetry |
 | `workflow_background` | agentic | one background workflow run awaited to completion | background workflow execution telemetry |
 | `responses` | openai-compatible | one OpenAI Responses API model call with tool execution | Responses API model and tool telemetry |
-| `responses_streaming` | openai-compatible | one streamed OpenAI Responses API model call, consumed to the end | streamed Responses API model telemetry |
-| `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
+| `retrieval` | agentic; bedrock | one retriever query over a small fixed document set or knowledge base, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
+| `invoke_model` | bedrock | one Bedrock `invoke_model` chat call | InvokeModel chat request, response and usage attributes |
+| `invoke_model_streaming` | bedrock | one streamed Bedrock `invoke_model_with_response_stream` call, consumed to the end | streaming InvokeModel response and usage attributes |
+| `invoke_inline_agent` | bedrock | one Bedrock Agent Runtime `invoke_inline_agent` call | inline agent invocation span and attributes |
+| `retrieve_and_generate` | bedrock | one Bedrock Agent Runtime `retrieve_and_generate` call | knowledge-base retrieve-and-generate exchange |
+| `retrieve_and_generate_streaming` | bedrock | one streamed Bedrock Agent Runtime `retrieve_and_generate_stream` call, consumed to the end | streamed retrieve-and-generate exchange |
 | `send_message` | agent protocol | one blocking message send, which the agent answers by completing a task | client and server spans, with the task, message and agent attributes |
 | `send_streaming_message` | agent protocol | the same send, streamed, consumed to the end | what an instrumentation can only report from the stream's events |
 | `get_task` | agent protocol | one read of a task the agent already holds | the task attributes without a message exchange |
@@ -170,9 +174,10 @@ classes than the row, the row says so.
 | `agno` | workflow, workflow_streaming, workflow_background, invoke_agent, agent_streaming, automatic_tool_calling, inference, streaming, responses, responses_streaming, multimodal, embeddings, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
 | `anthropic` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, multimodal, inference_beta, streaming_beta, tool_calling_beta, server_tool_calling_beta, inference_raw_response, streaming_raw_response, inference_beta_raw_response, streaming_beta_raw_response | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`, `openinference`, `openllmetry`, `native`<br>no automatic_tool_calling, beta, or raw_response in `opentelemetry-langchain-anthropic`: langchain binds tools without running them outside an agent and does not expose Anthropic's beta or raw-response SDK wrappers |
 | `autogen` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
-| `bedrock` | Bedrock Converse: inference, streaming, tool_calling | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
+| `bedrock` | Converse (inference, streaming, tool_calling), InvokeModel (embeddings, invoke_model, invoke_model_streaming), Agent Runtime (invoke_agent, invoke_inline_agent, retrieval, retrieve_and_generate, retrieve_and_generate_streaming) | `opentelemetry-botocore`, `opentelemetry-bedrock`, `openinference`, `openllmetry` |
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
 | `crewai` | workflow, invoke_agent, automatic_tool_calling, multimodal, execute_tool, plus `agent_kickoff` (standalone `Agent.kickoff` with a tool outside a Crew) | `openinference`, `openllmetry`<br>no `opentelemetry-crewai` yet: `opentelemetry-instrumentation-genai-crewai` is not published to PyPI yet |
+| `dspy` | invoke_agent, automatic_tool_calling, inference, streaming, tool_calling, structured_output, multimodal, embeddings, retrieval, execute_tool | `opentelemetry-dspy`, `openinference`<br>no `openllmetry` for this library |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
 | `google-genai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, automatic_tool_calling_streaming, structured_output, multimodal, embeddings, interactions_inference, interactions_tool_calling, interactions_server_tool_calling, interactions_multimodal, interactions_fetch, interactions_fetch_streaming, interactions_agent_streaming, interactions_continuation, interactions_continuation_streaming | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |

@@ -5,12 +5,26 @@
       "gen_ai.operation.name",
       "gen_ai.output.messages",
       "gen_ai.provider.name",
+      "gen_ai.request.max_tokens",
       "gen_ai.request.model",
+      "gen_ai.request.stop_sequences",
       "gen_ai.request.temperature",
+      "gen_ai.request.top_k",
+      "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
+      "gen_ai.response.model",
       "gen_ai.tool.definitions",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
+    ],
+    "gen_ai.invoke_agent.internal": [
+      "gen_ai.operation.name"
+    ],
+    "gen_ai.retrieval": [
+      "gen_ai.operation.name",
+      "gen_ai.retrieval.documents",
+      "gen_ai.retrieval.query.text"
     ]
   },
   "events": {},
@@ -699,6 +713,1067 @@
         "expected_form": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
         "operation": "chat",
         "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.finish_reason' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.finish_reason"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.0.message.contents.0.message_content.text' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.input_messages.0.message.contents.0.message_content.text"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.0.message.contents.0.message_content.type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.input_messages.0.message.contents.0.message_content.type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.input_messages.0.message.role"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.1.message.content' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.input_messages.1.message.content"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.input_messages.1.message.role"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.invocation_parameters"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.model_name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.model_name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.output_messages.0.message.content' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.output_messages.0.message.content"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.output_messages.0.message.role"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.provider' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.provider"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.system' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.system"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.token_count.completion"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "llm.token_count.prompt"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'bedrock.invoke_model' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.invoke_model' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "missing_attribute": "aws.bedrock.guardrail.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.invoke_model' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.invoke_model' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "missing_attribute": "gen_ai.response.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.invoke_model' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "missing_attribute": "gen_ai.response.model",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.invoke_model' (operation 'chat') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.invoke_model' (operation 'chat') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'bedrock.invoke_model' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "chat span name should be 'chat amazon.titan-embed-text-v2:0', got 'bedrock.invoke_model'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "expected_form": "chat amazon.titan-embed-text-v2:0",
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "chat span name should be 'chat anthropic.claude-3-5-haiku-20241022-v1:0', got 'bedrock.invoke_model'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model",
+      "context": {
+        "expected_form": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.finish_reason' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.finish_reason"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.0.message.contents.0.message_content.text' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.input_messages.0.message.contents.0.message_content.text"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.input_messages.0.message.role"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.text' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.input_messages.1.message.contents.0.message_content.text"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.input_messages.1.message.role"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.invocation_parameters"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.model_name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.model_name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.output_messages.0.message.contents.0.message_content.text' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.output_messages.0.message.contents.0.message_content.text"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.output_messages.0.message.role"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.provider' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.provider"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.system' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.system"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.token_count.completion"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "llm.token_count.prompt"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "genai_span_kind_unexpected",
+      "message": "Span 'bedrock.invoke_model_with_response_stream' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "kind": "internal",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.invoke_model_with_response_stream' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "missing_attribute": "aws.bedrock.guardrail.id",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.invoke_model_with_response_stream' (operation 'chat') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "chat"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'bedrock.invoke_model_with_response_stream' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "chat span name should be 'chat anthropic.claude-3-5-haiku-20241022-v1:0', got 'bedrock.invoke_model_with_response_stream'",
+      "signal_type": "span",
+      "signal_name": "bedrock.invoke_model_with_response_stream",
+      "context": {
+        "expected_form": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.retrieval.documents' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute": "gen_ai.retrieval.documents"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "llm.invocation_parameters"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.0.document.content' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "retrieval.documents.0.document.content"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.0.document.metadata' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "retrieval.documents.0.document.metadata"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.0.document.score' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "retrieval.documents.0.document.score"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.1.document.content' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "retrieval.documents.1.document.content"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.1.document.metadata' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "retrieval.documents.1.document.metadata"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.1.document.score' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "attribute_key": "retrieval.documents.1.document.score"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.retrieve' (operation 'retrieval') is missing expected attribute 'gen_ai.retrieval.top_k'",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "missing_attribute": "gen_ai.retrieval.top_k",
+        "operation": "retrieval"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'bedrock.retrieve' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "retrieval span name should be 'retrieval', got 'bedrock.retrieve'",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve",
+      "context": {
+        "expected_form": "retrieval",
+        "operation": "retrieval",
+        "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.retrieval.documents' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute": "gen_ai.retrieval.documents"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "llm.invocation_parameters"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.model_name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "llm.model_name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.0.document.content' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "retrieval.documents.0.document.content"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.0.document.metadata' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "attribute_key": "retrieval.documents.0.document.metadata"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock.retrieve_and_generate' (operation 'retrieval') is missing expected attribute 'gen_ai.retrieval.top_k'",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "missing_attribute": "gen_ai.retrieval.top_k",
+        "operation": "retrieval"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'bedrock.retrieve_and_generate' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "retrieval span name should be 'retrieval', got 'bedrock.retrieve_and_generate'",
+      "signal_type": "span",
+      "signal_name": "bedrock.retrieve_and_generate",
+      "context": {
+        "expected_form": "retrieval",
+        "operation": "retrieval",
+        "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.provider' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "attribute_key": "llm.provider"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock_agent.invoke_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock_agent.invoke_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock_agent.invoke_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'bedrock_agent.invoke_agent' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent', got 'bedrock_agent.invoke_agent'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_agent",
+      "context": {
+        "expected_form": "invoke_agent",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.provider' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "attribute_key": "llm.provider"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock_agent.invoke_inline_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock_agent.invoke_inline_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock_agent.invoke_inline_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'bedrock_agent.invoke_inline_agent' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent', got 'bedrock_agent.invoke_inline_agent'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.invoke_inline_agent",
+      "context": {
+        "expected_form": "invoke_agent",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.retrieval.documents' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute": "gen_ai.retrieval.documents"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "llm.invocation_parameters"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'llm.model_name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "llm.model_name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "output.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.0.document.content' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "retrieval.documents.0.document.content"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'retrieval.documents.0.document.metadata' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "attribute_key": "retrieval.documents.0.document.metadata"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'bedrock_agent.retrieve_and_generate_stream' (operation 'retrieval') is missing expected attribute 'gen_ai.retrieval.top_k'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "missing_attribute": "gen_ai.retrieval.top_k",
+        "operation": "retrieval"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'bedrock_agent.retrieve_and_generate_stream' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "retrieval span name should be 'retrieval', got 'bedrock_agent.retrieve_and_generate_stream'",
+      "signal_type": "span",
+      "signal_name": "bedrock_agent.retrieve_and_generate_stream",
+      "context": {
+        "expected_form": "retrieval",
+        "operation": "retrieval",
+        "template": "{gen_ai.operation.name}"
       }
     }
   ]
