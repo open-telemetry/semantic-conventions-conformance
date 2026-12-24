@@ -799,6 +799,80 @@ def chat_completions(deployment=None):
     return resp
 
 
+COMPLETION_RESPONSE = {
+    "id": "cmpl-mock-001",
+    "object": "text_completion",
+    "created": 1700000000,
+    "model": "gpt-3.5-turbo-instruct",
+    "choices": [
+        {
+            "index": 0,
+            "text": "This is a response from the mock server.",
+            "logprobs": None,
+            "finish_reason": "stop",
+        }
+    ],
+    "usage": {
+        "prompt_tokens": 5,
+        "completion_tokens": 9,
+        "total_tokens": 14,
+    },
+}
+
+
+def _stream_completion(body):
+    """Yield SSE chunks for a legacy streaming completion."""
+    model = body.get("model", COMPLETION_RESPONSE["model"])
+    chunk = {
+        "id": COMPLETION_RESPONSE["id"],
+        "object": "text_completion",
+        "created": 1700000000,
+        "model": model,
+    }
+    pieces = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
+    for index, piece in enumerate(pieces):
+        finish_reason = "stop" if index == len(pieces) - 1 else None
+        yield sse(
+            {
+                **chunk,
+                "choices": [
+                    {
+                        "index": 0,
+                        "text": piece,
+                        "logprobs": None,
+                        "finish_reason": finish_reason,
+                    }
+                ],
+            }
+        )
+    if (body.get("stream_options") or {}).get("include_usage"):
+        yield sse(
+            {
+                **chunk,
+                "choices": [],
+                "usage": {
+                    "prompt_tokens": 5,
+                    "completion_tokens": 6,
+                    "total_tokens": 11,
+                },
+            }
+        )
+    yield "data: [DONE]\n\n"
+
+
+@bp.route("/v1/completions", methods=["POST"])
+@bp.route("/openai/v1/completions", methods=["POST"])
+@bp.route("/openai/deployments/<deployment>/completions", methods=["POST"])
+@bp.route("/completions", methods=["POST"])
+def completions(deployment=None):
+    body = request.get_json(silent=True) or {}
+    if body.get("stream"):
+        return Response(_stream_completion(body), mimetype="text/event-stream")
+    resp = copy.deepcopy(COMPLETION_RESPONSE)
+    resp["model"] = body.get("model", resp["model"])
+    return resp
+
+
 @bp.route("/v1/embeddings", methods=["POST"])
 @bp.route("/openai/v1/embeddings", methods=["POST"])
 @bp.route("/openai/deployments/<deployment>/embeddings", methods=["POST"])
@@ -930,6 +1004,12 @@ def responses():
     resp["tools"] = body.get("tools") or []
     if body.get("instructions") is not None:
         resp["instructions"] = body["instructions"]
+    text_format = (body.get("text") or {}).get("format") or {}
+    if not incomplete and text_format.get("type") == "json_schema":
+        resp["text"] = {"format": text_format}
+        resp["output"][0]["content"][0]["text"] = json.dumps(
+            mock_json_schema_value(text_format.get("schema"))
+        )
     context_management = body.get("context_management") or []
     if any(item.get("type") == "compaction" for item in context_management if isinstance(item, dict)):
         resp["output"][0]["content"][0]["text"] = "Great question. Here is Jevons Paradox in simple terms."
@@ -1092,6 +1172,9 @@ def retrieve_response(response_id):
     if stored is None:
         stored = copy.deepcopy(RESPONSES_RESPONSE)
         stored["id"] = response_id
+        if response_id.startswith("resp-stream"):
+            stored["instructions"] = "You are a helpful assistant."
+            resumable = True
     # A streaming retrieve resumes the response stream from `starting_after`,
     # OpenAI's cursor for the last event the caller already received.
     if stream:

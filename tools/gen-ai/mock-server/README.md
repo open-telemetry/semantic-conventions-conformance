@@ -25,7 +25,7 @@ and supplies its URL as `${MOCK_SERVER_URL}`.
 | `google_genai` | Gemini and Vertex content generation, code execution, and interaction creation/retrieval with Google Search; Gemini under both `/v1/…` (google-genai 3) and `/v1beta/…` (google-genai 2), except agent creation, which is `/v1beta/agents` only because `/v1/agents` is Anthropic's |
 | `mistral` | chat completions, FIM and embeddings, under `/mistral/v1/…` |
 | `ollama` | `/api/chat`, including tool use and NDJSON streaming, and `/api/embed` |
-| `openai` | chat completions, embeddings and the Responses API (including non-streaming web search), under `/v1/…`, the Azure `/openai/deployments/<deployment>/…` paths, and bare paths |
+| `openai` | chat completions, legacy completions, embeddings and the Responses API (including non-streaming web search and structured JSON schema output), under `/v1/…`, the Azure `/openai/deployments/<deployment>/…` paths, and bare paths |
 
 Responses depend on the request's model, tools, and streaming options. Most
 endpoints return fixed IDs and token counts; resource-creation endpoints may
@@ -69,7 +69,8 @@ clients can resume them with `stream=true&starting_after=<seq>`, even when the
 response requests a function call.
 `GET /v1/responses/{id}` returns the stored response if one exists. Prefixed IDs
 `resp-failed*`, `resp-incomplete*`, and `resp-cancelled*` return canned responses
-with those statuses. Otherwise, if no stored response matches the ID, it returns
+with those statuses, and `resp-stream*` returns a canned resumable stream when
+called with `stream=true`. Otherwise, if no stored response matches the ID, it returns
 a canned completed response with `tools: []`.
 
 ## Adding a response

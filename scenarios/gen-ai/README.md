@@ -89,6 +89,16 @@ exchange, and the sampling attributes are already covered.
 | `tool_calling` | llm client | two round trips: tool definitions and the requested call, then the tool result travelling back as input | tool definitions and calls on both sides of the exchange |
 | `server_tool_calling` | llm client | one call enabling the provider's hosted web search; the provider runs it and returns the call and, where the API exposes one, its result | server tool call and result message parts, with no `execute_tool` span |
 | `automatic_tool_calling` | llm client; agentic | the same exchange, with the SDK or framework running the tool and sending the result back | tool execution as a span, not a message |
+| `text_completion` | llm client | one non-streaming legacy text completion call | `text_completion` operation on legacy completion endpoints |
+| `text_completion_streaming` | llm client | the same legacy completion, streamed, consumed to the end | streaming timing metrics and final usage on legacy completions |
+| `responses_streaming` | llm client | one streamed Responses API call via `responses.create(..., stream=True)` | streaming Responses API coverage |
+| `responses_tool_calling` | llm client | two Responses API round trips with function tool definitions and `function_call_output` | tool definitions and calls on the Responses API |
+| `responses_conversation` | llm client | Responses API turns using `previous_response_id` and `conversation` | `gen_ai.request.previous_response.id` and `gen_ai.conversation.id` |
+| `responses_compaction` | llm client | one Responses API call requesting server-side context compaction | `gen_ai.conversation.compacted` |
+| `responses_fetch` | llm client | one non-streaming `responses.retrieve()` call by id | `fetch_response` span and operation duration without inference |
+| `responses_fetch_streaming` | llm client | one streaming `responses.retrieve(..., stream=True, starting_after=...)` call | streaming `fetch_response` coverage without inference |
+| `responses_multimodal` | llm client | one Responses API call carrying an `input_image` content block | non-text content part shape on the Responses API |
+| `responses_structured_output` | llm client | one `responses.parse()` call naming a structured output schema | `gen_ai.output.type` on the Responses parse path |
 | `invoke_agent` | agentic | one agent run, no tools | the agent span on its own |
 | `workflow` | agentic | one chain, no agent | the workflow span on its own |
 | `retrieval` | agentic | one retriever query over a small fixed in-memory document set, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
@@ -138,7 +148,7 @@ classes than the row, the row says so.
 | `cohere` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: does not support cohere v7 |
 | `crewai` | workflow, invoke_agent, automatic_tool_calling | `openinference`, `openllmetry` |
 | `google-adk` | invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry` for this library |
-| `google-genai` | every client class, plus automatic_tool_calling | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
+| `google-genai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-google-genai`, `openinference`, `openllmetry` |
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
 | `haystack` | workflow, invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry`: does not support Haystack 3 |
 | `langchain` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-langchain`, `openinference`, `openllmetry` |
@@ -146,7 +156,7 @@ classes than the row, the row says so.
 | `llama-index` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-llama-index`, `native`, `openinference`<br>no `openllmetry`:  does not record anything for modern versions |
 | `mistral` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `native`, `openinference`<br>no `openllmetry`: does not support mistralai 3's client namespace |
 | `ollama` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
-| `openai` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings. server_tool_calling uses the Responses API, the only one with hosted tools | `opentelemetry-openai`, `opentelemetry-langchain-openai`, `openinference`, `openllmetry` |
+| `openai` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings, text_completion, text_completion_streaming, responses_streaming, responses_tool_calling, responses_conversation, responses_compaction, responses_fetch, responses_fetch_streaming, responses_multimodal, responses_structured_output. server_tool_calling uses the Responses API, the only one with hosted tools | `opentelemetry-openai`, `opentelemetry-langchain-openai`, `openinference`, `openllmetry`<br>`opentelemetry-langchain-openai` covers inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings, text_completion, text_completion_streaming, and responses_multimodal |
 | `openai-agents` | invoke_agent, automatic_tool_calling. The Agents SDK wraps every run in a trace, so the workflow span comes with each of those rather than from a scenario of its own | `opentelemetry-openai-agents`, `openinference`, `openllmetry` |
 | `portkey` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-portkey`, `openinference`<br>no `openllmetry` for this library |
 | `pydantic-ai` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
