@@ -19,6 +19,7 @@ from __future__ import annotations
 from contextlib import ExitStack
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 
 import pytest
 
@@ -161,6 +162,8 @@ def _output_paths(
     try:
         name = directory.relative_to(config.rootpath)
     except ValueError:
-        name = directory.relative_to(directory.anchor)
+        # Outside the rootdir. One folder named after the whole path can't
+        # be where a directory inside the rootdir writes.
+        name = Path(quote(str(directory), safe=""))
     output = config.invocation_params.dir / output_dir / name
     return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE
