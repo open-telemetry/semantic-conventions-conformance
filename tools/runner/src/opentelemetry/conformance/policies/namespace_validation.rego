@@ -1,9 +1,11 @@
 # Undefined names in a namespace a registry uses.
 #
 # weaver-defaults.toml lowers weaver's `missing_*` advice, because a name no
-# registry defines is usually the library's own. One under `gen_ai` or `db`
-# isn't: it reads as a convention, and semantic conventions may give it
-# another meaning later.
+# registry defines is usually the library's own. One under `gen_ai` or `db` is
+# still reported, because semantic conventions may use the same name for
+# something else later. The naming guide advises application developers not to
+# use such a namespace for their company's or application's own attributes.
+# This policy goes further and checks every attribute, metric and event.
 # https://opentelemetry.io/docs/specs/semconv/general/naming/#recommendations-for-application-developers
 #
 # Weaver's built-in `extends_namespace` advice says the same about attributes,

@@ -6,6 +6,7 @@ import {
   LEVEL_LABEL,
   REFINEMENT_COLOR,
   REFINEMENT_LABEL,
+  UNCLASSIFIED,
   fullLabel,
   attributeUrl,
   levelColor,
@@ -399,7 +400,9 @@ function header(data, { found, pin }) {
 
 /** The verdict sentence, and the four numbers it is made of. */
 function coverage(view) {
-  const { found, signals, grouped, byKind } = view;
+  const { found, grouped, byKind } = view;
+  // Unclassified spans are listed below, but they are not a signal to count.
+  const signals = view.signals.filter((s) => s.key !== UNCLASSIFIED);
   const { summary } = found;
   // A conditional miss may be legitimately absent for the scenario, so only a
   // plain required one counts against the run.
@@ -431,7 +434,7 @@ function coverage(view) {
         `${summary.recommended.emitted}/${summary.recommended.declared} recommended ` +
         `attributes emitted across ${plural(signals.length, "signal")}.`,
     unregistered &&
-      `${plural(unregistered, "name")} emitted that the registry doesn't define.`,
+      `${plural(unregistered, "undefined name")} emitted in a registry namespace.`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -574,8 +577,9 @@ function attention(view) {
 function groupRow(group) {
   const label = FINDING_LABEL[group.id] ?? group.id;
   return {
-    attribute: group.attribute,
-    title: label,
+    // An undefined name has no page to link to.
+    attribute: group.kind === "unregistered" ? null : group.attribute,
+    title: group.attribute ?? label,
     note: group.attribute ? label : el("code", { text: group.id }),
     message: group.message,
     count: group.count,
@@ -737,16 +741,17 @@ function signalDetail(s, pin) {
               el("li", {}, [
                 levels[name] && levelDot(levels[name]),
                 s.refinements.includes(name) && refinementDot(),
-                // An undefined name has no page to link to.
-                kind === "extra"
-                  ? el("code", { text: name })
-                  : attributeLink(name, pin),
+                // Only a declared attribute is sure to have a page.
+                kind === "emitted" || kind === "missing"
+                  ? attributeLink(name, pin)
+                  : el("code", { text: name }),
               ]),
             ),
           )
         : el("p", { class: "ver", text: "None" }),
     ]);
   const groups = [...s.groups];
+  const unclassified = s.key === UNCLASSIFIED;
   return [
     s.signal.coverage
       ? el("div", { class: "attr-split" }, [
@@ -757,10 +762,18 @@ function signalDetail(s, pin) {
       : [
           el("p", {
             class: "note",
-            text: "This signal has no declaration in the pinned registry. There is no denominator; its emitted attributes are left uncounted.",
+            text: unclassified
+              ? "These spans match no span type in the pinned registry, or carry none of the attributes their type declares, so they have no coverage. Only attributes the registry doesn't define are listed, from the spans and their events."
+              : "This signal has no declaration in the pinned registry. There is no denominator; its emitted attributes are left uncounted.",
           }),
           el("div", { class: "attr-split" }, [
-            column("Emitted", "undeclared", s.signal.emitted.slice().sort()),
+            unclassified
+              ? column(KINDS.unregistered, "extra", s.extra)
+              : column(
+                  "Emitted",
+                  "undeclared",
+                  s.signal.emitted.slice().sort(),
+                ),
           ]),
         ],
     groups.length > 0 &&
@@ -774,11 +787,12 @@ function signalDetail(s, pin) {
           ),
         ),
       ]),
-    el("a", {
-      class: "compare",
-      href: signalHref(s.key),
-      text: "compare across targets →",
-    }),
+    !unclassified &&
+      el("a", {
+        class: "compare",
+        href: signalHref(s.key),
+        text: "compare across targets →",
+      }),
   ];
 }
 

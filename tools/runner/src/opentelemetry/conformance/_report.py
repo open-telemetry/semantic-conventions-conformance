@@ -10,7 +10,8 @@ a coverage gap, so the union is all a reduction needs.
 
 A span becomes a span *type* through a ``classify`` callable — the registry
 declares what a type carries but not how to recognise one, so that knowledge
-belongs to the conventions, not here.
+belongs to the conventions, not here. Spans it knows no type for are kept
+together, as :data:`UNCLASSIFIED`.
 
 Alongside what a run carried, what weaver found wrong with it: the violations
 the reports hold, deduplicated on what they say and on the signal they say it
@@ -40,7 +41,13 @@ Carried = dict[str, "set[str]"]
 _RECORDED_LEVEL = "violation"
 
 # Weaver's advice about a name no registry defines.
-_UNDEFINED = frozenset({"missing_attribute", "missing_metric", "missing_event"})
+_UNDEFINED = frozenset(
+    {"missing_attribute", "missing_metric", "missing_event"}
+)
+
+# The key for spans that match no span type. Semantic conventions don't allow a
+# space in a name, so no registry span type can be called this.
+UNCLASSIFIED = "unclassified spans"
 
 
 @dataclass(frozen=True)
@@ -224,7 +231,9 @@ def _read_sample(
         name = str(span.get("name", ""))
         kind = str(span.get("kind", ""))
         attributes = carried_attributes(span)
-        names = set(attributes)
+        # Weaver reports an undefined name on a span's event or link as the
+        # span's.
+        names = set(attributes) | _undefined_names(span)
 
         span_types = None
         if scenario_spec and scenario_spec.spans:
@@ -239,13 +248,15 @@ def _read_sample(
         if span_types is None:
             span_types = classify(name, kind, attributes)
 
-        for span_type in span_types:
+        for span_type in span_types or {UNCLASSIFIED}:
             observed.spans.setdefault(span_type, set()).update(names)
 
     metric = _mapping(entry.get("metric"))
     if metric.get("name"):
+        # A data point's exemplars can hold undefined names too.
         observed.metrics.setdefault(str(metric["name"]), set()).update(
             _data_point_attributes(metric)
+            | _undefined_names(metric.get("data_points"))
         )
 
     log = _mapping(entry.get("log"))

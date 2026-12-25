@@ -10,7 +10,8 @@ the data file records, per type, which of that type's declared attributes were
 present, including fields declared by its refinements. Refinement applicability
 is not inferred from those fields. Same for every metric the registry declares;
 events keep their own declared attributes. Names no registry defines are listed
-beside them, on the signal that carried them.
+beside them, on the signal that carried them. Spans of no declared type, or
+with none of its attributes, share one entry, which lists only those names.
 
 A domain supplies two things — a resolved coverage model and a way to
 recognise its span types — and gets a ``build_data`` back.
@@ -21,7 +22,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Mapping
 
-from ._report import ClassifySpan, Observed, finding_list, read
+from ._report import (
+    UNCLASSIFIED,
+    ClassifySpan,
+    Observed,
+    finding_list,
+    read,
+)
 
 if TYPE_CHECKING:
     from ._spec import PackageSpec
@@ -57,14 +64,7 @@ def _reduce(observed: Observed, model: Mapping[str, Any]) -> dict[str, object]:
     show up as an empty object rather than a vanishing key.
     """
     return {
-        # A span type is recognised by what it carried, so one with no
-        # attributes is dropped; a bare event or metric still happened.
-        "spans": _signals(
-            observed.spans,
-            model.get("spans", {}),
-            observed.undefined,
-            bare=False,
-        ),
+        "spans": _spans(observed, model.get("spans", {})),
         "events": _signals(
             observed.events, model.get("events", {}), observed.undefined
         ),
@@ -74,6 +74,30 @@ def _reduce(observed: Observed, model: Mapping[str, Any]) -> dict[str, object]:
         "entities": _entities(observed.resources, model.get("entities", {})),
         "findings": finding_list(observed.findings),
     }
+
+
+def _spans(
+    observed: Observed, declared: Mapping[str, Any]
+) -> dict[str, list[str]]:
+    """Which of each declared span type's attributes the run carried.
+
+    Every other span goes into the one entry for spans of no type, which lists
+    only the names no registry defines.
+    """
+    # A span type is recognised by what it carried, so one with no attributes
+    # is dropped; a bare event or metric still happened.
+    recorded = _signals(
+        observed.spans, declared, observed.undefined, bare=False
+    )
+    unclassified = {
+        name
+        for span_type, carried in observed.spans.items()
+        if span_type not in recorded
+        for name in carried & observed.undefined
+    }
+    if unclassified:
+        recorded[UNCLASSIFIED] = sorted(unclassified)
+    return dict(sorted(recorded.items()))
 
 
 def _signals(

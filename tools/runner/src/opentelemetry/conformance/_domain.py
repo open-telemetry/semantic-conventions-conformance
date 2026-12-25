@@ -34,7 +34,7 @@ from ._session import (
 )
 from ._spec import PackageSpec, ServerSpec, WeaverSpec, load_spec
 
-# Span invariants every domain is checked against; see policies/.
+# Rules every domain is checked against; see policies/.
 _RUNNER_POLICIES = Path(__file__).parent / "policies"
 # Findings filtered out whatever the domain; see weaver-defaults.toml.
 _RUNNER_CONFIG = Path(__file__).parent / "weaver-defaults.toml"

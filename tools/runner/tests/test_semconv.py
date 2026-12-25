@@ -17,7 +17,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from opentelemetry.conformance._report import Observed, finding_list, read
+from opentelemetry.conformance._report import (
+    UNCLASSIFIED,
+    Observed,
+    finding_list,
+    read,
+)
 from opentelemetry.conformance._semconv import _reduce, semconv_coverage
 from opentelemetry.conformance._spec import SpanMatch, load_spec
 
@@ -401,6 +406,92 @@ def test_an_undefined_metric_or_event_is_listed_with_its_attributes(
 
     assert data["metrics"] == {"acme.duration": ["acme.tier"]}
     assert data["events"] == {"acme.done": ["error.type"]}
+
+
+def test_an_undefined_attribute_of_a_span_event_is_listed_on_the_span(
+    tmp_path,
+) -> None:
+    """Weaver reports it as the span's, and a link's attribute too."""
+    sample = span_sample("server", attribute("http.request.method"))
+    sample["span"]["span_events"] = [
+        {"name": "exception", "attributes": [attribute("exception.type")]},
+        {"name": "acme.retry", **carrying("acme.attempt")},
+    ]
+    sample["span"]["span_links"] = [carrying("acme.cause")]
+    write_report(tmp_path, "one", samples=[sample])
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {
+        "http.server": ["acme.attempt", "acme.cause", "http.request.method"]
+    }
+
+
+def test_an_undefined_attribute_of_an_exemplar_is_listed_on_the_metric(
+    tmp_path,
+) -> None:
+    metric = {
+        "name": "http.server.request.duration",
+        "data_points": [
+            {
+                "attributes": [attribute("http.request.method")],
+                "exemplars": [
+                    {"filtered_attributes": carrying("acme.size")["attributes"]}
+                ],
+            }
+        ],
+    }
+    write_report(tmp_path, "one", samples=[{"metric": metric}])
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["metrics"] == {
+        "http.server.request.duration": ["acme.size", "http.request.method"]
+    }
+
+
+def test_spans_of_no_type_share_one_entry(tmp_path) -> None:
+    """It has only undefined names, and no span name: some hold random ids."""
+    samples = []
+    for name, own in (("send 4f1c", "acme.tier"), ("send 9b2e", "acme.step")):
+        sample = span_sample("internal", attribute("http.request.method"))
+        sample["span"]["name"] = name
+        sample["span"]["attributes"] += carrying(own)["attributes"]
+        samples.append(sample)
+    write_report(tmp_path, "one", samples=samples)
+
+    data = _reduce(read(tmp_path, lambda *_: set()), MODEL)
+
+    assert data["spans"] == {UNCLASSIFIED: ["acme.step", "acme.tier"]}
+
+
+@pytest.mark.parametrize(
+    "span_type",
+    [
+        "http.internal",  # The registry doesn't declare it.
+        "http.server",  # None of its attributes arrived.
+    ],
+)
+def test_an_undefined_name_is_listed_when_its_span_type_is_not(
+    tmp_path, span_type: str
+) -> None:
+    sample = {"span": {"name": "GET /", **carrying("acme.tier")}}
+    write_report(tmp_path, "one", samples=[sample])
+
+    data = _reduce(read(tmp_path, lambda *_: {span_type}), MODEL)
+
+    assert data["spans"] == {UNCLASSIFIED: ["acme.tier"]}
+
+
+def test_spans_of_no_type_without_undefined_names_add_no_entry(
+    tmp_path,
+) -> None:
+    sample = span_sample("internal", attribute("http.request.method"))
+    write_report(tmp_path, "one", samples=[sample])
+
+    data = _reduce(read(tmp_path, lambda *_: set()), MODEL)
+
+    assert data["spans"] == {}
 
 
 def test_a_filtered_metric_is_not_listed(tmp_path) -> None:

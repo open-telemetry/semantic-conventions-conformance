@@ -59,9 +59,12 @@ which span type is stated in `_coverage.py`. That, the pin, the policies and
 the finding filters are the whole of what this package adds.
 
 For each signal, the file lists which of its declared attributes arrived, and
-any attribute no registry defines. Metrics and events appear only when the run
-produced them. Pass `build_data=opentelemetry.conformance.coverage` for the
-runner's generic reduction instead.
+any attribute no registry defines. Spans that match no span type, or carry none
+of the attributes their type declares, share one entry, `unclassified spans`,
+which lists only the attributes no registry defines. Metrics and events appear
+only when the run produced them. Pass
+`build_data=opentelemetry.conformance.coverage` for the runner's generic
+reduction instead.
 
 ## The registry
 
