@@ -188,6 +188,8 @@ def test_a_url_that_is_not_on_github_says_so(tmp_path, monkeypatch) -> None:
         ("v1.46.0-alpha.1", "/archive/refs/tags/v1.46.0-alpha.1.tar.gz"),
         ("refs/tags/v1.46.0", "/archive/refs/tags/v1.46.0.tar.gz"),
         ("refs/tags/genai/v0.1.0", "/archive/refs/tags/genai/v0.1.0.tar.gz"),
+        ("refs/tags/release#1", "/archive/refs/tags/release%231.tar.gz"),
+        ("refs/tags/release%20x", "/archive/refs/tags/release%2520x.tar.gz"),
     ],
 )
 def test_provision_accepts_immutable_refs(
@@ -220,6 +222,9 @@ def test_provision_accepts_immutable_refs(
         "refs/tags/",
         "refs/tags/a/../b",
         "refs/tags/v1.lock",
+        "refs/tags/release/.hidden",
+        "refs/tags/release.lock/v1",
+        "refs/tags/release./v1",
         "",
         "deadbe",
         "v1.0",
@@ -288,3 +293,35 @@ def test_domain_checkout_rejects_mutable_ref(tmp_path, monkeypatch) -> None:
 
     with pytest.raises(RuntimeError, match="not an immutable pin"):
         _ = domain.checkout
+
+
+def test_provision_refetches_legacy_stamp_for_tag_pin(
+    tmp_path, monkeypatch
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("SEMCONV_CACHE", str(cache))
+    ref = "v1.46.0"
+    key = sha256(f"{_REPO}\0{ref}".encode()).hexdigest()
+    legacy = cache / key
+    legacy.mkdir(parents=True)
+    # Old code left an empty .provisioned stamp from the ambiguous archive URL.
+    (legacy / ".provisioned").touch()
+    fetched: list[str] = []
+
+    def extract(url: str, target: Path, *, label: str) -> None:
+        del label
+        fetched.append(url)
+        target.mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.setattr(_registry, "_download_and_extract", extract)
+
+    expected = f"https://github.com/{_REPO}/archive/refs/tags/v1.46.0.tar.gz"
+    checkout = provision(_REPO, ref)
+    assert checkout == legacy
+    assert fetched == [expected]
+    assert (legacy / ".provisioned").read_text(encoding="utf-8") == (
+        f"{expected}\n"
+    )
+    # Subsequent call hits the stamped tag-only checkout without re-fetching.
+    provision(_REPO, ref)
+    assert fetched == [expected]

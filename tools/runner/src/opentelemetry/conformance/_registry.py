@@ -19,6 +19,7 @@ import subprocess
 import tarfile
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from functools import cache
@@ -104,9 +105,19 @@ def _valid_tag_name(name: str) -> bool:
     """Whether ``name`` is a safe, well-formed git tag name."""
     if not name or name.startswith(("/", ".")) or name.endswith(("/", ".")):
         return False
-    if "//" in name or ".." in name or "@{" in name or name.endswith(".lock"):
+    if "//" in name or ".." in name or "@{" in name:
         return False
-    return _INVALID_TAG_CHARS.search(name) is None
+    if _INVALID_TAG_CHARS.search(name) is not None:
+        return False
+    for part in name.split("/"):
+        if (
+            not part
+            or part.startswith(".")
+            or part.endswith(".")
+            or part.endswith(".lock")
+        ):
+            return False
+    return True
 
 
 def _pinned_archive_url(repo: str, ref: str) -> str | None:
@@ -119,11 +130,15 @@ def _pinned_archive_url(repo: str, ref: str) -> str | None:
     if _COMMIT_SHA.fullmatch(ref):
         return f"https://github.com/{repo}/archive/{ref}.tar.gz"
     if _VERSION_TAG.fullmatch(ref) and _valid_tag_name(ref):
-        return f"https://github.com/{repo}/archive/refs/tags/{ref}.tar.gz"
+        encoded = urllib.parse.quote(ref, safe="/")
+        return f"https://github.com/{repo}/archive/refs/tags/{encoded}.tar.gz"
     if ref.startswith("refs/tags/"):
         tag = ref.removeprefix("refs/tags/")
         if _valid_tag_name(tag):
-            return f"https://github.com/{repo}/archive/refs/tags/{tag}.tar.gz"
+            encoded = urllib.parse.quote(tag, safe="/")
+            return (
+                f"https://github.com/{repo}/archive/refs/tags/{encoded}.tar.gz"
+            )
     return None
 
 
@@ -136,16 +151,25 @@ def _process_checkouts() -> Path:
 
 
 def _fetch_cached(repo: str, ref: str, *, url: str, root: Path) -> Path:
-    """Fetch ``url`` into ``root/<sha256(repo\\0ref)>`` once per ``root``."""
+    """Fetch ``url`` into ``root/<sha256(repo\\0ref)>`` once per ``root``.
+
+    Tag-only pins write the archive URL into ``.provisioned`` so a legacy
+    checkout fetched from the old ambiguous ``/archive/{ref}.tar.gz`` URL
+    is re-fetched rather than trusted as an immutable tag.
+    """
     label = repo.rpartition("/")[2]
     key = sha256(f"{repo}\0{ref}".encode()).hexdigest()
     target = root / key
     stamp = target / ".provisioned"
+    is_tag_url = "/archive/refs/tags/" in url
     if stamp.is_file():
-        return target
+        if not is_tag_url:
+            return target
+        if stamp.read_text(encoding="utf-8") == f"{url}\n":
+            return target
 
     _download_and_extract(url, target, label=label)
-    stamp.touch()
+    stamp.write_text(f"{url}\n", encoding="utf-8")
     return target
 
 
