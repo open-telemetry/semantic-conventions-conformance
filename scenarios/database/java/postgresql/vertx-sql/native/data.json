@@ -2,7 +2,8 @@
   "spans": {
     "postgresql.client.operation": [
       "db.namespace",
-      "db.query.text"
+      "db.query.text",
+      "span.kind"
     ]
   },
   "events": {},
@@ -67,15 +68,6 @@
           "note": "Removed, no replacement at this time.",
           "reason": "obsoleted"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Query",
-      "context": {
-        "attribute_key": "span.kind"
       }
     },
     {

@@ -4,7 +4,9 @@
       "db.namespace",
       "db.operation.name",
       "network.peer.address",
-      "server.address"
+      "peer.address",
+      "server.address",
+      "span.kind"
     ]
   },
   "events": {},
@@ -46,6 +48,16 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'peer.address' is in the 'peer' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "Command",
+      "context": {
+        "attribute_key": "peer.address",
+        "namespace": "peer"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.system' is deprecated; reason = 'renamed', note = 'Replaced by `db.system.name`.'.",
       "signal_type": "span",
@@ -70,15 +82,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'peer.address' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Command",
-      "context": {
-        "attribute_key": "peer.address"
-      }
-    },
-    {
       "id": "type_mismatch",
       "message": "Attribute 'server.port' has type 'string'. Type should be 'int'.",
       "signal_type": "span",
@@ -87,15 +90,6 @@
         "attribute_key": "server.port",
         "attribute_type": "string",
         "expected": "int"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Command",
-      "context": {
-        "attribute_key": "span.kind"
       }
     },
     {

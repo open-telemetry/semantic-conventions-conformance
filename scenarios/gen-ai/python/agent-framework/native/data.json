@@ -15,6 +15,7 @@
       "server.address"
     ],
     "gen_ai.execute_tool": [
+      "agent_framework.function.invocation.duration",
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.id",
@@ -35,13 +36,43 @@
       "gen_ai.usage.output_tokens"
     ]
   },
-  "events": {},
+  "events": {
+    "gen_ai.assistant.message": [
+      "gen_ai.system"
+    ],
+    "gen_ai.choice": [
+      "gen_ai.system"
+    ],
+    "gen_ai.system.message": [
+      "gen_ai.system"
+    ],
+    "gen_ai.tool.message": [
+      "gen_ai.system"
+    ],
+    "gen_ai.user.message": [
+      "gen_ai.system"
+    ]
+  },
   "metrics": {
+    "agent_framework.function.invocation.duration": [
+      "agent_framework.function.name",
+      "gen_ai.operation.name",
+      "gen_ai.tool.name",
+      "gen_ai.tool.type"
+    ],
     "gen_ai.client.operation.duration": [
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.model",
       "gen_ai.response.model",
+      "server.address"
+    ],
+    "gen_ai.client.token.usage": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.type",
       "server.address"
     ]
   },
@@ -60,6 +91,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.assistant.message' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "log",
+      "signal_name": "gen_ai.assistant.message",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "log",
@@ -73,10 +113,13 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.assistant.message' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.choice' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
-      "signal_name": "gen_ai.assistant.message"
+      "signal_name": "gen_ai.choice",
+      "context": {
+        "namespace": "gen_ai"
+      }
     },
     {
       "id": "deprecated",
@@ -92,10 +135,13 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.choice' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.system.message' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
-      "signal_name": "gen_ai.choice"
+      "signal_name": "gen_ai.system.message",
+      "context": {
+        "namespace": "gen_ai"
+      }
     },
     {
       "id": "deprecated",
@@ -111,10 +157,13 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.system.message' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.tool.message' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
-      "signal_name": "gen_ai.system.message"
+      "signal_name": "gen_ai.tool.message",
+      "context": {
+        "namespace": "gen_ai"
+      }
     },
     {
       "id": "deprecated",
@@ -130,10 +179,13 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.tool.message' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.user.message' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
-      "signal_name": "gen_ai.tool.message"
+      "signal_name": "gen_ai.user.message",
+      "context": {
+        "namespace": "gen_ai"
+      }
     },
     {
       "id": "deprecated",
@@ -147,27 +199,6 @@
           "reason": "uncategorized"
         }
       }
-    },
-    {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.user.message' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "gen_ai.user.message"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'agent_framework.function.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "agent_framework.function.invocation.duration",
-      "context": {
-        "attribute_key": "agent_framework.function.name"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "agent_framework.function.invocation.duration"
     },
     {
       "id": "histogram_bucket_boundaries",
@@ -209,6 +240,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.client.token.usage' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.token.usage",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -220,12 +260,6 @@
           "reason": "uncategorized"
         }
       }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
     },
     {
       "id": "genai_content_json_string",
@@ -283,15 +317,6 @@
       "context": {
         "missing_attribute": "openai.api.type",
         "operation": "chat"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'agent_framework.function.invocation.duration' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "agent_framework.function.invocation.duration"
       }
     },
     {

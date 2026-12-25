@@ -4,6 +4,7 @@
       "client.address",
       "client.port",
       "error.type",
+      "falcon.resource",
       "http.request.method",
       "http.response.status_code",
       "http.route",
@@ -54,42 +55,5 @@
       ]
     }
   },
-  "findings": [
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'falcon.resource' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /health",
-      "context": {
-        "attribute_key": "falcon.resource"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'falcon.resource' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /status/{code}",
-      "context": {
-        "attribute_key": "falcon.resource"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'falcon.resource' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /users/{user_id}",
-      "context": {
-        "attribute_key": "falcon.resource"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'falcon.resource' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "POST /items",
-      "context": {
-        "attribute_key": "falcon.resource"
-      }
-    }
-  ]
+  "findings": []
 }

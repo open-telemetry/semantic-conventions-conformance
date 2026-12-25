@@ -1,10 +1,14 @@
 {
   "spans": {},
   "events": {
+    "browser.console": [
+      "browser.console.method"
+    ],
     "browser.web_vital": [
       "browser.web_vital.delta",
       "browser.web_vital.id",
       "browser.web_vital.name",
+      "browser.web_vital.navigation_id",
       "browser.web_vital.navigation_type",
       "browser.web_vital.rating",
       "browser.web_vital.value"
@@ -71,19 +75,33 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'browser.console.method' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'browser.console' is in the 'browser' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "browser.console",
       "context": {
-        "attribute_key": "browser.console.method"
+        "namespace": "browser"
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'browser.console' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'browser.console.method' is in the 'browser' namespace, but the registry doesn't define it.",
       "signal_type": "log",
-      "signal_name": "browser.console"
+      "signal_name": "browser.console",
+      "context": {
+        "attribute_key": "browser.console.method",
+        "namespace": "browser"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'browser.web_vital.navigation_id' is in the 'browser' namespace, but the registry doesn't define it.",
+      "signal_type": "log",
+      "signal_name": "browser.web_vital",
+      "context": {
+        "attribute_key": "browser.web_vital.navigation_id",
+        "namespace": "browser"
+      }
     },
     {
       "id": "deprecated",
@@ -122,15 +140,6 @@
           "note": "Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'browser.web_vital.navigation_id' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "browser.web_vital",
-      "context": {
-        "attribute_key": "browser.web_vital.navigation_id"
       }
     },
     {
