@@ -148,6 +148,45 @@ def test_one_session_is_shared_by_a_directory(pytester, scenarios) -> None:
     assert len(opened) == 1, opened
 
 
+@pytest.mark.parametrize("output_dir", [None, "results"])
+def test_output_dir_holds_every_directorys_files(
+    pytester, scenarios, monkeypatch, output_dir
+) -> None:
+    scenarios()
+    pytester.makefile(".yaml", **{"other/conformance": SPEC})
+    outputs: dict[str, tuple[Path | None, Path | None]] = {}
+
+    @contextmanager
+    def factory(
+        directory: Path,
+        *,
+        report_dir: Path | None,
+        data_file: Path | None,
+        **_kwargs: object,
+    ):
+        outputs[directory.name] = (report_dir, data_file)
+        yield FakeSession(frozenset())
+
+    monkeypatch.setattr(
+        pytest_plugin, "resolve_runner", lambda *_args, **_kwargs: factory
+    )
+
+    arguments = ["--conformance-output-dir", output_dir] if output_dir else []
+    result = pytester.runpytest(*arguments)
+
+    result.assert_outcomes(passed=4)
+    expected = {
+        name: (
+            (folder / "weaver-reports", folder / "data.json")
+            if output_dir
+            else (None, None)
+        )
+        for name in ("conformance", "other")
+        for folder in [pytester.path / "results" / name]
+    }
+    assert outputs == expected
+
+
 def test_collection_and_execution_share_one_loaded_spec(
     pytester, scenarios, monkeypatch
 ) -> None:

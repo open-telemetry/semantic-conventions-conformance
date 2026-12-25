@@ -24,6 +24,7 @@ import pytest
 
 from ._registry import WeaverNotInstalledError, check_weaver
 from ._runners import resolve as resolve_runner
+from ._session import DEFAULT_DATA_FILE, DEFAULT_REPORT_DIR
 from ._spec import SPEC_FILE, SpecError, load_spec
 
 if TYPE_CHECKING:
@@ -33,6 +34,17 @@ if TYPE_CHECKING:
 _SESSIONS = pytest.StashKey[dict[Path, "ConformanceSession"]]()
 _SPECS = pytest.StashKey[dict[Path, "PackageSpec"]]()
 _STACK = pytest.StashKey[ExitStack]()
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.getgroup("conformance").addoption(
+        "--conformance-output-dir",
+        type=Path,
+        metavar="DIR",
+        help="write weaver reports and data files under DIR, in one folder "
+        "per conformance directory, instead of next to each "
+        f"{SPEC_FILE}",
+    )
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -124,6 +136,31 @@ def _session_for(config: pytest.Config, directory: Path) -> ConformanceSession:
         spec = load_spec(directory)
         specs[directory] = spec
     factory: SessionFactory = resolve_runner(directory, spec=spec)
-    session = config.stash[_STACK].enter_context(factory(directory, spec=spec))
+    report_dir, data_file = _output_paths(config, directory)
+    session = config.stash[_STACK].enter_context(
+        factory(
+            directory, report_dir=report_dir, data_file=data_file, spec=spec
+        )
+    )
     sessions[directory] = session
     return session
+
+
+def _output_paths(
+    config: pytest.Config, directory: Path
+) -> tuple[Path | None, Path | None]:
+    """Where ``directory`` writes its reports and data file.
+
+    ``None`` leaves both to the session's defaults. Under
+    ``--conformance-output-dir`` each directory keeps its path from the
+    rootdir, because sibling implementations run the same scenario names.
+    """
+    output_dir: Path | None = config.getoption("--conformance-output-dir")
+    if output_dir is None:
+        return None, None
+    try:
+        name = directory.relative_to(config.rootpath)
+    except ValueError:
+        name = directory.relative_to(directory.anchor)
+    output = config.invocation_params.dir / output_dir / name
+    return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE
