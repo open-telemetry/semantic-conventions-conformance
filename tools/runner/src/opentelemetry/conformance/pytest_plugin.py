@@ -16,10 +16,11 @@ declares.
 
 from __future__ import annotations
 
+import os
 from contextlib import ExitStack
+from hashlib import sha256
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from urllib.parse import quote
 
 import pytest
 
@@ -162,8 +163,9 @@ def _output_paths(
     try:
         name = directory.relative_to(config.rootpath)
     except ValueError:
-        # Outside the rootdir. One folder named after the whole path can't
-        # be where a directory inside the rootdir writes.
-        name = Path(quote(str(directory), safe=""))
+        # Outside the rootdir, where the whole path can be too long for one
+        # folder name. The hash keeps directories with the same name apart.
+        digest = sha256(os.fsencode(directory)).hexdigest()[:16]
+        name = Path("outside-rootdir", digest, directory.name)
     output = config.invocation_params.dir / output_dir / name
     return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE

@@ -217,6 +217,18 @@ def test_output_dir_outside_rootdir(
             assert file.is_relative_to(pytester.path / "results")
 
 
+def test_output_folder_outside_rootdir_has_short_names(tmp_path) -> None:
+    config = SimpleNamespace(
+        getoption=lambda _option: Path("results"),
+        rootpath=tmp_path / "repo",
+        invocation_params=SimpleNamespace(dir=tmp_path),
+    )
+    deep = tmp_path.joinpath(*["d" * 65] * 4)
+
+    for file in pytest_plugin._output_paths(config, deep):
+        assert max(map(len, file.parts)) <= 255
+
+
 def test_collection_and_execution_share_one_loaded_spec(
     pytester, scenarios, monkeypatch
 ) -> None:
