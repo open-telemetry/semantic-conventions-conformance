@@ -5,18 +5,42 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from hashlib import sha256
 from pathlib import Path
 
 import pytest
 
-from opentelemetry.conformance import _registry
+from opentelemetry.conformance import Domain, _registry
 from opentelemetry.conformance._registry import (
     local_registry,
     parse_git_registry,
+    provision,
 )
 
 _URL = "https://github.com/open-telemetry/semantic-conventions-genai.git"
+_REPO = "open-telemetry/semantic-conventions-genai"
+
+
+@pytest.fixture(autouse=True)
+def process_checkouts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Callable[[], Path]:
+    """Process-scoped directory for mutable git URL checkouts.
+
+    Calling the returned function simulates starting a fresh process.
+    """
+    directories: list[Path] = []
+
+    def start() -> Path:
+        directory = tmp_path / f"process-{len(directories)}"
+        directory.mkdir()
+        directories.append(directory)
+        return directory
+
+    start()
+    monkeypatch.setattr(_registry, "_process_checkouts", lambda: directories[-1])
+    return start
 
 
 @pytest.mark.parametrize(
@@ -90,9 +114,28 @@ def test_a_ref_stays_one_directory_in_the_cache(tmp_path, monkeypatch) -> None:
 
     monkeypatch.setattr(_registry, "_download_and_extract", extract)
 
-    registry = local_registry(f"{_URL}@release/../../v1.0")
+    registry = local_registry(f"{_URL}@refs/tags/release/v1.0.0")
 
     assert registry.parent == tmp_path / "cache"
+
+
+def test_a_traversal_ref_stays_one_directory_outside_the_cache(
+    tmp_path, monkeypatch
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("SEMCONV_CACHE", str(cache))
+
+    def extract(url: str, target: Path, *, label: str) -> None:
+        del url, label
+        target.mkdir(parents=True)
+
+    monkeypatch.setattr(_registry, "_download_and_extract", extract)
+
+    registry = local_registry(f"{_URL}@release/../../v1.0")
+
+    assert registry.parent != cache
+    assert registry.parent.name == "process-0"
+    assert not cache.exists()
 
 
 def test_two_orgs_with_the_same_registry_name_do_not_share_a_checkout(
@@ -132,3 +175,116 @@ def test_a_url_that_is_not_on_github_says_so(tmp_path, monkeypatch) -> None:
 
     with pytest.raises(RuntimeError, match="only github.com"):
         local_registry("https://gitlab.com/org/registry.git@main[model]")
+
+
+@pytest.mark.parametrize(
+    ("ref", "expected_suffix"),
+    [
+        ("67dff024", "/archive/67dff024.tar.gz"),
+        ("A" * 40, f"/archive/{'A' * 40}.tar.gz"),
+        ("b0f9a325d386ea015f91477c3262219721273489", "/archive/b0f9a325d386ea015f91477c3262219721273489.tar.gz"),
+        ("v1.46.0", "/archive/refs/tags/v1.46.0.tar.gz"),
+        ("1.46.0", "/archive/refs/tags/1.46.0.tar.gz"),
+        ("v1.46.0-alpha.1", "/archive/refs/tags/v1.46.0-alpha.1.tar.gz"),
+        ("refs/tags/v1.46.0", "/archive/refs/tags/v1.46.0.tar.gz"),
+        ("refs/tags/genai/v0.1.0", "/archive/refs/tags/genai/v0.1.0.tar.gz"),
+    ],
+)
+def test_provision_accepts_immutable_refs(
+    tmp_path, monkeypatch, ref: str, expected_suffix: str
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("SEMCONV_CACHE", str(cache))
+    fetched: list[str] = []
+
+    def extract(url: str, target: Path, *, label: str) -> None:
+        del label
+        fetched.append(url)
+        target.mkdir(parents=True)
+
+    monkeypatch.setattr(_registry, "_download_and_extract", extract)
+
+    checkout = provision(_REPO, ref)
+
+    assert checkout.parent == cache
+    assert fetched == [f"https://github.com/{_REPO}{expected_suffix}"]
+
+
+@pytest.mark.parametrize(
+    "ref",
+    [
+        "main",
+        "HEAD",
+        "release/v1",
+        "refs/heads/main",
+        "refs/tags/",
+        "refs/tags/a/../b",
+        "refs/tags/v1.lock",
+        "",
+        "deadbe",
+        "v1.0",
+        "v1.2.3.lock",
+        "v1.2.3-a..b",
+    ],
+)
+def test_provision_rejects_mutable_or_invalid_refs_even_when_cached(
+    tmp_path, monkeypatch, ref: str
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("SEMCONV_CACHE", str(cache))
+    key = sha256(f"{_REPO}\0{ref}".encode()).hexdigest()
+    stamped = cache / key
+    stamped.mkdir(parents=True)
+    (stamped / ".provisioned").touch()
+
+    def unexpected_fetch(url: str, target: Path, *, label: str) -> None:
+        del url, target, label
+        raise AssertionError("mutable ref should not be fetched")
+
+    monkeypatch.setattr(_registry, "_download_and_extract", unexpected_fetch)
+
+    with pytest.raises(RuntimeError, match="not an immutable pin"):
+        provision(_REPO, ref)
+
+
+@pytest.mark.parametrize("suffix", ["@main", ""])
+def test_mutable_git_url_is_process_scoped_and_skips_cache(
+    tmp_path, monkeypatch, process_checkouts, suffix: str
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("SEMCONV_CACHE", str(cache))
+    fetched: list[str] = []
+
+    def extract(url: str, target: Path, *, label: str) -> None:
+        del label
+        fetched.append(url)
+        target.mkdir(parents=True)
+
+    monkeypatch.setattr(_registry, "_download_and_extract", extract)
+
+    url = f"{_URL}{suffix}"
+    first = local_registry(url)
+    second = local_registry(url)
+    assert first == second
+    assert first.parent.name == "process-0"
+    assert not cache.exists()
+    assert len(fetched) == 1
+
+    process_checkouts()
+    third = local_registry(url)
+    assert third.parent.name == "process-1"
+    assert third != first
+    assert len(fetched) == 2
+
+
+def test_domain_checkout_rejects_mutable_ref(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("SEMCONV_CACHE", str(tmp_path / "cache"))
+    domain = Domain(
+        name="demo",
+        repo=_REPO,
+        ref="main",
+        classifier=lambda model: lambda span: (),
+    )
+
+    with pytest.raises(RuntimeError, match="not an immutable pin"):
+        _ = domain.checkout
