@@ -36,3 +36,12 @@ scenarios:
 
   embeddings:
     run: uv run --frozen --project . opentelemetry-instrument python scenarios/embeddings.py
+
+  text_completion:
+    run: uv run --frozen --project . opentelemetry-instrument python scenarios/text_completion.py
+
+  text_completion_streaming:
+    run: uv run --frozen --project . opentelemetry-instrument python scenarios/text_completion_streaming.py
+
+  responses_multimodal:
+    run: uv run --frozen --project . opentelemetry-instrument python scenarios/responses_multimodal.py
