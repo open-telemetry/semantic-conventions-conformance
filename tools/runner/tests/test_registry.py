@@ -334,12 +334,17 @@ def test_legacy_pinned_coverage_model_is_not_reused(
 ) -> None:
     cache = tmp_path / "cache"
     monkeypatch.setenv("SEMCONV_CACHE", str(cache))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        _model, "_process_models", lambda: tmp_path / "process-models"
+    )
     ref = "v1.46.0"
     pin = f"semantic-conventions-genai-{ref}-model"
-    # Simulate a stale pinned model cached before the tag-only-pins bump.
+    # Pre-bump coverage-model fingerprint on main before tag-only-pins-v1.
+    legacy_fingerprint = "f7bd190b8c91"
     legacy_dir = cache / "coverage-models" / "pinned"
     legacy_dir.mkdir(parents=True)
-    legacy_model = legacy_dir / f"{pin}-000000000000.json"
+    legacy_model = legacy_dir / f"{pin}-{legacy_fingerprint}.json"
     legacy_model.write_text('{"spans": {"stale": {}}}', encoding="utf-8")
 
     checkout = tmp_path / "checkout"
@@ -359,7 +364,7 @@ def test_legacy_pinned_coverage_model_is_not_reused(
     monkeypatch.setattr(_model.subprocess, "run", fake_run)
 
     resolved = _model.coverage_model_for(checkout, pin=pin)
-    assert resolved != legacy_model
+    assert resolved.name != legacy_model.name
     assert len(weaver_calls) == 1
     assert json.loads(resolved.read_text(encoding="utf-8")) == {
         "spans": {"fresh": {}}
