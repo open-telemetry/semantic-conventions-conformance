@@ -78,6 +78,34 @@ for (const declaration of [
   });
 }
 
+test("a runner that does not declare a signal does not conflict with one that does", async (t) => {
+  const document = report([
+    target(),
+    target({
+      id: "other",
+      runner: "other",
+      signals: [
+        { type: "metric", name: "db.duration", emitted: [], declared: null },
+      ],
+    }),
+  ]);
+  document.registry.other = {};
+  t.mock.method(globalThis, "fetch", async () => ({
+    ok: true,
+    json: async () => document,
+  }));
+  for (let pass = 0; pass < 2; pass++) {
+    const signal = (await load()).signals.get("metric:db.duration");
+    assert.equal(signal.runner, "database-conformance");
+    assert.deepEqual(Object.keys(signal.attributes), [
+      "db.system",
+      "db.namespace",
+    ]);
+    assert.equal(signal.rows.length, 2);
+    document.targets.reverse();
+  }
+});
+
 test("span and metric names do not collide, and unknown declarations stay unknown", async (t) => {
   const document = report([
     target({

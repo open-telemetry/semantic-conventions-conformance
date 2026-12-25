@@ -35,6 +35,7 @@ const FINDING_KIND = {
   missing_attribute: "unregistered",
   missing_metric: "unregistered",
   missing_event: "unregistered",
+  extends_namespace: "unregistered",
   required_attribute_not_present: "absent",
   recommended_attribute_not_present: "absent",
   genai_expected_attribute_missing: "absent",
@@ -45,6 +46,7 @@ const FINDING_LABEL = {
   missing_attribute: "Attribute not in the registry",
   missing_metric: "Metric not in the registry",
   missing_event: "Event not in the registry",
+  extends_namespace: "Name in a registry namespace",
   required_attribute_not_present: "Required attribute not emitted",
   recommended_attribute_not_present: "Recommended attribute not emitted",
   genai_expected_attribute_missing: "Expected GenAI attribute not emitted",
@@ -527,7 +529,7 @@ function attention(view) {
     ],
     [
       KINDS.unregistered,
-      "Names this run emitted that the pinned registry doesn't define. Often vendor or framework extras.",
+      "Names in a registry namespace that the pinned registry doesn't define. A library's own names are listed on the signals below.",
       view.byKind.unregistered.map(groupRow),
       FOLD.unregistered,
     ],
@@ -735,7 +737,10 @@ function signalDetail(s, pin) {
               el("li", {}, [
                 levels[name] && levelDot(levels[name]),
                 s.refinements.includes(name) && refinementDot(),
-                attributeLink(name, pin),
+                // An undefined name has no page to link to.
+                kind === "extra"
+                  ? el("code", { text: name })
+                  : attributeLink(name, pin),
               ]),
             ),
           )

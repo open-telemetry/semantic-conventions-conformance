@@ -270,6 +270,27 @@ for (const [id, context] of [
   });
 }
 
+test("an undefined name in a registry namespace is not in the registry", async (t) => {
+  const document = report([
+    target({
+      findings: [
+        {
+          id: "extends_namespace",
+          message: "'db.made_up' is in the 'db' namespace",
+          signal_type: "metric",
+          signal_name: "db.duration",
+          context: { attribute_key: "db.made_up", namespace: "db" },
+        },
+      ],
+    }),
+  ]);
+  await setup(t, document);
+  const page = view(await load(), document.targets[0].id);
+  const [row] = attention(page, "Not in the registry");
+  assert.match(row.textContent, /Name in a registry namespace/);
+  assert.equal(attention(page, "Breaks the convention").length, 0);
+});
+
 for (const unknown of [false, true]) {
   test(`coverage is unassessed with ${unknown ? "only undeclared" : "no"} signals`, async (t) => {
     const document = report([
@@ -401,6 +422,7 @@ test("findings are grouped, and where-chips open the signal they name", async (t
   assert.deepEqual(column("emitted"), ["db.system"]);
   assert.deepEqual(column("missing"), ["db.namespace"]);
   assert.deepEqual(column("extra"), ["extra"]);
+  assert.equal(detail.querySelector('[data-column="extra"] a'), null);
   assert.equal(
     split(detail.querySelector(".compare").getAttribute("href")).path,
     "/signals/metric:db.duration",

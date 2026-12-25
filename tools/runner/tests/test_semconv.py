@@ -332,6 +332,88 @@ def test_only_violations_are_recorded(tmp_path) -> None:
     assert [item["message"] for item in recorded] == ["wrong"]
 
 
+def undefined(name: str, kind: str = "attribute") -> dict:
+    """What weaver says about a name no registry defines."""
+    if kind == "attribute":
+        return advice(
+            f"Attribute '{name}' does not exist in the registry.",
+            {"attribute_key": name},
+            "missing_attribute",
+            "information",
+        )
+    return advice(
+        f"{kind} does not exist in the registry.",
+        advice_id=f"missing_{kind}",
+        level="information",
+        signal_name=name,
+    )
+
+
+def carrying(*names: str) -> dict:
+    """An owner of one attribute per name, all of them undefined."""
+    return {
+        "attributes": [
+            {"name": name, "value": "x", **advised(undefined(name))}
+            for name in names
+        ]
+    }
+
+
+def test_an_undefined_attribute_is_listed_on_its_signal(tmp_path) -> None:
+    """A library's own attribute is something it emitted, not a finding."""
+    sample = span_sample("server", attribute("http.request.method"))
+    sample["span"]["attributes"] += carrying("acme.tier")["attributes"]
+    write_report(tmp_path, "one", samples=[sample])
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {
+        "http.server": ["acme.tier", "http.request.method"]
+    }
+    assert data["findings"] == []
+
+
+def test_an_undefined_metric_or_event_is_listed_with_its_attributes(
+    tmp_path,
+) -> None:
+    write_report(
+        tmp_path,
+        "one",
+        samples=[
+            {
+                "metric": {
+                    "name": "acme.duration",
+                    "data_points": [carrying("acme.tier")],
+                    **advised(undefined("acme.duration", "metric")),
+                }
+            },
+            {
+                "log": {
+                    "event_name": "acme.done",
+                    "attributes": [attribute("error.type")],
+                    **advised(undefined("acme.done", "event")),
+                }
+            },
+        ],
+    )
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["metrics"] == {"acme.duration": ["acme.tier"]}
+    assert data["events"] == {"acme.done": ["error.type"]}
+
+
+def test_a_filtered_metric_is_not_listed(tmp_path) -> None:
+    """A Weaver filter drops the advice, and with it the unwanted name."""
+    write_report(
+        tmp_path,
+        "one",
+        samples=[{"metric": {"name": "queueSize", "data_points": []}}],
+    )
+
+    assert _reduce(read(tmp_path, by_kind), MODEL)["metrics"] == {}
+
+
 def test_a_finding_weaver_gave_no_context_for_records_none(tmp_path) -> None:
     """A missing context is left out, not committed as a null."""
     write_report(tmp_path, "one", samples=[advised(advice("no context"))])

@@ -114,6 +114,10 @@ Only `violation` findings reach the data files (`_RECORDED_LEVEL` in
 [`_report.py`](../runner/src/opentelemetry/conformance/_report.py)).
 `improvement` and `information` are dropped today and may be included later.
 
+A name no registry defines isn't a finding unless it is in a namespace the
+registry uses (`extends_namespace`). It is in the signal's `emitted` list, and
+not in its coverage.
+
 An empty `findings` array means no violations were recorded. Weaver may still
 have reported other findings.
 

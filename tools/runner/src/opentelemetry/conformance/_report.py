@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, Iterable, Mapping, cast
+from typing import TYPE_CHECKING, Callable, Iterable, Iterator, Mapping, cast
 
 if TYPE_CHECKING:
     from ._spec import PackageSpec, ScenarioSpec
@@ -38,6 +38,9 @@ Carried = dict[str, "set[str]"]
 
 # The weaver advice level a coverage file records as a finding.
 _RECORDED_LEVEL = "violation"
+
+# Weaver's advice about a name no registry defines.
+_UNDEFINED = frozenset({"missing_attribute", "missing_metric", "missing_event"})
 
 
 @dataclass(frozen=True)
@@ -94,39 +97,54 @@ class Observed:
     events: Carried = field(default_factory=dict[str, "set[str]"])
     findings: "set[Finding]" = field(default_factory=set["Finding"])
     resources: set[str] = field(default_factory=set[str])
+    # The attributes, metrics and events among them that no registry defines.
+    undefined: set[str] = field(default_factory=set[str])
 
 
-def collect_findings(document: object) -> set[Finding]:
-    """Every violation anywhere in a report.
+def _all_advice(document: object) -> Iterator[_Json]:
+    """Every piece of advice anywhere in a report.
 
     Weaver attaches advice to whatever it checked — a span, an attribute, a
     resource — so the report is walked rather than read at known keys.
     """
-    found: set[Finding] = set()
     if isinstance(document, dict):
         owner = cast(_Json, document)
         result = _mapping(owner.get("live_check_result"))
-        for entry in _list(result.get("all_advice")):
-            advice = _mapping(entry)
-            if advice.get("level") != _RECORDED_LEVEL:
-                continue
-            found.add(
-                Finding(
-                    id=str(advice.get("id") or ""),
-                    message=str(advice.get("message") or ""),
-                    context=json.dumps(
-                        cast("object", advice.get("context")), sort_keys=True
-                    ),
-                    signal_type=str(advice.get("signal_type") or ""),
-                    signal_name=str(advice.get("signal_name") or ""),
-                )
-            )
+        yield from map(_mapping, _list(result.get("all_advice")))
         for value in owner.values():
-            found |= collect_findings(value)
+            yield from _all_advice(value)
     elif isinstance(document, list):
         for item in cast("list[object]", document):
-            found |= collect_findings(item)
-    return found
+            yield from _all_advice(item)
+
+
+def collect_findings(document: object) -> set[Finding]:
+    """Every violation anywhere in a report."""
+    return {
+        Finding(
+            id=str(advice.get("id") or ""),
+            message=str(advice.get("message") or ""),
+            context=json.dumps(
+                cast("object", advice.get("context")), sort_keys=True
+            ),
+            signal_type=str(advice.get("signal_type") or ""),
+            signal_name=str(advice.get("signal_name") or ""),
+        )
+        for advice in _all_advice(document)
+        if advice.get("level") == _RECORDED_LEVEL
+    }
+
+
+def _undefined_names(document: object) -> set[str]:
+    """Every name in a report that weaver found in no registry."""
+    return {
+        str(
+            _mapping(advice.get("context")).get("attribute_key")
+            or advice.get("signal_name")
+        )
+        for advice in _all_advice(document)
+        if advice.get("id") in _UNDEFINED
+    }
 
 
 def finding_list(findings: Iterable[Finding]) -> list[dict[str, object]]:
@@ -155,6 +173,7 @@ def read(
         document = cast(_Json, report)
         _merge_counted(counted, _mapping(document.get("statistics")))
         observed.findings |= collect_findings(document)
+        observed.undefined |= _undefined_names(document)
         for sample in _list(document.get("samples")):
             _read_sample(observed, sample, classify, scenario_spec)
 

@@ -58,10 +58,10 @@ carries the whole `gen_ai.operation.name` enum — so which operation names mean
 which span type is stated in `_coverage.py`. That, the pin, the policies and
 the finding filters are the whole of what this package adds.
 
-The file records only what the registry knows: an attribute it doesn't declare
-doesn't appear, and neither do metrics or events unless the run produced them.
-Pass `build_data=opentelemetry.conformance.coverage` for the runner's generic
-reduction instead.
+For each signal, the file lists which of its declared attributes arrived, and
+any attribute no registry defines. Metrics and events appear only when the run
+produced them. Pass `build_data=opentelemetry.conformance.coverage` for the
+runner's generic reduction instead.
 
 ## The registry
 

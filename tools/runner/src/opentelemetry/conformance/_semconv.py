@@ -9,7 +9,8 @@ reads the registry: every span is classified into a registry span type, and
 the data file records, per type, which of that type's declared attributes were
 present, including fields declared by its refinements. Refinement applicability
 is not inferred from those fields. Same for every metric the registry declares;
-events keep their own declared attributes.
+events keep their own declared attributes. Names no registry defines are listed
+beside them, on the signal that carried them.
 
 A domain supplies two things — a resolved coverage model and a way to
 recognise its span types — and gets a ``build_data`` back.
@@ -58,9 +59,18 @@ def _reduce(observed: Observed, model: Mapping[str, Any]) -> dict[str, object]:
     return {
         # A span type is recognised by what it carried, so one with no
         # attributes is dropped; a bare event or metric still happened.
-        "spans": _signals(observed.spans, model.get("spans", {}), bare=False),
-        "events": _signals(observed.events, model.get("events", {})),
-        "metrics": _signals(observed.metrics, model.get("metrics", {})),
+        "spans": _signals(
+            observed.spans,
+            model.get("spans", {}),
+            observed.undefined,
+            bare=False,
+        ),
+        "events": _signals(
+            observed.events, model.get("events", {}), observed.undefined
+        ),
+        "metrics": _signals(
+            observed.metrics, model.get("metrics", {}), observed.undefined
+        ),
         "entities": _entities(observed.resources, model.get("entities", {})),
         "findings": finding_list(observed.findings),
     }
@@ -69,25 +79,27 @@ def _reduce(observed: Observed, model: Mapping[str, Any]) -> dict[str, object]:
 def _signals(
     observed: Mapping[str, "set[str]"],
     declared: Mapping[str, Any],
+    undefined: "set[str]",
     *,
     bare: bool = True,
 ) -> dict[str, list[str]]:
     """Which of each declared signal's attributes the run carried.
 
-    Only signals the registry declares are recorded — anything else is not
-    coverage of it, and shows up as a weaver finding instead.
+    The ones no registry defines are listed too, and so is a metric or event
+    none defines, with everything it carried. The report scores neither.
     """
     recorded: dict[str, list[str]] = {}
     for name, carried in sorted(observed.items()):
         if name not in declared:
+            if name in undefined:
+                recorded[name] = sorted(carried)
             continue
         definition = declared[name]
         attributes = set(definition["attributes"])
         for refinement in definition.get("refinements", {}).values():
             attributes.update(refinement["attributes"])
-        present = sorted(attributes & carried)
-        if present or bare:
-            recorded[name] = present
+        if attributes & carried or bare:
+            recorded[name] = sorted((attributes | undefined) & carried)
     return recorded
 
 
