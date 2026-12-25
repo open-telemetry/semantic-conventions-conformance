@@ -168,7 +168,7 @@ classes than the row, the row says so.
 
 | Library | Classes | Implementations |
 | --- | --- | --- |
-| `a2a-sdk` | send_message, send_streaming_message, get_task, task_not_found, over JSON-RPC | `native` (`a2a.plugins.otel`, the SDK's OpenTelemetry plugin) |
+| `a2a-sdk` | send_message, send_streaming_message, get_task, task_not_found, over JSON-RPC | `native` (`a2a.plugins.otel`, the SDK's OpenTelemetry plugin), `native-transport` (the same plugin with the Starlette instrumentation, whose server span it enriches) |
 | `ag2` | invoke_agent, automatic_tool_calling | `native` (the library's `TelemetryMiddleware`)<br>no `openinference`: its AG2 instrumentation supports only AG2 below 1.0<br>no `openllmetry` for this library |
 | `agent-framework` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |
 | `agno` | workflow, workflow_streaming, workflow_background, invoke_agent, agent_streaming, automatic_tool_calling, inference, streaming, responses, responses_streaming, multimodal, embeddings, retrieval | `opentelemetry-agno`, `openinference`, `openllmetry` |
@@ -239,8 +239,8 @@ instrumentations read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` and
 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`; third-party and native ones use
 their own settings when needed.
 
-`a2a-sdk/native` is the exception: the A2A plugin records no message
-content, so there is nothing to turn on.
+`a2a-sdk/native` and `a2a-sdk/native-transport` are the exception: the A2A
+plugin records no message content, so there is nothing to turn on.
 
 Set it per directory, never per scenario. `data.json` is a union across the
 directory's scenarios, so a directory mixing capture modes records the union

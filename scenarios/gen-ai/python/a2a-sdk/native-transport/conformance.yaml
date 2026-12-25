@@ -1,0 +1,41 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: genai-conformance
+instrumented_library: a2a-sdk
+instrumentation_library: a2a-sdk
+
+# No `server:`. Each scenario serves the agent it calls, and no model is
+# behind that agent.
+#
+# The one `a2a-sdk` environment that holds more than its own
+# instrumentation. When an HTTP server instrumentation has started the
+# request's span, the plugin enriches it with the A2A attributes, the
+# registry's `a2a.http.server`, instead of starting `a2a.server`. The
+# Starlette instrumentation starts that span here; `native` covers the span
+# the plugin starts on its own.
+
+env:
+  # The SDK's legacy tracing, which the plugin replaces. Registering the plugin
+  # turns it off anyway; off from the start, the SDK does not warn on import
+  # that it is deprecated.
+  OTEL_INSTRUMENTATION_A2A_SDK_ENABLED: "false"
+  # The stable HTTP conventions, which the registry's `http.server` follows.
+  OTEL_SEMCONV_STABILITY_OPT_IN: http
+  # The ASGI middleware's internal `http send` and `http receive` spans,
+  # which the HTTP scenarios already measure and no A2A attribute lands on.
+  OTEL_PYTHON_ASGI_EXCLUDE_SPANS: send,receive
+  # No content-capture variable here: the plugin records no message content.
+
+scenarios:
+  send_message:
+    run: uv run --frozen --project . otel-conformance-python send_message.py
+
+  send_streaming_message:
+    run: uv run --frozen --project . otel-conformance-python send_streaming_message.py
+
+  get_task:
+    run: uv run --frozen --project . otel-conformance-python get_task.py
+
+  task_not_found:
+    run: uv run --frozen --project . otel-conformance-python task_not_found.py
