@@ -193,6 +193,14 @@ run lands in the same place however it was invoked:
 <conformance directory>/output/weaver-reports/<scenario>.json
 ```
 
+`pytest` writes to the same places. A repo that runs conformance as tests can
+keep all of it in one ignored folder instead, with a subfolder for each
+conformance directory:
+
+```sh
+pytest tests/conformance --conformance-output-dir .conformance
+```
+
 The reduction is the coverage this package computes — for each span a scenario
 declares, the attributes it actually carried, plus the metrics and events
 seen, plus what weaver said about them:

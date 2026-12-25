@@ -148,6 +148,87 @@ def test_one_session_is_shared_by_a_directory(pytester, scenarios) -> None:
     assert len(opened) == 1, opened
 
 
+@pytest.fixture(name="outputs")
+def _outputs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> dict[Path, tuple[Path | None, Path | None]]:
+    """Where each directory's session was told to write its files."""
+    outputs: dict[Path, tuple[Path | None, Path | None]] = {}
+
+    @contextmanager
+    def factory(
+        directory: Path,
+        *,
+        report_dir: Path | None,
+        data_file: Path | None,
+        **_kwargs: object,
+    ):
+        outputs[directory] = (report_dir, data_file)
+        yield FakeSession(frozenset())
+
+    monkeypatch.setattr(
+        pytest_plugin, "resolve_runner", lambda *_args, **_kwargs: factory
+    )
+    return outputs
+
+
+@pytest.mark.parametrize("output_dir", [None, "results"])
+def test_output_dir_holds_every_directorys_files(
+    pytester, scenarios, outputs, output_dir
+) -> None:
+    scenarios()
+    pytester.makefile(".yaml", **{"other/conformance": SPEC})
+
+    arguments = ["--conformance-output-dir", output_dir] if output_dir else []
+    result = pytester.runpytest(*arguments)
+
+    result.assert_outcomes(passed=4)
+    expected = {
+        pytester.path / name: (
+            (folder / "weaver-reports", folder / "data.json")
+            if output_dir
+            else (None, None)
+        )
+        for name in ("conformance", "other")
+        for folder in [pytester.path / "results" / name]
+    }
+    assert outputs == expected
+
+
+def test_output_dir_outside_rootdir(
+    pytester, scenarios, outputs
+) -> None:
+    scenarios()
+    outside = pytester.path / "conformance"
+    repo = pytester.mkdir("repo")
+    inside = repo / outside.relative_to(outside.anchor)
+    inside.mkdir(parents=True)
+    (inside / "conformance.yaml").write_text(SPEC)
+
+    result = pytester.runpytest(
+        "--rootdir", repo, "--conformance-output-dir", "results", repo, outside
+    )
+
+    result.assert_outcomes(passed=4)
+    assert outputs.keys() == {inside, outside}
+    assert outputs[inside] != outputs[outside]
+    for files in outputs.values():
+        for file in files:
+            assert file.is_relative_to(pytester.path / "results")
+
+
+def test_output_folder_outside_rootdir_has_short_names(tmp_path) -> None:
+    config = SimpleNamespace(
+        getoption=lambda _option: Path("results"),
+        rootpath=tmp_path / "repo",
+        invocation_params=SimpleNamespace(dir=tmp_path),
+    )
+    deep = tmp_path.joinpath(*["d" * 65] * 4)
+
+    for file in pytest_plugin._output_paths(config, deep):
+        assert max(map(len, file.parts)) <= 255
+
+
 def test_collection_and_execution_share_one_loaded_spec(
     pytester, scenarios, monkeypatch
 ) -> None:
