@@ -108,6 +108,16 @@ exchange, and the sampling attributes are already covered.
 | `interactions_continuation` | llm client | one Interactions API call that spans two automatic continuation hops | single inference span across SDK continuation hops |
 | `interactions_continuation_streaming` | llm client | the same two-hop continuation exchange, streamed to completion | streaming timing metrics across SDK continuation hops |
 | `invoke_agent` | agentic; bedrock | one agent run, no tools | the agent span on its own |
+| `text_completion` | llm client | one non-streaming legacy text completion call | `text_completion` operation on legacy completion endpoints |
+| `text_completion_streaming` | llm client | the same legacy completion, streamed, consumed to the end | streaming timing metrics and final usage on legacy completions |
+| `responses_streaming` | llm client; openai-compatible | one streamed Responses API call via `responses.create(..., stream=True)`, consumed to the end | streaming Responses API coverage |
+| `responses_tool_calling` | llm client | two Responses API round trips with function tool definitions and `function_call_output` | tool definitions and calls on the Responses API |
+| `responses_conversation` | llm client | Responses API turns using `previous_response_id` and `conversation` | `gen_ai.request.previous_response.id` and `gen_ai.conversation.id` |
+| `responses_compaction` | llm client | one Responses API call requesting server-side context compaction | `gen_ai.conversation.compacted` |
+| `responses_fetch` | llm client | one non-streaming `responses.retrieve()` call by id | `fetch_response` span and operation duration without inference |
+| `responses_fetch_streaming` | llm client | one streaming `responses.retrieve(..., stream=True, starting_after=...)` call | streaming `fetch_response` coverage without inference |
+| `responses_multimodal` | llm client | one Responses API call carrying an `input_image` content block | non-text content part shape on the Responses API |
+| `responses_structured_output` | llm client | one `responses.parse()` call naming a structured output schema | `gen_ai.output.type` on the Responses parse path |
 | `execute_tool` | agentic | one tool invoked directly outside any agent | standalone tool execution span |
 | `runtime_error` | agentic | one agent runtime turn that raises an error | `error.type` and error status on an agent span |
 | `agent_streaming` | agentic | one streamed agent run with a tool, consumed to the end | streaming agent and tool execution telemetry |
@@ -115,7 +125,6 @@ exchange, and the sampling attributes are already covered.
 | `workflow_streaming` | agentic | one streamed workflow run, consumed to the end | streaming workflow execution telemetry |
 | `workflow_background` | agentic | one background workflow run awaited to completion | background workflow execution telemetry |
 | `responses` | openai-compatible | one OpenAI Responses API model call with tool execution | Responses API model and tool telemetry |
-| `responses_streaming` | openai-compatible | one streamed OpenAI Responses API model call, consumed to the end | streamed Responses API model telemetry |
 | `retrieval` | agentic; bedrock | one retriever query over a small fixed document set or knowledge base, `top_k` set explicitly, no chat call | the retrieval span on its own: query, documents, `top_k`, data source |
 | `invoke_model` | bedrock | one Bedrock `invoke_model` chat call | InvokeModel chat request, response and usage attributes |
 | `invoke_model_streaming` | bedrock | one streamed Bedrock `invoke_model_with_response_stream` call, consumed to the end | streaming InvokeModel response and usage attributes |
@@ -178,7 +187,7 @@ classes than the row, the row says so.
 | `llama-index` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-llama-index`, `native`, `openinference`<br>no `openllmetry`:  does not record anything for modern versions |
 | `mistral` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `native`, `openinference`<br>no `openllmetry`: does not support mistralai 3's client namespace |
 | `ollama` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `opentelemetry-ollama`, `openinference`, `openllmetry` |
-| `openai` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings. server_tool_calling uses the Responses API, the only one with hosted tools | `opentelemetry-openai`, `opentelemetry-langchain-openai`, `openinference`, `openllmetry` |
+| `openai` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings, text_completion, text_completion_streaming, responses_streaming, responses_tool_calling, responses_conversation, responses_compaction, responses_fetch, responses_fetch_streaming, responses_multimodal, responses_structured_output. server_tool_calling uses the Responses API, the only one with hosted tools | `opentelemetry-openai`, `opentelemetry-langchain-openai`, `openinference`, `openllmetry`<br>`opentelemetry-langchain-openai` covers inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings, text_completion, text_completion_streaming, and responses_multimodal |
 | `openai-agents` | invoke_agent, automatic_tool_calling. The Agents SDK wraps every run in a trace, so the workflow span comes with each of those rather than from a scenario of its own | `opentelemetry-openai-agents`, `openinference`, `openllmetry` |
 | `portkey` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-portkey`, `openinference`<br>no `openllmetry` for this library |
 | `pydantic-ai` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |

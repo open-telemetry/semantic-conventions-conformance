@@ -4051,3 +4051,145 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
         assert type(parsed["temperature"]) is int
     else:
         assert content == ("" if empty else "This is a mock streamed response.")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/v1/completions",
+        "/openai/v1/completions",
+        "/openai/deployments/my-dep/completions",
+        "/completions",
+    ],
+)
+def test_openai_legacy_completion(client, path):
+    body = {
+        "model": "davinci-002",
+        "prompt": "Say this is a test",
+        "max_tokens": 16,
+    }
+    response = _post_deterministically(client, path, body)
+    result = response.json
+    assert result["object"] == "text_completion"
+    assert result["model"] == "davinci-002"
+    assert result["choices"] == [
+        {
+            "index": 0,
+            "text": "This is a response from the mock server.",
+            "logprobs": None,
+            "finish_reason": "stop",
+        }
+    ]
+    assert result["usage"] == {
+        "prompt_tokens": 5,
+        "completion_tokens": 9,
+        "total_tokens": 14,
+    }
+
+
+@pytest.mark.parametrize(
+    ("stream_options", "expect_usage"),
+    [
+        (None, False),
+        ({"include_usage": False}, False),
+        ({"include_usage": True}, True),
+    ],
+    ids=["default", "no_usage", "usage"],
+)
+def test_openai_legacy_completion_stream(client, stream_options, expect_usage):
+    body = {
+        "model": "davinci-002",
+        "prompt": "Say this is a test",
+        "stream": True,
+    }
+    if stream_options is not None:
+        body["stream_options"] = stream_options
+    response = _post_deterministically(client, "/v1/completions", body)
+    assert response.mimetype == "text/event-stream"
+    text = response.get_data(as_text=True)
+    assert text.endswith("data: [DONE]\n\n")
+    chunks = [
+        json.loads(line[len("data: ") :])
+        for line in text.splitlines()
+        if line.startswith("data: {")
+    ]
+    assert all(chunk["object"] == "text_completion" for chunk in chunks)
+    assert all(chunk["model"] == "davinci-002" for chunk in chunks)
+    choices = [choice for chunk in chunks for choice in chunk["choices"]]
+    assert join_fragmented_text([choice["text"] for choice in choices]) == (
+        "This is a mock streamed response."
+    )
+    assert [choice["finish_reason"] for choice in choices[:-1]] == [None] * (
+        len(choices) - 1
+    )
+    assert choices[-1]["finish_reason"] == "stop"
+    usage = [chunk["usage"] for chunk in chunks if "usage" in chunk]
+    assert usage == (
+        [{"prompt_tokens": 5, "completion_tokens": 6, "total_tokens": 11}]
+        if expect_usage
+        else []
+    )
+
+
+def test_responses_retrieve_canned_stream_prefix(client):
+    resumed = client.get("/v1/responses/resp-stream-001?stream=true&starting_after=1")
+    assert resumed.status_code == 200
+    assert resumed.mimetype == "text/event-stream"
+    events = [
+        json.loads(line[len("data: ") :])
+        for line in resumed.get_data(as_text=True).splitlines()
+        if line.startswith("data: {")
+    ]
+    assert len(events) == 1
+    assert events[0]["type"] == "response.completed"
+    assert events[0]["sequence_number"] == 2
+    assert events[0]["response"]["id"] == "resp-stream-001"
+    assert events[0]["response"]["instructions"] == "You are a helpful assistant."
+
+    not_resumable = client.get("/v1/responses/resp-mock-001?stream=true&starting_after=1")
+    assert not_resumable.status_code == 400
+
+
+@pytest.mark.parametrize(
+    ("user_input", "expected_status"),
+    [
+        ("What is the weather in Seattle?", "completed"),
+        ("[MOCK_INCOMPLETE] What is the weather in Seattle?", "incomplete"),
+    ],
+    ids=["completed", "incomplete"],
+)
+def test_responses_json_schema_text_format(client, user_input, expected_status):
+    text_format = {
+        "type": "json_schema",
+        "name": "forecast",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "location": {"type": "string"},
+                "temperature": {"type": "integer"},
+                "conditions": {"enum": ["sunny", "cloudy", "rainy"]},
+            },
+            "required": ["location", "temperature", "conditions"],
+            "additionalProperties": False,
+        },
+    }
+    body = {
+        "model": "gpt-4o-mini",
+        "input": user_input,
+        "text": {"format": text_format},
+        "store": False,
+    }
+    response = _post_deterministically(client, "/v1/responses", body)
+    result = response.json
+    assert result["status"] == expected_status
+    content_text = result["output"][0]["content"][0]["text"]
+    if expected_status == "completed":
+        assert result["text"] == {"format": text_format}
+        parsed = json.loads(content_text)
+        assert isinstance(parsed["location"], str)
+        assert type(parsed["temperature"]) is int
+        assert parsed["conditions"] in {"sunny", "cloudy", "rainy"}
+    else:
+        assert "text" not in result
+        assert content_text == "This is a partial response from the mock server."
