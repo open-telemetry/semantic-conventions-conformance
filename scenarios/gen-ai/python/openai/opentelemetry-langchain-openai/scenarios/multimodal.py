@@ -33,3 +33,19 @@ model.invoke(
         ),
     ]
 )
+
+model.invoke(
+    [
+        ("system", "You are a helpful assistant."),
+        HumanMessage(
+            content=[
+                {"type": "text", "text": "What is in this image?"},
+                {
+                    "type": "image",
+                    "base64": IMAGE,
+                    "mime_type": "image/png",
+                },
+            ]
+        ),
+    ]
+)

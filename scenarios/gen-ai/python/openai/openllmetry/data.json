@@ -90,6 +90,46 @@
       }
     },
     {
+      "id": "histogram_bucket_boundaries",
+      "message": "Histogram 'gen_ai.client.operation.duration' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10,30,60].",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.operation.duration",
+      "context": {
+        "actual": [
+          0,
+          5,
+          10,
+          25,
+          50,
+          75,
+          100,
+          250,
+          500,
+          750,
+          1000,
+          2500,
+          5000,
+          7500,
+          10000
+        ],
+        "expected": [
+          0.01,
+          0.025,
+          0.05,
+          0.1,
+          0.25,
+          0.5,
+          1,
+          2.5,
+          5,
+          10,
+          30,
+          60
+        ],
+        "metric": "gen_ai.client.operation.duration"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -124,6 +164,47 @@
       "signal_name": "gen_ai.server.time_to_first_token",
       "context": {
         "attribute_key": "stream"
+      }
+    },
+    {
+      "id": "histogram_bucket_boundaries",
+      "message": "Histogram 'gen_ai.server.time_to_first_token' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.001,0.0025,0.005,0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10].",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.server.time_to_first_token",
+      "context": {
+        "actual": [
+          0,
+          5,
+          10,
+          25,
+          50,
+          75,
+          100,
+          250,
+          500,
+          750,
+          1000,
+          2500,
+          5000,
+          7500,
+          10000
+        ],
+        "expected": [
+          0.001,
+          0.0025,
+          0.005,
+          0.01,
+          0.025,
+          0.05,
+          0.1,
+          0.25,
+          0.5,
+          1,
+          2.5,
+          5,
+          10
+        ],
+        "metric": "gen_ai.server.time_to_first_token"
       }
     },
     {
@@ -319,6 +400,91 @@
       "id": "genai_content_json_string",
       "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "attribute_key": "gen_ai.is_streaming"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'gen_ai.openai.api_base' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "attribute_key": "gen_ai.openai.api_base"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.completion' (operation 'text_completion') is missing expected attribute 'openai.api.type'",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "missing_attribute": "openai.api.type",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.completion' (operation 'text_completion') is missing expected attribute 'server.address'",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "missing_attribute": "server.address",
+        "operation": "text_completion"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'openai.completion' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "text_completion span name should be 'text_completion gpt-3.5-turbo-instruct', got 'openai.completion'",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "expected_form": "text_completion gpt-3.5-turbo-instruct",
+        "operation": "text_completion",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
       "signal_name": "openai.embeddings",
       "context": {
         "attribute": "gen_ai.input.messages"
@@ -420,6 +586,15 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.usage.reasoning_tokens' does not exist in the registry.",
       "signal_type": "span",
@@ -439,6 +614,19 @@
     },
     {
       "id": "deprecated",
+      "message": "Attribute 'openai.request.service_tier' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "attribute_key": "openai.request.service_tier",
+        "deprecated": {
+          "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
+          "reason": "uncategorized"
+        }
+      }
+    },
+    {
+      "id": "deprecated",
       "message": "Attribute 'openai.response.service_tier' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
       "signal_name": "openai.response",
@@ -448,6 +636,16 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'openai.response' (operation 'chat') is missing expected attribute 'gen_ai.request.model'",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "missing_attribute": "gen_ai.request.model",
+        "operation": "chat"
       }
     },
     {
@@ -471,6 +669,15 @@
       }
     },
     {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'openai.response' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
       "id": "genai_span_name_format",
       "message": "chat span name should be 'chat gpt-4o-mini', got 'openai.response'",
       "signal_type": "span",
@@ -479,6 +686,17 @@
         "expected_form": "chat gpt-4o-mini",
         "operation": "chat",
         "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "chat span name should be 'chat', got 'openai.response'",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "expected_form": "chat",
+        "operation": "chat",
+        "template": "{gen_ai.operation.name}"
       }
     }
   ]
