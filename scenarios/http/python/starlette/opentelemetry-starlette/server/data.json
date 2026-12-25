@@ -14,6 +14,9 @@
       "url.query",
       "url.scheme",
       "user_agent.original"
+    ],
+    "unclassified spans": [
+      "asgi.event.type"
     ]
   },
   "events": {},

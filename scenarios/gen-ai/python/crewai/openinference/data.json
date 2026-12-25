@@ -35,6 +35,20 @@
       "output.value",
       "task_id",
       "task_key"
+    ],
+    "unclassified spans": [
+      "crew_agents",
+      "crew_id",
+      "crew_inputs",
+      "crew_key",
+      "crew_tasks",
+      "flow.node.name",
+      "flow.node.type",
+      "flow_id",
+      "flow_inputs",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {},

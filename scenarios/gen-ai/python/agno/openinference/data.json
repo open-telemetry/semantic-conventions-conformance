@@ -86,6 +86,20 @@
       "openinference.span.kind",
       "output.mime_type",
       "output.value"
+    ],
+    "unclassified spans": [
+      "agno.run.id",
+      "agno.workflow.id",
+      "agno.workflow.step_types",
+      "agno.workflow.steps",
+      "agno.workflow.steps_count",
+      "graph.node.id",
+      "graph.node.name",
+      "graph.node.parent_id",
+      "input.value",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {},

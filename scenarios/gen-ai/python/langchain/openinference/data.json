@@ -73,6 +73,17 @@
       "output.value",
       "retrieval.documents.0.document.content",
       "retrieval.documents.1.document.content"
+    ],
+    "unclassified spans": [
+      "input.mime_type",
+      "input.value",
+      "llm.input_messages.0.message.content",
+      "llm.input_messages.0.message.role",
+      "llm.prompt_template.template",
+      "metadata",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {},

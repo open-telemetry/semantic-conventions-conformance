@@ -1,5 +1,12 @@
 {
-  "spans": {},
+  "spans": {
+    "unclassified spans": [
+      "component",
+      "error.kind",
+      "http.version",
+      "message"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {

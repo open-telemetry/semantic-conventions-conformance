@@ -11,6 +11,8 @@
   "metrics": {
     "rpc.client.call.duration": [
       "rpc.method",
+      "rpc.request.size",
+      "rpc.response.size",
       "rpc.system.name",
       "server.address",
       "server.port"

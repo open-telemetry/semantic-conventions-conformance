@@ -1,5 +1,11 @@
 {
-  "spans": {},
+  "spans": {
+    "unclassified spans": [
+      "db.hbase.container_operations",
+      "db.hbase.regions",
+      "db.hbase.table"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {

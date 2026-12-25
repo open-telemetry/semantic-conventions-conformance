@@ -13,6 +13,9 @@
       "retry_attempts",
       "server.address",
       "server.port"
+    ],
+    "unclassified spans": [
+      "retry_attempts"
     ]
   },
   "events": {

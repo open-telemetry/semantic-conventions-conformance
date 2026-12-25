@@ -91,6 +91,13 @@
       "retrieval.documents.1.document.content",
       "retrieval.documents.1.document.id",
       "retrieval.documents.1.document.score"
+    ],
+    "unclassified spans": [
+      "input.mime_type",
+      "input.value",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {},

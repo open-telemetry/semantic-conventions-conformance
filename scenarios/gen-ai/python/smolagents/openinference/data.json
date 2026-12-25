@@ -78,6 +78,11 @@
       "output.value",
       "smolagents.max_steps",
       "smolagents.tools_names"
+    ],
+    "unclassified spans": [
+      "input.value",
+      "openinference.span.kind",
+      "output.value"
     ]
   },
   "events": {},

@@ -15,6 +15,10 @@
       "url.query",
       "url.scheme",
       "user_agent.original"
+    ],
+    "unclassified spans": [
+      "express.name",
+      "express.type"
     ]
   },
   "events": {},

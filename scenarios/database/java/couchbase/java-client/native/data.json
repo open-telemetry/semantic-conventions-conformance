@@ -1,5 +1,16 @@
 {
-  "spans": {},
+  "spans": {
+    "unclassified spans": [
+      "db.couchbase.collection",
+      "db.couchbase.document_id",
+      "db.couchbase.durability",
+      "db.couchbase.local_id",
+      "db.couchbase.operation_id",
+      "db.couchbase.retries",
+      "db.couchbase.scope",
+      "db.couchbase.service"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {

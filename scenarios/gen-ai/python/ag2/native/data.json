@@ -25,6 +25,12 @@
       "ag2.span.type",
       "gen_ai.agent.name",
       "gen_ai.operation.name"
+    ],
+    "unclassified spans": [
+      "ag2.span.type",
+      "ag2.usage.event_id",
+      "ag2.usage.kind",
+      "ag2.usage.total_tokens"
     ]
   },
   "events": {},

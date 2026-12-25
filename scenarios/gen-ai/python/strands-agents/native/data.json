@@ -35,6 +35,12 @@
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens",
       "gen_ai.usage.total_tokens"
+    ],
+    "unclassified spans": [
+      "event_loop.cycle_id",
+      "event_loop.parent_cycle_id",
+      "gen_ai.event.end_time",
+      "gen_ai.event.start_time"
     ]
   },
   "events": {},

@@ -27,6 +27,10 @@
       "gen_ai.agent.name",
       "gen_ai.operation.name",
       "traceloop.span.kind"
+    ],
+    "unclassified spans": [
+      "traceloop.span.kind",
+      "traceloop.workflow.name"
     ]
   },
   "events": {},

@@ -25,6 +25,13 @@
       "openinference.span.kind",
       "output.mime_type",
       "output.value"
+    ],
+    "unclassified spans": [
+      "input.mime_type",
+      "input.value",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {},
