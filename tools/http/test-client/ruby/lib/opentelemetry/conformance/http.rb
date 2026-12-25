@@ -13,6 +13,7 @@ module OpenTelemetry
       USER_AGENT = "otel-http-conformance/1".freeze
       PORT_VARIABLE = "OTEL_HTTP_SCENARIO_PORT".freeze
       MOCK_SERVER_URL_VARIABLE = "MOCK_SERVER_URL".freeze
+      SCENARIO_INDEX_VARIABLE = "OTEL_CONFORMANCE_SCENARIO_INDEX".freeze
       CONTRACT = File.expand_path("../../../../contract.yaml", __dir__).freeze
 
       class ContractError < StandardError; end
@@ -88,6 +89,19 @@ module OpenTelemetry
         REQUESTS
       end
 
+      # The measured exchange the runner selected for this run.
+      def scenario_request
+        value = ENV[SCENARIO_INDEX_VARIABLE]
+        raise ConfigurationError, "#{SCENARIO_INDEX_VARIABLE} is not set" if value.nil?
+
+        selected = REQUESTS[value.to_i] if value.match?(/\A(?:0|[1-9][0-9]*)\z/)
+        return selected if selected
+
+        raise ConfigurationError,
+              "#{SCENARIO_INDEX_VARIABLE}=#{value.inspect} selects no contract entry; " \
+              "expected 0..#{REQUESTS.length - 1}"
+      end
+
       # Finds an exchange by exact method and path, ignoring its query.
       def exchange_for(method, target)
         path = without_query(target)
@@ -107,24 +121,21 @@ module OpenTelemetry
         )
       end
 
-      # Sends the measured exchanges through the caller's HTTP library.
+      # Sends the selected exchange through the caller's HTTP library.
       def drive(base_url = mock_server_url, sender = nil, &block)
         raise ArgumentError, "base URL must not be blank" if blank?(base_url)
 
         send_request = sender || block
         raise ArgumentError, "sender must be supplied" unless send_request
 
-        normalized_base_url = base_url.sub(%r{/+\z}, "")
-        REQUESTS.each do |exchange|
-          response = send_request.call(
-            exchange.method,
-            "#{normalized_base_url}#{exchange.path}",
-            exchange.body
-          )
-          puts "#{exchange.method} #{exchange.path} -> #{response.status} #{abbreviate(response.body)}"
-          verify(exchange, response)
-        end
-        nil
+        exchange = scenario_request
+        response = send_request.call(
+          exchange.method,
+          "#{base_url.sub(%r{/+\z}, "")}#{exchange.path}",
+          exchange.body
+        )
+        puts "#{exchange.method} #{exchange.path} -> #{response.status} #{abbreviate(response.body)}"
+        verify(exchange, response)
       end
 
       # Checks an exact status and a response body by JSON structure.

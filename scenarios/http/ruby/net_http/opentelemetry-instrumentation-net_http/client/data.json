@@ -88,6 +88,102 @@
       }
     },
     {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "error.type expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "error.type",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "url.full expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "url.full",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "url.full expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "url.full",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "url.full expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "url.full",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "url.full expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "url.full",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
       "id": "recommended_attribute_not_present",
       "message": "Span 'POST' is missing recommended attribute 'network.protocol.version'",
       "signal_type": "span",
@@ -105,6 +201,22 @@
       "context": {
         "attribute_key": "url.full",
         "kind": "client"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "url.full expected on every span, set on 0/1",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "url.full",
+        "match": {
+          "attributes": {
+            "http.request.method": "POST"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0002"
       }
     }
   ]

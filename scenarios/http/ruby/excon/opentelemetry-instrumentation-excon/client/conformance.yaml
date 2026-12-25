@@ -1,0 +1,72 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: http-conformance
+instrumented_library: excon
+instrumentation_library: opentelemetry-instrumentation-excon
+otlp_protocol: http/protobuf
+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml
+
+setup: otel-conformance-ruby install
+
+server:
+  run: http-mock-server --port ${PORT}
+
+scenario_run: otel-conformance-ruby run client.rb
+
+# The shared contract expects one client span and nothing else. This
+# instrumentation also traces the connection it opens, so allow that span. The
+# rest repeats the contract.
+scenarios:
+  "0000":
+    spans:
+      - match: {kind: INTERNAL, name: connect}
+      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 200
+  "0001":
+    spans:
+      - match: {kind: INTERNAL, name: connect}
+      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 200
+  "0002":
+    spans:
+      - match: {kind: INTERNAL, name: connect}
+      - match: {kind: CLIENT, attributes: {http.request.method: POST}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 201
+  "0003":
+    spans:
+      - match: {kind: INTERNAL, name: connect}
+      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 404
+            error.type: {present: true}
+  "0004":
+    spans:
+      - match: {kind: INTERNAL, name: connect}
+      - match: {kind: CLIENT, attributes: {http.request.method: GET}}
+        expect:
+          count: 1
+          attributes:
+            url.full: {present: true}
+          semantic_conventions:
+            http.response.status_code: 500
+            error.type: {present: true}
