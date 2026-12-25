@@ -32,7 +32,12 @@ from typing import (
     TypeVar,
 )
 
-from ._checks import check, stable_signal_names
+from ._checks import (
+    check,
+    has_signal_assertions,
+    has_telemetry,
+    stable_signal_names,
+)
 from ._coverage import coverage
 from ._env import (
     METRIC_EXPORT_INTERVAL_MILLIS,
@@ -180,6 +185,7 @@ class ConformanceSession:
         self._data_file = data_file
         self._build_data = build_data
         self._ran: set[str] = set()
+        self._saw_telemetry = False
 
     @property
     def spec(self) -> PackageSpec:
@@ -258,10 +264,16 @@ class ConformanceSession:
         # Record semantic findings even when the scenario fails.
         contract_checks: list[dict[str, object]] = []
         try:
-            findings = check(scenario, report, variables=self._variables)
+            findings = check(
+                scenario,
+                report,
+                variables=self._variables,
+            )
             contract_checks = findings.contract_checks
         finally:
             self._dump(name, report, contract_checks=contract_checks)
+        if has_telemetry(report):
+            self._saw_telemetry = True
         self._ran.add(name)
 
         failures: list[str] = []
@@ -418,6 +430,28 @@ class ConformanceSession:
                 sort_keys=True,
             )
         )
+
+    def package_failures(self) -> list[str]:
+        """Failures that only apply once every declared scenario has run.
+
+        A single silent scenario is recorded as a violation, while a complete
+        run that produced no telemetry at all fails the package outright (even
+        under ``--report-only``).
+        """
+        if (
+            self._spec.scenarios
+            and self._ran == set(self._spec.scenarios)
+            and not self._saw_telemetry
+            and any(
+                not has_signal_assertions(scenario)
+                for scenario in self._spec.scenarios.values()
+            )
+        ):
+            return [
+                f"{self._spec.directory.name}: package emitted no telemetry "
+                f"across {len(self._ran)} scenario(s)"
+            ]
+        return []
 
     def close(self) -> None:
         """Write the data file, if the run was complete and can produce one.
