@@ -5,13 +5,15 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
 from collections.abc import Callable
 from hashlib import sha256
 from pathlib import Path
 
 import pytest
 
-from opentelemetry.conformance import Domain, _registry
+from opentelemetry.conformance import Domain, _model, _registry
 from opentelemetry.conformance._registry import (
     local_registry,
     parse_git_registry,
@@ -325,3 +327,40 @@ def test_provision_refetches_legacy_stamp_for_tag_pin(
     # Subsequent call hits the stamped tag-only checkout without re-fetching.
     provision(_REPO, ref)
     assert fetched == [expected]
+
+
+def test_legacy_pinned_coverage_model_is_not_reused(
+    tmp_path, monkeypatch
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("SEMCONV_CACHE", str(cache))
+    ref = "v1.46.0"
+    pin = f"semantic-conventions-genai-{ref}-model"
+    # Simulate a stale pinned model cached before the tag-only-pins bump.
+    legacy_dir = cache / "coverage-models" / "pinned"
+    legacy_dir.mkdir(parents=True)
+    legacy_model = legacy_dir / f"{pin}-000000000000.json"
+    legacy_model.write_text('{"spans": {"stale": {}}}', encoding="utf-8")
+
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    weaver_calls: list[list[str]] = []
+
+    def fake_run(
+        command: list[str], **_kwargs: object
+    ) -> subprocess.CompletedProcess[str]:
+        weaver_calls.append(command)
+        (Path(command[-1]) / "coverage-model.json").write_text(
+            '{"spans": {"fresh": {}}}', encoding="utf-8"
+        )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(_model, "check_weaver", lambda: None)
+    monkeypatch.setattr(_model.subprocess, "run", fake_run)
+
+    resolved = _model.coverage_model_for(checkout, pin=pin)
+    assert resolved != legacy_model
+    assert len(weaver_calls) == 1
+    assert json.loads(resolved.read_text(encoding="utf-8")) == {
+        "spans": {"fresh": {}}
+    }

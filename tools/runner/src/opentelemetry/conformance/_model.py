@@ -76,6 +76,8 @@ def fingerprint() -> str:
             digest.update(path.read_bytes())
     digest.update(weaver_version().encode())
     digest.update(Path(__file__).read_bytes())
+    # Invalidate pinned models built from legacy ambiguous archive URLs.
+    digest.update(b"tag-only-pins-v1")
     return digest.hexdigest()[:12]
 
 
