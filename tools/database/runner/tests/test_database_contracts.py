@@ -61,6 +61,7 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
 
     def command(operation: str, query: str) -> ObservedSpan:
         if mode == "native":
+            operation = operation.lower()
             query = query.lower()
         return ObservedSpan(
             operation,
@@ -126,6 +127,8 @@ def test_vertx_redis_other_workloads_reject_undeclared_commands(
         # The Java agent reports operation names in uppercase.
         if mode == "opentelemetry-javaagent":
             operation = operation.upper()
+        else:
+            operation = operation.lower()
         return ObservedSpan(
             operation,
             "CLIENT",
@@ -160,6 +163,12 @@ def test_vertx_redis_other_workloads_reject_undeclared_commands(
         if with_setup
         else []
     )
+    postgres_select = ObservedSpan(
+        "SELECT",
+        "CLIENT",
+        {"db.system.name": "postgresql", "db.operation.name": "SELECT"},
+    )
+    assert _check_spans(scenario, [*spans, postgres_select])
     if mode == "native" and with_setup:
         # Native Vert.x declares no connection spans, so reject each one.
         assert not _check_spans(scenario, spans)
