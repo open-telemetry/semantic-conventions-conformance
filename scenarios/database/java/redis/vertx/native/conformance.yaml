@@ -30,7 +30,6 @@ scenarios:
     # count both GETs together. We still check for "PIPELINE set", but can only
     # check that the two GET query texts differ, not which keys they name.
     spans:
-      - match: {kind: CLIENT}
       - match: {kind: CLIENT, attributes: {db.operation.name: batch}}
         expect:
           count: 1
