@@ -408,6 +408,48 @@ def test_an_undefined_metric_or_event_is_listed_with_its_attributes(
     assert data["events"] == {"acme.done": ["error.type"]}
 
 
+@pytest.mark.parametrize("kind", ["metric", "event"])
+def test_only_the_signal_with_missing_advice_is_listed(tmp_path, kind) -> None:
+    name = "http.request.method"
+    metric = {"name": name, "data_points": []}
+    event = {"event_name": name}
+    owner = metric if kind == "metric" else event
+    owner.update(advised(undefined(name, kind)))
+    write_report(
+        tmp_path,
+        "one",
+        samples=[
+            span_sample("internal", attribute(name)),
+            {"metric": metric},
+            {"log": event},
+        ],
+    )
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {}
+    assert data["metrics"] == ({name: []} if kind == "metric" else {})
+    assert data["events"] == ({name: []} if kind == "event" else {})
+
+
+def test_an_undefined_attribute_does_not_add_signals(tmp_path) -> None:
+    write_report(
+        tmp_path,
+        "one",
+        samples=[
+            {"span": {"name": "send", **carrying("acme.step")}},
+            {"metric": {"name": "acme.step", "data_points": []}},
+            {"log": {"event_name": "acme.step"}},
+        ],
+    )
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {UNCLASSIFIED: ["acme.step"]}
+    assert data["metrics"] == {}
+    assert data["events"] == {}
+
+
 def test_an_undefined_attribute_of_a_span_event_is_listed_on_the_span(
     tmp_path,
 ) -> None:

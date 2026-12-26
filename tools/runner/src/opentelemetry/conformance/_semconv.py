@@ -66,10 +66,16 @@ def _reduce(observed: Observed, model: Mapping[str, Any]) -> dict[str, object]:
     return {
         "spans": _spans(observed, model.get("spans", {})),
         "events": _signals(
-            observed.events, model.get("events", {}), observed.undefined
+            observed.events,
+            model.get("events", {}),
+            observed.undefined_attributes,
+            observed.undefined_events,
         ),
         "metrics": _signals(
-            observed.metrics, model.get("metrics", {}), observed.undefined
+            observed.metrics,
+            model.get("metrics", {}),
+            observed.undefined_attributes,
+            observed.undefined_metrics,
         ),
         "entities": _entities(observed.resources, model.get("entities", {})),
         "findings": finding_list(observed.findings),
@@ -87,13 +93,13 @@ def _spans(
     # A span type is recognised by what it carried, so one with no attributes
     # is dropped; a bare event or metric still happened.
     recorded = _signals(
-        observed.spans, declared, observed.undefined, bare=False
+        observed.spans, declared, observed.undefined_attributes, bare=False
     )
     unclassified = {
         name
         for span_type, carried in observed.spans.items()
         if span_type not in recorded
-        for name in carried & observed.undefined
+        for name in carried & observed.undefined_attributes
     }
     if unclassified:
         recorded[UNCLASSIFIED] = sorted(unclassified)
@@ -103,7 +109,8 @@ def _spans(
 def _signals(
     observed: Mapping[str, "set[str]"],
     declared: Mapping[str, Any],
-    undefined: "set[str]",
+    undefined_attributes: "set[str]",
+    undefined_signals: "set[str] | frozenset[str]" = frozenset(),
     *,
     bare: bool = True,
 ) -> dict[str, list[str]]:
@@ -115,7 +122,7 @@ def _signals(
     recorded: dict[str, list[str]] = {}
     for name, carried in sorted(observed.items()):
         if name not in declared:
-            if name in undefined:
+            if name in undefined_signals:
                 recorded[name] = sorted(carried)
             continue
         definition = declared[name]
@@ -123,7 +130,9 @@ def _signals(
         for refinement in definition.get("refinements", {}).values():
             attributes.update(refinement["attributes"])
         if attributes & carried or bare:
-            recorded[name] = sorted((attributes | undefined) & carried)
+            recorded[name] = sorted(
+                (attributes | undefined_attributes) & carried
+            )
     return recorded
 
 

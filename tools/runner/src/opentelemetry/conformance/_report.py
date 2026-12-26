@@ -40,11 +40,6 @@ Carried = dict[str, "set[str]"]
 # The weaver advice level a coverage file records as a finding.
 _RECORDED_LEVEL = "violation"
 
-# Weaver's advice about a name no registry defines.
-_UNDEFINED = frozenset(
-    {"missing_attribute", "missing_metric", "missing_event"}
-)
-
 # The key for spans that match no span type. Semantic conventions don't allow a
 # space in a name, so no registry span type can be called this.
 UNCLASSIFIED = "unclassified spans"
@@ -105,7 +100,9 @@ class Observed:
     findings: "set[Finding]" = field(default_factory=set["Finding"])
     resources: set[str] = field(default_factory=set[str])
     # The attributes, metrics and events among them that no registry defines.
-    undefined: set[str] = field(default_factory=set[str])
+    undefined_attributes: set[str] = field(default_factory=set[str])
+    undefined_metrics: set[str] = field(default_factory=set[str])
+    undefined_events: set[str] = field(default_factory=set[str])
 
 
 def _all_advice(document: object) -> Iterator[_Json]:
@@ -142,16 +139,32 @@ def collect_findings(document: object) -> set[Finding]:
     }
 
 
-def _undefined_names(document: object) -> set[str]:
-    """Every name in a report that weaver found in no registry."""
+def _undefined_attribute(advice: _Json) -> str | None:
+    if advice.get("id") == "missing_attribute":
+        key = _mapping(advice.get("context")).get("attribute_key")
+        if isinstance(key, str):
+            return key
+    return None
+
+
+def _undefined_attributes(document: object) -> set[str]:
     return {
-        str(
-            _mapping(advice.get("context")).get("attribute_key")
-            or advice.get("signal_name")
-        )
+        key
         for advice in _all_advice(document)
-        if advice.get("id") in _UNDEFINED
+        if (key := _undefined_attribute(advice))
     }
+
+
+def _collect_undefined(observed: Observed, document: _Json) -> None:
+    """The same name can be registered for one kind and missing for another."""
+    for advice in _all_advice(document):
+        if key := _undefined_attribute(advice):
+            observed.undefined_attributes.add(key)
+        elif isinstance(name := advice.get("signal_name"), str):
+            if advice.get("id") == "missing_metric":
+                observed.undefined_metrics.add(name)
+            elif advice.get("id") == "missing_event":
+                observed.undefined_events.add(name)
 
 
 def finding_list(findings: Iterable[Finding]) -> list[dict[str, object]]:
@@ -180,7 +193,7 @@ def read(
         document = cast(_Json, report)
         _merge_counted(counted, _mapping(document.get("statistics")))
         observed.findings |= collect_findings(document)
-        observed.undefined |= _undefined_names(document)
+        _collect_undefined(observed, document)
         for sample in _list(document.get("samples")):
             _read_sample(observed, sample, classify, scenario_spec)
 
@@ -231,9 +244,9 @@ def _read_sample(
         name = str(span.get("name", ""))
         kind = str(span.get("kind", ""))
         attributes = carried_attributes(span)
-        # Weaver reports an undefined name on a span's event or link as the
+        # Weaver reports an undefined attribute on a span's event or link as the
         # span's.
-        names = set(attributes) | _undefined_names(span)
+        names = set(attributes) | _undefined_attributes(span)
 
         span_types = None
         if scenario_spec and scenario_spec.spans:
@@ -256,7 +269,7 @@ def _read_sample(
         # A data point's exemplars can hold undefined names too.
         observed.metrics.setdefault(str(metric["name"]), set()).update(
             _data_point_attributes(metric)
-            | _undefined_names(metric.get("data_points"))
+            | _undefined_attributes(metric.get("data_points"))
         )
 
     log = _mapping(entry.get("log"))
