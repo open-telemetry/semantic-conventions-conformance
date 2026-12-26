@@ -433,8 +433,7 @@ function coverage(view) {
       `${summary.required.emitted}/${summary.required.declared} required and ` +
         `${summary.recommended.emitted}/${summary.recommended.declared} recommended ` +
         `attributes emitted across ${plural(signals.length, "signal")}.`,
-    unregistered &&
-      `${plural(unregistered, "undefined name")} emitted in a registry namespace.`,
+    unregistered && `${plural(unregistered, "finding")} about undefined names.`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -532,7 +531,7 @@ function attention(view) {
     ],
     [
       KINDS.unregistered,
-      "Names in a registry namespace that the pinned registry doesn't define. A library's own names are listed on the signals below.",
+      "These findings refer to names the pinned registry doesn't define. See the signals below for the names each library emitted.",
       view.byKind.unregistered.map(groupRow),
       FOLD.unregistered,
     ],

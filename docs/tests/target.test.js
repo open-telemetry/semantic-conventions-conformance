@@ -121,7 +121,7 @@ test("header, verdict, section order and comparison links", async (t) => {
   );
   assert.equal(
     page.querySelector(".verdict-sub").textContent,
-    "1/1 required and 0/1 recommended attributes emitted across 4 signals. 1 undefined name emitted in a registry namespace.",
+    "1/1 required and 0/1 recommended attributes emitted across 4 signals. 1 finding about undefined names.",
   );
   assert.equal(page.querySelector(".verdict-mark").textContent, "!");
   assert.match(
@@ -270,7 +270,7 @@ for (const [id, context] of [
   });
 }
 
-test("an undefined name in a registry namespace is not in the registry", async (t) => {
+test("only namespace findings describe a name as extending a namespace", async (t) => {
   const document = report([
     target({
       findings: [
@@ -281,13 +281,26 @@ test("an undefined name in a registry namespace is not in the registry", async (
           signal_name: "db.duration",
           context: { attribute_key: "db.made_up", namespace: "db" },
         },
+        {
+          id: "missing_attribute",
+          message: "Unknown attribute 'acme.step'",
+          signal_type: "metric",
+          signal_name: "db.duration",
+          context: { attribute_key: "acme.step" },
+        },
       ],
     }),
   ]);
   await setup(t, document);
   const page = view(await load(), document.targets[0].id);
-  const [row] = attention(page, "Not in the registry");
+  assert.match(
+    page.querySelector(".verdict-sub").textContent,
+    /2 findings about undefined names\.$/,
+  );
+  const [row, legacy] = attention(page, "Not in the registry");
   assert.match(row.textContent, /^db\.made_upName in a registry namespace/);
+  assert.match(legacy.textContent, /^acme\.stepAttribute not in the registry/);
+  assert.doesNotMatch(legacy.textContent, /namespace/);
   assert.equal(row.querySelector("a"), null);
   assert.equal(attention(page, "Breaks the convention").length, 0);
 });
