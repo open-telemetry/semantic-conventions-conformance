@@ -1,0 +1,80 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: postgresql
+instrumented_library: psycopg
+instrumentation_library: opentelemetry-instrumentation-psycopg
+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/postgresql.yaml
+scenario_run: uv run --frozen --project . otel-conformance-python scenario.py
+
+env:
+  # Not libpq's `PG*` variables: the ambient environment wins over this file,
+  # so a machine that exports them would run the workload on its own server.
+  PSYCOPG_CONNINFO: host=${DATABASE_HOST} port=${DATABASE_PORT} dbname=${DATABASE_NAME} user=${DATABASE_USER} password=${DATABASE_PASSWORD}
+  # The instrumentation emits the pre-stable database attributes by default.
+  OTEL_SEMCONV_STABILITY_OPT_IN: database
+
+# The shared contract requires every attribute below. This instrumentation
+# omits the schema from `db.namespace`, doesn't sanitize `db.query.text`, and
+# omits the query summary and stored procedure name. Its spans use
+# `net.peer.*` in place of `server.*` unless the `http` opt-in is also set.
+# The overrides check these attributes as semantic conventions, so each gap is
+# recorded as a finding instead of failing the run. The span counts and the
+# shared contract's duration metric are still required.
+scenarios:
+  "0000":
+    spans:
+      - match:
+          attributes: {db.system.name: postgresql}
+        expect:
+          count: 1
+          semantic_conventions:
+            db.namespace: conformance|conformance
+            db.query.summary: SELECT conformance.items
+            db.query.text: SELECT count(*) >= ? FROM conformance.items
+            server.address: 127.0.0.1
+            server.port: {present: true}
+  "0001":
+    spans:
+      - match:
+          attributes: {db.system.name: postgresql}
+        expect:
+          count: 1
+          semantic_conventions:
+            db.namespace: conformance|conformance
+            db.query.summary: SELECT conformance.items
+            # The shared contract expects JDBC's `?`. `%s` is psycopg's own
+            # bind marker, so it is the parameterized text here.
+            db.query.text: SELECT name FROM conformance.items WHERE id = %s
+            server.address: 127.0.0.1
+            server.port: {present: true}
+  "0002":
+    spans:
+      - match:
+          attributes: {db.system.name: postgresql}
+        expect:
+          # The shared contract expects one span with a batch size of 2.
+          # psycopg's pipeline mode runs one `execute` per statement and each
+          # gets a span for a single operation, so this checks two spans and
+          # can't check `db.operation.batch.size`.
+          count: 2
+          semantic_conventions:
+            db.namespace: conformance|conformance
+            db.query.text: INSERT INTO conformance.items (id, name) VALUES (?, ?)
+            server.address: 127.0.0.1
+            server.port: {present: true}
+  "0003":
+    spans:
+      - match:
+          attributes: {db.system.name: postgresql}
+        expect:
+          count: 1
+          semantic_conventions:
+            db.namespace: conformance|conformance
+            db.query.summary: CALL conformance.noop
+            db.query.text: CALL conformance.noop()
+            db.stored_procedure.name: conformance.noop
+            server.address: 127.0.0.1
+            server.port: {present: true}

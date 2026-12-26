@@ -45,6 +45,7 @@ known-first-party = [
   "otel_conformance_ruby",
   "otel_conformance_rust",
   "otel_http_test_client",
+  "otel_sql_test_client",
 ]
 known-third-party = ["pytest"]
 
@@ -60,6 +61,7 @@ include = [
   "tools/runner/src",
   "tools/browser/runner/src",
   "tools/database/runner/src",
+  "tools/database/sql-test-client/python/src",
   "tools/rpc/runner/src",
   "tools/report/src",
   "tools/gen-ai/runner/src",
