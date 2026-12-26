@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Hashable, Iterator, Mapping, Sequence, cast
 
 from ._report import carried_attributes
+from ._spans import span_kind
 from ._spec import (
     AttributeMatcher,
     ExpectedViolation,
@@ -132,41 +133,24 @@ def check(
     """Return every way the report fails to match the scenario spec."""
     statistics = report["statistics"]
     spans = observed_spans(report)
-    contract_checks = _semantic_checks(spec, spans, variables)
-    expected_metrics = set(spec.metrics or ())
-    expected_events = set(spec.events or ())
+    failures = [] if spec.spans is None else _check_spans(spec, spans)
+    contract_checks = [
+        *_semantic_checks(spec, spans, variables),
+        *_undeclared_spans(spec, spans, variables),
+    ]
+    for kind, expected in (("metric", spec.metrics), ("event", spec.events)):
+        if expected is None:
+            continue
+        seen = _seen_expected_names(
+            statistics,
+            expected=set(expected),
+            registry_key=f"seen_registry_{kind}s",
+            non_registry_key=f"seen_non_registry_{kind}s",
+        )
+        failures += _check_names(kind, expected=set(expected), seen=seen)
+        contract_checks += _undeclared_names(spec, kind, seen - set(expected))
     return Findings(
-        failures=[
-            *(() if spec.spans is None else _check_spans(spec, spans)),
-            *(
-                ()
-                if spec.metrics is None
-                else _check_names(
-                    "metric",
-                    expected=expected_metrics,
-                    seen=_seen_expected_names(
-                        statistics,
-                        expected=expected_metrics,
-                        registry_key="seen_registry_metrics",
-                        non_registry_key="seen_non_registry_metrics",
-                    ),
-                )
-            ),
-            *(
-                ()
-                if spec.events is None
-                else _check_names(
-                    "event",
-                    expected=expected_events,
-                    seen=_seen_expected_names(
-                        statistics,
-                        expected=expected_events,
-                        registry_key="seen_registry_events",
-                        non_registry_key="seen_non_registry_events",
-                    ),
-                )
-            ),
-        ],
+        failures=failures,
         violations=_check_violations(spec, report, additional=contract_checks),
         contract_checks=contract_checks,
     )
@@ -321,30 +305,53 @@ def selects(expectation: SpanExpectation, span: ObservedSpan) -> bool:
     return expectation.match.selects(span.name, span.kind, span.attributes)
 
 
+def _undeclared_spans(
+    spec: ScenarioSpec,
+    spans: Sequence[ObservedSpan],
+    variables: Mapping[str, str] | None = None,
+) -> list[dict[str, object]]:
+    """Spans no expectation selects, once a scenario asserts a count.
+
+    Instrumentations emit spans a shared contract doesn't describe, such as a
+    connection span, so these are recorded rather than failing the run.
+    """
+    expectations = spec.spans or ()
+    if not any(expectation.count is not None for expectation in expectations):
+        return []
+
+    advice: list[dict[str, object]] = []
+    for span in spans:
+        if any(selects(expectation, span) for expectation in expectations):
+            continue
+        name = _stable_name(span.name, span.attributes, variables)
+        kind = span_kind(span.kind)
+        finding: dict[str, object] = {
+            "id": "contract_undeclared_span",
+            "level": "violation",
+            "message": f"{kind} span '{name}' is not declared",
+            "context": {
+                "scenario": spec.name,
+                "kind": kind,
+                "name": name,
+            },
+            "signal_type": "span",
+            "signal_name": name,
+        }
+        if finding not in advice:
+            advice.append(finding)
+    return advice
+
+
 def _check_spans(
     spec: ScenarioSpec, spans: Sequence[ObservedSpan]
 ) -> list[str]:
-    """Check each declared expectation, and that no span went undeclared."""
+    """Check each declared expectation's count and hard attributes."""
     failures: list[str] = []
-    expectations = spec.spans or ()
-    # Spans some expectation selected, so undeclared ones can be reported
-    # without a second pass. Indices because a span isn't hashable.
-    selected: set[int] = set()
-    has_assertions = False
-
-    for expectation in expectations:
+    for expectation in spec.spans or ():
         if expectation.count is None:
-            for index, span in enumerate(spans):
-                if selects(expectation, span):
-                    selected.add(index)
             continue
 
-        has_assertions = True
-        matched: list[ObservedSpan] = []
-        for index, span in enumerate(spans):
-            if selects(expectation, span):
-                matched.append(span)
-                selected.add(index)
+        matched = [span for span in spans if selects(expectation, span)]
         if len(matched) != expectation.count:
             failures.append(
                 f"{spec.display_name}: expected {expectation.count} span(s) matching "
@@ -356,16 +363,6 @@ def _check_spans(
                 failures.append(
                     f"{spec.display_name}: {expectation.describe()}: {failure}"
                 )
-
-    if has_assertions:
-        undeclared = [
-            span for index, span in enumerate(spans) if index not in selected
-        ]
-        if undeclared:
-            failures.append(
-                f"{spec.display_name}: {len(undeclared)} undeclared span(s): "
-                f"{sorted({span.name for span in undeclared})}"
-            )
     return failures
 
 
@@ -451,15 +448,29 @@ def _hashable(value: object) -> object:
 def _check_names(
     kind: str, *, expected: set[str], seen: set[str]
 ) -> list[str]:
-    """A declared list is exact: nothing missing and nothing extra."""
-    failures: list[str] = []
+    """Every declared name must be emitted."""
     if missing := expected - seen:
-        failures.append(
+        return [
             f"expected {kind}s {sorted(missing)} but they were not emitted"
-        )
-    if extra := seen - expected:
-        failures.append(f"undeclared {kind}s emitted: {sorted(extra)}")
-    return failures
+        ]
+    return []
+
+
+def _undeclared_names(
+    spec: ScenarioSpec, kind: str, extra: set[str]
+) -> list[dict[str, object]]:
+    """Emitted names a declared list leaves out, recorded rather than failing."""
+    return [
+        {
+            "id": f"contract_undeclared_{kind}",
+            "level": "violation",
+            "message": f"{kind} '{name}' is not declared",
+            "context": {"scenario": spec.name, "name": name},
+            "signal_type": "log" if kind == "event" else kind,
+            "signal_name": name,
+        }
+        for name in sorted(extra)
+    ]
 
 
 def _matches(

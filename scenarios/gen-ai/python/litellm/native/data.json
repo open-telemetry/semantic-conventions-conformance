@@ -109,6 +109,46 @@
       }
     },
     {
+      "id": "histogram_bucket_boundaries",
+      "message": "Histogram 'gen_ai.client.operation.duration' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10,30,60].",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.operation.duration",
+      "context": {
+        "actual": [
+          0,
+          5,
+          10,
+          25,
+          50,
+          75,
+          100,
+          250,
+          500,
+          750,
+          1000,
+          2500,
+          5000,
+          7500,
+          10000
+        ],
+        "expected": [
+          0.01,
+          0.025,
+          0.05,
+          0.1,
+          0.25,
+          0.5,
+          1,
+          2.5,
+          5,
+          10,
+          30,
+          60
+        ],
+        "metric": "gen_ai.client.operation.duration"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.framework' does not exist in the registry.",
       "signal_type": "metric",
@@ -254,6 +294,44 @@
       }
     },
     {
+      "id": "histogram_bucket_boundaries",
+      "message": "Histogram 'gen_ai.server.time_per_output_token' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.001,0.0025,0.005,0.01,0.025,0.05,0.1,0.25,0.5,1].",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.server.time_per_output_token",
+      "context": {
+        "actual": [
+          0,
+          5,
+          10,
+          25,
+          50,
+          75,
+          100,
+          250,
+          500,
+          750,
+          1000,
+          2500,
+          5000,
+          7500,
+          10000
+        ],
+        "expected": [
+          0.001,
+          0.0025,
+          0.005,
+          0.01,
+          0.025,
+          0.05,
+          0.1,
+          0.25,
+          0.5,
+          1
+        ],
+        "metric": "gen_ai.server.time_per_output_token"
+      }
+    },
+    {
       "id": "required_attribute_not_present",
       "message": "Required attribute 'gen_ai.provider.name' is not present.",
       "signal_type": "metric",
@@ -300,6 +378,47 @@
       "signal_name": "gen_ai.server.time_to_first_token",
       "context": {
         "attribute_key": "metadata.applied_guardrails"
+      }
+    },
+    {
+      "id": "histogram_bucket_boundaries",
+      "message": "Histogram 'gen_ai.server.time_to_first_token' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.001,0.0025,0.005,0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10].",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.server.time_to_first_token",
+      "context": {
+        "actual": [
+          0,
+          5,
+          10,
+          25,
+          50,
+          75,
+          100,
+          250,
+          500,
+          750,
+          1000,
+          2500,
+          5000,
+          7500,
+          10000
+        ],
+        "expected": [
+          0.001,
+          0.0025,
+          0.005,
+          0.01,
+          0.025,
+          0.05,
+          0.1,
+          0.25,
+          0.5,
+          1,
+          2.5,
+          5,
+          10
+        ],
+        "metric": "gen_ai.server.time_to_first_token"
       }
     },
     {
@@ -358,6 +477,34 @@
       "signal_name": "gen_ai.usage.cost"
     },
     {
+      "id": "genai_content_text_part",
+      "message": "Attribute 'gen_ai.input.messages' contains a 'text' part with a 'text' field instead of 'content'.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_part_type",
+      "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'input_audio'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "part_type": "input_audio"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.openai.response.service_tier' is deprecated; reason = 'uncategorized', note = 'Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
@@ -368,6 +515,15 @@
           "note": "Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
@@ -897,6 +1053,34 @@
       }
     },
     {
+      "id": "genai_content_text_part",
+      "message": "Attribute 'gen_ai.input.messages' contains a 'text' part with a 'text' field instead of 'content'.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_part_type",
+      "message": "Attribute 'gen_ai.input.messages' contains unmapped part type 'image_url'; use a standard part type or prefix provider-specific types with gen_ai.provider.name.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages",
+        "part_type": "image_url"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.openai.request.service_tier' is deprecated; reason = 'uncategorized', note = 'Replaced by `openai.request.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",
@@ -920,6 +1104,15 @@
           "note": "Replaced by `openai.response.service_tier`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages"
       }
     },
     {
@@ -1455,6 +1648,15 @@
       "signal_name": "embeddings text-embedding-3-small",
       "context": {
         "attribute_key": "gen_ai.cost.total_cost"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "embeddings text-embedding-3-small",
+      "context": {
+        "attribute": "gen_ai.input.messages"
       }
     },
     {

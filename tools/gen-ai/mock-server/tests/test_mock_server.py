@@ -201,6 +201,12 @@ ENDPOINTS = [
         },
     ),
     (
+        "bedrock-invoke-llama",
+        "post",
+        "/model/meta.llama3-8b-instruct-v1:0/invoke",
+        {"prompt": "hi", "max_gen_len": 32},
+    ),
+    (
         "bedrock-invoke-embeddings",
         "post",
         "/model/amazon.titan-embed-text-v1/invoke",
@@ -211,6 +217,12 @@ ENDPOINTS = [
         "post",
         "/model/amazon.titan-text-express-v1/invoke-with-response-stream",
         {"inputText": "hi"},
+    ),
+    (
+        "bedrock-invoke-stream-llama",
+        "post",
+        "/model/meta.llama3-8b-instruct-v1:0/invoke-with-response-stream",
+        {"prompt": "hi", "max_gen_len": 32},
     ),
     (
         "cohere",
@@ -1114,6 +1126,7 @@ def test_anthropic_numbers_tool_calls_across_turns(client):
     handoff_call = first.json["content"][0]
     assert handoff_call["type"] == "tool_use"
     assert handoff_call["id"] == "toolu_mock_001"
+    assert first.json["usage"]["service_tier"] == "standard"
 
     handoff = [
         {"role": "user", "content": "weather?"},
@@ -1328,7 +1341,11 @@ def test_anthropic_text_stream_events(client):
     assert message["role"] == "assistant"
     assert message["content"] == []
     assert message["stop_reason"] is None
-    assert message["usage"] == {"input_tokens": 25, "output_tokens": 0}
+    assert message["usage"] == {
+        "input_tokens": 25,
+        "output_tokens": 0,
+        "service_tier": "standard",
+    }
     assert block_start == {
         "type": "content_block_start", "index": 0,
         "content_block": {"type": "text", "text": ""},
@@ -1382,11 +1399,33 @@ def test_anthropic_compaction_response(client):
     }]
     assert response.json["usage"] == {
         "input_tokens": 25, "output_tokens": 8,
+        "service_tier": "standard",
         "iterations": [{
             "type": "compaction", "input_tokens": 80, "output_tokens": 8,
             "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
         }],
     }
+
+
+@pytest.mark.parametrize("stream", [False, True], ids=["sync", "stream"])
+@pytest.mark.parametrize("requested", [None, "auto", "standard_only"])
+def test_anthropic_reports_service_tier(client, stream, requested):
+    body = {
+        "model": "claude-sonnet-4-20250514",
+        "max_tokens": 100,
+        "messages": [{"role": "user", "content": "hi"}],
+    }
+    if requested is not None:
+        body["service_tier"] = requested
+    if stream:
+        body["stream"] = True
+
+    response = _post_deterministically(client, "/v1/messages", body)
+    if stream:
+        start = _named_sse_events(response)[0]
+        assert start["message"]["usage"]["service_tier"] == "standard"
+    else:
+        assert response.json["usage"]["service_tier"] == "standard"
 
 
 def test_chat_echoes_the_requested_model(client):
@@ -1610,6 +1649,52 @@ def test_bedrock_agent_invocation_events(client, options):
         assert traces == []
 
 
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param({}, id="default"),
+        pytest.param({"enableTrace": False}, id="trace-disabled"),
+        pytest.param({"enableTrace": True}, id="trace-enabled"),
+        pytest.param({"streamingConfigurations": {"streamFinalResponse": False}}, id="stream-disabled"),
+        pytest.param({"streamingConfigurations": {"streamFinalResponse": True}}, id="stream-enabled"),
+    ],
+)
+def test_bedrock_inline_agent_invocation_events(client, options):
+    body = {
+        "foundationModel": "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-haiku-20241022-v1:0",
+        "instruction": "You are a helpful inline assistant that answers questions clearly.",
+        "inputText": "hi",
+        **options,
+    }
+    response = _post_deterministically(client, "/agents/inline-session-test", body)
+    assert response.headers["x-amz-bedrock-agent-session-id"] == "inline-session-test"
+    assert response.headers["x-amzn-bedrock-agent-content-type"] == "application/json"
+    events = aws_events(response)
+    assert all(name in {"chunk", "trace"} for name, _ in events)
+    pieces = [
+        base64.b64decode(event["bytes"]).decode("utf-8")
+        for name, event in events
+        if name == "chunk"
+    ]
+    if options.get("streamingConfigurations", {}).get("streamFinalResponse"):
+        text = join_fragmented_text(pieces)
+    else:
+        (text,) = pieces
+    assert text == "This is a response from the mock server."
+    traces = [event for name, event in events if name == "trace"]
+    if options.get("enableTrace"):
+        assert traces == [{
+            "sessionId": "inline-session-test",
+            "eventTime": "2026-04-08T00:00:00Z",
+            "trace": {"customOrchestrationTrace": {
+                "traceId": "trace-mock-001",
+                "event": {"text": "Mock orchestration trace"},
+            }},
+        }]
+    else:
+        assert traces == []
+
+
 def _event_stream_chunks(response):
     """Decode the model payloads out of a Bedrock binary event stream."""
     chunks = []
@@ -1631,7 +1716,7 @@ def test_bedrock_invoke_reports_tokens_in_headers(client):
 
 
 def test_bedrock_invoke_answers_in_the_model_family_shape(client):
-    """InvokeModel passes the model's own body through, so Claude is not Titan-shaped."""
+    """InvokeModel passes the model's own body through, so each family has its own shape."""
     titan = client.post(
         "/model/amazon.titan-text-express-v1/invoke", json={"inputText": "hi"}
     ).json
@@ -1643,23 +1728,74 @@ def test_bedrock_invoke_answers_in_the_model_family_shape(client):
             "messages": [{"role": "user", "content": "hi"}],
         },
     ).json
+    llama = client.post(
+        "/model/meta.llama3-8b-instruct-v1:0/invoke",
+        json={"prompt": "hi", "max_gen_len": 32},
+    ).json
     assert titan["results"][0]["outputText"]
     assert claude["content"][0]["text"]
     assert claude["usage"]["output_tokens"] == 10
+    assert llama["generation"]
+    assert llama["prompt_token_count"] == 5
+    assert llama["generation_token_count"] == 10
+    assert llama["stop_reason"] == "stop"
 
 
-def test_bedrock_invoke_embeddings_return_a_vector_and_input_tokens(client):
-    response = client.post(
-        "/model/amazon.titan-embed-text-v1/invoke", json={"inputText": "hi"}
-    )
+@pytest.mark.parametrize(
+    ("model_id", "body", "expected_dimensions", "expected_types"),
+    [
+        pytest.param("amazon.titan-embed-text-v1", {"inputText": "hi"}, 1536, None, id="v1"),
+        pytest.param(
+            "amazon.titan-embed-text-v2:0", {"inputText": "hi"}, 1024, ["float"], id="v2-default"
+        ),
+        pytest.param(
+            "amazon.titan-embed-text-v2:0",
+            {"inputText": "hi", "dimensions": 512, "embeddingTypes": ["float"]},
+            512,
+            ["float"],
+            id="explicit-dimensions-and-types",
+        ),
+    ],
+)
+def test_bedrock_invoke_embeddings_return_a_vector_and_input_tokens(
+    client, model_id, body, expected_dimensions, expected_types
+):
+    response = client.post(f"/model/{model_id}/invoke", json=body)
     assert response.status_code == 200
     assert response.headers["x-amzn-bedrock-input-token-count"] == "8"
     payload = response.json
     assert payload["inputTextTokenCount"] == 8
     embedding = payload["embedding"]
     assert isinstance(embedding, list)
-    assert len(embedding) == 256
+    assert len(embedding) == expected_dimensions
     assert all(type(value) in (int, float) for value in embedding)
+    if expected_types is None:
+        assert "embeddingsByType" not in payload
+    else:
+        assert set(payload["embeddingsByType"]) == set(expected_types)
+        assert len(payload["embeddingsByType"]["float"]) == expected_dimensions
+
+
+def test_bedrock_invoke_titan_v2_binary_only_omits_float_embedding(client):
+    response = client.post(
+        "/model/amazon.titan-embed-text-v2:0/invoke",
+        json={"inputText": "hi", "embeddingTypes": ["binary"]},
+    )
+    assert response.status_code == 200
+    payload = response.json
+    assert "embedding" not in payload
+    assert set(payload["embeddingsByType"]) == {"binary"}
+    assert len(payload["embeddingsByType"]["binary"]) == 1024
+
+
+def test_bedrock_invoke_parses_json_body_without_json_content_type(client):
+    response = client.post(
+        "/model/amazon.titan-embed-text-v2:0/invoke",
+        data=json.dumps({"inputText": "hi", "dimensions": 512}),
+        content_type="application/octet-stream",
+    )
+    assert response.status_code == 200
+    assert len(response.json["embedding"]) == 512
 
 
 def test_bedrock_invoke_stream_frames_titan_chunks(client):
@@ -1695,6 +1831,7 @@ def test_bedrock_invoke_stream_frames_anthropic_events(client):
     assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
     start, block_start, *deltas, block_stop, end, stop = _event_stream_chunks(response)
     assert start["type"] == "message_start"
+    assert start["message"]["model"] == model_id
     assert block_start["type"] == "content_block_start"
     assert all(chunk["type"] == "content_block_delta" for chunk in deltas)
     pieces = [chunk["delta"]["text"] for chunk in deltas]
@@ -1704,6 +1841,24 @@ def test_bedrock_invoke_stream_frames_anthropic_events(client):
     assert end["delta"]["stop_reason"] == "end_turn"
     assert end["usage"]["output_tokens"] == 10
     assert stop["type"] == "message_stop"
+
+
+def test_bedrock_invoke_stream_frames_llama_chunks(client):
+    response = client.post(
+        "/model/meta.llama3-8b-instruct-v1:0/invoke-with-response-stream",
+        json={"prompt": "hi", "max_gen_len": 32},
+    )
+    assert response.status_code == 200
+    assert response.headers["x-amzn-bedrock-content-type"] == "application/json"
+
+    chunks = _event_stream_chunks(response)
+    *deltas, end = chunks
+    pieces = [chunk["generation"] for chunk in chunks]
+    assert join_fragmented_text(pieces) == "This is a test"
+    assert all(chunk["stop_reason"] is None for chunk in deltas)
+    assert end["generation_token_count"] == 10
+    assert end["stop_reason"] == "stop"
+    assert end["amazon-bedrock-invocationMetrics"]["outputTokenCount"] == 10
 
 
 def test_embeddings_treat_token_ids_as_one_input(client):
@@ -2958,9 +3113,12 @@ def test_vertex_reports_traffic_type_only_on_its_own_route(client, body, expecte
 
     assert vertex.status_code == gemini.status_code == 200
     vertex_body = vertex.json
+    gemini_body = gemini.json
     assert vertex_body["usageMetadata"].pop("trafficType", None) == "ON_DEMAND"
-    assert "trafficType" not in gemini.json["usageMetadata"]
-    assert vertex_body == gemini.json
+    assert "trafficType" not in gemini_body["usageMetadata"]
+    assert gemini_body["usageMetadata"].pop("serviceTier", None) == "standard"
+    assert "serviceTier" not in vertex_body["usageMetadata"]
+    assert vertex_body == gemini_body
     parts = vertex_body["candidates"][0]["content"]["parts"]
     assert [key for part in parts for key in part] == expected_parts
     if config.get("responseMimeType") == "application/json":
@@ -3234,12 +3392,118 @@ def test_google_stream_reports_text_completion_usage_and_identity(
         }
         if traffic_type is not None and chunk is chunks[-1]:
             expected_usage["trafficType"] = traffic_type
+        elif traffic_type is None and chunk is chunks[-1]:
+            expected_usage["serviceTier"] = "standard"
         assert chunk["usageMetadata"] == expected_usage
         candidates.append(candidate)
         pieces.append("".join(part["text"] for part in candidate["content"]["parts"]))
     assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert not any(candidate.get("finishReason") for candidate in candidates[:-1])
     assert candidates[-1]["finishReason"] == "STOP"
+
+
+@pytest.mark.parametrize(
+    ("requested", "expected"),
+    [
+        (None, "standard"),
+        ("standard", "standard"),
+        ("flex", "flex"),
+        ("priority", "priority"),
+    ],
+)
+@pytest.mark.parametrize("stream", [False, True], ids=["sync", "stream"])
+def test_google_generate_content_reports_service_tier(
+    client, stream, requested, expected
+):
+    action = "streamGenerateContent" if stream else "generateContent"
+    body = {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]}
+    if requested is not None:
+        body["serviceTier"] = requested
+    response = _post_deterministically(
+        client, f"/v1beta/models/gemini-2.5-flash:{action}", body
+    )
+    if stream:
+        chunks = [json.loads(line) for line in response.get_data(as_text=True).splitlines()]
+        assert chunks[-1]["usageMetadata"]["serviceTier"] == expected
+    else:
+        assert response.json["usageMetadata"]["serviceTier"] == expected
+
+
+def test_google_stream_generate_content_tool_calling_round_trip(client):
+    tools = [
+        {
+            "functionDeclarations": [
+                {
+                    "name": "get_current_weather",
+                    "parameters": {
+                        "type": "OBJECT",
+                        "properties": {"location": {"type": "STRING"}},
+                        "required": ["location"],
+                    },
+                }
+            ]
+        }
+    ]
+    first = _post_deterministically(
+        client,
+        "/v1beta/models/gemini-2.0-flash:streamGenerateContent",
+        {
+            "contents": [{"role": "user", "parts": [{"text": "Weather in Seattle?"}]}],
+            "tools": tools,
+            "serviceTier": "flex",
+        },
+    )
+    assert first.mimetype == "application/x-ndjson"
+    first_chunks = [json.loads(line) for line in first.get_data(as_text=True).splitlines()]
+    assert first_chunks[0]["candidates"][0]["content"]["parts"][0]["functionCall"] == {
+        "id": "call_mock_001",
+        "name": "get_current_weather",
+        "args": {"location": "Seattle"},
+    }
+    assert first_chunks[-1]["candidates"][0]["finishReason"] == "STOP"
+    assert first_chunks[-1]["usageMetadata"]["serviceTier"] == "flex"
+
+    second = _post_deterministically(
+        client,
+        "/v1beta/models/gemini-2.0-flash:streamGenerateContent",
+        {
+            "contents": [
+                {"role": "user", "parts": [{"text": "Weather in Seattle?"}]},
+                {
+                    "role": "model",
+                    "parts": [
+                        {
+                            "functionCall": {
+                                "id": "call_mock_001",
+                                "name": "get_current_weather",
+                                "args": {"location": "Seattle"},
+                            }
+                        }
+                    ],
+                },
+                {
+                    "role": "user",
+                    "parts": [
+                        {
+                            "functionResponse": {
+                                "id": "call_mock_001",
+                                "name": "get_current_weather",
+                                "response": {"weather": "70F and sunny"},
+                            }
+                        }
+                    ],
+                },
+            ],
+            "tools": tools,
+        },
+    )
+    second_chunks = [json.loads(line) for line in second.get_data(as_text=True).splitlines()]
+    pieces = [
+        part["text"]
+        for chunk in second_chunks
+        for part in chunk["candidates"][0]["content"]["parts"]
+    ]
+    assert join_fragmented_text(pieces) == "This is a mock streamed response."
 
 
 def test_ollama_chat_calls_an_offered_tool(client):
@@ -3787,3 +4051,145 @@ def test_openai_streaming_json_schema_respects_completion_triggers(client, promp
         assert type(parsed["temperature"]) is int
     else:
         assert content == ("" if empty else "This is a mock streamed response.")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/v1/completions",
+        "/openai/v1/completions",
+        "/openai/deployments/my-dep/completions",
+        "/completions",
+    ],
+)
+def test_openai_legacy_completion(client, path):
+    body = {
+        "model": "davinci-002",
+        "prompt": "Say this is a test",
+        "max_tokens": 16,
+    }
+    response = _post_deterministically(client, path, body)
+    result = response.json
+    assert result["object"] == "text_completion"
+    assert result["model"] == "davinci-002"
+    assert result["choices"] == [
+        {
+            "index": 0,
+            "text": "This is a response from the mock server.",
+            "logprobs": None,
+            "finish_reason": "stop",
+        }
+    ]
+    assert result["usage"] == {
+        "prompt_tokens": 5,
+        "completion_tokens": 9,
+        "total_tokens": 14,
+    }
+
+
+@pytest.mark.parametrize(
+    ("stream_options", "expect_usage"),
+    [
+        (None, False),
+        ({"include_usage": False}, False),
+        ({"include_usage": True}, True),
+    ],
+    ids=["default", "no_usage", "usage"],
+)
+def test_openai_legacy_completion_stream(client, stream_options, expect_usage):
+    body = {
+        "model": "davinci-002",
+        "prompt": "Say this is a test",
+        "stream": True,
+    }
+    if stream_options is not None:
+        body["stream_options"] = stream_options
+    response = _post_deterministically(client, "/v1/completions", body)
+    assert response.mimetype == "text/event-stream"
+    text = response.get_data(as_text=True)
+    assert text.endswith("data: [DONE]\n\n")
+    chunks = [
+        json.loads(line[len("data: ") :])
+        for line in text.splitlines()
+        if line.startswith("data: {")
+    ]
+    assert all(chunk["object"] == "text_completion" for chunk in chunks)
+    assert all(chunk["model"] == "davinci-002" for chunk in chunks)
+    choices = [choice for chunk in chunks for choice in chunk["choices"]]
+    assert join_fragmented_text([choice["text"] for choice in choices]) == (
+        "This is a mock streamed response."
+    )
+    assert [choice["finish_reason"] for choice in choices[:-1]] == [None] * (
+        len(choices) - 1
+    )
+    assert choices[-1]["finish_reason"] == "stop"
+    usage = [chunk["usage"] for chunk in chunks if "usage" in chunk]
+    assert usage == (
+        [{"prompt_tokens": 5, "completion_tokens": 6, "total_tokens": 11}]
+        if expect_usage
+        else []
+    )
+
+
+def test_responses_retrieve_canned_stream_prefix(client):
+    resumed = client.get("/v1/responses/resp-stream-001?stream=true&starting_after=1")
+    assert resumed.status_code == 200
+    assert resumed.mimetype == "text/event-stream"
+    events = [
+        json.loads(line[len("data: ") :])
+        for line in resumed.get_data(as_text=True).splitlines()
+        if line.startswith("data: {")
+    ]
+    assert len(events) == 1
+    assert events[0]["type"] == "response.completed"
+    assert events[0]["sequence_number"] == 2
+    assert events[0]["response"]["id"] == "resp-stream-001"
+    assert events[0]["response"]["instructions"] == "You are a helpful assistant."
+
+    not_resumable = client.get("/v1/responses/resp-mock-001?stream=true&starting_after=1")
+    assert not_resumable.status_code == 400
+
+
+@pytest.mark.parametrize(
+    ("user_input", "expected_status"),
+    [
+        ("What is the weather in Seattle?", "completed"),
+        ("[MOCK_INCOMPLETE] What is the weather in Seattle?", "incomplete"),
+    ],
+    ids=["completed", "incomplete"],
+)
+def test_responses_json_schema_text_format(client, user_input, expected_status):
+    text_format = {
+        "type": "json_schema",
+        "name": "forecast",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "location": {"type": "string"},
+                "temperature": {"type": "integer"},
+                "conditions": {"enum": ["sunny", "cloudy", "rainy"]},
+            },
+            "required": ["location", "temperature", "conditions"],
+            "additionalProperties": False,
+        },
+    }
+    body = {
+        "model": "gpt-4o-mini",
+        "input": user_input,
+        "text": {"format": text_format},
+        "store": False,
+    }
+    response = _post_deterministically(client, "/v1/responses", body)
+    result = response.json
+    assert result["status"] == expected_status
+    content_text = result["output"][0]["content"][0]["text"]
+    if expected_status == "completed":
+        assert result["text"] == {"format": text_format}
+        parsed = json.loads(content_text)
+        assert isinstance(parsed["location"], str)
+        assert type(parsed["temperature"]) is int
+        assert parsed["conditions"] in {"sunny", "cloudy", "rainy"}
+    else:
+        assert "text" not in result
+        assert content_text == "This is a partial response from the mock server."

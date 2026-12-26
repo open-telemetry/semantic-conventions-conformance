@@ -72,12 +72,78 @@
       }
     },
     {
+      "id": "histogram_bucket_boundaries",
+      "message": "Histogram 'gen_ai.client.inference.duration' has explicit bucket boundaries [0.01,0.02,0.04,0.08,0.16,0.32,0.64,1.28,2.56,5.12,10.24,20.48,40.96,81.92]; expected [0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10,30,60].",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.inference.duration",
+      "context": {
+        "actual": [
+          0.01,
+          0.02,
+          0.04,
+          0.08,
+          0.16,
+          0.32,
+          0.64,
+          1.28,
+          2.56,
+          5.12,
+          10.24,
+          20.48,
+          40.96,
+          81.92
+        ],
+        "expected": [
+          0.01,
+          0.025,
+          0.05,
+          0.1,
+          0.25,
+          0.5,
+          1,
+          2.5,
+          5,
+          10,
+          30,
+          60
+        ],
+        "metric": "gen_ai.client.inference.duration"
+      }
+    },
+    {
       "id": "missing_attribute",
       "message": "Attribute 'gen_ai.client.operation.duration' does not exist in the registry.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-audio-preview",
       "context": {
         "attribute_key": "gen_ai.client.operation.duration"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
       }
     },
     {
@@ -115,6 +181,42 @@
       "signal_name": "chat gpt-4o-mini",
       "context": {
         "attribute_key": "gen_ai.client.operation.time_to_first_chunk"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "chat gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.tool.definitions"
       }
     },
     {
@@ -210,6 +312,33 @@
       }
     },
     {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent gpt-4o-audio-preview",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
+      }
+    },
+    {
       "id": "genai_span_name_format",
       "message": "invoke_agent span name should be 'invoke_agent', got 'invoke_agent gpt-4o-audio-preview'",
       "signal_type": "span",
@@ -218,6 +347,33 @@
         "expected_form": "invoke_agent",
         "operation": "invoke_agent",
         "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.input.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.output.messages"
+      }
+    },
+    {
+      "id": "genai_content_json_string",
+      "message": "Attribute 'gen_ai.system_instructions' is a JSON-encoded string; emit a structured AnyValue instead.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent gpt-4o-mini",
+      "context": {
+        "attribute": "gen_ai.system_instructions"
       }
     },
     {

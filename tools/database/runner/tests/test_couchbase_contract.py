@@ -67,7 +67,6 @@ def test_native_couchbase_semantics(operation: str, state: str) -> None:
         "db.couchbase.collection": "_default",
         "db.couchbase.document_id": "conformance:kv",
         "db.operation": operation,
-        "db.couchbase.retries": 0,
     }
     if state != "missing":
         attributes.update(

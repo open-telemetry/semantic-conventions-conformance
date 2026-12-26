@@ -27,6 +27,7 @@ from . import (
     bedrock_agent,
     bedrock_agentcore,
     cohere,
+    colbert,
     google_genai,
     mistral,
     mistral_agents,
@@ -49,6 +50,7 @@ for module in (
     mistral,
     mistral_agents,
     ollama,
+    colbert,
 ):
     app.register_blueprint(module.bp)
 

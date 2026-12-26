@@ -391,12 +391,56 @@ def _responses_called_tool_info(items):
     return called_names, call_ids
 
 
-def _responses_tool_call_response(body, call_index=1):
+def _responses_forced_tool(body):
+    """The tool ``tool_choice`` forces, or ``None`` when none is forced."""
+    tools = body.get("tools") or []
+    tool_choice = body.get("tool_choice")
+    if isinstance(tool_choice, dict) and tool_choice.get("type") == "function":
+        forced = tool_choice.get("name")
+        for tool in tools:
+            if (tool.get("name") or (tool.get("function") or {}).get("name")) == forced:
+                return tool
+    return None
+
+
+def _responses_submit_after_tool(body, request_input):
+    """For DSPy ReAct follow-up turns, call ``submit`` after a tool output."""
+    tools = body.get("tools") or []
+    submit_tool = next(
+        (
+            tool
+            for tool in tools
+            if (tool.get("name") or (tool.get("function") or {}).get("name")) == "submit"
+        ),
+        None,
+    )
+    if submit_tool is None or len(tools) < 2 or not request_input:
+        return None
+    last = request_input[-1]
+    if last.get("role") != "user" or "turn_budget" not in _extract_text_content(last.get("content")):
+        return None
+    # Only the latest call matters: a `submit` from an earlier question in the
+    # history means this is a new question that still needs the tool.
+    last_call = next(
+        (item for item in reversed(request_input[:-1]) if item.get("type") == "function_call"),
+        None,
+    )
+    if last_call is None or last_call.get("name") == "submit":
+        return None
+    if any(
+        item.get("type") == "function_call_output" and item.get("call_id") == last_call.get("call_id")
+        for item in request_input[:-1]
+    ):
+        return submit_tool
+    return None
+
+
+def _responses_tool_call_response(body, call_index=1, tool=None):
     response = copy.deepcopy(RESPONSES_RESPONSE)
     response["id"] = "resp-mock-tool-001"
     response["model"] = body.get("model", response["model"])
     response["tools"] = body.get("tools") or []
-    tool = body.get("tools", [{}])[0]
+    tool = tool if tool is not None else body.get("tools", [{}])[0]
     function = tool.get("function", {})
     tool_name = tool.get("name") or function.get("name")
     response["output"] = [
@@ -585,7 +629,7 @@ def _tool_call_response(body, tool, tool_name, call_id):
     return resp
 
 
-def _stream_tool_call(model, chunk_id, tool, name, call_id):
+def _stream_tool_call(model, chunk_id, tool, name, call_id, user_text=""):
     """Yield the SSE chunks of a streamed tool call.
 
     The call arrives split across deltas, name first and arguments after, the
@@ -621,14 +665,87 @@ def _stream_tool_call(model, chunk_id, tool, name, call_id):
             "created": 1700000000,
             "model": model,
             "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}],
-            "usage": {
-                "prompt_tokens": 50,
-                "completion_tokens": 20,
-                "total_tokens": 70,
-            },
+            "usage": _with_usage_details(
+                {
+                    "prompt_tokens": 50,
+                    "completion_tokens": 20,
+                    "total_tokens": 70,
+                },
+                user_text,
+            ),
         }
     )
 
+    yield "data: [DONE]\n\n"
+
+
+# A real 1x1 PNG, so a client that decodes the generated image gets one.
+CHAT_OUTPUT_IMAGE_URL = (
+    "data:image/png;base64,"
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC"
+)
+
+
+def _with_usage_details(usage, user_text):
+    """Break usage down by cache and reasoning for ``[MOCK_USAGE_DETAILS]``."""
+    if "[MOCK_USAGE_DETAILS]" in user_text:
+        usage["prompt_tokens_details"] = {"cached_tokens": 8, "cache_write_tokens": 3}
+        usage["completion_tokens_details"] = {"reasoning_tokens": 5}
+    return usage
+
+
+def _with_chat_message_extras(body, message, user_text):
+    """Add DeepSeek-style ``reasoning_content`` for ``[MOCK_REASONING_CONTENT]``,
+    and OpenRouter-style generated ``images`` when ``modalities`` asks for images."""
+    if "[MOCK_REASONING_CONTENT]" in user_text:
+        message["reasoning_content"] = "The user asked a question; answer it."
+    if "image" in (body.get("modalities") or []):
+        message["images"] = [{"type": "image_url", "image_url": {"url": CHAT_OUTPUT_IMAGE_URL}}]
+    return message
+
+
+def _stream_chat_audio(model, chunk_id, body):
+    """Yield the SSE chunks of a streamed audio answer.
+
+    Audio arrives in ``delta.audio`` with no ``delta.content``, base64 data and
+    transcript split across chunks, the way OpenAI streams it.
+    """
+    part = CHAT_AUDIO_MESSAGE_PART
+    transcript = part["transcript"].split(" ", 2)
+    deltas = (
+        {"id": part["id"], "data": part["data"][:4], "transcript": " ".join(transcript[:2]) + " "},
+        {"data": part["data"][4:], "transcript": transcript[2]},
+        {"expires_at": part["expires_at"]},
+    )
+    for audio in deltas:
+        yield sse(
+            {
+                "id": chunk_id,
+                "object": "chat.completion.chunk",
+                "created": 1700000000,
+                "model": model,
+                "choices": [{"index": 0, "delta": {"audio": audio}, "finish_reason": None}],
+            }
+        )
+    yield sse(
+        {
+            "id": chunk_id,
+            "object": "chat.completion.chunk",
+            "created": 1700000000,
+            "model": model,
+            "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+            "usage": {
+                "prompt_tokens": 40,
+                "prompt_tokens_details": {
+                    "audio_tokens": 10 if _has_audio_input(body) else 0,
+                    "cached_tokens": 0,
+                },
+                "completion_tokens": 20,
+                "completion_tokens_details": {"audio_tokens": 15, "reasoning_tokens": 0},
+                "total_tokens": 60,
+            },
+        }
+    )
     yield "data: [DONE]\n\n"
 
 
@@ -636,6 +753,7 @@ def _stream_chat(body):
     """Yield SSE chunks for an OpenAI streaming chat completion."""
     model = body.get("model", "gpt-4o-mini")
     chunk_id = "chatcmpl-mock-stream-001"
+    role_delta = {"role": "assistant"} if _wants_audio_output(body) else {"role": "assistant", "content": ""}
 
     yield sse(
         {
@@ -644,7 +762,7 @@ def _stream_chat(body):
             "created": 1700000000,
             "model": model,
             "service_tier": _served_service_tier(body),
-            "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": None}],
+            "choices": [{"index": 0, "delta": role_delta, "finish_reason": None}],
         }
     )
 
@@ -657,9 +775,29 @@ def _stream_chat(body):
     empty = "[MOCK_EMPTY_COMPLETION]" in user_text
     sentinel_finish_reason = None if empty else _chat_sentinel_finish_reason(user_text)
 
+    if not (empty or sentinel_finish_reason) and "[MOCK_REASONING_CONTENT]" in user_text:
+        yield sse(
+            {
+                "id": chunk_id,
+                "object": "chat.completion.chunk",
+                "created": 1700000000,
+                "model": model,
+                "choices": [
+                    {
+                        "index": 0,
+                        "delta": {"reasoning_content": "The user asked a question; answer it."},
+                        "finish_reason": None,
+                    }
+                ],
+            }
+        )
+
     tool_call = None if (empty or sentinel_finish_reason) else _next_tool_call(body)
     if tool_call:
-        yield from _stream_tool_call(model, chunk_id, *tool_call)
+        yield from _stream_tool_call(model, chunk_id, *tool_call, user_text=user_text)
+        return
+    if not (empty or sentinel_finish_reason) and _wants_audio_output(body):
+        yield from _stream_chat_audio(model, chunk_id, body)
         return
 
     content = None if (empty or sentinel_finish_reason) else _text_protocol_tool_call(body, message_text)
@@ -701,11 +839,14 @@ def _stream_chat(body):
                     "finish_reason": sentinel_finish_reason or "stop",
                 }
             ],
-            "usage": {
-                "prompt_tokens": 25,
-                "completion_tokens": 0 if empty else 6,
-                "total_tokens": 25 if empty else 31,
-            },
+            "usage": _with_usage_details(
+                {
+                    "prompt_tokens": 25,
+                    "completion_tokens": 0 if empty else 6,
+                    "total_tokens": 25 if empty else 31,
+                },
+                "" if empty else user_text,
+            ),
         }
     )
 
@@ -750,7 +891,10 @@ def chat_completions(deployment=None):
     # Offered tools with no result for them in this turn: call the tool.
     tool_call = _next_tool_call(body)
     if tool_call:
-        return _tool_call_response(body, *tool_call)
+        resp = _tool_call_response(body, *tool_call)
+        _with_usage_details(resp["usage"], user_text)
+        _with_chat_message_extras(body, resp["choices"][0]["message"], user_text)
+        return resp
 
     # CrewAI planner natural-retry path: a refusal, then a schema-invalid
     # answer, drives CrewAI through three LLM round-trips under one plan span.
@@ -788,6 +932,7 @@ def chat_completions(deployment=None):
         resp = _chat_audio_response(body)
         resp["model"] = body.get("model", resp["model"])
         resp["service_tier"] = _served_service_tier(body)
+        _with_chat_message_extras(body, resp["choices"][0]["message"], user_text)
         return resp
 
     resp = copy.deepcopy(CHAT_RESPONSE)
@@ -796,7 +941,102 @@ def chat_completions(deployment=None):
     resp["choices"][0]["message"]["content"] = _text_protocol_tool_call(
         body, message_text
     ) or _mock_chat_content(body, message_text)
+    _with_usage_details(resp["usage"], user_text)
+    _with_chat_message_extras(body, resp["choices"][0]["message"], user_text)
     return resp
+
+
+COMPLETION_RESPONSE = {
+    "id": "cmpl-mock-001",
+    "object": "text_completion",
+    "created": 1700000000,
+    "model": "gpt-3.5-turbo-instruct",
+    "choices": [
+        {
+            "index": 0,
+            "text": "This is a response from the mock server.",
+            "logprobs": None,
+            "finish_reason": "stop",
+        }
+    ],
+    "usage": {
+        "prompt_tokens": 5,
+        "completion_tokens": 9,
+        "total_tokens": 14,
+    },
+}
+
+
+def _stream_completion(body):
+    """Yield SSE chunks for a legacy streaming completion."""
+    model = body.get("model", COMPLETION_RESPONSE["model"])
+    chunk = {
+        "id": COMPLETION_RESPONSE["id"],
+        "object": "text_completion",
+        "created": 1700000000,
+        "model": model,
+    }
+    pieces = ["This ", "is ", "a ", "mock ", "streamed ", "response."]
+    for index, piece in enumerate(pieces):
+        finish_reason = "stop" if index == len(pieces) - 1 else None
+        yield sse(
+            {
+                **chunk,
+                "choices": [
+                    {
+                        "index": 0,
+                        "text": piece,
+                        "logprobs": None,
+                        "finish_reason": finish_reason,
+                    }
+                ],
+            }
+        )
+    if (body.get("stream_options") or {}).get("include_usage"):
+        yield sse(
+            {
+                **chunk,
+                "choices": [],
+                "usage": {
+                    "prompt_tokens": 5,
+                    "completion_tokens": 6,
+                    "total_tokens": 11,
+                },
+            }
+        )
+    yield "data: [DONE]\n\n"
+
+
+@bp.route("/v1/completions", methods=["POST"])
+@bp.route("/openai/v1/completions", methods=["POST"])
+@bp.route("/openai/deployments/<deployment>/completions", methods=["POST"])
+@bp.route("/completions", methods=["POST"])
+def completions(deployment=None):
+    body = request.get_json(silent=True) or {}
+    if body.get("stream"):
+        return Response(_stream_completion(body), mimetype="text/event-stream")
+    resp = copy.deepcopy(COMPLETION_RESPONSE)
+    resp["model"] = body.get("model", resp["model"])
+    return resp
+
+
+@bp.route("/v1/files", methods=["POST"])
+@bp.route("/openai/v1/files", methods=["POST"])
+@bp.route("/files", methods=["POST"])
+def create_file():
+    upload = request.files.get("file")
+    data = upload.read() if upload is not None else request.get_data()
+    filename = (upload.filename if upload is not None and upload.filename else None) or "upload.bin"
+    purpose = request.form.get("purpose") or "assistants"
+    return {
+        "id": "file-mock-001",
+        "object": "file",
+        "bytes": len(data),
+        "created_at": 1700000000,
+        "filename": filename,
+        "purpose": purpose,
+        "status": "processed",
+    }
 
 
 @bp.route("/v1/embeddings", methods=["POST"])
@@ -917,8 +1157,16 @@ def responses():
     # from being called again after the user asks a second question.
     called, _ = _responses_called_tool_info(_responses_current_turn(request_input))
     _, call_ids = _responses_called_tool_info(request_input)
-    if not incomplete and body.get("tools") and "agent_reference" not in body and not (offered & called):
-        resp = _responses_tool_call_response(body, call_index=len(set(call_ids)) + 1)
+    forced_tool = _responses_forced_tool(body) or _responses_submit_after_tool(body, request_input)
+    if (
+        not incomplete
+        and body.get("tools")
+        and "agent_reference" not in body
+        and (forced_tool is not None or not (offered & called))
+    ):
+        resp = _responses_tool_call_response(
+            body, call_index=len(set(call_ids)) + 1, tool=forced_tool
+        )
         if background_stream:
             return _start_background_stream(body, resp)
         if store:
@@ -930,6 +1178,12 @@ def responses():
     resp["tools"] = body.get("tools") or []
     if body.get("instructions") is not None:
         resp["instructions"] = body["instructions"]
+    text_format = (body.get("text") or {}).get("format") or {}
+    if not incomplete and text_format.get("type") == "json_schema":
+        resp["text"] = {"format": text_format}
+        resp["output"][0]["content"][0]["text"] = json.dumps(
+            mock_json_schema_value(text_format.get("schema"))
+        )
     context_management = body.get("context_management") or []
     if any(item.get("type") == "compaction" for item in context_management if isinstance(item, dict)):
         resp["output"][0]["content"][0]["text"] = "Great question. Here is Jevons Paradox in simple terms."
@@ -1092,6 +1346,9 @@ def retrieve_response(response_id):
     if stored is None:
         stored = copy.deepcopy(RESPONSES_RESPONSE)
         stored["id"] = response_id
+        if response_id.startswith("resp-stream"):
+            stored["instructions"] = "You are a helpful assistant."
+            resumable = True
     # A streaming retrieve resumes the response stream from `starting_after`,
     # OpenAI's cursor for the last event the caller already received.
     if stream:

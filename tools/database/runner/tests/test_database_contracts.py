@@ -12,7 +12,12 @@ import pytest
 
 from database_conformance import classify_span
 from opentelemetry.conformance import load_spec
-from opentelemetry.conformance._checks import ObservedSpan, _check_spans, check
+from opentelemetry.conformance._checks import (
+    ObservedSpan,
+    _check_spans,
+    _undeclared_spans,
+    check,
+)
 
 
 class Report(dict[str, Any]):
@@ -268,9 +273,14 @@ def test_hbase_contract_requires_the_native_workload_span(
     assert [
         finding
         for finding in findings.violations
-        if not finding.startswith("[contract_attribute_mismatch]")
+        if not finding.startswith(
+            ("[contract_attribute_mismatch]", "[contract_undeclared_span]")
+        )
     ] == ["[deprecated_attribute] Legacy HBase attributes"]
-    if findings.contract_checks:
+    if any(
+        check["id"] == "contract_attribute_mismatch"
+        for check in findings.contract_checks
+    ):
         assert scenario == "batch"
     assert classify_span(f"{operation} {table}", kind, attributes) == (
         {"hbase.client.operation"}
@@ -306,30 +316,29 @@ def test_hbase_batch_requires_native_put_operations(
     )
 
 
-def test_hbase_contract_rejects_unrelated_client_spans() -> None:
+def test_hbase_contract_reports_unrelated_client_spans() -> None:
     root = Path(__file__).resolve().parents[4]
     spec = load_spec(
         root / "scenarios/database/java/hbase/hbase-client/native"
     ).scenarios["get"]
-    failures = _check_spans(
-        spec,
-        [
-            ObservedSpan(
-                "GET conformance:items",
-                "CLIENT",
-                {
-                    "db.system": "hbase",
-                    "db.operation": "GET",
-                    "db.hbase.table": "conformance:items",
-                    "db.name": "conformance",
-                    "db.connection_string": "127.0.0.1:16000",
-                },
-            ),
-            ObservedSpan("unrelated", "CLIENT", {}),
-        ],
-    )
-    assert len(failures) == 1
-    assert "1 undeclared span(s): ['unrelated']" in failures[0]
+    spans = [
+        ObservedSpan(
+            "GET conformance:items",
+            "CLIENT",
+            {
+                "db.system": "hbase",
+                "db.operation": "GET",
+                "db.hbase.table": "conformance:items",
+                "db.name": "conformance",
+                "db.connection_string": "127.0.0.1:16000",
+            },
+        ),
+        ObservedSpan("unrelated", "CLIENT", {}),
+    ]
+    assert not _check_spans(spec, spans)
+    assert [
+        finding["signal_name"] for finding in _undeclared_spans(spec, spans)
+    ] == ["unrelated"]
 
 
 def test_hbase_native_package_keeps_emission_checks_without_waivers_or_agent() -> (
