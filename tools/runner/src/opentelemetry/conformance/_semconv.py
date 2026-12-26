@@ -90,20 +90,35 @@ def _spans(
     Every other span goes into the one entry for spans of no type, which lists
     only the names no registry defines.
     """
-    # A span type is recognised by what it carried, so one with no attributes
-    # is dropped; a bare event or metric still happened.
-    recorded = _signals(
-        observed.spans, declared, observed.undefined_attributes, bare=False
-    )
-    unclassified = {
-        name
-        for span_type, carried in observed.spans.items()
-        if span_type not in recorded
-        for name in carried & observed.undefined_attributes
+    attributes = {
+        name: _attributes(definition) for name, definition in declared.items()
     }
-    if unclassified:
-        recorded[UNCLASSIFIED] = sorted(unclassified)
-    return dict(sorted(recorded.items()))
+    # A run supplied as unions alone has one set of names per type.
+    shapes = observed.span_shapes or {
+        (frozenset({name}), frozenset(names))
+        for name, names in observed.spans.items()
+    }
+    recorded: dict[str, set[str]] = {}
+    for candidates, names in shapes:
+        undefined = names & observed.undefined_attributes
+        matched = False
+        for candidate in candidates:
+            if candidate not in attributes:
+                continue
+            covered = names & attributes[candidate]
+            if covered:
+                recorded.setdefault(candidate, set()).update(covered, undefined)
+                matched = True
+        if not matched and undefined:
+            recorded.setdefault(UNCLASSIFIED, set()).update(undefined)
+    return {key: sorted(value) for key, value in sorted(recorded.items())}
+
+
+def _attributes(definition: Mapping[str, Any]) -> set[str]:
+    attributes = set(definition["attributes"])
+    for refinement in definition.get("refinements", {}).values():
+        attributes.update(refinement["attributes"])
+    return attributes
 
 
 def _signals(
@@ -111,8 +126,6 @@ def _signals(
     declared: Mapping[str, Any],
     undefined_attributes: "set[str]",
     undefined_signals: "set[str] | frozenset[str]" = frozenset(),
-    *,
-    bare: bool = True,
 ) -> dict[str, list[str]]:
     """Which of each declared signal's attributes the run carried.
 
@@ -125,14 +138,8 @@ def _signals(
             if name in undefined_signals:
                 recorded[name] = sorted(carried)
             continue
-        definition = declared[name]
-        attributes = set(definition["attributes"])
-        for refinement in definition.get("refinements", {}).values():
-            attributes.update(refinement["attributes"])
-        if attributes & carried or bare:
-            recorded[name] = sorted(
-                (attributes | undefined_attributes) & carried
-            )
+        attributes = _attributes(declared[name])
+        recorded[name] = sorted((attributes | undefined_attributes) & carried)
     return recorded
 
 

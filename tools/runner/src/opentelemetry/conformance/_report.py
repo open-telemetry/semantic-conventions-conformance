@@ -6,7 +6,8 @@
 One :class:`Observed` over every report in a directory: per span type, per
 metric and per event, the attribute names the run carried on it at least once.
 An attribute missing where the registry requires it is a weaver violation, not
-a coverage gap, so the union is all a reduction needs.
+a coverage gap. To place undefined names, we also keep which attribute names
+occurred together on spans with the same candidate types.
 
 A span becomes a span *type* through a ``classify`` callable — the registry
 declares what a type carries but not how to recognise one, so that knowledge
@@ -35,6 +36,7 @@ ClassifySpan = Callable[[str, str, Mapping[str, object]], "set[str]"]
 
 _Json = Mapping[str, object]
 Carried = dict[str, "set[str]"]
+_SpanShape = tuple[frozenset[str], frozenset[str]]
 
 
 # The weaver advice level a coverage file records as a finding.
@@ -103,6 +105,7 @@ class Observed:
     undefined_attributes: set[str] = field(default_factory=set[str])
     undefined_metrics: set[str] = field(default_factory=set[str])
     undefined_events: set[str] = field(default_factory=set[str])
+    span_shapes: set[_SpanShape] = field(default_factory=set[_SpanShape])
 
 
 def _all_advice(document: object) -> Iterator[_Json]:
@@ -261,6 +264,7 @@ def _read_sample(
         if span_types is None:
             span_types = classify(name, kind, attributes)
 
+        observed.span_shapes.add((frozenset(span_types), frozenset(names)))
         for span_type in span_types or {UNCLASSIFIED}:
             observed.spans.setdefault(span_type, set()).update(names)
 

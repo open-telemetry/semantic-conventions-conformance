@@ -525,6 +525,44 @@ def test_an_undefined_name_is_listed_when_its_span_type_is_not(
     assert data["spans"] == {UNCLASSIFIED: ["acme.tier"]}
 
 
+def test_span_samples_must_each_match_before_sharing_coverage(
+    tmp_path,
+) -> None:
+    write_report(
+        tmp_path,
+        "one",
+        samples=[
+            span_sample("server", attribute("http.route")),
+            span_sample(
+                "server",
+                attribute("url.scheme"),
+                *carrying("acme.a")["attributes"],
+            ),
+            span_sample("server", *carrying("acme.b")["attributes"]),
+        ],
+    )
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {
+        "http.server": ["acme.a", "http.route", "url.scheme"],
+        UNCLASSIFIED: ["acme.b"],
+    }
+
+
+def test_one_matching_candidate_keeps_a_span_classified(tmp_path) -> None:
+    sample = span_sample(
+        "server", attribute("http.route"), *carrying("acme.a")["attributes"]
+    )
+    write_report(tmp_path, "one", samples=[sample])
+
+    observed = read(tmp_path, lambda *_: {"http.server", "http.internal"})
+
+    assert _reduce(observed, MODEL)["spans"] == {
+        "http.server": ["acme.a", "http.route"]
+    }
+
+
 def test_spans_of_no_type_without_undefined_names_add_no_entry(
     tmp_path,
 ) -> None:
