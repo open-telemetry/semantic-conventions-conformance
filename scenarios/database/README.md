@@ -39,7 +39,8 @@ its legacy attributes.
 
 ## Running a package
 
-See the [Java run instructions](java/README.md#running-a-package) for setup and
+See the [Java](java/README.md#running-a-package) or
+[Python](python/README.md#running-a-package) run instructions for setup and
 package commands.
 
 [database]: https://opentelemetry.io/docs/specs/semconv/db/

@@ -1,8 +1,8 @@
 # SQL database conformance test client
 
 SQL workloads shared across languages so adapters measure the same operations.
-JDBC packages use these contracts. Other clients can reuse them when their
-scenario shapes and telemetry expectations match. The
+JDBC and psycopg packages use these contracts. Other clients can reuse them
+when their scenario shapes and telemetry expectations match. The
 [R2DBC workload](../../../scenarios/database/java/shared/postgresql/r2dbc/README.md) uses a
 separate named contract for its different telemetry and handled-error coverage.
 
@@ -85,3 +85,5 @@ Each language gets a small SQL helper that parses the selected action:
 
 - [`java/`](java) provides `SqlContract`, and JDBC scenarios translate numbered
   placeholders and stored procedures into JDBC calls.
+- [`python/`](python) provides `otel_sql_test_client`, whose `selected_scenario`
+  returns the operation for a Python client to run.

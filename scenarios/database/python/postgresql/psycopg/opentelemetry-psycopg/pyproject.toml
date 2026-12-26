@@ -1,0 +1,20 @@
+[project]
+name = "psycopg-opentelemetry-conformance"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]==3.3.11",
+    "opentelemetry-api==1.46.2",
+    "opentelemetry-sdk==1.46.2",
+    "opentelemetry-exporter-otlp-proto-grpc==1.46.2",
+    "opentelemetry-instrumentation-psycopg==0.67b2",
+    "otel-conformance-python",
+    "otel-sql-test-client",
+]
+
+[tool.uv.sources]
+otel-conformance-python = { path = "../../../../../../tools/python", editable = true }
+otel-sql-test-client = { path = "../../../../../../tools/database/sql-test-client/python", editable = true }
+
+[tool.uv]
+package = false
