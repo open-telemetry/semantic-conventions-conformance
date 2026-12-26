@@ -1,32 +1,79 @@
 {
   "spans": {
     "gen_ai.client.inference": [
+      "gen_ai.event.end_time",
+      "gen_ai.event.start_time",
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.model",
+      "gen_ai.server.time_to_first_token",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens"
+      "gen_ai.usage.output_tokens",
+      "gen_ai.usage.total_tokens"
     ],
     "gen_ai.execute_tool": [
+      "gen_ai.event.end_time",
+      "gen_ai.event.start_time",
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.id",
       "gen_ai.tool.call.result",
       "gen_ai.tool.description",
-      "gen_ai.tool.name"
+      "gen_ai.tool.json_schema",
+      "gen_ai.tool.name",
+      "gen_ai.tool.status"
     ],
     "gen_ai.invoke_agent.internal": [
       "gen_ai.agent.name",
+      "gen_ai.agent.tools",
+      "gen_ai.event.end_time",
+      "gen_ai.event.start_time",
       "gen_ai.operation.name",
       "gen_ai.request.model",
       "gen_ai.system_instructions",
       "gen_ai.tool.definitions",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens"
+      "gen_ai.usage.output_tokens",
+      "gen_ai.usage.total_tokens"
+    ],
+    "unclassified spans": [
+      "event_loop.cycle_id",
+      "event_loop.parent_cycle_id",
+      "gen_ai.event.end_time",
+      "gen_ai.event.start_time"
     ]
   },
   "events": {},
-  "metrics": {},
+  "metrics": {
+    "strands.event_loop.cycle_count": [
+      "event_loop_cycle_id"
+    ],
+    "strands.event_loop.cycle_duration": [
+      "event_loop_cycle_id"
+    ],
+    "strands.event_loop.end_cycle": [
+      "event_loop_cycle_id"
+    ],
+    "strands.event_loop.input.tokens": [],
+    "strands.event_loop.latency": [],
+    "strands.event_loop.output.tokens": [],
+    "strands.event_loop.start_cycle": [
+      "event_loop_cycle_id"
+    ],
+    "strands.model.time_to_first_token": [],
+    "strands.tool.call_count": [
+      "tool_name",
+      "tool_use_id"
+    ],
+    "strands.tool.duration": [
+      "tool_name",
+      "tool_use_id"
+    ],
+    "strands.tool.success_count": [
+      "tool_name",
+      "tool_use_id"
+    ]
+  },
   "entities": {},
   "findings": [
     {
@@ -54,177 +101,43 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'event_loop_cycle_id' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.cycle_count",
-      "context": {
-        "attribute_key": "event_loop_cycle_id"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.cycle_count"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'event_loop_cycle_id' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.cycle_duration",
-      "context": {
-        "attribute_key": "event_loop_cycle_id"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.cycle_duration"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'event_loop_cycle_id' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.end_cycle",
-      "context": {
-        "attribute_key": "event_loop_cycle_id"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.end_cycle"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.input.tokens"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.latency"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.output.tokens"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'event_loop_cycle_id' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.start_cycle",
-      "context": {
-        "attribute_key": "event_loop_cycle_id"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.event_loop.start_cycle"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.model.time_to_first_token"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool_name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.call_count",
-      "context": {
-        "attribute_key": "tool_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool_use_id' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.call_count",
-      "context": {
-        "attribute_key": "tool_use_id"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.call_count"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool_name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.duration",
-      "context": {
-        "attribute_key": "tool_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool_use_id' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.duration",
-      "context": {
-        "attribute_key": "tool_use_id"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.duration"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool_name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.success_count",
-      "context": {
-        "attribute_key": "tool_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool_use_id' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.success_count",
-      "context": {
-        "attribute_key": "tool_use_id"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "strands.tool.success_count"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.event.end_time' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.event.end_time' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "chat",
       "context": {
-        "attribute_key": "gen_ai.event.end_time"
+        "attribute_key": "gen_ai.event.end_time",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.event.start_time' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.event.start_time' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "chat",
       "context": {
-        "attribute_key": "gen_ai.event.start_time"
+        "attribute_key": "gen_ai.event.start_time",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.server.time_to_first_token' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "chat",
+      "context": {
+        "attribute_key": "gen_ai.server.time_to_first_token",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.usage.total_tokens' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "chat",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens",
+        "namespace": "gen_ai"
       }
     },
     {
@@ -243,15 +156,6 @@
       "signal_name": "chat",
       "context": {
         "attribute": "gen_ai.output.messages"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.server.time_to_first_token' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat",
-      "context": {
-        "attribute_key": "gen_ai.server.time_to_first_token"
       }
     },
     {
@@ -287,15 +191,6 @@
           "note": "Replaced by `gen_ai.usage.input_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat",
-      "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
       }
     },
     {
@@ -369,39 +264,23 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'event_loop.cycle_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.event.end_time' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "execute_event_loop_cycle",
       "context": {
-        "attribute_key": "event_loop.cycle_id"
+        "attribute_key": "gen_ai.event.end_time",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'event_loop.parent_cycle_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.event.start_time' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "execute_event_loop_cycle",
       "context": {
-        "attribute_key": "event_loop.parent_cycle_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.event.end_time' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_event_loop_cycle",
-      "context": {
-        "attribute_key": "gen_ai.event.end_time"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.event.start_time' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_event_loop_cycle",
-      "context": {
-        "attribute_key": "gen_ai.event.start_time"
+        "attribute_key": "gen_ai.event.start_time",
+        "namespace": "gen_ai"
       }
     },
     {
@@ -432,21 +311,43 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.event.end_time' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.event.end_time' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "execute_tool get_current_weather",
       "context": {
-        "attribute_key": "gen_ai.event.end_time"
+        "attribute_key": "gen_ai.event.end_time",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.event.start_time' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.event.start_time' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "execute_tool get_current_weather",
       "context": {
-        "attribute_key": "gen_ai.event.start_time"
+        "attribute_key": "gen_ai.event.start_time",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.tool.json_schema' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute_key": "gen_ai.tool.json_schema",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.tool.status' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "execute_tool get_current_weather",
+      "context": {
+        "attribute_key": "gen_ai.tool.status",
+        "namespace": "gen_ai"
       }
     },
     {
@@ -468,24 +369,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.tool.json_schema' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "gen_ai.tool.json_schema"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.tool.status' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "gen_ai.tool.status"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'execute_tool get_current_weather' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -495,30 +378,43 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.agent.tools' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.agent.tools' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "invoke_agent weather_assistant",
       "context": {
-        "attribute_key": "gen_ai.agent.tools"
+        "attribute_key": "gen_ai.agent.tools",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.event.end_time' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.event.end_time' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "invoke_agent weather_assistant",
       "context": {
-        "attribute_key": "gen_ai.event.end_time"
+        "attribute_key": "gen_ai.event.end_time",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.event.start_time' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.event.start_time' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "invoke_agent weather_assistant",
       "context": {
-        "attribute_key": "gen_ai.event.start_time"
+        "attribute_key": "gen_ai.event.start_time",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.usage.total_tokens' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "invoke_agent weather_assistant",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens",
+        "namespace": "gen_ai"
       }
     },
     {
@@ -604,15 +500,6 @@
           "note": "Replaced by `gen_ai.usage.input_tokens`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "invoke_agent weather_assistant",
-      "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
       }
     },
     {

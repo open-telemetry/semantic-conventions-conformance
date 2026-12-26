@@ -1,12 +1,26 @@
 {
   "spans": {
     "gen_ai.client.embeddings": [
+      "embedding.embeddings.0.embedding.text",
+      "embedding.embeddings.0.embedding.vector",
+      "embedding.embeddings.1.embedding.text",
+      "embedding.embeddings.1.embedding.vector",
+      "embedding.invocation_parameters",
+      "embedding.model_name",
       "gen_ai.embeddings.dimension.count",
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.encoding_formats",
       "gen_ai.request.model",
-      "gen_ai.usage.input_tokens"
+      "gen_ai.usage.input_tokens",
+      "input.mime_type",
+      "input.value",
+      "llm.system",
+      "llm.token_count.prompt",
+      "llm.token_count.total",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ],
     "gen_ai.client.inference": [
       "gen_ai.input.messages",
@@ -30,7 +44,52 @@
       "gen_ai.usage.cache_read.input_tokens",
       "gen_ai.usage.cache_write.input_tokens",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens"
+      "gen_ai.usage.output_tokens",
+      "input.mime_type",
+      "input.value",
+      "llm.choices.0.completion.text",
+      "llm.finish_reason",
+      "llm.input_messages.0.message.content",
+      "llm.input_messages.0.message.role",
+      "llm.input_messages.1.message.content",
+      "llm.input_messages.1.message.contents.0.message_content.text",
+      "llm.input_messages.1.message.contents.0.message_content.type",
+      "llm.input_messages.1.message.contents.1.message_content.image.image.url",
+      "llm.input_messages.1.message.contents.1.message_content.type",
+      "llm.input_messages.1.message.role",
+      "llm.input_messages.2.message.role",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.function.name",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.id",
+      "llm.input_messages.3.message.content",
+      "llm.input_messages.3.message.role",
+      "llm.input_messages.3.message.tool_call_id",
+      "llm.invocation_parameters",
+      "llm.model_name",
+      "llm.output_messages.0.message.content",
+      "llm.output_messages.0.message.contents.0.message_content.text",
+      "llm.output_messages.0.message.contents.0.message_content.type",
+      "llm.output_messages.0.message.role",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+      "llm.output_messages.1.message.contents.0.message_content.text",
+      "llm.output_messages.1.message.contents.0.message_content.type",
+      "llm.output_messages.1.message.role",
+      "llm.prompts.0.prompt.text",
+      "llm.system",
+      "llm.token_count.completion",
+      "llm.token_count.completion_details.audio",
+      "llm.token_count.completion_details.reasoning",
+      "llm.token_count.prompt",
+      "llm.token_count.prompt_details.audio",
+      "llm.token_count.prompt_details.cache_read",
+      "llm.token_count.prompt_details.cache_write",
+      "llm.token_count.total",
+      "llm.tools.0.tool.json_schema",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {},
@@ -74,339 +133,6 @@
       "signal_name": "ChatCompletion",
       "context": {
         "attribute": "gen_ai.tool.definitions"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.finish_reason' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.finish_reason"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.0.message_content.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.0.message_content.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.1.message_content.image.image.url' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.1.message_content.image.image.url"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.1.message_content.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.1.message_content.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.tool_call_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.tool_call_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.invocation_parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.model_name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.model_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.system' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.system"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.token_count.completion"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion_details.audio' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.token_count.completion_details.audio"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.token_count.completion_details.reasoning"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.token_count.prompt"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt_details.audio' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.token_count.prompt_details.audio"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt_details.cache_read' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.token_count.prompt_details.cache_read"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.token_count.total"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.tools.0.tool.json_schema' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "llm.tools.0.tool.json_schema"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatCompletion",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {
@@ -489,132 +215,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.choices.0.completion.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.choices.0.completion.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.finish_reason' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.finish_reason"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.invocation_parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.model_name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.model_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.prompts.0.prompt.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.prompts.0.prompt.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.system' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.system"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.token_count.completion"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.token_count.prompt"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "llm.token_count.total"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Completion",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
       "id": "genai_span_kind_unexpected",
       "message": "Span 'Completion' (operation 'text_completion') has kind 'internal'; semconv expects one of [\"client\"]",
       "signal_type": "span",
@@ -662,132 +262,6 @@
         "expected_form": "text_completion gpt-3.5-turbo-instruct",
         "operation": "text_completion",
         "template": "{gen_ai.operation.name} {gen_ai.request.model}"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'embedding.embeddings.0.embedding.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "embedding.embeddings.0.embedding.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'embedding.embeddings.0.embedding.vector' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "embedding.embeddings.0.embedding.vector"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'embedding.embeddings.1.embedding.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "embedding.embeddings.1.embedding.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'embedding.embeddings.1.embedding.vector' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "embedding.embeddings.1.embedding.vector"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'embedding.invocation_parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "embedding.invocation_parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'embedding.model_name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "embedding.model_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.system' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "llm.system"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "llm.token_count.prompt"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "llm.token_count.total"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "CreateEmbeddings",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {
@@ -865,357 +339,6 @@
       "signal_name": "Response",
       "context": {
         "attribute": "gen_ai.tool.definitions"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.0.message_content.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.0.message_content.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.1.message_content.image.image.url' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.1.message_content.image.image.url"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.1.message_content.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.1.message_content.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.tool_call_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.tool_call_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.invocation_parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.model_name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.model_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.contents.0.message_content.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.contents.0.message_content.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.contents.0.message_content.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.contents.0.message_content.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.1.message.contents.0.message_content.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.1.message.contents.0.message_content.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.1.message.contents.0.message_content.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.1.message.contents.0.message_content.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.1.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.output_messages.1.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.system' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.system"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.token_count.completion"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.token_count.completion_details.reasoning"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.token_count.prompt"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt_details.cache_read' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.token_count.prompt_details.cache_read"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt_details.cache_write' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.token_count.prompt_details.cache_write"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.token_count.total"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.tools.0.tool.json_schema' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "llm.tools.0.tool.json_schema"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Response",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {

@@ -47,6 +47,26 @@
       "server.address",
       "server.port",
       "url.scheme"
+    ],
+    "target.info": [
+      "cloud.platform",
+      "cloud.provider",
+      "cloud.region",
+      "cloud.resource_id",
+      "host.id",
+      "host.name",
+      "host.type",
+      "instance",
+      "job",
+      "os.type",
+      "os.version",
+      "service.instance.id",
+      "service.name",
+      "telemetry.distro.name",
+      "telemetry.distro.version",
+      "telemetry.sdk.language",
+      "telemetry.sdk.name",
+      "telemetry.sdk.version"
     ]
   },
   "entities": {
@@ -141,30 +161,6 @@
           "present": true
         }
       }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'instance' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "target.info",
-      "context": {
-        "attribute_key": "instance"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'job' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "target.info",
-      "context": {
-        "attribute_key": "job"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "target.info"
     }
   ]
 }

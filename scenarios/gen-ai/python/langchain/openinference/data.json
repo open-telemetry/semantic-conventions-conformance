@@ -13,19 +13,77 @@
       "gen_ai.response.finish_reasons",
       "gen_ai.tool.definitions",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens"
+      "gen_ai.usage.output_tokens",
+      "input.mime_type",
+      "input.value",
+      "llm.finish_reason",
+      "llm.input_messages.0.message.content",
+      "llm.input_messages.0.message.role",
+      "llm.input_messages.1.message.content",
+      "llm.input_messages.1.message.role",
+      "llm.input_messages.2.message.name",
+      "llm.input_messages.2.message.role",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.function.name",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.id",
+      "llm.input_messages.3.message.content",
+      "llm.input_messages.3.message.name",
+      "llm.input_messages.3.message.role",
+      "llm.input_messages.3.message.tool_call_id",
+      "llm.invocation_parameters",
+      "llm.model_name",
+      "llm.output_messages.0.message.content",
+      "llm.output_messages.0.message.role",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+      "llm.provider",
+      "llm.system",
+      "llm.token_count.completion",
+      "llm.token_count.prompt",
+      "llm.token_count.total",
+      "llm.tools.0.tool.json_schema",
+      "metadata",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ],
     "gen_ai.execute_tool": [
       "gen_ai.operation.name",
       "gen_ai.tool.call.result",
       "gen_ai.tool.description",
       "gen_ai.tool.name",
-      "gen_ai.tool.type"
+      "gen_ai.tool.type",
+      "input.value",
+      "metadata",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value",
+      "tool.description",
+      "tool.name"
     ],
     "gen_ai.retrieval": [
       "gen_ai.operation.name",
       "gen_ai.retrieval.documents",
-      "gen_ai.retrieval.query.text"
+      "gen_ai.retrieval.query.text",
+      "input.value",
+      "metadata",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value",
+      "retrieval.documents.0.document.content",
+      "retrieval.documents.1.document.content"
+    ],
+    "unclassified spans": [
+      "input.mime_type",
+      "input.value",
+      "llm.input_messages.0.message.content",
+      "llm.input_messages.0.message.role",
+      "llm.prompt_template.template",
+      "metadata",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {},
@@ -69,303 +127,6 @@
       "signal_name": "ChatOpenAI",
       "context": {
         "attribute": "gen_ai.tool.definitions"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.finish_reason' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.finish_reason"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.tool_call_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.tool_call_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.invocation_parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.model_name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.model_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.provider' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.provider"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.system' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.system"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.token_count.completion"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.token_count.prompt"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.token_count.total"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.tools.0.tool.json_schema' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "llm.tools.0.tool.json_schema"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatOpenAI",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {
@@ -452,51 +213,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatPromptTemplate",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.prompt_template.template' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatPromptTemplate",
-      "context": {
-        "attribute_key": "llm.prompt_template.template"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatPromptTemplate",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatPromptTemplate",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ChatPromptTemplate",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'ChatPromptTemplate' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -512,69 +228,6 @@
       "signal_name": "VectorStoreRetriever",
       "context": {
         "attribute": "gen_ai.retrieval.documents"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "VectorStoreRetriever",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "VectorStoreRetriever",
-      "context": {
-        "attribute_key": "metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "VectorStoreRetriever",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "VectorStoreRetriever",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "VectorStoreRetriever",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'retrieval.documents.0.document.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "VectorStoreRetriever",
-      "context": {
-        "attribute_key": "retrieval.documents.0.document.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'retrieval.documents.1.document.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "VectorStoreRetriever",
-      "context": {
-        "attribute_key": "retrieval.documents.1.document.content"
       }
     },
     {
@@ -608,111 +261,12 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "conformance_workflow",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "conformance_workflow",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "conformance_workflow",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "conformance_workflow",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'conformance_workflow' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
       "signal_name": "conformance_workflow",
       "context": {
         "status_code": "ok"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather",
-      "context": {
-        "attribute_key": "metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.description' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather",
-      "context": {
-        "attribute_key": "tool.description"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather",
-      "context": {
-        "attribute_key": "tool.name"
       }
     },
     {
@@ -745,78 +299,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "model",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
       "id": "deprecated",
       "message": "Attribute 'session.id' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry Client-Side semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-client-side).\n'.",
       "signal_type": "span",
@@ -839,129 +321,12 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "tools",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "tools",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "tools",
-      "context": {
-        "attribute_key": "metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "tools",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "tools",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "tools",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'tools' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
       "signal_name": "tools",
       "context": {
         "status_code": "ok"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'metadata' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "attribute_key": "metadata"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {

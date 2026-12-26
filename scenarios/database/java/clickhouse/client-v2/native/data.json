@@ -1,6 +1,9 @@
 {
   "spans": {
     "db.client.operation": [
+      "clickhouse.query_id",
+      "clickhouse.response.read_bytes",
+      "clickhouse.response.read_rows",
       "db.namespace",
       "db.query.text",
       "db.response.returned_rows",
@@ -45,33 +48,6 @@
         "expected": {
           "present": true
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'clickhouse.query_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "QUERY conformance",
-      "context": {
-        "attribute_key": "clickhouse.query_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'clickhouse.response.read_bytes' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "QUERY conformance",
-      "context": {
-        "attribute_key": "clickhouse.response.read_bytes"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'clickhouse.response.read_rows' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "QUERY conformance",
-      "context": {
-        "attribute_key": "clickhouse.response.read_rows"
       }
     },
     {

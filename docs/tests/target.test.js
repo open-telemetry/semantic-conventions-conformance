@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { load } from "../assets/data.js";
+import { UNCLASSIFIED, load, signalKey } from "../assets/data.js";
 import { split } from "../assets/route.js";
 import view, { title } from "../assets/views/target.js";
 import signals from "../assets/views/signals.js";
@@ -33,7 +33,7 @@ function detailed() {
       ],
       findings: [
         {
-          id: "missing_attribute",
+          id: "extends_namespace",
           message: "Extra attribute",
           signal_type: "metric",
           signal_name: "db.duration",
@@ -121,7 +121,7 @@ test("header, verdict, section order and comparison links", async (t) => {
   );
   assert.equal(
     page.querySelector(".verdict-sub").textContent,
-    "1/1 required and 0/1 recommended attributes emitted across 4 signals. 1 name emitted that the registry doesn't define.",
+    "1/1 required and 0/1 recommended attributes emitted across 4 signals. 1 finding about undefined names.",
   );
   assert.equal(page.querySelector(".verdict-mark").textContent, "!");
   assert.match(
@@ -270,6 +270,41 @@ for (const [id, context] of [
   });
 }
 
+test("only namespace findings describe a name as extending a namespace", async (t) => {
+  const document = report([
+    target({
+      findings: [
+        {
+          id: "extends_namespace",
+          message: "'db.made_up' is in the 'db' namespace",
+          signal_type: "metric",
+          signal_name: "db.duration",
+          context: { attribute_key: "db.made_up", namespace: "db" },
+        },
+        {
+          id: "missing_attribute",
+          message: "Unknown attribute 'acme.step'",
+          signal_type: "metric",
+          signal_name: "db.duration",
+          context: { attribute_key: "acme.step" },
+        },
+      ],
+    }),
+  ]);
+  await setup(t, document);
+  const page = view(await load(), document.targets[0].id);
+  assert.match(
+    page.querySelector(".verdict-sub").textContent,
+    /2 findings about undefined names\.$/,
+  );
+  const [row, legacy] = attention(page, "Not in the registry");
+  assert.match(row.textContent, /^db\.made_upName in a registry namespace/);
+  assert.match(legacy.textContent, /^acme\.stepAttribute not in the registry/);
+  assert.doesNotMatch(legacy.textContent, /namespace/);
+  assert.equal(row.querySelector("a"), null);
+  assert.equal(attention(page, "Breaks the convention").length, 0);
+});
+
 for (const unknown of [false, true]) {
   test(`coverage is unassessed with ${unknown ? "only undeclared" : "no"} signals`, async (t) => {
     const document = report([
@@ -401,6 +436,7 @@ test("findings are grouped, and where-chips open the signal they name", async (t
   assert.deepEqual(column("emitted"), ["db.system"]);
   assert.deepEqual(column("missing"), ["db.namespace"]);
   assert.deepEqual(column("extra"), ["extra"]);
+  assert.equal(detail.querySelector('[data-column="extra"] a'), null);
   assert.equal(
     split(detail.querySelector(".compare").getAttribute("href")).path,
     "/signals/metric:db.duration",
@@ -410,6 +446,11 @@ test("findings are grouped, and where-chips open the signal they name", async (t
 
   const unknown = rows.find((row) => row.dataset.signal === "metric:unknown");
   assert.match(unknown.nextElementSibling.textContent, /no declaration/);
+  // Its attributes may be undefined too, so none of them is linked.
+  assert.equal(
+    unknown.nextElementSibling.querySelector('[data-column="undeclared"] a'),
+    null,
+  );
   assert.match(unknown.textContent, /n\/a/);
 
   mismatch
@@ -418,6 +459,90 @@ test("findings are grouped, and where-chips open the signal they name", async (t
   assert.equal(detail.hidden, false);
   assert.equal(window.location.hash, `#/target/${document.targets[0].id}`);
   assert.equal(window.document.activeElement, toggle);
+});
+
+const unclassified = {
+  type: "span",
+  name: "unclassified spans",
+  emitted: ["acme.tier", "acme.step"],
+  declared: null,
+};
+const unclassifiedRow = (page) =>
+  page.querySelector(`tr[data-signal="${UNCLASSIFIED}"]`);
+
+test("unclassified spans are explained, and change nothing else on the page", async (t) => {
+  const before = detailed();
+  const after = detailed();
+  for (const { targets } of [before, after])
+    // A span finding is only placed when the target has one row of spans.
+    targets[0].findings = targets[0].findings.filter(
+      (finding) => finding.signal_type !== "span",
+    );
+  after.targets[0].signals.push(unclassified);
+  const pages = [];
+  for (const document of [before, after]) {
+    await setup(t, document);
+    pages.push(view(await load(), document.targets[0].id));
+  }
+  const [old, page] = pages;
+
+  const row = unclassifiedRow(page);
+  const detail = row.nextElementSibling;
+  assert.match(
+    detail.querySelector(".note").textContent,
+    /match no span type in the pinned registry/,
+  );
+  const names = detail.querySelector('[data-column="extra"]');
+  assert.equal(
+    names.querySelector("h4").textContent,
+    "Not in the registry (2)",
+  );
+  assert.deepEqual(
+    [...names.querySelectorAll("li")].map((li) => li.textContent),
+    ["acme.step", "acme.tier"],
+  );
+  // No page explains an undefined name, and none compares these spans.
+  assert.equal(detail.querySelector("a"), null);
+
+  detail.remove();
+  row.remove();
+  const sections = (node) =>
+    [...node.querySelectorAll(":scope > section")].map((s) => s.innerHTML);
+  assert.deepEqual(sections(page), sections(old));
+});
+
+test("span findings open the unclassified spans when there are no others", async (t) => {
+  const document = report([
+    target({
+      signals: [unclassified],
+      summary: {
+        required: { emitted: 0, declared: 0 },
+        recommended: { emitted: 0, declared: 0 },
+        findings: 1,
+      },
+      findings: [
+        {
+          id: "span_status_ok_set_by_instrumentation",
+          message: "Span status is OK",
+          signal_type: "span",
+          signal_name: "send 4f1c",
+        },
+      ],
+    }),
+  ]);
+  await setup(t, document);
+  const page = view(await load(), document.targets[0].id);
+  assert.equal(
+    lead(page),
+    "No coverage assessed: nothing here matched a registry declaration.",
+  );
+  const [row] = attention(page, "Breaks the convention");
+  assert.equal(row.querySelector("button").textContent, "send 4f1c");
+  assert.equal(row.querySelector("button").dataset.opens, UNCLASSIFIED);
+  assert.equal(
+    unclassifiedRow(page).querySelector(".count-badge").textContent,
+    "1",
+  );
 });
 
 test("unknown and empty routes retain picker; multiword search and hotkey route escaped ids", async (t) => {
@@ -485,7 +610,8 @@ test("every committed target accounts for each finding once", async (t) => {
     assert.equal(counted, item.findings.length, item.id);
     assert.equal(
       page.querySelectorAll(".compare").length,
-      item.signals.length,
+      item.signals.filter((s) => signalKey(s.type, s.name) !== UNCLASSIFIED)
+        .length,
       item.id,
     );
   }

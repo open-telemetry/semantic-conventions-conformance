@@ -1,10 +1,27 @@
 {
   "spans": {
     "gen_ai.client.inference": [
+      "gen_ai.completion.0.content",
+      "gen_ai.completion.0.role",
+      "gen_ai.prompt.0.content",
+      "gen_ai.prompt.0.role",
+      "gen_ai.prompt.1.content",
+      "gen_ai.prompt.1.role",
+      "gen_ai.prompt.2.role",
+      "gen_ai.prompt.2.tool_calls.0.arguments",
+      "gen_ai.prompt.2.tool_calls.0.name",
+      "gen_ai.prompt.3.content",
+      "gen_ai.prompt.3.role",
       "gen_ai.request.model",
       "gen_ai.response.model",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens"
+      "gen_ai.usage.output_tokens",
+      "llm.is_streaming",
+      "llm.request.functions.0.description",
+      "llm.request.functions.0.name",
+      "llm.request.functions.0.parameters",
+      "llm.request.type",
+      "llm.usage.total_tokens"
     ]
   },
   "events": {},
@@ -12,7 +29,16 @@
     "gen_ai.client.operation.duration": [
       "gen_ai.response.model"
     ],
-    "gen_ai.server.time_to_first_token": []
+    "gen_ai.client.token.usage": [
+      "gen_ai.response.model",
+      "gen_ai.system",
+      "gen_ai.token.type"
+    ],
+    "gen_ai.server.time_to_first_token": [],
+    "llm.chat_completions.streaming_time_to_generate": [
+      "gen_ai.response.model",
+      "gen_ai.system"
+    ]
   },
   "entities": {},
   "findings": [
@@ -91,6 +117,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.client.token.usage' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.token.usage",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -115,12 +150,6 @@
           "reason": "uncategorized"
         }
       }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
     },
     {
       "id": "deprecated",
@@ -208,108 +237,113 @@
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "llm.chat_completions.streaming_time_to_generate"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.completion.0.content' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.completion.0.content' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.completion.0.content"
+        "attribute_key": "gen_ai.completion.0.content",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.completion.0.role' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.completion.0.role' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.completion.0.role"
+        "attribute_key": "gen_ai.completion.0.role",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.0.content' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.0.content' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.0.content"
+        "attribute_key": "gen_ai.prompt.0.content",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.0.role' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.0.role' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.0.role"
+        "attribute_key": "gen_ai.prompt.0.role",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.1.content' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.1.content' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.1.content"
+        "attribute_key": "gen_ai.prompt.1.content",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.1.role' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.1.role' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.1.role"
+        "attribute_key": "gen_ai.prompt.1.role",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.2.role' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.2.role' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.2.role"
+        "attribute_key": "gen_ai.prompt.2.role",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.2.tool_calls.0.arguments' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.2.tool_calls.0.arguments' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.2.tool_calls.0.arguments"
+        "attribute_key": "gen_ai.prompt.2.tool_calls.0.arguments",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.2.tool_calls.0.name' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.2.tool_calls.0.name' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.2.tool_calls.0.name"
+        "attribute_key": "gen_ai.prompt.2.tool_calls.0.name",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.3.content' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.3.content' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.3.content"
+        "attribute_key": "gen_ai.prompt.3.content",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.prompt.3.role' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.prompt.3.role' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "ollama.chat",
       "context": {
-        "attribute_key": "gen_ai.prompt.3.role"
+        "attribute_key": "gen_ai.prompt.3.role",
+        "namespace": "gen_ai"
       }
     },
     {
@@ -323,60 +357,6 @@
           "note": "Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.is_streaming' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ollama.chat",
-      "context": {
-        "attribute_key": "llm.is_streaming"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.request.functions.0.description' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ollama.chat",
-      "context": {
-        "attribute_key": "llm.request.functions.0.description"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.request.functions.0.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ollama.chat",
-      "context": {
-        "attribute_key": "llm.request.functions.0.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.request.functions.0.parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ollama.chat",
-      "context": {
-        "attribute_key": "llm.request.functions.0.parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.request.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ollama.chat",
-      "context": {
-        "attribute_key": "llm.request.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "ollama.chat",
-      "context": {
-        "attribute_key": "llm.usage.total_tokens"
       }
     },
     {

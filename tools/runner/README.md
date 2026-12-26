@@ -235,6 +235,19 @@ over it says more about the traffic than about the implementation — while the
 same gap on two signals is two, because an implementation can fix one and
 leave the other.
 
+A name no registry defines is usually the implementation's own, so it isn't a
+finding. A reduction against a registry lists it with the signal that carried
+it. A name on a span's event is listed with the span. Spans that match no
+registry span type, or carry none of the attributes their type declares, share
+one entry, `unclassified spans`, which lists only such names.
+
+A name in a namespace the registry or one of its dependencies uses, such as
+`gen_ai.made_up`, is still a finding. It is recorded as `extends_namespace`,
+because semantic conventions may use the same name for something else later. The
+naming guide [advises application developers](https://opentelemetry.io/docs/specs/semconv/general/naming/#recommendations-for-application-developers)
+not to use such a namespace for their company's or application's own attributes.
+The runner goes further and checks every attribute, metric and event.
+
 Diff it to notice an attribute quietly disappearing. `--data-command` replaces
 it when you want a different shape.
 
@@ -487,8 +500,8 @@ is a different finding. Leave it out to accept **every** finding with that
 
 ```yaml
     expected_violations:
-      - id: missing_attribute
-        reason: This implementation's own attribute namespace.
+      - id: extends_namespace
+        reason: Attributes this implementation adds under `gen_ai`.
 ```
 
 That trades away some of the signal: a declaration covering a whole class
@@ -520,8 +533,9 @@ Weaver checks what a run emits against the registry. On top of that it runs
 advice policies — rego files that state what the registry can't. The runner
 ships the ones that hold for every domain, in
 [`policies/`](src/opentelemetry/conformance/policies): an instrumentation must
-not set span status to `OK`, and `error.type` must be set on a failed span and
-only on a failed span.
+not set span status to `OK`, `error.type` must be set on a failed span and only
+on a failed span, and a name the registry doesn't define shouldn't be in one of
+its namespaces.
 
 A domain adds its own; the two sets are loaded together, each as its own
 `--advice-policies`. `weaver.policies` in a `conformance.yaml` takes one path or

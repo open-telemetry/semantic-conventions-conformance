@@ -5,10 +5,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import {
+  UNCLASSIFIED,
   attributeUrl,
   columnName,
   hasMixedSides,
   load,
+  signalKey,
 } from "../assets/data.js";
 import { report, target } from "./fixtures.js";
 
@@ -78,6 +80,34 @@ for (const declaration of [
   });
 }
 
+test("a runner that does not declare a signal does not conflict with one that does", async (t) => {
+  const document = report([
+    target(),
+    target({
+      id: "other",
+      runner: "other",
+      signals: [
+        { type: "metric", name: "db.duration", emitted: [], declared: null },
+      ],
+    }),
+  ]);
+  document.registry.other = {};
+  t.mock.method(globalThis, "fetch", async () => ({
+    ok: true,
+    json: async () => document,
+  }));
+  for (let pass = 0; pass < 2; pass++) {
+    const signal = (await load()).signals.get("metric:db.duration");
+    assert.equal(signal.runner, "database-conformance");
+    assert.deepEqual(Object.keys(signal.attributes), [
+      "db.system",
+      "db.namespace",
+    ]);
+    assert.equal(signal.rows.length, 2);
+    document.targets.reverse();
+  }
+});
+
 test("span and metric names do not collide, and unknown declarations stay unknown", async (t) => {
   const document = report([
     target({
@@ -94,6 +124,38 @@ test("span and metric names do not collide, and unknown declarations stay unknow
   const data = await load();
   assert.equal(data.signals.size, 2);
   assert.equal(data.signals.get("span:shared").attributes, null);
+});
+
+test("unclassified spans are listed on their target, and not compared", async (t) => {
+  const signal = {
+    type: "span",
+    name: "unclassified spans",
+    emitted: ["acme.tier"],
+    declared: null,
+  };
+  const document = report([
+    target({ signals: [signal] }),
+    target({ id: "other", signals: [signal] }),
+  ]);
+  t.mock.method(globalThis, "fetch", async () => ({
+    ok: true,
+    json: async () => document,
+  }));
+  const data = await load();
+  assert.equal(data.signals.size, 0);
+  assert.deepEqual(data.targets[0].signals, [signal]);
+});
+
+test("the site knows unclassified spans by the runner's name for them", async () => {
+  const source = await readFile(
+    new URL(
+      "../../tools/runner/src/opentelemetry/conformance/_report.py",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const [, name] = source.match(/^UNCLASSIFIED = "(.*)"$/m);
+  assert.equal(UNCLASSIFIED, signalKey("span", name));
 });
 
 test("attributes link to the registry that declares them", () => {

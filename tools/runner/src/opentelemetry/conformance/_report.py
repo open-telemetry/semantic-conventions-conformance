@@ -6,11 +6,13 @@
 One :class:`Observed` over every report in a directory: per span type, per
 metric and per event, the attribute names the run carried on it at least once.
 An attribute missing where the registry requires it is a weaver violation, not
-a coverage gap, so the union is all a reduction needs.
+a coverage gap. To place undefined names, we also keep which attribute names
+occurred together on spans with the same candidate types.
 
 A span becomes a span *type* through a ``classify`` callable — the registry
 declares what a type carries but not how to recognise one, so that knowledge
-belongs to the conventions, not here.
+belongs to the conventions, not here. Spans it knows no type for are kept
+together, as :data:`UNCLASSIFIED`.
 
 Alongside what a run carried, what weaver found wrong with it: the violations
 the reports hold, deduplicated on what they say and on the signal they say it
@@ -24,7 +26,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, Iterable, Mapping, cast
+from typing import TYPE_CHECKING, Callable, Iterable, Iterator, Mapping, cast
 
 if TYPE_CHECKING:
     from ._spec import PackageSpec, ScenarioSpec
@@ -34,10 +36,15 @@ ClassifySpan = Callable[[str, str, Mapping[str, object]], "set[str]"]
 
 _Json = Mapping[str, object]
 Carried = dict[str, "set[str]"]
+_SpanShape = tuple[frozenset[str], frozenset[str]]
 
 
 # The weaver advice level a coverage file records as a finding.
 _RECORDED_LEVEL = "violation"
+
+# The key for spans that match no span type. Semantic conventions don't allow a
+# space in a name, so no registry span type can be called this.
+UNCLASSIFIED = "unclassified spans"
 
 
 @dataclass(frozen=True)
@@ -94,39 +101,73 @@ class Observed:
     events: Carried = field(default_factory=dict[str, "set[str]"])
     findings: "set[Finding]" = field(default_factory=set["Finding"])
     resources: set[str] = field(default_factory=set[str])
+    # The attributes, metrics and events among them that no registry defines.
+    undefined_attributes: set[str] = field(default_factory=set[str])
+    undefined_metrics: set[str] = field(default_factory=set[str])
+    undefined_events: set[str] = field(default_factory=set[str])
+    span_shapes: set[_SpanShape] = field(default_factory=set[_SpanShape])
 
 
-def collect_findings(document: object) -> set[Finding]:
-    """Every violation anywhere in a report.
+def _all_advice(document: object) -> Iterator[_Json]:
+    """Every piece of advice anywhere in a report.
 
     Weaver attaches advice to whatever it checked — a span, an attribute, a
     resource — so the report is walked rather than read at known keys.
     """
-    found: set[Finding] = set()
     if isinstance(document, dict):
         owner = cast(_Json, document)
         result = _mapping(owner.get("live_check_result"))
-        for entry in _list(result.get("all_advice")):
-            advice = _mapping(entry)
-            if advice.get("level") != _RECORDED_LEVEL:
-                continue
-            found.add(
-                Finding(
-                    id=str(advice.get("id") or ""),
-                    message=str(advice.get("message") or ""),
-                    context=json.dumps(
-                        cast("object", advice.get("context")), sort_keys=True
-                    ),
-                    signal_type=str(advice.get("signal_type") or ""),
-                    signal_name=str(advice.get("signal_name") or ""),
-                )
-            )
+        yield from map(_mapping, _list(result.get("all_advice")))
         for value in owner.values():
-            found |= collect_findings(value)
+            yield from _all_advice(value)
     elif isinstance(document, list):
         for item in cast("list[object]", document):
-            found |= collect_findings(item)
-    return found
+            yield from _all_advice(item)
+
+
+def collect_findings(document: object) -> set[Finding]:
+    """Every violation anywhere in a report."""
+    return {
+        Finding(
+            id=str(advice.get("id") or ""),
+            message=str(advice.get("message") or ""),
+            context=json.dumps(
+                cast("object", advice.get("context")), sort_keys=True
+            ),
+            signal_type=str(advice.get("signal_type") or ""),
+            signal_name=str(advice.get("signal_name") or ""),
+        )
+        for advice in _all_advice(document)
+        if advice.get("level") == _RECORDED_LEVEL
+    }
+
+
+def _undefined_attribute(advice: _Json) -> str | None:
+    if advice.get("id") == "missing_attribute":
+        key = _mapping(advice.get("context")).get("attribute_key")
+        if isinstance(key, str):
+            return key
+    return None
+
+
+def _undefined_attributes(document: object) -> set[str]:
+    return {
+        key
+        for advice in _all_advice(document)
+        if (key := _undefined_attribute(advice))
+    }
+
+
+def _collect_undefined(observed: Observed, document: _Json) -> None:
+    """The same name can be registered for one kind and missing for another."""
+    for advice in _all_advice(document):
+        if key := _undefined_attribute(advice):
+            observed.undefined_attributes.add(key)
+        elif isinstance(name := advice.get("signal_name"), str):
+            if advice.get("id") == "missing_metric":
+                observed.undefined_metrics.add(name)
+            elif advice.get("id") == "missing_event":
+                observed.undefined_events.add(name)
 
 
 def finding_list(findings: Iterable[Finding]) -> list[dict[str, object]]:
@@ -155,6 +196,7 @@ def read(
         document = cast(_Json, report)
         _merge_counted(counted, _mapping(document.get("statistics")))
         observed.findings |= collect_findings(document)
+        _collect_undefined(observed, document)
         for sample in _list(document.get("samples")):
             _read_sample(observed, sample, classify, scenario_spec)
 
@@ -205,7 +247,9 @@ def _read_sample(
         name = str(span.get("name", ""))
         kind = str(span.get("kind", ""))
         attributes = carried_attributes(span)
-        names = set(attributes)
+        # Weaver reports an undefined attribute on a span's event or link as the
+        # span's.
+        names = set(attributes) | _undefined_attributes(span)
 
         span_types = None
         if scenario_spec and scenario_spec.spans:
@@ -220,13 +264,16 @@ def _read_sample(
         if span_types is None:
             span_types = classify(name, kind, attributes)
 
-        for span_type in span_types:
+        observed.span_shapes.add((frozenset(span_types), frozenset(names)))
+        for span_type in span_types or {UNCLASSIFIED}:
             observed.spans.setdefault(span_type, set()).update(names)
 
     metric = _mapping(entry.get("metric"))
     if metric.get("name"):
+        # A data point's exemplars can hold undefined names too.
         observed.metrics.setdefault(str(metric["name"]), set()).update(
             _data_point_attributes(metric)
+            | _undefined_attributes(metric.get("data_points"))
         )
 
     log = _mapping(entry.get("log"))

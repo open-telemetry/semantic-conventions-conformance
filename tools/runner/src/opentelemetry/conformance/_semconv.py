@@ -9,7 +9,9 @@ reads the registry: every span is classified into a registry span type, and
 the data file records, per type, which of that type's declared attributes were
 present, including fields declared by its refinements. Refinement applicability
 is not inferred from those fields. Same for every metric the registry declares;
-events keep their own declared attributes.
+events keep their own declared attributes. Names no registry defines are listed
+beside them, on the signal that carried them. Spans of no declared type, or
+with none of its attributes, share one entry, which lists only those names.
 
 A domain supplies two things — a resolved coverage model and a way to
 recognise its span types — and gets a ``build_data`` back.
@@ -20,7 +22,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Mapping
 
-from ._report import ClassifySpan, Observed, finding_list, read
+from ._report import (
+    UNCLASSIFIED,
+    ClassifySpan,
+    Observed,
+    finding_list,
+    read,
+)
 
 if TYPE_CHECKING:
     from ._spec import PackageSpec
@@ -56,38 +64,82 @@ def _reduce(observed: Observed, model: Mapping[str, Any]) -> dict[str, object]:
     show up as an empty object rather than a vanishing key.
     """
     return {
-        # A span type is recognised by what it carried, so one with no
-        # attributes is dropped; a bare event or metric still happened.
-        "spans": _signals(observed.spans, model.get("spans", {}), bare=False),
-        "events": _signals(observed.events, model.get("events", {})),
-        "metrics": _signals(observed.metrics, model.get("metrics", {})),
+        "spans": _spans(observed, model.get("spans", {})),
+        "events": _signals(
+            observed.events,
+            model.get("events", {}),
+            observed.undefined_attributes,
+            observed.undefined_events,
+        ),
+        "metrics": _signals(
+            observed.metrics,
+            model.get("metrics", {}),
+            observed.undefined_attributes,
+            observed.undefined_metrics,
+        ),
         "entities": _entities(observed.resources, model.get("entities", {})),
         "findings": finding_list(observed.findings),
     }
 
 
+def _spans(
+    observed: Observed, declared: Mapping[str, Any]
+) -> dict[str, list[str]]:
+    """Which of each declared span type's attributes the run carried.
+
+    Every other span goes into the one entry for spans of no type, which lists
+    only the names no registry defines.
+    """
+    attributes = {
+        name: _attributes(definition) for name, definition in declared.items()
+    }
+    # A run supplied as unions alone has one set of names per type.
+    shapes = observed.span_shapes or {
+        (frozenset({name}), frozenset(names))
+        for name, names in observed.spans.items()
+    }
+    recorded: dict[str, set[str]] = {}
+    for candidates, names in shapes:
+        undefined = names & observed.undefined_attributes
+        matched = False
+        for candidate in candidates:
+            if candidate not in attributes:
+                continue
+            covered = names & attributes[candidate]
+            if covered:
+                recorded.setdefault(candidate, set()).update(covered, undefined)
+                matched = True
+        if not matched and undefined:
+            recorded.setdefault(UNCLASSIFIED, set()).update(undefined)
+    return {key: sorted(value) for key, value in sorted(recorded.items())}
+
+
+def _attributes(definition: Mapping[str, Any]) -> set[str]:
+    attributes = set(definition["attributes"])
+    for refinement in definition.get("refinements", {}).values():
+        attributes.update(refinement["attributes"])
+    return attributes
+
+
 def _signals(
     observed: Mapping[str, "set[str]"],
     declared: Mapping[str, Any],
-    *,
-    bare: bool = True,
+    undefined_attributes: "set[str]",
+    undefined_signals: "set[str] | frozenset[str]" = frozenset(),
 ) -> dict[str, list[str]]:
     """Which of each declared signal's attributes the run carried.
 
-    Only signals the registry declares are recorded — anything else is not
-    coverage of it, and shows up as a weaver finding instead.
+    The ones no registry defines are listed too, and so is a metric or event
+    none defines, with everything it carried. The report scores neither.
     """
     recorded: dict[str, list[str]] = {}
     for name, carried in sorted(observed.items()):
         if name not in declared:
+            if name in undefined_signals:
+                recorded[name] = sorted(carried)
             continue
-        definition = declared[name]
-        attributes = set(definition["attributes"])
-        for refinement in definition.get("refinements", {}).values():
-            attributes.update(refinement["attributes"])
-        present = sorted(attributes & carried)
-        if present or bare:
-            recorded[name] = present
+        attributes = _attributes(declared[name])
+        recorded[name] = sorted((attributes | undefined_attributes) & carried)
     return recorded
 
 

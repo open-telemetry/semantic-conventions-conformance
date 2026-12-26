@@ -1,6 +1,8 @@
 {
   "spans": {
     "gen_ai.client.inference": [
+      "gcp.vertex.agent.event_id",
+      "gcp.vertex.agent.invocation_id",
       "gen_ai.conversation.id",
       "gen_ai.input.messages",
       "gen_ai.operation.name",
@@ -15,9 +17,42 @@
       "gen_ai.usage.cache_read.input_tokens",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens",
-      "gen_ai.usage.reasoning.output_tokens"
+      "gen_ai.usage.reasoning.output_tokens",
+      "input.mime_type",
+      "input.value",
+      "llm.input_messages.0.message.content",
+      "llm.input_messages.0.message.role",
+      "llm.input_messages.1.message.contents.0.message_content.text",
+      "llm.input_messages.1.message.contents.0.message_content.type",
+      "llm.input_messages.1.message.role",
+      "llm.input_messages.2.message.role",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.function.name",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.id",
+      "llm.input_messages.3.message.content",
+      "llm.input_messages.3.message.name",
+      "llm.input_messages.3.message.role",
+      "llm.input_messages.3.message.tool_call_id",
+      "llm.invocation_parameters",
+      "llm.model_name",
+      "llm.output_messages.0.message.contents.0.message_content.text",
+      "llm.output_messages.0.message.contents.0.message_content.type",
+      "llm.output_messages.0.message.role",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+      "llm.provider",
+      "llm.token_count.completion",
+      "llm.token_count.completion_details.reasoning",
+      "llm.token_count.prompt",
+      "llm.token_count.total",
+      "llm.tools.0.tool.json_schema",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ],
     "gen_ai.execute_tool": [
+      "gcp.vertex.agent.event_id",
       "gen_ai.agent.name",
       "gen_ai.conversation.id",
       "gen_ai.operation.name",
@@ -26,16 +61,38 @@
       "gen_ai.tool.call.result",
       "gen_ai.tool.description",
       "gen_ai.tool.name",
-      "gen_ai.tool.type"
+      "gen_ai.tool.type",
+      "input.mime_type",
+      "input.value",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value",
+      "tool.description",
+      "tool.id",
+      "tool.name",
+      "tool.parameters"
     ],
     "gen_ai.invoke_agent.internal": [
+      "agent.name",
       "gen_ai.agent.name",
       "gen_ai.conversation.id",
-      "gen_ai.operation.name"
+      "gen_ai.operation.name",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
+    ],
+    "unclassified spans": [
+      "input.mime_type",
+      "input.value",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {
     "gen_ai.client.inference.operation.details": [
+      "gcp.vertex.agent.event_id",
+      "gcp.vertex.agent.invocation_id",
       "gen_ai.conversation.id",
       "gen_ai.input.messages",
       "gen_ai.output.messages",
@@ -56,6 +113,14 @@
       "gen_ai.request.model",
       "gen_ai.response.model"
     ],
+    "gen_ai.client.token.usage": [
+      "gen_ai.agent.name",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.type"
+    ],
     "gen_ai.execute_tool.duration": [
       "gen_ai.agent.name",
       "gen_ai.tool.name",
@@ -69,6 +134,10 @@
     ],
     "gen_ai.invoke_agent.tool_calls": [
       "gen_ai.agent.name"
+    ],
+    "gen_ai.invoke_workflow.duration": [
+      "gen_ai.operation.name",
+      "gen_ai.workflow.name"
     ]
   },
   "entities": {},
@@ -98,21 +167,23 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.event_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.event_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "gen_ai.client.inference.operation.details",
       "context": {
-        "attribute_key": "gcp.vertex.agent.event_id"
+        "attribute_key": "gcp.vertex.agent.event_id",
+        "namespace": "gcp"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.invocation_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.invocation_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "gen_ai.client.inference.operation.details",
       "context": {
-        "attribute_key": "gcp.vertex.agent.invocation_id"
+        "attribute_key": "gcp.vertex.agent.invocation_id",
+        "namespace": "gcp"
       }
     },
     {
@@ -165,6 +236,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.client.token.usage' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.token.usage",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -176,12 +256,6 @@
           "reason": "uncategorized"
         }
       }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
     },
     {
       "id": "histogram_bucket_boundaries",
@@ -388,6 +462,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.invoke_workflow.duration' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.invoke_workflow.duration",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -398,48 +481,6 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.invoke_workflow.duration"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'agent.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "agent_run [weather_assistant]",
-      "context": {
-        "attribute_key": "agent.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "agent_run [weather_assistant]",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "agent_run [weather_assistant]",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "agent_run [weather_assistant]",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {
@@ -506,21 +547,23 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.event_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.event_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "call_llm",
       "context": {
-        "attribute_key": "gcp.vertex.agent.event_id"
+        "attribute_key": "gcp.vertex.agent.event_id",
+        "namespace": "gcp"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.invocation_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.invocation_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "call_llm",
       "context": {
-        "attribute_key": "gcp.vertex.agent.invocation_id"
+        "attribute_key": "gcp.vertex.agent.invocation_id",
+        "namespace": "gcp"
       }
     },
     {
@@ -557,294 +600,6 @@
       "signal_name": "call_llm",
       "context": {
         "attribute": "gen_ai.tool.definitions"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.0.message_content.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.contents.0.message_content.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.contents.0.message_content.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.tool_call_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.tool_call_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.invocation_parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.invocation_parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.model_name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.model_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.contents.0.message_content.text' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.contents.0.message_content.text"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.contents.0.message_content.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.contents.0.message_content.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.provider' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.provider"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.token_count.completion"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion_details.reasoning' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.token_count.completion_details.reasoning"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.token_count.prompt"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.token_count.total"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.tools.0.tool.json_schema' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "llm.tools.0.tool.json_schema"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "call_llm",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {
@@ -921,57 +676,13 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.event_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.event_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "execute_tool get_current_weather",
       "context": {
-        "attribute_key": "gcp.vertex.agent.event_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "output.value"
+        "attribute_key": "gcp.vertex.agent.event_id",
+        "namespace": "gcp"
       }
     },
     {
@@ -988,93 +699,12 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.description' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "tool.description"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "tool.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "tool.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "tool.parameters"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'execute_tool get_current_weather' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
       "signal_name": "execute_tool get_current_weather",
       "context": {
         "status_code": "ok"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "invocation [conformance]",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "invocation [conformance]",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "invocation [conformance]",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "invocation [conformance]",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "invocation [conformance]",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {

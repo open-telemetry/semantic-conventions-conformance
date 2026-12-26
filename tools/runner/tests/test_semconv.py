@@ -17,7 +17,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from opentelemetry.conformance._report import Observed, finding_list, read
+from opentelemetry.conformance._report import (
+    UNCLASSIFIED,
+    Observed,
+    finding_list,
+    read,
+)
 from opentelemetry.conformance._semconv import _reduce, semconv_coverage
 from opentelemetry.conformance._spec import SpanMatch, load_spec
 
@@ -330,6 +335,254 @@ def test_only_violations_are_recorded(tmp_path) -> None:
     recorded = finding_list(read(tmp_path, by_kind).findings)
 
     assert [item["message"] for item in recorded] == ["wrong"]
+
+
+def undefined(name: str, kind: str = "attribute") -> dict:
+    """What weaver says about a name no registry defines."""
+    if kind == "attribute":
+        return advice(
+            f"Attribute '{name}' does not exist in the registry.",
+            {"attribute_key": name},
+            "missing_attribute",
+            "information",
+        )
+    return advice(
+        f"{kind} does not exist in the registry.",
+        advice_id=f"missing_{kind}",
+        level="information",
+        signal_name=name,
+    )
+
+
+def carrying(*names: str) -> dict:
+    """An owner of one attribute per name, all of them undefined."""
+    return {
+        "attributes": [
+            {"name": name, "value": "x", **advised(undefined(name))}
+            for name in names
+        ]
+    }
+
+
+def test_an_undefined_attribute_is_listed_on_its_signal(tmp_path) -> None:
+    """A library's own attribute is something it emitted, not a finding."""
+    sample = span_sample("server", attribute("http.request.method"))
+    sample["span"]["attributes"] += carrying("acme.tier")["attributes"]
+    write_report(tmp_path, "one", samples=[sample])
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {
+        "http.server": ["acme.tier", "http.request.method"]
+    }
+    assert data["findings"] == []
+
+
+def test_an_undefined_metric_or_event_is_listed_with_its_attributes(
+    tmp_path,
+) -> None:
+    write_report(
+        tmp_path,
+        "one",
+        samples=[
+            {
+                "metric": {
+                    "name": "acme.duration",
+                    "data_points": [carrying("acme.tier")],
+                    **advised(undefined("acme.duration", "metric")),
+                }
+            },
+            {
+                "log": {
+                    "event_name": "acme.done",
+                    "attributes": [attribute("error.type")],
+                    **advised(undefined("acme.done", "event")),
+                }
+            },
+        ],
+    )
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["metrics"] == {"acme.duration": ["acme.tier"]}
+    assert data["events"] == {"acme.done": ["error.type"]}
+
+
+@pytest.mark.parametrize("kind", ["metric", "event"])
+def test_only_the_signal_with_missing_advice_is_listed(tmp_path, kind) -> None:
+    name = "http.request.method"
+    metric = {"name": name, "data_points": []}
+    event = {"event_name": name}
+    owner = metric if kind == "metric" else event
+    owner.update(advised(undefined(name, kind)))
+    write_report(
+        tmp_path,
+        "one",
+        samples=[
+            span_sample("internal", attribute(name)),
+            {"metric": metric},
+            {"log": event},
+        ],
+    )
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {}
+    assert data["metrics"] == ({name: []} if kind == "metric" else {})
+    assert data["events"] == ({name: []} if kind == "event" else {})
+
+
+def test_an_undefined_attribute_does_not_add_signals(tmp_path) -> None:
+    write_report(
+        tmp_path,
+        "one",
+        samples=[
+            {"span": {"name": "send", **carrying("acme.step")}},
+            {"metric": {"name": "acme.step", "data_points": []}},
+            {"log": {"event_name": "acme.step"}},
+        ],
+    )
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {UNCLASSIFIED: ["acme.step"]}
+    assert data["metrics"] == {}
+    assert data["events"] == {}
+
+
+def test_an_undefined_attribute_of_a_span_event_is_listed_on_the_span(
+    tmp_path,
+) -> None:
+    """Weaver reports it as the span's, and a link's attribute too."""
+    sample = span_sample("server", attribute("http.request.method"))
+    sample["span"]["span_events"] = [
+        {"name": "exception", "attributes": [attribute("exception.type")]},
+        {"name": "acme.retry", **carrying("acme.attempt")},
+    ]
+    sample["span"]["span_links"] = [carrying("acme.cause")]
+    write_report(tmp_path, "one", samples=[sample])
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {
+        "http.server": ["acme.attempt", "acme.cause", "http.request.method"]
+    }
+
+
+def test_an_undefined_attribute_of_an_exemplar_is_listed_on_the_metric(
+    tmp_path,
+) -> None:
+    metric = {
+        "name": "http.server.request.duration",
+        "data_points": [
+            {
+                "attributes": [attribute("http.request.method")],
+                "exemplars": [
+                    {"filtered_attributes": carrying("acme.size")["attributes"]}
+                ],
+            }
+        ],
+    }
+    write_report(tmp_path, "one", samples=[{"metric": metric}])
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["metrics"] == {
+        "http.server.request.duration": ["acme.size", "http.request.method"]
+    }
+
+
+def test_spans_of_no_type_share_one_entry(tmp_path) -> None:
+    """It has only undefined names, and no span name: some hold random ids."""
+    samples = []
+    for name, own in (("send 4f1c", "acme.tier"), ("send 9b2e", "acme.step")):
+        sample = span_sample("internal", attribute("http.request.method"))
+        sample["span"]["name"] = name
+        sample["span"]["attributes"] += carrying(own)["attributes"]
+        samples.append(sample)
+    write_report(tmp_path, "one", samples=samples)
+
+    data = _reduce(read(tmp_path, lambda *_: set()), MODEL)
+
+    assert data["spans"] == {UNCLASSIFIED: ["acme.step", "acme.tier"]}
+
+
+@pytest.mark.parametrize(
+    "span_type",
+    [
+        "http.internal",  # The registry doesn't declare it.
+        "http.server",  # None of its attributes arrived.
+    ],
+)
+def test_an_undefined_name_is_listed_when_its_span_type_is_not(
+    tmp_path, span_type: str
+) -> None:
+    sample = {"span": {"name": "GET /", **carrying("acme.tier")}}
+    write_report(tmp_path, "one", samples=[sample])
+
+    data = _reduce(read(tmp_path, lambda *_: {span_type}), MODEL)
+
+    assert data["spans"] == {UNCLASSIFIED: ["acme.tier"]}
+
+
+def test_span_samples_must_each_match_before_sharing_coverage(
+    tmp_path,
+) -> None:
+    write_report(
+        tmp_path,
+        "one",
+        samples=[
+            span_sample("server", attribute("http.route")),
+            span_sample(
+                "server",
+                attribute("url.scheme"),
+                *carrying("acme.a")["attributes"],
+            ),
+            span_sample("server", *carrying("acme.b")["attributes"]),
+        ],
+    )
+
+    data = _reduce(read(tmp_path, by_kind), MODEL)
+
+    assert data["spans"] == {
+        "http.server": ["acme.a", "http.route", "url.scheme"],
+        UNCLASSIFIED: ["acme.b"],
+    }
+
+
+def test_one_matching_candidate_keeps_a_span_classified(tmp_path) -> None:
+    sample = span_sample(
+        "server", attribute("http.route"), *carrying("acme.a")["attributes"]
+    )
+    write_report(tmp_path, "one", samples=[sample])
+
+    observed = read(tmp_path, lambda *_: {"http.server", "http.internal"})
+
+    assert _reduce(observed, MODEL)["spans"] == {
+        "http.server": ["acme.a", "http.route"]
+    }
+
+
+def test_spans_of_no_type_without_undefined_names_add_no_entry(
+    tmp_path,
+) -> None:
+    sample = span_sample("internal", attribute("http.request.method"))
+    write_report(tmp_path, "one", samples=[sample])
+
+    data = _reduce(read(tmp_path, lambda *_: set()), MODEL)
+
+    assert data["spans"] == {}
+
+
+def test_a_filtered_metric_is_not_listed(tmp_path) -> None:
+    """A Weaver filter drops the advice, and with it the unwanted name."""
+    write_report(
+        tmp_path,
+        "one",
+        samples=[{"metric": {"name": "queueSize", "data_points": []}}],
+    )
+
+    assert _reduce(read(tmp_path, by_kind), MODEL)["metrics"] == {}
 
 
 def test_a_finding_weaver_gave_no_context_for_records_none(tmp_path) -> None:

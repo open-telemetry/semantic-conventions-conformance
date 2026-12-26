@@ -11,6 +11,8 @@
   "metrics": {
     "rpc.server.call.duration": [
       "rpc.method",
+      "rpc.request.size",
+      "rpc.response.size",
       "rpc.system.name",
       "server.address",
       "server.port"
@@ -58,21 +60,23 @@
   },
   "findings": [
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'rpc.request.size' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'rpc.request.size' is in the 'rpc' namespace, but the registry doesn't define it.",
       "signal_type": "metric",
       "signal_name": "rpc.server.call.duration",
       "context": {
-        "attribute_key": "rpc.request.size"
+        "attribute_key": "rpc.request.size",
+        "namespace": "rpc"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'rpc.response.size' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'rpc.response.size' is in the 'rpc' namespace, but the registry doesn't define it.",
       "signal_type": "metric",
       "signal_name": "rpc.server.call.duration",
       "context": {
-        "attribute_key": "rpc.response.size"
+        "attribute_key": "rpc.response.size",
+        "namespace": "rpc"
       }
     },
     {

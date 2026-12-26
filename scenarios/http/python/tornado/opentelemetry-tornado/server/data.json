@@ -8,6 +8,7 @@
       "network.peer.address",
       "network.protocol.version",
       "server.address",
+      "tornado.handler",
       "url.path",
       "url.query",
       "url.scheme",
@@ -67,15 +68,6 @@
   },
   "findings": [
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'tornado.handler' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /health",
-      "context": {
-        "attribute_key": "tornado.handler"
-      }
-    },
-    {
       "id": "http_route_not_present",
       "message": "Server span 'GET /health' uses target '/health' but lacks 'http.route', so the matched route and target cardinality cannot be verified.",
       "signal_type": "span",
@@ -83,15 +75,6 @@
       "context": {
         "kind": "server",
         "target": "/health"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tornado.handler' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /status/{code}",
-      "context": {
-        "attribute_key": "tornado.handler"
       }
     },
     {
@@ -105,15 +88,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'tornado.handler' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /users/{user_id}",
-      "context": {
-        "attribute_key": "tornado.handler"
-      }
-    },
-    {
       "id": "http_route_not_present",
       "message": "Server span 'GET /users/{user_id}' uses target '/users/{user_id}' but lacks 'http.route', so the matched route and target cardinality cannot be verified.",
       "signal_type": "span",
@@ -121,15 +95,6 @@
       "context": {
         "kind": "server",
         "target": "/users/{user_id}"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tornado.handler' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "POST /items",
-      "context": {
-        "attribute_key": "tornado.handler"
       }
     },
     {

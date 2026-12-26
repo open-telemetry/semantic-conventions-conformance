@@ -13,6 +13,9 @@
       "url.query",
       "url.scheme",
       "user_agent.original"
+    ],
+    "unclassified spans": [
+      "asgi.event.type"
     ]
   },
   "events": {},
@@ -77,24 +80,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /health http receive",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /health http send",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
       "id": "http_route_not_present",
       "message": "Server span 'GET /status/404' uses target '/status/404' but lacks 'http.route', so the matched route and target cardinality cannot be verified.",
       "signal_type": "span",
@@ -102,24 +87,6 @@
       "context": {
         "kind": "server",
         "target": "/status/404"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /status/404 http receive",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /status/404 http send",
-      "context": {
-        "attribute_key": "asgi.event.type"
       }
     },
     {
@@ -133,24 +100,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /status/500 http receive",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /status/500 http send",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
       "id": "http_route_not_present",
       "message": "Server span 'GET /users/123' uses target '/users/123' but lacks 'http.route', so the matched route and target cardinality cannot be verified.",
       "signal_type": "span",
@@ -158,24 +107,6 @@
       "context": {
         "kind": "server",
         "target": "/users/123"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /users/123 http receive",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /users/123 http send",
-      "context": {
-        "attribute_key": "asgi.event.type"
       }
     },
     {
@@ -189,24 +120,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /users/456 http receive",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET /users/456 http send",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
       "id": "http_route_not_present",
       "message": "Server span 'POST /items' uses target '/items' but lacks 'http.route', so the matched route and target cardinality cannot be verified.",
       "signal_type": "span",
@@ -214,24 +127,6 @@
       "context": {
         "kind": "server",
         "target": "/items"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "POST /items http receive",
-      "context": {
-        "attribute_key": "asgi.event.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'asgi.event.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "POST /items http send",
-      "context": {
-        "attribute_key": "asgi.event.type"
       }
     }
   ]

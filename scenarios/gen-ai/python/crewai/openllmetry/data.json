@@ -1,13 +1,52 @@
 {
   "spans": {
     "gen_ai.invoke_agent.internal": [
+      "crewai.agent.allow_delegation",
+      "crewai.agent.backstory",
+      "crewai.agent.cache",
+      "crewai.agent.goal",
+      "crewai.agent.id",
+      "crewai.agent.llm",
+      "crewai.agent.max_iter",
+      "crewai.agent.role",
+      "crewai.agent.tools",
+      "crewai.agent.verbose",
+      "crewai.crew.agents",
+      "crewai.crew.cache",
+      "crewai.crew.id",
+      "crewai.crew.memory",
+      "crewai.crew.name",
+      "crewai.crew.planning",
+      "crewai.crew.process",
+      "crewai.crew.result",
+      "crewai.crew.share_crew",
+      "crewai.crew.tasks",
+      "crewai.crew.tasks_output",
+      "crewai.crew.token_usage",
+      "crewai.crew.usage_metrics",
+      "crewai.crew.verbose",
+      "crewai.task.agent",
+      "crewai.task.async_execution",
+      "crewai.task.description",
+      "crewai.task.expected_output",
+      "crewai.task.human_input",
+      "crewai.task.id",
+      "crewai.task.tools",
       "gen_ai.agent.name",
       "gen_ai.operation.name",
-      "gen_ai.request.model"
+      "gen_ai.request.model",
+      "traceloop.entity.output",
+      "traceloop.span.kind"
     ]
   },
   "events": {},
-  "metrics": {},
+  "metrics": {
+    "gen_ai.client.token.usage": [
+      "gen_ai.provider.name",
+      "gen_ai.response.model",
+      "gen_ai.token.type"
+    ]
+  },
   "entities": {},
   "findings": [
     {
@@ -23,6 +62,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.client.token.usage' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.token.usage",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -33,93 +81,6 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.agent' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "crewai.task.agent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.async_execution' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "crewai.task.async_execution"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.description' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "crewai.task.description"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.expected_output' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "crewai.task.expected_output"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.human_input' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "crewai.task.human_input"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "crewai.task.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.tools' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "crewai.task.tools"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'traceloop.entity.output' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "traceloop.entity.output"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Say this is a test.task",
-      "context": {
-        "attribute_key": "traceloop.span.kind"
       }
     },
     {
@@ -173,87 +134,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.agent' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "crewai.task.agent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.async_execution' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "crewai.task.async_execution"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.description' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "crewai.task.description"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.expected_output' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "crewai.task.expected_output"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.human_input' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "crewai.task.human_input"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "crewai.task.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.task.tools' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "crewai.task.tools"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'traceloop.entity.output' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "traceloop.entity.output"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "What's the weather in Seattle today?.task",
-      "context": {
-        "attribute_key": "traceloop.span.kind"
-      }
-    },
-    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'What's the weather in Seattle today?.task' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
@@ -304,132 +184,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.agents' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.agents"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.cache' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.cache"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.memory' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.memory"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.planning' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.planning"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.process' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.process"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.result' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.result"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.share_crew' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.share_crew"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.tasks' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.tasks"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.tasks_output' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.tasks_output"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.token_usage' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.token_usage"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.usage_metrics' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.usage_metrics"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.crew.verbose' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "crewai.workflow",
-      "context": {
-        "attribute_key": "crewai.crew.verbose"
-      }
-    },
-    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'crewai.workflow' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
@@ -477,105 +231,6 @@
         "expected_form": "invoke_agent",
         "operation": "invoke_agent",
         "template": "{gen_ai.operation.name}"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.allow_delegation' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.allow_delegation"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.backstory' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.backstory"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.cache' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.cache"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.goal' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.goal"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.llm' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.llm"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.max_iter' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.max_iter"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.tools' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.tools"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crewai.agent.verbose' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "crewai.agent.verbose"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.agent",
-      "context": {
-        "attribute_key": "traceloop.span.kind"
       }
     },
     {
