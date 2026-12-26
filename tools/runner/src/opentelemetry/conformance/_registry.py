@@ -36,6 +36,12 @@ _VERSION_TIMEOUT_SECONDS = 10
 _GITHUB = "https://github.com/"
 
 _COMMIT_SHA = re.compile(r"^[0-9a-fA-F]{7,40}$")
+_SHA_ARCHIVE_URL = re.compile(
+    r"^https://github\.com/([^/]+/[^/]+)/archive/([0-9a-fA-F]{7,40})\.tar\.gz$"
+)
+_CODELOAD_COMMIT_URL = re.compile(
+    r"^https://codeload\.github\.com/([^/]+/[^/]+)/tar\.gz/([0-9a-fA-F]{40})$"
+)
 _VERSION_TAG = re.compile(
     r"^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$"
 )
@@ -153,20 +159,16 @@ def _process_checkouts() -> Path:
 def _fetch_cached(repo: str, ref: str, *, url: str, root: Path) -> Path:
     """Fetch ``url`` into ``root/<sha256(repo\\0ref)>`` once per ``root``.
 
-    Tag-only pins write the archive URL into ``.provisioned`` so a legacy
-    checkout fetched from the old ambiguous ``/archive/{ref}.tar.gz`` URL
-    is re-fetched rather than trusted as an immutable tag.
+    Write the archive URL into ``.provisioned`` so legacy empty stamps from
+    the old ambiguous ``/archive/{ref}.tar.gz`` URL are re-fetched rather than
+    trusted as immutable pins.
     """
     label = repo.rpartition("/")[2]
     key = sha256(f"{repo}\0{ref}".encode()).hexdigest()
     target = root / key
     stamp = target / ".provisioned"
-    is_tag_url = "/archive/refs/tags/" in url
-    if stamp.is_file():
-        if not is_tag_url:
-            return target
-        if stamp.read_text(encoding="utf-8") == f"{url}\n":
-            return target
+    if stamp.is_file() and stamp.read_text(encoding="utf-8") == f"{url}\n":
+        return target
 
     _download_and_extract(url, target, label=label)
     stamp.write_text(f"{url}\n", encoding="utf-8")
@@ -222,6 +224,41 @@ def provision(repo: str, ref: str) -> Path:
     return _fetch_cached(repo, ref, url=url, root=cache_dir())
 
 
+def _verify_commit_resolution(
+    url: str,
+    response_url: str,
+    *,
+    label: str,
+    pax_headers: dict[str, str] | None = None,
+) -> None:
+    """Ensure a SHA archive URL actually resolved to a matching commit."""
+    expected = _SHA_ARCHIVE_URL.fullmatch(url)
+    if expected is None:
+        return
+    expected_repo, expected_sha = expected.groups()
+    resolved = _CODELOAD_COMMIT_URL.fullmatch(response_url)
+    if resolved is None:
+        raise RuntimeError(
+            f"{expected_sha!r} did not resolve to a commit for {label}: "
+            f"{url} redirected to {response_url}"
+        )
+    resolved_repo, resolved_sha = resolved.groups()
+    if resolved_repo.lower() != expected_repo.lower() or not (
+        resolved_sha.lower().startswith(expected_sha.lower())
+    ):
+        raise RuntimeError(
+            f"{expected_sha!r} did not match resolved commit "
+            f"{resolved_sha!r} for {label}"
+        )
+    if pax_headers is not None:
+        comment = pax_headers.get("comment")
+        if comment is not None and comment.lower() != resolved_sha.lower():
+            raise RuntimeError(
+                f"Archive commit {comment!r} did not match resolved commit "
+                f"{resolved_sha!r} for {label}"
+            )
+
+
 def _download_and_extract(url: str, target: Path, *, label: str) -> None:
     """Download a ``.tar.gz`` and move its single top-level directory to ``target``."""
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -240,12 +277,17 @@ def _download_and_extract(url: str, target: Path, *, label: str) -> None:
                 ) as response,
                 archive.open("wb") as out,
             ):
+                response_url = response.url
+                _verify_commit_resolution(url, response_url, label=label)
                 shutil.copyfileobj(response, out)
         except (TimeoutError, urllib.error.URLError) as error:
             raise RuntimeError(
                 f"Failed to fetch {label} from {url}: {error}"
             ) from error
         with tarfile.open(archive, "r:gz") as tar:
+            _verify_commit_resolution(
+                url, response_url, label=label, pax_headers=tar.pax_headers
+            )
             tar.extractall(extracted, filter="data")
 
         roots = [entry for entry in extracted.iterdir() if entry.is_dir()]

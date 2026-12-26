@@ -5,8 +5,10 @@
 
 from __future__ import annotations
 
+import io
 import json
 import subprocess
+import tarfile
 from collections.abc import Callable
 from hashlib import sha256
 from pathlib import Path
@@ -369,3 +371,121 @@ def test_legacy_pinned_coverage_model_is_not_reused(
     assert json.loads(resolved.read_text(encoding="utf-8")) == {
         "spans": {"fresh": {}}
     }
+
+
+def _make_tarball(root_name: str, *, commit_comment: str | None) -> bytes:
+    buf = io.BytesIO()
+    pax = {"comment": commit_comment} if commit_comment is not None else {}
+    with tarfile.open(fileobj=buf, mode="w:gz", pax_headers=pax) as tar:
+        info = tarfile.TarInfo(name=root_name)
+        info.type = tarfile.DIRTYPE
+        tar.addfile(info)
+    return buf.getvalue()
+
+
+class _FakeResponse(io.BytesIO):
+    def __init__(self, data: bytes, url: str) -> None:
+        super().__init__(data)
+        self.url = url
+
+    def __enter__(self) -> _FakeResponse:
+        return self
+
+    def __exit__(self, *_args: object) -> None:
+        self.close()
+
+
+def test_provision_refetches_legacy_stamp_for_sha_pin(
+    tmp_path, monkeypatch
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("SEMCONV_CACHE", str(cache))
+    ref = "deadbeef"
+    key = sha256(f"{_REPO}\0{ref}".encode()).hexdigest()
+    legacy = cache / key
+    legacy.mkdir(parents=True)
+    # Old code left an empty .provisioned stamp that could hold a branch.
+    (legacy / ".provisioned").touch()
+    fetched: list[str] = []
+
+    def extract(url: str, target: Path, *, label: str) -> None:
+        del label
+        fetched.append(url)
+        target.mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.setattr(_registry, "_download_and_extract", extract)
+
+    expected = f"https://github.com/{_REPO}/archive/{ref}.tar.gz"
+    checkout = provision(_REPO, ref)
+    assert checkout == legacy
+    assert fetched == [expected]
+    assert (legacy / ".provisioned").read_text(encoding="utf-8") == (
+        f"{expected}\n"
+    )
+    provision(_REPO, ref)
+    assert fetched == [expected]
+
+
+@pytest.mark.parametrize(
+    ("response_url", "comment", "should_pass"),
+    [
+        (
+            f"https://codeload.github.com/{_REPO}/tar.gz/"
+            "deadbeef0123456789abcdef0123456789abcdef",
+            "deadbeef0123456789abcdef0123456789abcdef",
+            True,
+        ),
+        (
+            f"https://codeload.github.com/{_REPO}/tar.gz/refs/heads/deadbeef",
+            "0123456789abcdef0123456789abcdef01234567",
+            False,
+        ),
+        (
+            f"https://codeload.github.com/{_REPO}/tar.gz/refs/tags/deadbeef",
+            "0123456789abcdef0123456789abcdef01234567",
+            False,
+        ),
+        (
+            f"https://codeload.github.com/{_REPO}/tar.gz/"
+            "1111111111111111111111111111111111111111",
+            "1111111111111111111111111111111111111111",
+            False,
+        ),
+        (
+            f"https://codeload.github.com/{_REPO}/tar.gz/"
+            "deadbeef0123456789abcdef0123456789abcdef",
+            "2222222222222222222222222222222222222222",
+            False,
+        ),
+    ],
+    ids=[
+        "matching-commit",
+        "branch-named-like-sha",
+        "tag-named-like-sha",
+        "different-commit-sha",
+        "mismatched-pax-comment",
+    ],
+)
+def test_sha_archive_must_resolve_to_matching_commit(
+    tmp_path,
+    monkeypatch,
+    response_url: str,
+    comment: str,
+    should_pass: bool,
+) -> None:
+    archive_bytes = _make_tarball("repo-root", commit_comment=comment)
+    monkeypatch.setattr(
+        _registry.urllib.request,
+        "urlopen",
+        lambda url, timeout: _FakeResponse(archive_bytes, response_url),
+    )
+    url = f"https://github.com/{_REPO}/archive/deadbeef.tar.gz"
+    target = tmp_path / "checkout"
+
+    if should_pass:
+        _registry._download_and_extract(url, target, label="demo")
+        assert target.is_dir()
+    else:
+        with pytest.raises(RuntimeError, match="did not"):
+            _registry._download_and_extract(url, target, label="demo")
+        assert not target.exists()
