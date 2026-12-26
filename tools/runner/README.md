@@ -660,9 +660,12 @@ weaver:
   registry: https://github.com/open-telemetry/semantic-conventions-genai.git@67dff024[model]
 ```
 
-It is downloaded into `$SEMCONV_CACHE` under its ref and reused, so a ref that
-moves is fetched once until the cache is cleared. Only `github.com` URLs, since
-what is fetched is a GitHub archive.
+Pinned refs (a commit SHA, a version tag, or `refs/tags/<tag>`) are downloaded
+into `$SEMCONV_CACHE` and reused across runs. Unpinned or branch refs (such as
+`@main` or an omitted ref) are fetched into a process-scoped temporary checkout
+rather than `$SEMCONV_CACHE`, so later runs pick up upstream changes instead of
+reading a stale cache. Only `github.com` URLs, since what is fetched is a
+GitHub archive.
 
 ## Limitations
 

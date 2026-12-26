@@ -10,6 +10,7 @@ the caller's — this module only knows how to put one on disk.
 
 from __future__ import annotations
 
+import atexit
 import logging
 import os
 import re
@@ -18,6 +19,7 @@ import subprocess
 import tarfile
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from functools import cache
@@ -32,6 +34,18 @@ _FETCH_TIMEOUT_SECONDS = 60
 _VERSION_TIMEOUT_SECONDS = 10
 
 _GITHUB = "https://github.com/"
+
+_COMMIT_SHA = re.compile(r"^[0-9a-fA-F]{7,40}$")
+_SHA_ARCHIVE_URL = re.compile(
+    r"^https://github\.com/([^/]+/[^/]+)/archive/([0-9a-fA-F]{7,40})\.tar\.gz$"
+)
+_CODELOAD_COMMIT_URL = re.compile(
+    r"^https://codeload\.github\.com/([^/]+/[^/]+)/tar\.gz/([0-9a-fA-F]{40})$"
+)
+_VERSION_TAG = re.compile(
+    r"^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$"
+)
+_INVALID_TAG_CHARS = re.compile(r"[\x00-\x1f\x7f ~^:?*\[\\]")
 
 # Weaver's registry-as-git-URL syntax: <url>.git, optionally @<ref>, optionally
 # [<sub folder>]. See the --registry argument of any weaver command. The scheme
@@ -93,19 +107,96 @@ def parse_git_registry(value: str) -> GitRegistry | None:
     return GitRegistry(**match.groupdict())
 
 
+def _valid_tag_name(name: str) -> bool:
+    """Whether ``name`` is a safe, well-formed git tag name."""
+    if not name or name.startswith(("/", ".")) or name.endswith(("/", ".")):
+        return False
+    if "//" in name or ".." in name or "@{" in name:
+        return False
+    if _INVALID_TAG_CHARS.search(name) is not None:
+        return False
+    for part in name.split("/"):
+        if (
+            not part
+            or part.startswith(".")
+            or part.endswith(".")
+            or part.endswith(".lock")
+        ):
+            return False
+    return True
+
+
+def _pinned_archive_url(repo: str, ref: str) -> str | None:
+    """Return the GitHub archive URL for an immutable ``ref``, else None.
+
+    Accepts a 7-40 hex commit SHA, a semver-like version tag (e.g. ``v1.46.0``),
+    or an explicit ``refs/tags/<tag>`` ref. Tags use ``/archive/refs/tags/``
+    so GitHub refuses a branch that happens to share the same name.
+    """
+    if _COMMIT_SHA.fullmatch(ref):
+        return f"https://github.com/{repo}/archive/{ref}.tar.gz"
+    if _VERSION_TAG.fullmatch(ref) and _valid_tag_name(ref):
+        encoded = urllib.parse.quote(ref, safe="/")
+        return f"https://github.com/{repo}/archive/refs/tags/{encoded}.tar.gz"
+    if ref.startswith("refs/tags/"):
+        tag = ref.removeprefix("refs/tags/")
+        if _valid_tag_name(tag):
+            encoded = urllib.parse.quote(tag, safe="/")
+            return (
+                f"https://github.com/{repo}/archive/refs/tags/{encoded}.tar.gz"
+            )
+    return None
+
+
+@cache
+def _process_checkouts() -> Path:
+    """Temporary directory for unpinned git URL checkouts in this process."""
+    directory = Path(tempfile.mkdtemp(prefix="otel-conformance-checkouts-"))
+    atexit.register(shutil.rmtree, directory, ignore_errors=True)
+    return directory
+
+
+def _fetch_cached(repo: str, ref: str, *, url: str, root: Path) -> Path:
+    """Fetch ``url`` into ``root/<sha256(repo\\0ref)>`` once per ``root``.
+
+    Write the archive URL into ``.provisioned`` so legacy empty stamps from
+    the old ambiguous ``/archive/{ref}.tar.gz`` URL are re-fetched rather than
+    trusted as immutable pins.
+    """
+    label = repo.rpartition("/")[2]
+    key = sha256(f"{repo}\0{ref}".encode()).hexdigest()
+    target = root / key
+    stamp = target / ".provisioned"
+    if stamp.is_file() and stamp.read_text(encoding="utf-8") == f"{url}\n":
+        return target
+
+    _download_and_extract(url, target, label=label)
+    stamp.write_text(f"{url}\n", encoding="utf-8")
+    return target
+
+
 def local_registry(value: str) -> Path:
     """A declared registry as a directory, fetching it when it is a git URL.
 
     Weaver takes a URL itself, but a domain's advice data is built by reading
-    files out of the registry, which no weaver command hands back. So a URL is
-    fetched once here and everything downstream sees an ordinary checkout.
+    files out of the registry, which no weaver command hands back. Pinned refs
+    go into ``$SEMCONV_CACHE`` via :func:`provision`; mutable refs (branches
+    or an omitted ref) are fetched into a process-scoped temporary checkout so
+    later runs pick up upstream changes instead of reading a stale cache.
     """
     declared = parse_git_registry(value)
     if declared is None:
         return Path(value)
     repo = declared.repo
     # No ref is the default branch, which is what GitHub serves for HEAD.
-    checkout = provision(repo, declared.ref or "HEAD")
+    ref = declared.ref or "HEAD"
+    if _pinned_archive_url(repo, ref) is not None:
+        checkout = provision(repo, ref)
+    else:
+        url = f"https://github.com/{repo}/archive/{ref}.tar.gz"
+        checkout = _fetch_cached(
+            repo, ref, url=url, root=_process_checkouts()
+        )
     return checkout / declared.sub_folder if declared.sub_folder else checkout
 
 
@@ -118,22 +209,54 @@ def cache_dir() -> Path:
 
 
 def provision(repo: str, ref: str) -> Path:
-    """Fetch ``github.com/<repo>`` at ``ref`` into the cache; return its root.
+    """Fetch ``github.com/<repo>`` at an immutable ``ref`` into the cache.
 
-    A completed fetch leaves a stamp file, which is what makes this a no-op on
-    every later run.
+    Accepts a commit SHA, a version tag, or ``refs/tags/<tag>``. Mutable refs
+    such as branches are rejected before consulting the cache stamp so a
+    cached checkout cannot silently go stale.
     """
-    label = repo.rpartition("/")[2]
-    key = sha256(f"{repo}\0{ref}".encode()).hexdigest()
-    target = cache_dir() / key
-    stamp = target / ".provisioned"
-    if stamp.is_file():
-        return target
+    url = _pinned_archive_url(repo, ref)
+    if url is None:
+        raise RuntimeError(
+            f"{ref!r} is not an immutable pin for {repo}; use a commit SHA, "
+            "a version tag (e.g. v1.46.0), or refs/tags/<tag>"
+        )
+    return _fetch_cached(repo, ref, url=url, root=cache_dir())
 
-    url = f"https://github.com/{repo}/archive/{ref}.tar.gz"
-    _download_and_extract(url, target, label=label)
-    stamp.touch()
-    return target
+
+def _verify_commit_resolution(
+    url: str,
+    response_url: str,
+    *,
+    label: str,
+    pax_headers: dict[str, str] | None = None,
+) -> None:
+    """Ensure a SHA archive URL actually resolved to a matching commit."""
+    expected = _SHA_ARCHIVE_URL.fullmatch(url)
+    if expected is None:
+        return
+    expected_repo, expected_sha = expected.groups()
+    resolved = _CODELOAD_COMMIT_URL.fullmatch(response_url)
+    if resolved is None:
+        raise RuntimeError(
+            f"{expected_sha!r} did not resolve to a commit for {label}: "
+            f"{url} redirected to {response_url}"
+        )
+    resolved_repo, resolved_sha = resolved.groups()
+    if resolved_repo.lower() != expected_repo.lower() or not (
+        resolved_sha.lower().startswith(expected_sha.lower())
+    ):
+        raise RuntimeError(
+            f"{expected_sha!r} did not match resolved commit "
+            f"{resolved_sha!r} for {label}"
+        )
+    if pax_headers is not None:
+        comment = pax_headers.get("comment")
+        if comment is not None and comment.lower() != resolved_sha.lower():
+            raise RuntimeError(
+                f"Archive commit {comment!r} did not match resolved commit "
+                f"{resolved_sha!r} for {label}"
+            )
 
 
 def _download_and_extract(url: str, target: Path, *, label: str) -> None:
@@ -154,12 +277,17 @@ def _download_and_extract(url: str, target: Path, *, label: str) -> None:
                 ) as response,
                 archive.open("wb") as out,
             ):
+                response_url = response.url
+                _verify_commit_resolution(url, response_url, label=label)
                 shutil.copyfileobj(response, out)
         except (TimeoutError, urllib.error.URLError) as error:
             raise RuntimeError(
                 f"Failed to fetch {label} from {url}: {error}"
             ) from error
         with tarfile.open(archive, "r:gz") as tar:
+            _verify_commit_resolution(
+                url, response_url, label=label, pax_headers=tar.pax_headers
+            )
             tar.extractall(extracted, filter="data")
 
         roots = [entry for entry in extracted.iterdir() if entry.is_dir()]
