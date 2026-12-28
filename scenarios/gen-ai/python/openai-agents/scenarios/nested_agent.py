@@ -57,7 +57,9 @@ def run_nested_agent(search: FunctionTool) -> None:
     )
     # A successful final answer alone does not prove the nested exchange ran.
     if hooks.completed != ["search", "research"]:
-        raise RuntimeError(f"Expected nested tool completions, got {hooks.completed}")
+        raise RuntimeError(
+            f"Expected nested tool completions, got {hooks.completed}"
+        )
 
 
 def main() -> None:

@@ -29,7 +29,8 @@ def search(query: str) -> str:
             query,
         ],
         check=True,
-        capture_output=True,
+        # Leave stderr alone so a delegate failure shows up in the run log.
+        stdout=subprocess.PIPE,
         text=True,
         timeout=30,
     )
