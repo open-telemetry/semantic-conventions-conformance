@@ -40,4 +40,17 @@ module.exports = async () => {
       ]),
     ],
   });
+  await chatModel({ maxTokens: 100, temperature: 0.5 }).create({
+    messages: [
+      new SystemMessage("You are a helpful assistant."),
+      new UserMessage([
+        { type: "text", text: "Summarize this document." },
+        {
+          type: "file",
+          data: Buffer.from("%PDF-1.4\nconformance").toString("base64"),
+          mimeType: "application/pdf",
+        },
+      ]),
+    ],
+  });
 };
