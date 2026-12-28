@@ -161,6 +161,20 @@
         "opentelemetry-distro"
       ],
       "enabled": false
+    },
+    {
+      // @opentelemetry/instrumentation-beeai 0.2.0 supports beeai-framework
+      // >=0.1.9 <0.1.14, so keep beeai-framework below 0.1.14 for now. Once a
+      // newer instrumentation release supporting beeai-framework >=0.1.33 is
+      // published on npm, bump beeai-framework alongside it and update or
+      // remove this hold.
+      "matchFileNames": [
+        "scenarios/gen-ai/js/beeai-framework/**"
+      ],
+      "matchPackageNames": [
+        "beeai-framework"
+      ],
+      "allowedVersions": "<0.1.14"
     }
   ],
   "customManagers": [
