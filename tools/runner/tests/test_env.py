@@ -10,7 +10,11 @@ import os
 
 import pytest
 
-from opentelemetry.conformance._env import build_env, timeout_seconds
+from opentelemetry.conformance._env import (
+    build_env,
+    timeout_seconds,
+    timeout_whole_seconds,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -116,7 +120,9 @@ def test_whole_seconds_reject_invalid_overrides(
     variable = "OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT"
     process_env[variable] = raw
 
-    assert timeout_seconds(variable, 120, whole_seconds=True) == 120
+    result = timeout_whole_seconds(variable, 120)
+    assert isinstance(result, int)
+    assert result == 120
     assert variable in caplog.text
     assert "positive integer" in caplog.text
 
@@ -125,4 +131,6 @@ def test_whole_seconds_accept_an_integer(process_env: dict[str, str]) -> None:
     variable = "OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT"
     process_env[variable] = "17"
 
-    assert timeout_seconds(variable, 120, whole_seconds=True) == 17
+    result = timeout_whole_seconds(variable, 120)
+    assert isinstance(result, int)
+    assert result == 17

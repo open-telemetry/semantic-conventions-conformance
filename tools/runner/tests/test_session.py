@@ -347,6 +347,7 @@ def test_weaver_stop_timeout_ignores_fractional_seconds(
     session(directory, tmp_path / "data.json").run("inference")
 
     weaver.end.assert_called_once_with(timeout=120)
+    assert isinstance(weaver.end.call_args.kwargs["timeout"], int)
 
 
 def test_weaver_gets_startup_timeout_and_config(
@@ -374,6 +375,7 @@ def test_weaver_gets_startup_timeout_and_config(
 
     assert received["startup_timeout"] == 2.5
     assert received["inactivity_timeout"] == 300
+    assert isinstance(received["inactivity_timeout"], int)
     assert received["config"] == str(directory / "weaver.toml")
     assert received["advice_data"] == str(directory / "advice.json")
     extra_args = cast("list[str]", received["extra_args"])
