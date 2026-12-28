@@ -69,6 +69,25 @@ def assert_undeclared_span(
     ] == [extra.name]
 
 
+def native_redis_command(operation: str) -> ObservedSpan:
+    # Match the Command spans in the saved native Vert.x reports.
+    return ObservedSpan(
+        "Command",
+        "CLIENT",
+        {
+            "db.operation.name": operation.lower(),
+            "db.system": "redis",
+            "db.namespace": "0",
+            "server.address": "127.0.0.1",
+            "network.peer.address": "127.0.0.1",
+            "server.port": "16379",
+            "network.peer.port": "16379",
+            "peer.address": "127.0.0.1:16379",
+            "span.kind": "client",
+        },
+    )
+
+
 @pytest.mark.parametrize(
     ("mode", "set_name", "get_name"),
     [
@@ -87,8 +106,7 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
 
     def command(operation: str, query: str) -> ObservedSpan:
         if mode == "native":
-            operation = operation.lower()
-            query = query.lower()
+            return native_redis_command(operation)
         return ObservedSpan(
             operation,
             "CLIENT",
@@ -117,11 +135,15 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
     assert {
         (entry["signal_name"], entry["context"]["attribute_key"])
         for entry in findings.contract_checks
-    } == {
-        (name, "db.operation.name")
-        for name in (set_name, get_name)
-        if name.isupper()
-    }
+    } == (
+        {("Command", key) for key in ("db.system.name", "db.query.text")}
+        if mode == "native"
+        else {
+            (name, "db.operation.name")
+            for name in (set_name, get_name)
+            if name.isupper()
+        }
+    )
     assert _check_spans(scenario, [*setup_spans, write])
     assert _check_spans(scenario, [*setup_spans, read])
     assert _check_spans(scenario, [write, write, read])
@@ -150,11 +172,10 @@ def test_vertx_redis_other_workloads_flag_undeclared_commands(
     ).scenarios[workload]
 
     def command(operation: str, query: str) -> ObservedSpan:
+        if mode == "native":
+            return native_redis_command(operation)
         # The Java agent reports operation names in uppercase.
-        if mode == "opentelemetry-javaagent":
-            operation = operation.upper()
-        else:
-            operation = operation.lower()
+        operation = operation.upper()
         return ObservedSpan(
             operation,
             "CLIENT",
