@@ -71,6 +71,11 @@ on first use. Its `model/manifest.yaml` names the upstream
 `semantic-conventions` registry as a git URL, so weaver fetches and resolves
 that itself.
 
+Concurrent runs reuse the pinned registry's advice files under
+`$SEMCONV_CACHE/advice-data/genai-pinned`. Each copy appears only after
+all its files are ready. Changes to the pin, schemas, resolved model or staging
+code select a new copy. Registry overrides use private temporary directories.
+
 A repo checking its own working tree overrides just the registry. Run from
 that repo and point `--project` at the runner in the conformance checkout:
 
