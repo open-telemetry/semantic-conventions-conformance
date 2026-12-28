@@ -72,6 +72,65 @@
       "id": "missing_attribute",
       "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
       "signal_type": "span",
+      "signal_name": "coordinator.agent",
+      "context": {
+        "attribute_key": "traceloop.span.kind"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'coordinator.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "coordinator.agent",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'coordinator.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "coordinator.agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'coordinator.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "coordinator.agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'coordinator.agent' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "coordinator.agent",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent coordinator', got 'coordinator.agent'",
+      "signal_type": "span",
+      "signal_name": "coordinator.agent",
+      "context": {
+        "expected_form": "invoke_agent coordinator",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
+      "signal_type": "span",
       "signal_name": "get_current_weather.tool",
       "context": {
         "attribute_key": "traceloop.span.kind"
@@ -196,6 +255,123 @@
       "id": "missing_attribute",
       "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
       "signal_type": "span",
+      "signal_name": "research.tool",
+      "context": {
+        "attribute_key": "traceloop.span.kind"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'research.tool' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "research.tool",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "execute_tool span name should be 'execute_tool research', got 'research.tool'",
+      "signal_type": "span",
+      "signal_name": "research.tool",
+      "context": {
+        "expected_form": "execute_tool research",
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "researcher.agent",
+      "context": {
+        "attribute_key": "traceloop.span.kind"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'researcher.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "researcher.agent",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'researcher.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "researcher.agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'researcher.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "researcher.agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'researcher.agent' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "researcher.agent",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent researcher', got 'researcher.agent'",
+      "signal_type": "span",
+      "signal_name": "researcher.agent",
+      "context": {
+        "expected_form": "invoke_agent researcher",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "search.tool",
+      "context": {
+        "attribute_key": "traceloop.span.kind"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'search.tool' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "search.tool",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "execute_tool span name should be 'execute_tool search', got 'search.tool'",
+      "signal_type": "span",
+      "signal_name": "search.tool",
+      "context": {
+        "expected_form": "execute_tool search",
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
+      "signal_type": "span",
       "signal_name": "weather_assistant.agent",
       "context": {
         "attribute_key": "traceloop.span.kind"
@@ -247,6 +423,65 @@
       "signal_name": "weather_assistant.agent",
       "context": {
         "expected_form": "invoke_agent weather_assistant",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'traceloop.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "web_search.agent",
+      "context": {
+        "attribute_key": "traceloop.span.kind"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'web_search.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "web_search.agent",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'web_search.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "web_search.agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'web_search.agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "web_search.agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'web_search.agent' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "web_search.agent",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent web_search', got 'web_search.agent'",
+      "signal_type": "span",
+      "signal_name": "web_search.agent",
+      "context": {
+        "expected_form": "invoke_agent web_search",
         "operation": "invoke_agent",
         "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
