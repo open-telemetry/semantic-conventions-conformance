@@ -272,6 +272,20 @@ def test_expected_semantic_findings_still_persist_and_expire(
     ).violations
 
 
+def test_empty_context_only_accepts_findings_without_context(
+    tmp_path: Path,
+) -> None:
+    spec = load_spec(package(tmp_path)).scenarios["error"]
+    expected = ExpectedViolation(
+        id="contract_attribute_mismatch", context={}, reason="Known gap."
+    )
+    spec = replace(spec, expected_violations=(expected,))
+    assert any(
+        "db.response.status_code" in finding
+        for finding in check(spec, report({})).violations
+    )
+
+
 def test_expected_wrong_value_still_requires_the_attribute(tmp_path: Path) -> None:
     spec = load_spec(package(tmp_path)).scenarios["error"]
     key = "db.response.status_code"

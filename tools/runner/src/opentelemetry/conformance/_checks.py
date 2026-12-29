@@ -500,7 +500,7 @@ def _matches(
     if expected.context is None:  # declared without one: any context matches
         return True
     context = cast("Mapping[str, object]", violation.get("context") or {})
-    if expected.id in CONTRACT_ATTRIBUTE_IDS:
+    if expected.context and expected.id in CONTRACT_ATTRIBUTE_IDS:
         # Leaving out scenario or match accepts the gap on every one.
         return all(
             key in context and context[key] == value
