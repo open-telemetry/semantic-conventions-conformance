@@ -23,6 +23,10 @@ SPEC_FILE = "conformance.yaml"
 OtlpProtocol = Literal["grpc", "http/protobuf"]
 DEFAULT_OTLP_PROTOCOL: OtlpProtocol = "grpc"
 _SCENARIO_CONTRACT_KEYS = ("spans", "metrics", "events")
+CONTRACT_ATTRIBUTE_IDS = (
+    "contract_attribute_assertion_failed",
+    "contract_attribute_mismatch",
+)
 
 
 class SpecError(ValueError):
@@ -163,6 +167,9 @@ class ExpectedViolation:
     times, and the wrong one otherwise, because a declaration matching a whole
     class stops reporting when the class shrinks. It still fails once the
     class empties, which keeps suppressions from outliving the gap.
+
+    Contract attribute findings match on the declared context keys only, so
+    leaving out ``scenario`` or ``match`` accepts the gap everywhere.
     """
 
     id: str
@@ -562,9 +569,11 @@ def _parse_violation(value: object, where: str) -> ExpectedViolation:
         else None
     )
     violation_id = _required_string(violation, "id", where)
-    # Without a context it would downgrade every hard attribute assertion.
-    if context is None and violation_id == "contract_attribute_assertion_failed":
-        raise SpecError(f"{where}: {violation_id} requires a context")
+    # Without one it would downgrade every hard attribute assertion.
+    if violation_id == "contract_attribute_assertion_failed" and not (
+        context and "attribute_key" in context
+    ):
+        raise SpecError(f"{where}: {violation_id} requires context.attribute_key")
     return ExpectedViolation(
         id=violation_id,
         context=context,

@@ -290,16 +290,65 @@ def test_expected_wrong_value_still_requires_the_attribute(tmp_path: Path) -> No
     assert missing.violations == []
 
 
-def test_expected_assertion_failure_requires_a_context(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "context", [None, {}, {"scenario": "error"}], ids=["absent", "empty", "no_key"]
+)
+def test_expected_assertion_failure_requires_an_attribute_key(
+    tmp_path: Path, context: dict[str, str] | None
+) -> None:
     directory = package(tmp_path)
     path = directory / "conformance.yaml"
     document = yaml.safe_load(path.read_text())
-    document["expected_violations"] = [
-        {"id": "contract_attribute_assertion_failed", "reason": "Known gap."}
-    ]
+    entry = {"id": "contract_attribute_assertion_failed", "reason": "Known gap."}
+    if context is not None:
+        entry["context"] = context
+    document["expected_violations"] = [entry]
     path.write_text(yaml.safe_dump(document))
-    with pytest.raises(SpecError, match="requires a context"):
+    with pytest.raises(SpecError, match="requires context.attribute_key"):
         load_spec(directory)
+
+
+def test_package_wide_attribute_gap_applies_to_every_scenario(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "contract.yaml").write_text(
+        """
+scenarios:
+  - description: Run a query.
+    action: {kind: query}
+    expect:
+      spans:
+        - match: {kind: CLIENT}
+          expect: {count: 1, attributes: {db.namespace: conformance}}
+  - description: Run another query.
+    action: {kind: query}
+    expect:
+      spans:
+        - match: {name: LPUSH}
+          expect: {count: 1, attributes: {db.namespace: conformance}}
+"""
+    )
+    config = {
+        "instrumented_library": "demo",
+        "instrumentation_library": "test",
+        "scenario_contract": "contract.yaml",
+        "scenario_run": "run",
+        "expected_violations": [
+            {
+                "id": "contract_attribute_assertion_failed",
+                "context": {"attribute_key": "db.namespace"},
+                "reason": "The instrumentation omits the namespace.",
+            }
+        ],
+    }
+    (tmp_path / "conformance.yaml").write_text(yaml.safe_dump(config))
+    scenarios = load_spec(tmp_path).scenarios
+    for name in ("0000", "0001"):
+        findings = check(scenarios[name], report({}))
+        assert findings.failures == findings.violations == []
+        (finding,) = findings.contract_checks
+        assert finding["context"]["scenario"] == name
+        assert check(scenarios[name], report({"db.namespace": "conformance"})).all() == []
 
 
 @pytest.mark.parametrize("package_wide", [False, True])

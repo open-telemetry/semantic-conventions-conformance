@@ -373,7 +373,7 @@ expect:
 
 It accepts the same matchers as `attributes`, with exact value types. Findings
 use `contract_attribute_mismatch` and context `{attribute_key, scenario, match}`,
-where `match` is the expectation's full selector. An accepted gap on one
+where `match` is the expectation's full selector. A declaration naming one
 selection does not suppress a gap on another.
 They persist in `data.json`, respect `expected_violations`, and fail strict
 runs. `--report-only` tolerates them. Counts, workload failures, and
@@ -489,10 +489,19 @@ scenarios:
         reason: The instrumentation reports the database name without the schema.
 ```
 
-At the top level, this example still matches only scenario `"0000"`, but the
-scenario can pass when the gap disappears. To accept the same namespace gap in
-another scenario, add an entry with that scenario's ID and span selector.
-A `contract_attribute_assertion_failed` entry must have a `context`.
+For `contract_attribute_assertion_failed` and `contract_attribute_mismatch`,
+`context.attribute_key` is enough: leaving out `scenario` or `match` accepts
+the gap on every scenario or span selector. Declared at the top level, this
+accepts the namespace gap in every scenario:
+
+```yaml
+expected_violations:
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: db.namespace}
+    reason: The instrumentation reports the database name without the schema.
+```
+
+A `contract_attribute_assertion_failed` entry must set `attribute_key`.
 
 Violations weaver reports are failures unless you declare them, with a reason:
 

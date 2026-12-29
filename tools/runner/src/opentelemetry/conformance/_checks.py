@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Hashable, Iterator, Mapping, Sequence, cast
 from ._report import carried_attributes
 from ._spans import span_kind
 from ._spec import (
+    CONTRACT_ATTRIBUTE_IDS,
     AttributeMatcher,
     ExpectedViolation,
     ScenarioSpec,
@@ -498,7 +499,14 @@ def _matches(
         return False
     if expected.context is None:  # declared without one: any context matches
         return True
-    return (violation.get("context") or {}) == dict(expected.context)
+    context = cast("Mapping[str, object]", violation.get("context") or {})
+    if expected.id in CONTRACT_ATTRIBUTE_IDS:
+        # Leaving out scenario or match accepts the gap on every one.
+        return all(
+            key in context and context[key] == value
+            for key, value in expected.context.items()
+        )
+    return context == dict(expected.context)
 
 
 def _check_violations(
