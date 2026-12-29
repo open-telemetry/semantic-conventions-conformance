@@ -154,18 +154,19 @@ def _output_paths(
     """Where ``directory`` writes its reports and data file.
 
     ``None`` leaves both to the session's defaults. Under
-    ``--conformance-output-dir`` each directory keeps its path from the
-    rootdir, because sibling implementations run the same scenario names.
+    ``--conformance-output-dir`` paths are relative to where pytest was
+    invoked, so separate package rootdirs keep their own outputs.
     """
     output_dir: Path | None = config.getoption("--conformance-output-dir")
     if output_dir is None:
         return None, None
+    invocation_dir = config.invocation_params.dir
     try:
-        name = directory.relative_to(config.rootpath)
+        name = directory.relative_to(invocation_dir)
     except ValueError:
-        # Outside the rootdir, where the whole path can be too long for one
+        # Outside the invocation directory, where the whole path can be too long for one
         # folder name. The hash keeps directories with the same name apart.
         digest = sha256(os.fsencode(directory)).hexdigest()[:16]
-        name = Path("outside-rootdir", digest, directory.name)
-    output = config.invocation_params.dir / output_dir / name
+        name = Path("outside-invocation-dir", digest, directory.name)
+    output = invocation_dir / output_dir / name
     return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE

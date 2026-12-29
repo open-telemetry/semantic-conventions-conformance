@@ -195,12 +195,33 @@ def test_output_dir_holds_every_directorys_files(
     assert outputs == expected
 
 
-def test_output_dir_outside_rootdir(
+def test_output_dir_keeps_separate_package_rootdirs(
     pytester, scenarios, outputs
+) -> None:
+    scenarios()
+    for package in ("package-a", "package-b"):
+        directory = Path(package) / "tests" / "conformance"
+        pytester.makefile(".yaml", **{str(directory / "conformance"): SPEC})
+
+        result = pytester.runpytest(
+            "--rootdir", package, "--conformance-output-dir", "results", directory
+        )
+
+        result.assert_outcomes(passed=2)
+        folder = pytester.path / "results" / directory
+        assert outputs[pytester.path / directory] == (
+            folder / "weaver-reports",
+            folder / "data.json",
+        )
+
+
+def test_output_dir_outside_invocation_dir(
+    pytester, scenarios, outputs, monkeypatch
 ) -> None:
     scenarios()
     outside = pytester.path / "conformance"
     repo = pytester.mkdir("repo")
+    monkeypatch.chdir(repo)
     inside = repo / outside.relative_to(outside.anchor)
     inside.mkdir(parents=True)
     (inside / "conformance.yaml").write_text(SPEC)
@@ -214,14 +235,13 @@ def test_output_dir_outside_rootdir(
     assert outputs[inside] != outputs[outside]
     for files in outputs.values():
         for file in files:
-            assert file.is_relative_to(pytester.path / "results")
+            assert file.is_relative_to(repo / "results")
 
 
-def test_output_folder_outside_rootdir_has_short_names(tmp_path) -> None:
+def test_output_folder_outside_invocation_dir_has_short_names(tmp_path) -> None:
     config = SimpleNamespace(
         getoption=lambda _option: Path("results"),
-        rootpath=tmp_path / "repo",
-        invocation_params=SimpleNamespace(dir=tmp_path),
+        invocation_params=SimpleNamespace(dir=tmp_path / "repo"),
     )
     deep = tmp_path.joinpath(*["d" * 65] * 4)
 
