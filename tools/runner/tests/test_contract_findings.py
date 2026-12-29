@@ -272,6 +272,70 @@ def test_expected_semantic_findings_still_persist_and_expire(
     ).violations
 
 
+@pytest.mark.parametrize("package_wide", [False, True])
+def test_expected_attribute_mismatch_in_an_indexed_contract(
+    tmp_path: Path, package_wide: bool
+) -> None:
+    (tmp_path / "contract.yaml").write_text(
+        """
+scenarios:
+  - description: Run a query.
+    action: {kind: query}
+    expect:
+      spans:
+        - match: {kind: CLIENT}
+          expect:
+            count: 1
+            attributes: {db.namespace: conformance, db.query.summary: SELECT}
+"""
+    )
+    context = {
+        "scenario": "0000",
+        "match": {"kind": "CLIENT"},
+        "attribute_key": "db.namespace",
+    }
+    declaration = {
+        "expected_violations": [
+            {
+                "id": "contract_attribute_mismatch",
+                "context": context,
+                "reason": "The instrumentation omits the namespace.",
+            }
+        ]
+    }
+    config = {
+        "instrumented_library": "demo",
+        "instrumentation_library": "test",
+        "scenario_contract": "contract.yaml",
+        "scenario_run": "run",
+        **(declaration if package_wide else {"scenarios": {"0000": declaration}}),
+    }
+    (tmp_path / "conformance.yaml").write_text(yaml.safe_dump(config))
+    spec = load_spec(tmp_path).scenarios["0000"]
+    findings = check(spec, report({"db.query.summary": "SELECT"}))
+    assert findings.failures == findings.violations == []
+    (finding,) = findings.contract_checks
+    assert finding["id"] == "contract_attribute_mismatch"
+    assert finding["context"] == context
+    assert finding["signal_name"] == "LPUSH"
+
+    unrelated = check(spec, report({}))
+    assert len(unrelated.failures) == 1
+    assert "db.query.summary" in unrelated.failures[0]
+    missing = check(spec, LiveCheckReport({"statistics": {}, "samples": []}))
+    assert any("expected 1 span" in failure for failure in missing.failures)
+    assert missing.contract_checks == []
+
+    fixed = check(
+        spec, report({"db.namespace": "conformance", "db.query.summary": "SELECT"})
+    )
+    assert fixed.contract_checks == []
+    if package_wide:
+        assert fixed.violations == []
+    else:
+        assert "no longer reported" in fixed.violations[0]
+
+
 @pytest.mark.parametrize("value", [True, 1.0, "1", [1]])
 def test_semantic_equality_preserves_attribute_types(
     tmp_path: Path, value: object

@@ -773,7 +773,7 @@ def _list_contract_scenarios(
         )
         _check_keys(
             override,
-            _SCENARIO_CONTRACT_KEYS,
+            (*_SCENARIO_CONTRACT_KEYS, "expected_violations"),
             f"{directory / SPEC_FILE}.scenarios.{name}",
         )
         merged = {**expect, **override}
