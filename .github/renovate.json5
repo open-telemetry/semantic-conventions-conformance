@@ -170,7 +170,9 @@
       "customType": "regex",
       "managerFilePatterns": ["/(^|/)versions\\.env$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?\\s+[A-Z0-9_]+=(?<currentValue>[^\\s@]+)(?:@sha256:(?<currentDigest>[a-f0-9]{64}))?"
+        "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?\\s+[A-Z0-9_]+=(?<currentValue>[^\\s@]+)(?:@sha256:(?<currentDigest>[a-f0-9]{64}))?",
+        // A commit on a branch: `ref=` names the branch and the pin is its digest.
+        "# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>[^\\s]+?) packageName=(?<packageName>[^\\s]+?) versioning=(?<versioning>git) ref=(?<currentValue>[^\\s]+)\\s+[A-Z0-9_]+=(?<currentDigest>[a-f0-9]{40})"
       ],
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
     },
