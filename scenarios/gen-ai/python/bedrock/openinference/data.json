@@ -199,16 +199,6 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'LLM' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-      "signal_type": "span",
-      "signal_name": "LLM",
-      "context": {
-        "missing_attribute": "aws.bedrock.guardrail.id",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
       "message": "Span 'LLM' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
       "signal_name": "LLM",
@@ -615,16 +605,6 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'bedrock.converse' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-      "signal_type": "span",
-      "signal_name": "bedrock.converse",
-      "context": {
-        "missing_attribute": "aws.bedrock.guardrail.id",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
       "message": "Span 'bedrock.converse' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
       "signal_name": "bedrock.converse",
@@ -892,16 +872,6 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'bedrock.converse_stream' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-      "signal_type": "span",
-      "signal_name": "bedrock.converse_stream",
-      "context": {
-        "missing_attribute": "aws.bedrock.guardrail.id",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
       "message": "Span 'bedrock.converse_stream' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
       "signal_name": "bedrock.converse_stream",
@@ -1146,16 +1116,6 @@
       "signal_name": "bedrock.invoke_model",
       "context": {
         "kind": "internal",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'bedrock.invoke_model' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-      "signal_type": "span",
-      "signal_name": "bedrock.invoke_model",
-      "context": {
-        "missing_attribute": "aws.bedrock.guardrail.id",
         "operation": "chat"
       }
     },
@@ -1409,16 +1369,6 @@
       "signal_name": "bedrock.invoke_model_with_response_stream",
       "context": {
         "kind": "internal",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'bedrock.invoke_model_with_response_stream' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-      "signal_type": "span",
-      "signal_name": "bedrock.invoke_model_with_response_stream",
-      "context": {
-        "missing_attribute": "aws.bedrock.guardrail.id",
         "operation": "chat"
       }
     },

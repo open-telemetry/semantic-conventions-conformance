@@ -13,7 +13,7 @@
     },
     "genai-conformance": {
       "registry_dir": "model",
-      "registry_ref": "b0f9a325d386ea015f91477c3262219721273489",
+      "registry_ref": "56cac97c800e7b669d0328098cf036583083690d",
       "registry_repo": "open-telemetry/semantic-conventions-genai"
     },
     "http-conformance": {
@@ -1344,7 +1344,7 @@
             },
             "aws.bedrock.gen_ai.client.inference": {
               "attributes": {
-                "aws.bedrock.guardrail.id": "required",
+                "aws.bedrock.guardrail.id": "conditionally_required_conditional",
                 "aws.bedrock.knowledge_base.id": "recommended",
                 "error.type": "conditionally_required_conditional",
                 "gen_ai.conversation.compacted": "recommended_conditional",
@@ -25745,6 +25745,231 @@
           },
           "id": "genai_content_json_string",
           "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.output.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "input.mime_type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'input.mime_type' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "input.value"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'input.value' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.input_messages.0.message.content"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.input_messages.0.message.role"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.model_name"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.model_name' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.output_messages.0.message.content"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.output_messages.0.message.content' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.output_messages.0.message.role"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.provider"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.provider' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.token_count.completion"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.token_count.prompt"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "llm.token_count.total"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "openinference.span.kind"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "output.mime_type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'output.mime_type' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "output.value"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'output.value' does not exist in the registry.",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "internal",
+            "operation": "chat"
+          },
+          "id": "genai_span_kind_unexpected",
+          "message": "Span 'LLM' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.response.finish_reasons",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'LLM' (operation 'chat') is missing expected attribute 'gen_ai.response.finish_reasons'",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.response.id",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'LLM' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "gen_ai.response.model",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'LLM' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "missing_attribute": "server.address",
+            "operation": "chat"
+          },
+          "id": "genai_expected_attribute_missing",
+          "message": "Span 'LLM' (operation 'chat') is missing expected attribute 'server.address'",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "status_code": "ok"
+          },
+          "id": "span_status_ok_set_by_instrumentation",
+          "message": "Span 'LLM' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "expected_form": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
+            "operation": "chat",
+            "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+          },
+          "id": "genai_span_name_format",
+          "message": "chat span name should be 'chat anthropic.claude-3-5-haiku-20241022-v1:0', got 'LLM'",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "expected_form": "chat arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-haiku-20241022-v1:0",
+            "operation": "chat",
+            "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+          },
+          "id": "genai_span_name_format",
+          "message": "chat span name should be 'chat arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-haiku-20241022-v1:0', got 'LLM'",
+          "signal_name": "LLM",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute": "gen_ai.input.messages"
+          },
+          "id": "genai_content_json_string",
+          "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
           "signal_name": "bedrock.converse",
           "signal_type": "span"
         },
@@ -26076,16 +26301,6 @@
         },
         {
           "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'bedrock.converse' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-          "signal_name": "bedrock.converse",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "missing_attribute": "gen_ai.response.id",
             "operation": "chat"
           },
@@ -26353,16 +26568,6 @@
         },
         {
           "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'bedrock.converse_stream' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-          "signal_name": "bedrock.converse_stream",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "missing_attribute": "gen_ai.response.id",
             "operation": "chat"
           },
@@ -26607,16 +26812,6 @@
           },
           "id": "genai_span_kind_unexpected",
           "message": "Span 'bedrock.invoke_model' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
-          "signal_name": "bedrock.invoke_model",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'bedrock.invoke_model' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
           "signal_name": "bedrock.invoke_model",
           "signal_type": "span"
         },
@@ -26870,16 +27065,6 @@
           },
           "id": "genai_span_kind_unexpected",
           "message": "Span 'bedrock.invoke_model_with_response_stream' (operation 'chat') has kind 'internal'; semconv expects one of [\"client\"]",
-          "signal_name": "bedrock.invoke_model_with_response_stream",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'bedrock.invoke_model_with_response_stream' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
           "signal_name": "bedrock.invoke_model_with_response_stream",
           "signal_type": "span"
         },
@@ -27471,6 +27656,60 @@
           "message": "retrieval span name should be 'retrieval', got 'bedrock_agent.retrieve_and_generate_stream'",
           "signal_name": "bedrock_agent.retrieve_and_generate_stream",
           "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "input.mime_type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'input.mime_type' does not exist in the registry.",
+          "signal_name": "orchestrationTrace",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "input.value"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'input.value' does not exist in the registry.",
+          "signal_name": "orchestrationTrace",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "openinference.span.kind"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+          "signal_name": "orchestrationTrace",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "output.mime_type"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'output.mime_type' does not exist in the registry.",
+          "signal_name": "orchestrationTrace",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "output.value"
+          },
+          "id": "missing_attribute",
+          "message": "Attribute 'output.value' does not exist in the registry.",
+          "signal_name": "orchestrationTrace",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "status_code": "ok"
+          },
+          "id": "span_status_ok_set_by_instrumentation",
+          "message": "Span 'orchestrationTrace' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+          "signal_name": "orchestrationTrace",
+          "signal_type": "span"
         }
       ],
       "id": "gen-ai/python/bedrock/openinference",
@@ -27694,7 +27933,7 @@
         }
       ],
       "summary": {
-        "findings": 188,
+        "findings": 214,
         "recommended": {
           "declared": 13,
           "emitted": 9
@@ -27834,16 +28073,6 @@
         },
         {
           "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'chat claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-          "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "missing_attribute": "server.address",
             "operation": "chat"
           },
@@ -27909,16 +28138,6 @@
         },
         {
           "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'chat claude-3-5-sonnet-20240620-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-          "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "missing_attribute": "gen_ai.response.id",
             "operation": "chat"
           },
@@ -27962,16 +28181,6 @@
           },
           "id": "missing_attribute",
           "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-          "signal_name": "text_completion titan-embed-text-v2:0",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "text_completion"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'text_completion titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'aws.bedrock.guardrail.id'",
           "signal_name": "text_completion titan-embed-text-v2:0",
           "signal_type": "span"
         },
@@ -28173,7 +28382,7 @@
         }
       ],
       "summary": {
-        "findings": 29,
+        "findings": 26,
         "recommended": {
           "declared": 14,
           "emitted": 9
@@ -28189,16 +28398,6 @@
       "domain": "gen-ai",
       "entities": {},
       "findings": [
-        {
-          "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'chat amazon.nova-micro-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-          "signal_name": "chat amazon.nova-micro-v1:0",
-          "signal_type": "span"
-        },
         {
           "context": {
             "missing_attribute": "gen_ai.response.id",
@@ -28241,16 +28440,6 @@
         },
         {
           "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'chat anthropic.claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-          "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
-          "signal_type": "span"
-        },
-        {
-          "context": {
             "missing_attribute": "gen_ai.response.id",
             "operation": "chat"
           },
@@ -28267,16 +28456,6 @@
           "id": "genai_expected_attribute_missing",
           "message": "Span 'chat anthropic.claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.response.model'",
           "signal_name": "chat anthropic.claude-3-5-haiku-20241022-v1:0",
-          "signal_type": "span"
-        },
-        {
-          "context": {
-            "missing_attribute": "aws.bedrock.guardrail.id",
-            "operation": "chat"
-          },
-          "id": "genai_expected_attribute_missing",
-          "message": "Span 'chat anthropic.claude-3-5-sonnet-20240620-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-          "signal_name": "chat anthropic.claude-3-5-sonnet-20240620-v1:0",
           "signal_type": "span"
         },
         {
@@ -29135,7 +29314,7 @@
         }
       ],
       "summary": {
-        "findings": 18,
+        "findings": 15,
         "recommended": {
           "declared": 67,
           "emitted": 35
@@ -102433,6 +102612,38 @@
         },
         {
           "context": {
+            "attribute_key": "error.type",
+            "match": {
+              "attributes": {
+                "http.request.method": "GET"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "0003"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "error.type expected on every span, set on 0/1",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "attribute_key": "error.type",
+            "match": {
+              "attributes": {
+                "http.request.method": "GET"
+              },
+              "kind": "CLIENT"
+            },
+            "scenario": "0004"
+          },
+          "id": "contract_attribute_mismatch",
+          "message": "error.type expected on every span, set on 0/1",
+          "signal_name": "GET",
+          "signal_type": "span"
+        },
+        {
+          "context": {
             "attribute_key": "network.protocol.version",
             "kind": "client"
           },
@@ -102450,6 +102661,61 @@
           "message": "Span 'POST' is missing required attribute 'url.full'",
           "signal_name": "POST",
           "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "INTERNAL",
+            "name": "connect",
+            "scenario": "0000"
+          },
+          "id": "contract_undeclared_span",
+          "message": "INTERNAL span 'connect' is not declared",
+          "signal_name": "connect",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "INTERNAL",
+            "name": "connect",
+            "scenario": "0001"
+          },
+          "id": "contract_undeclared_span",
+          "message": "INTERNAL span 'connect' is not declared",
+          "signal_name": "connect",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "INTERNAL",
+            "name": "connect",
+            "scenario": "0002"
+          },
+          "id": "contract_undeclared_span",
+          "message": "INTERNAL span 'connect' is not declared",
+          "signal_name": "connect",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "INTERNAL",
+            "name": "connect",
+            "scenario": "0003"
+          },
+          "id": "contract_undeclared_span",
+          "message": "INTERNAL span 'connect' is not declared",
+          "signal_name": "connect",
+          "signal_type": "span"
+        },
+        {
+          "context": {
+            "kind": "INTERNAL",
+            "name": "connect",
+            "scenario": "0004"
+          },
+          "id": "contract_undeclared_span",
+          "message": "INTERNAL span 'connect' is not declared",
+          "signal_name": "connect",
+          "signal_type": "span"
         }
       ],
       "id": "http/ruby/net_http/opentelemetry-instrumentation-net_http/client",
@@ -102460,7 +102726,11 @@
       "path": "scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client",
       "runner": "http-conformance",
       "scenario_classes": [
-        "client"
+        "0000",
+        "0001",
+        "0002",
+        "0003",
+        "0004"
       ],
       "side": "client",
       "signals": [
@@ -102566,7 +102836,7 @@
         }
       ],
       "summary": {
-        "findings": 6,
+        "findings": 13,
         "recommended": {
           "declared": 3,
           "emitted": 1
