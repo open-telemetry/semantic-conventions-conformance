@@ -120,7 +120,6 @@
       "matchDatasources": ["maven"],
       "matchRegistryUrls": ["https://repo.maven.apache.org/maven2"],
       "registryUrls": [
-        "https://plugins.gradle.org/m2/",
         "https://maven-central.storage-download.googleapis.com/maven2/"
       ]
     },
