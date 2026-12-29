@@ -32,7 +32,8 @@ Responses depend on the request's model, tools, and streaming options. Most
 endpoints return fixed IDs and token counts; resource-creation endpoints may
 assign new IDs. Streaming formats follow the provider's API. For Bedrock Agent
 `InvokeAgent`, set `streamingConfigurations.streamFinalResponse` to `true` to
-receive the final text across multiple events. A stored OpenAI Responses
+receive the final text across multiple events, and set `enableTrace` to `true`
+to get the orchestration trace events that carry the token usage. A stored OpenAI Responses
 `background` request answered with a message, without streaming, comes back
 `queued`. Its first `GET` reports `in_progress` with no output or usage, and
 later `GET`s return the completed response. Storage is on by default.
