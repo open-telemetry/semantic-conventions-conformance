@@ -151,16 +151,6 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'chat claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-      "signal_type": "span",
-      "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
-      "context": {
-        "missing_attribute": "aws.bedrock.guardrail.id",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
       "message": "Span 'chat claude-3-5-haiku-20241022-v1:0' (operation 'chat') is missing expected attribute 'server.address'",
       "signal_type": "span",
       "signal_name": "chat claude-3-5-haiku-20241022-v1:0",
@@ -226,16 +216,6 @@
     },
     {
       "id": "genai_expected_attribute_missing",
-      "message": "Span 'chat claude-3-5-sonnet-20240620-v1:0' (operation 'chat') is missing expected attribute 'aws.bedrock.guardrail.id'",
-      "signal_type": "span",
-      "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
-      "context": {
-        "missing_attribute": "aws.bedrock.guardrail.id",
-        "operation": "chat"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
       "message": "Span 'chat claude-3-5-sonnet-20240620-v1:0' (operation 'chat') is missing expected attribute 'gen_ai.response.id'",
       "signal_type": "span",
       "signal_name": "chat claude-3-5-sonnet-20240620-v1:0",
@@ -280,16 +260,6 @@
       "signal_name": "text_completion titan-embed-text-v2:0",
       "context": {
         "attribute_key": "gen_ai.usage.total_tokens"
-      }
-    },
-    {
-      "id": "genai_expected_attribute_missing",
-      "message": "Span 'text_completion titan-embed-text-v2:0' (operation 'text_completion') is missing expected attribute 'aws.bedrock.guardrail.id'",
-      "signal_type": "span",
-      "signal_name": "text_completion titan-embed-text-v2:0",
-      "context": {
-        "missing_attribute": "aws.bedrock.guardrail.id",
-        "operation": "text_completion"
       }
     },
     {

@@ -38,6 +38,7 @@ from ._env import (
     METRIC_EXPORT_INTERVAL_MILLIS,
     build_env,
     timeout_seconds,
+    timeout_whole_seconds,
 )
 from ._registry import check_weaver, local_registry, parse_git_registry
 from ._scope_policy import render as render_scope_policy
@@ -60,10 +61,10 @@ logger = logging.getLogger(__name__)
 # framework before it emits anything. Overridable through the environment.
 _WEAVER_INACTIVITY_TIMEOUT = (
     "OTEL_CONFORMANCE_WEAVER_INACTIVITY_TIMEOUT",
-    300.0,
+    300,
 )
 _WEAVER_STARTUP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT", 120.0)
-_WEAVER_STOP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT", 120.0)
+_WEAVER_STOP_TIMEOUT = ("OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT", 120)
 _SCENARIO_TIMEOUT = ("OTEL_CONFORMANCE_SCENARIO_TIMEOUT", 600.0)
 _OTLP_SIGNAL_ENV = tuple(
     f"OTEL_EXPORTER_OTLP_{signal}_{setting}"
@@ -213,8 +214,8 @@ class ConformanceSession:
 
         def start_weaver(policies: list[str]) -> WeaverLiveCheck:
             return WeaverLiveCheck(
-                inactivity_timeout=int(
-                    timeout_seconds(*_WEAVER_INACTIVITY_TIMEOUT)
+                inactivity_timeout=timeout_whole_seconds(
+                    *_WEAVER_INACTIVITY_TIMEOUT
                 ),
                 registry=str(
                     registry_path(
@@ -252,7 +253,7 @@ class ConformanceSession:
             else:
                 completed = self._execute(scenario, weaver.otlp_endpoint)
             report = weaver.end(
-                timeout=int(timeout_seconds(*_WEAVER_STOP_TIMEOUT))
+                timeout=timeout_whole_seconds(*_WEAVER_STOP_TIMEOUT)
             )
 
         # Record semantic findings even when the scenario fails.
