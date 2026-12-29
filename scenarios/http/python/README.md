@@ -47,7 +47,8 @@ otel-conformance scenarios/http/python/wsgi/obi/server
 otel-conformance scenarios/http/python/wsgi/opentelemetry-wsgi/server
 ```
 
-The `obi` packages run on Linux only and need `pip install -e tools/obi`. See
+The `obi` packages need `pip install -e tools/obi` and a Linux host with BTF,
+as root or with passwordless `sudo -n`. See
 [its README](../../../tools/obi/README.md). OBI reads `service.version` from the
 nearest `pyproject.toml`, so these packages report their own placeholder
 version, `0.0.0`.
