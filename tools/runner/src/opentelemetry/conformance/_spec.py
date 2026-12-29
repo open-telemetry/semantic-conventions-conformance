@@ -561,8 +561,12 @@ def _parse_violation(value: object, where: str) -> ExpectedViolation:
         if "context" in violation
         else None
     )
+    violation_id = _required_string(violation, "id", where)
+    # Without a context it would downgrade every hard attribute assertion.
+    if context is None and violation_id == "contract_attribute_assertion_failed":
+        raise SpecError(f"{where}: {violation_id} requires a context")
     return ExpectedViolation(
-        id=_required_string(violation, "id", where),
+        id=violation_id,
         context=context,
         reason=_required_string(violation, "reason", where),
     )

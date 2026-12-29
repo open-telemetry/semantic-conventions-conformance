@@ -290,6 +290,18 @@ def test_expected_wrong_value_still_requires_the_attribute(tmp_path: Path) -> No
     assert missing.violations == []
 
 
+def test_expected_assertion_failure_requires_a_context(tmp_path: Path) -> None:
+    directory = package(tmp_path)
+    path = directory / "conformance.yaml"
+    document = yaml.safe_load(path.read_text())
+    document["expected_violations"] = [
+        {"id": "contract_attribute_assertion_failed", "reason": "Known gap."}
+    ]
+    path.write_text(yaml.safe_dump(document))
+    with pytest.raises(SpecError, match="requires a context"):
+        load_spec(directory)
+
+
 @pytest.mark.parametrize("package_wide", [False, True])
 def test_expected_attribute_mismatch_in_an_indexed_contract(
     tmp_path: Path, package_wide: bool

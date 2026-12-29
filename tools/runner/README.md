@@ -492,6 +492,7 @@ scenarios:
 At the top level, this example still matches only scenario `"0000"`, but the
 scenario can pass when the gap disappears. To accept the same namespace gap in
 another scenario, add an entry with that scenario's ID and span selector.
+A `contract_attribute_assertion_failed` entry must have a `context`.
 
 Violations weaver reports are failures unless you declare them, with a reason:
 
