@@ -481,7 +481,7 @@ for the first query:
 scenarios:
   "0000":
     expected_violations:
-      - id: contract_attribute_mismatch
+      - id: contract_attribute_assertion_failed
         context:
           scenario: "0000"
           match: {attributes: {db.system.name: postgresql}}
@@ -489,8 +489,9 @@ scenarios:
         reason: The instrumentation reports the database name without the schema.
 ```
 
-Put the same declaration at the top level to accept the finding whenever it
-occurs without requiring that scenario to produce it.
+At the top level, this example still matches only scenario `"0000"`, but the
+scenario can pass when the gap disappears. To accept the same namespace gap in
+another scenario, add an entry with that scenario's ID and span selector.
 
 Violations weaver reports are failures unless you declare them, with a reason:
 

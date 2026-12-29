@@ -347,13 +347,13 @@ def _check_spans(
                 f"{spec.display_name}: expected {expectation.count} span(s) matching "
                 f"{expectation.describe()}, saw {len(matched)}"
             )
-        for semantic, attributes in (
-            (False, expectation.attributes),
-            (True, expectation.semantic_conventions),
+        for finding_id, semantic, attributes in (
+            ("contract_attribute_assertion_failed", False, expectation.attributes),
+            ("contract_attribute_mismatch", True, expectation.semantic_conventions),
         ):
             for attribute, matcher in attributes.items():
                 violation: dict[str, object] = {
-                    "id": "contract_attribute_mismatch",
+                    "id": finding_id,
                     "context": {
                         "attribute_key": attribute,
                         "scenario": spec.name,

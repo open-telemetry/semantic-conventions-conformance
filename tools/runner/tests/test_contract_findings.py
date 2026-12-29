@@ -272,6 +272,24 @@ def test_expected_semantic_findings_still_persist_and_expire(
     ).violations
 
 
+def test_expected_wrong_value_still_requires_the_attribute(tmp_path: Path) -> None:
+    spec = load_spec(package(tmp_path)).scenarios["error"]
+    key = "db.response.status_code"
+    expected = ExpectedViolation(
+        id="contract_attribute_mismatch",
+        context={"attribute_key": key, "scenario": "error", "match": LPUSH_MATCH},
+        reason="The instrumentation reports a different status.",
+    )
+    span = replace(spec.spans[0], attributes={key: AttributeMatcher(present=True)})
+    spec = replace(spec, spans=(span,), expected_violations=(expected,))
+
+    assert check(spec, report({key: "OTHER"})).all() == []
+    missing = check(spec, report({}))
+    (failure,) = missing.failures
+    assert f"{key} expected on every span" in failure
+    assert missing.violations == []
+
+
 @pytest.mark.parametrize("package_wide", [False, True])
 def test_expected_attribute_mismatch_in_an_indexed_contract(
     tmp_path: Path, package_wide: bool
@@ -297,7 +315,7 @@ scenarios:
     declaration = {
         "expected_violations": [
             {
-                "id": "contract_attribute_mismatch",
+                "id": "contract_attribute_assertion_failed",
                 "context": context,
                 "reason": "The instrumentation omits the namespace.",
             }
@@ -315,7 +333,7 @@ scenarios:
     findings = check(spec, report({"db.query.summary": "SELECT"}))
     assert findings.failures == findings.violations == []
     (finding,) = findings.contract_checks
-    assert finding["id"] == "contract_attribute_mismatch"
+    assert finding["id"] == "contract_attribute_assertion_failed"
     assert finding["context"] == context
     assert finding["signal_name"] == "LPUSH"
 
