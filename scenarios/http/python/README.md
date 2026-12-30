@@ -14,7 +14,7 @@ dependencies from that package's lockfile.
 
 ```sh
 pip install -e tools/runner -e tools/http/runner -e tools/http/mock-server \
-  -e tools/http/test-client/python
+  -e tools/http/test-client/python -e tools/obi
 otel-conformance scenarios/http/python/aiohttp/obi/client
 otel-conformance scenarios/http/python/aiohttp/obi/server
 otel-conformance scenarios/http/python/aiohttp/opentelemetry-aiohttp-client/client
@@ -47,11 +47,6 @@ otel-conformance scenarios/http/python/wsgi/obi/server
 otel-conformance scenarios/http/python/wsgi/opentelemetry-wsgi/server
 ```
 
-The `obi` packages need `pip install -e tools/obi` and a Linux host with BTF,
-as root or with passwordless `sudo -n`. See
-[its README](../../../tools/obi/README.md). OBI reads `service.version` from the
-nearest `pyproject.toml`, so these packages report their own placeholder
-version, `0.0.0`.
-
-OBI doesn't know these servers' routes, so their server spans omit
-`http.route`. See [OBI's route settings](../../../tools/obi/README.md#configuration).
+The `obi` packages run only on Linux with BTF, as root or with passwordless
+`sudo`; see [`otel-conformance-obi`](../../../tools/obi) and
+[its route settings](../../../tools/obi/README.md#configuration).

@@ -76,14 +76,15 @@ def test_a_released_gate_lets_the_scenario_run(
 
 
 @fifo_only
+@pytest.mark.parametrize("payload", [b"", b"0", b"11"])
 def test_a_gate_closed_without_release_fails(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, payload: bytes
 ) -> None:
     gate = tmp_path / "gate"
     os.mkfifo(gate)
     monkeypatch.setenv(GATE_VARIABLE, str(gate))
     scenario, errors = waiting_scenario()
-    launcher = Launcher(gate, b"")
+    launcher = Launcher(gate, payload)
     launcher.release.set()
     scenario.join(timeout=5)
     assert not scenario.is_alive()
