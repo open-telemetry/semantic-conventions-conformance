@@ -20,10 +20,13 @@ from opentelemetry.conformance import (
     require_pin,
 )
 
+from ._container import DATABASE_BIND_HOST
 from ._coverage import classifier, classify_span
 from ._registry import BACKENDS as _BACKEND_REGISTRY
 
 _HERE = Path(__file__).parent
+_RUNNER_CONFIG_KEYS = frozenset({"backend", "host"})
+_SUPPORTED_HOSTS = frozenset({DATABASE_BIND_HOST, "localhost"})
 
 DOMAIN = Domain(
     name="database-conformance",
@@ -32,14 +35,20 @@ DOMAIN = Domain(
     classifier=classifier,
 )
 
-def _backend_name(spec: PackageSpec) -> str:
+
+def _validate_runner_config_keys(spec: PackageSpec) -> str:
     where = f"{spec.directory / 'conformance.yaml'}.runner_config"
-    config = spec.runner_config
-    if set(config) != {"backend"}:
+    keys = set(spec.runner_config)
+    if "backend" not in keys or not keys <= _RUNNER_CONFIG_KEYS:
         raise SpecError(
-            f"{where} must contain exactly one string key named 'backend'"
+            f"{where} must contain 'backend' and optional 'host' string keys"
         )
-    backend = config["backend"]
+    return where
+
+
+def _backend_name(spec: PackageSpec) -> str:
+    where = _validate_runner_config_keys(spec)
+    backend = spec.runner_config["backend"]
     if not isinstance(backend, str):
         raise SpecError(f"{where}.backend: expected a string")
     if backend not in _BACKEND_REGISTRY:
@@ -49,6 +58,20 @@ def _backend_name(spec: PackageSpec) -> str:
             f"expected one of: {choices}"
         )
     return backend
+
+
+def _client_host(spec: PackageSpec) -> str:
+    where = _validate_runner_config_keys(spec)
+    host = spec.runner_config.get("host", DATABASE_BIND_HOST)
+    if not isinstance(host, str):
+        raise SpecError(f"{where}.host: expected a string")
+    if host not in _SUPPORTED_HOSTS:
+        choices = ", ".join(sorted(_SUPPORTED_HOSTS))
+        raise SpecError(
+            f"{where}.host selects unsupported host {host!r}; "
+            f"expected one of: {choices}"
+        )
+    return host
 
 
 @contextmanager
@@ -66,9 +89,13 @@ def database_session(
 ) -> Generator[ConformanceSession, None, None]:
     """Open a database conformance session with its configured backend."""
     spec = spec or load_spec(Path(directory))
-    with _BACKEND_REGISTRY[_backend_name(spec)].factory() as backend:
+    backend_name = _backend_name(spec)
+    host = _client_host(spec)
+    with _BACKEND_REGISTRY[backend_name].factory() as backend:
         resolved = dict(variables or {})
         resolved.update(backend.variables)
+        if "host" in spec.runner_config:
+            resolved["DATABASE_HOST"] = host
         session_context = DOMAIN.session(
             directory,
             report_dir=report_dir,

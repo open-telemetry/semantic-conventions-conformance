@@ -345,10 +345,29 @@ def test_database_session_dispatches_mysql(
         ("  backend: [postgresql]", "expected a string"),
         (
             "  backend: postgresql\n  extra: value",
-            "exactly one string key",
+            "must contain 'backend' and optional 'host' string keys",
         ),
-        ("  other: postgresql", "exactly one string key"),
-        ("  {}", "exactly one string key"),
+        (
+            "  backend: postgresql\n  host: localhost\n  extra: value",
+            "must contain 'backend' and optional 'host' string keys",
+        ),
+        (
+            "  other: postgresql",
+            "must contain 'backend' and optional 'host' string keys",
+        ),
+        ("  {}", "must contain 'backend' and optional 'host' string keys"),
+        ("  backend: redis\n  host: [localhost]", r"\.host: expected a string"),
+        ("  backend: redis\n  host: 123", r"\.host: expected a string"),
+        ("  backend: redis\n  host: true", r"\.host: expected a string"),
+        ("  backend: redis\n  host: null", r"\.host: expected a string"),
+        ("  backend: redis\n  host: ''", "unsupported host ''"),
+        ("  backend: redis\n  host: ' '", "unsupported host ' '"),
+        ("  backend: redis\n  host: '::1'", "unsupported host '::1'"),
+        ("  backend: redis\n  host: 0.0.0.0", "unsupported host '0.0.0.0'"),
+        (
+            "  backend: redis\n  host: example.com",
+            "unsupported host 'example.com'",
+        ),
     ],
 )
 def test_database_session_rejects_invalid_backend_configuration(
@@ -364,3 +383,61 @@ def test_database_session_rejects_invalid_backend_configuration(
     ):
         with database_conformance.database_session(tmp_path, spec=spec):
             pass
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "localhost"])
+def test_database_session_overrides_database_host_when_configured(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    host: str,
+) -> None:
+    captured: dict[str, Any] = {}
+
+    class StubBackend:
+        variables = {
+            "DATABASE_HOST": "127.0.0.1",
+            "DATABASE_PORT": "54321",
+            "DATABASE_NAME": "0",
+            "DATABASE_USER": "default",
+            "DATABASE_PASSWORD": "",
+        }
+
+        def __enter__(self) -> StubBackend:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+    @contextmanager
+    def stub_session(
+        directory: Path | str, **kwargs: Any
+    ) -> Generator[object, None, None]:
+        del directory
+        captured.update(kwargs)
+        yield object()
+
+    monkeypatch.setitem(
+        database_conformance._BACKEND_REGISTRY,
+        "redis",
+        replace(
+            database_conformance._BACKEND_REGISTRY["redis"],
+            factory=StubBackend,
+        ),
+    )
+    monkeypatch.setattr(
+        database_conformance,
+        "DOMAIN",
+        SimpleNamespace(session=stub_session),
+    )
+
+    spec = _write_spec(tmp_path, f"  backend: redis\n  host: {host}")
+    with database_conformance.database_session(tmp_path, spec=spec):
+        pass
+
+    assert captured["variables"] == {
+        "DATABASE_HOST": host,
+        "DATABASE_PORT": "54321",
+        "DATABASE_NAME": "0",
+        "DATABASE_USER": "default",
+        "DATABASE_PASSWORD": "",
+    }

@@ -286,3 +286,162 @@ def test_hbase_native_package_keeps_emission_checks_without_waivers_or_agent() -
         )
         assert scenario.spans[0].count == 1
         assert _check_spans(scenario, [])
+
+
+@pytest.mark.parametrize(
+    ("scenario", "span_specs"),
+    [
+        (
+            "set_get",
+            [
+                ("SET", "SET conformance:value ?", {}),
+                ("GET", "GET conformance:value", {}),
+            ],
+        ),
+        (
+            "pipeline",
+            [
+                (
+                    "PIPELINE SET",
+                    "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?",
+                    {"db.operation.batch.size": 2},
+                ),
+                ("GET", "GET conformance:pipeline:1", {}),
+                ("GET", "GET conformance:pipeline:2", {}),
+            ],
+        ),
+        (
+            "error",
+            [
+                ("SET", "SET conformance:error ?", {}),
+                ("LPUSH", "LPUSH conformance:error ?", {"db.response.status_code": "WRONGTYPE"}),
+            ],
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    ("server_address", "network_peer_address", "expected_mismatches"),
+    [
+        ("localhost", "127.0.0.1", set()),
+        ("127.0.0.1", "127.0.0.1", {"server.address"}),
+        ("localhost", "localhost", {"network.peer.address"}),
+        ("127.0.0.1", "localhost", {"server.address", "network.peer.address"}),
+        (None, "127.0.0.1", {"server.address"}),
+        ("localhost", None, {"network.peer.address"}),
+        ("localhost", "192.0.2.1", {"network.peer.address"}),
+        ("localhost.localdomain", "127.0.0.1", {"server.address"}),
+    ],
+    ids=[
+        "valid",
+        "peer_copied_into_server_address",
+        "host_copied_into_peer_address",
+        "swapped",
+        "missing_server_address",
+        "missing_peer_address",
+        "wrong_peer_ip",
+        "wrong_server_host",
+    ],
+)
+def test_redis_jedis_distinguishes_server_address_from_peer_ip(
+    scenario: str,
+    span_specs: list[tuple[str, str, dict[str, object]]],
+    server_address: str | None,
+    network_peer_address: str | None,
+    expected_mismatches: set[str],
+) -> None:
+    root = Path(__file__).resolve().parents[4]
+    package = load_spec(
+        root / "scenarios/database/java/redis/jedis/opentelemetry-javaagent"
+    )
+    assert package.runner_config == {"backend": "redis", "host": "localhost"}
+    spec = package.scenarios[scenario]
+
+    spans: list[ObservedSpan] = []
+    for operation, query, extra in span_specs:
+        attrs: dict[str, object] = {
+            "db.system.name": "redis",
+            "db.operation.name": operation,
+            "db.namespace": "0",
+            "db.query.text": query,
+            "server.port": 32802,
+            **extra,
+        }
+        if server_address is not None:
+            attrs["server.address"] = server_address
+        if network_peer_address is not None:
+            attrs["network.peer.address"] = network_peer_address
+        spans.append(ObservedSpan(operation, "CLIENT", attrs))
+
+    findings = check(
+        spec,
+        Report(spans, {name: 1 for name in spec.metrics or ()}),
+        variables={"DATABASE_HOST": "localhost", "DATABASE_PORT": "32802"},
+    )
+    assert not findings.failures
+    mismatched_keys = {
+        entry["context"]["attribute_key"]
+        for entry in findings.contract_checks
+        if entry["id"] == "contract_attribute_mismatch"
+    }
+    assert mismatched_keys == expected_mismatches
+    if expected_mismatches:
+        assert len(findings.contract_checks) == len(span_specs) * len(
+            expected_mismatches
+        )
+    else:
+        assert findings.contract_checks == []
+
+
+def test_redis_jedis_normalizes_endpoint_port_only_for_configured_localhost() -> (
+    None
+):
+    root = Path(__file__).resolve().parents[4]
+    spec = load_spec(
+        root / "scenarios/database/java/redis/jedis/opentelemetry-javaagent"
+    ).scenarios["error"]
+    variables = {"DATABASE_HOST": "localhost", "DATABASE_PORT": "32802"}
+
+    def run_with(name: str, server_address: str) -> str:
+        spans = [
+            ObservedSpan(
+                "SET",
+                "CLIENT",
+                {
+                    "db.system.name": "redis",
+                    "db.operation.name": "SET",
+                    "db.namespace": "0",
+                    "db.query.text": "SET conformance:error ?",
+                    "server.address": "localhost",
+                    "network.peer.address": "127.0.0.1",
+                    "server.port": 32802,
+                },
+            ),
+            ObservedSpan(
+                name,
+                "CLIENT",
+                {
+                    "db.system.name": "redis",
+                    "db.operation.name": "LPUSH",
+                    "db.namespace": "0",
+                    "db.query.text": "LPUSH conformance:error ?",
+                    "db.response.status_code": "WRONG",
+                    "server.address": server_address,
+                    "network.peer.address": "127.0.0.1",
+                    "server.port": 32802,
+                },
+            ),
+        ]
+        findings = check(
+            spec,
+            Report(spans, {"db.client.operation.duration": 1}),
+            variables=variables,
+        )
+        return str(findings.contract_checks[0]["signal_name"])
+
+    assert (
+        run_with("LPUSH localhost:32802", "localhost")
+        == "LPUSH localhost:${DATABASE_PORT}"
+    )
+    assert run_with("LPUSH 127.0.0.1:32802", "127.0.0.1") == (
+        "LPUSH 127.0.0.1:32802"
+    )
