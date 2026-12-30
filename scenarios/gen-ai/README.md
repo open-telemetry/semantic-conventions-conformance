@@ -210,6 +210,7 @@ files, with these implementations:
 
 | Library | Classes | Implementations |
 | --- | --- | --- |
+| `beeai-framework` | invoke_agent, automatic_tool_calling, execute_tool, workflow, inference, streaming, tool_calling, structured_output, multimodal, embeddings | `opentelemetry-beeai`<br>no server_tool_calling: `beeai-framework`'s OpenAI adapter uses the Chat Completions API, which does not expose hosted web search |
 | `openai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-openai` |
 | `tanstack-ai` | inference, streaming, tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@tanstack/ai/middlewares/otel`)<br>no server_tool_calling: `@tanstack/ai-openai` always sets `stream: true`, which `genai-mock-server` rejects with 400 for `web_search`<br>note on inference: `@tanstack/ai` 1.13.1 delegates `runNonStreamingText` to `runStreamingText` with `stream: true`, so `inference` sends the same streaming request as `streaming` |
 | `vercel-ai` | inference, streaming, tool_calling, server_tool_calling, automatic_tool_calling, structured_output, multimodal, embeddings | `native` (`@ai-sdk/otel`, the AI SDK's first-party telemetry integration) |
@@ -237,7 +238,7 @@ Each directory measures with content capture enabled, by default or through
 an opt-in. This lets one run measure content on spans and, where emitted, in
 the `gen_ai.client.inference.operation.details` event. OpenTelemetry Python
 instrumentations read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` and
-`@opentelemetry/instrumentation-openai` reads
+OpenTelemetry JavaScript instrumentations read
 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`; third-party and native ones use
 their own settings when needed.
 

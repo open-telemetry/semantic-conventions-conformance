@@ -10,7 +10,7 @@ require "opentelemetry/conformance/http"
 module NetHttpScenario
   HTTPContract = OpenTelemetry::Conformance::HTTP
 
-  # Sends the shared HTTP contract over one persistent Net::HTTP connection.
+  # Sends the selected contract request over a Net::HTTP connection.
   class Client
     def initialize(base_url, http_class: Net::HTTP)
       @base_url = base_url

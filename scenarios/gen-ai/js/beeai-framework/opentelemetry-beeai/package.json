@@ -1,0 +1,11 @@
+{
+  "name": "@otel-conformance/beeai-framework-opentelemetry-beeai",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@otel-conformance/beeai-framework-scenarios": "*",
+    "@otel-conformance/scenario-sdk": "file:../../../../../tools/js/scenario-sdk",
+    "@opentelemetry/instrumentation-beeai": "0.2.0"
+  }
+}

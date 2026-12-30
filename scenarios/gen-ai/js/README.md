@@ -18,6 +18,7 @@ the same Python environment:
 
 ```sh
 pip install -e tools/js
+otel-conformance scenarios/gen-ai/js/beeai-framework/opentelemetry-beeai --report-only
 otel-conformance scenarios/gen-ai/js/openai/opentelemetry-openai --report-only
 otel-conformance scenarios/gen-ai/js/tanstack-ai/native --report-only
 otel-conformance scenarios/gen-ai/js/vercel-ai/native --report-only

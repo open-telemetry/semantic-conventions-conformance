@@ -145,6 +145,11 @@ to change that limit:
 OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT=240 otel-conformance path/to/directory
 ```
 
+Weaver inactivity and shutdown use whole seconds. Set
+`OTEL_CONFORMANCE_WEAVER_INACTIVITY_TIMEOUT` (default 300) and
+`OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT` (default 120) to positive integers.
+Fractional values produce a warning and leave the default in effect.
+
 Each health request is limited to one second or the remaining startup time,
 whichever is smaller. Startup uses one process; a timeout or an unexpected
 exit raises an error with Weaver's logs and cleans up the process.
@@ -192,6 +197,19 @@ run lands in the same place however it was invoked:
 ```
 <conformance directory>/output/weaver-reports/<scenario>.json
 ```
+
+`pytest` writes to the same places. A repo that runs conformance as tests can
+keep all of it in one ignored folder instead, with a subfolder for each
+conformance directory:
+
+```sh
+pytest tests/conformance --conformance-output-dir .conformance
+```
+
+Paths under the output folder are relative to where you run pytest. For
+example, running from the repository root with `--rootdir=package-a` and
+`--conformance-output-dir .conformance` puts the data for
+`package-a/tests/conformance` in `.conformance/package-a/tests/conformance/data.json`.
 
 The reduction is the coverage this package computes — for each span a scenario
 declares, the attributes it actually carried, plus the metrics and events

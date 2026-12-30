@@ -52,6 +52,26 @@ def timeout_seconds(variable: str, default: float) -> float:
     return seconds
 
 
+def timeout_whole_seconds(variable: str, default: int) -> int:
+    """Weaver's inactivity and stop timeouts take positive whole seconds."""
+    raw = os.environ.get(variable)
+    if not raw:
+        return default
+    try:
+        seconds = int(raw)
+        if seconds > 0 and math.isfinite(seconds):
+            return seconds
+    except (ValueError, OverflowError):
+        pass
+    _logger.warning(
+        "%s=%r is not a positive integer number of seconds; using %s",
+        variable,
+        raw,
+        default,
+    )
+    return default
+
+
 def build_env(
     *declared: Mapping[str, str], injected: Mapping[str, str]
 ) -> dict[str, str]:

@@ -11,6 +11,10 @@
   // Use the weekly window for both new and open PRs to limit CI runs and
   // notifications while an upgrade is waiting for instrumentation support.
   "updateNotScheduled": false,
+  // The weekly window already batches updates. The default limits, 2 new PRs an
+  // hour and 10 open at once, run out before the window reaches every group.
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
   "packageRules": [
     {
       // Fallback for patch updates not assigned to a group by a later rule.
@@ -110,6 +114,22 @@
       "ignoreUnstable": false
     },
     {
+      // Maven Central rate limits hosted Renovate, and a single rate limited
+      // lookup holds back every grouped update, whatever its language. Look
+      // Java dependencies up in Google's mirror of Maven Central instead.
+      "matchDatasources": ["maven"],
+      "matchRegistryUrls": ["https://repo.maven.apache.org/maven2"],
+      "registryUrls": [
+        "https://maven-central.storage-download.googleapis.com/maven2/"
+      ]
+    },
+    {
+      // These exist only in this repository, so no registry has them: a local
+      // gem, and Gradle project paths that Renovate reads as Maven packages.
+      "matchPackageNames": ["otel-conformance-scenario-support", "shared:*"],
+      "enabled": false
+    },
+    {
       // Akka 2.7 and later use the Business Source License. Keep the actor
       // and stream dependencies below 2.7 so this repository depends only
       // on open-source releases.
@@ -170,7 +190,9 @@
       "customType": "regex",
       "managerFilePatterns": ["/(^|/)versions\\.env$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?\\s+[A-Z0-9_]+=(?<currentValue>[^\\s@]+)(?:@sha256:(?<currentDigest>[a-f0-9]{64}))?"
+        "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?\\s+[A-Z0-9_]+=(?<currentValue>[^\\s@]+)(?:@sha256:(?<currentDigest>[a-f0-9]{64}))?",
+        // A commit on a branch: `ref=` names the branch and the pin is its digest.
+        "# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>[^\\s]+?) packageName=(?<packageName>[^\\s]+?) versioning=(?<versioning>git) ref=(?<currentValue>[^\\s]+)\\s+[A-Z0-9_]+=(?<currentDigest>[a-f0-9]{40})"
       ],
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
     },

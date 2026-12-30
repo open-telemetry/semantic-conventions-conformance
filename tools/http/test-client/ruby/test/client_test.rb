@@ -5,8 +5,9 @@ require_relative "test_helper"
 
 class ClientTest < Minitest::Test
   BASE_URL = "http://127.0.0.1:1".freeze
+  SCENARIO_INDEX = HTTP_CONTRACT::SCENARIO_INDEX_VARIABLE
 
-  def test_drives_measured_requests_through_the_supplied_sender
+  def test_drives_the_selected_request_through_the_supplied_sender
     sent = []
     sender = lambda do |method, url, body|
       target = url.delete_prefix(BASE_URL)
@@ -14,18 +15,29 @@ class ClientTest < Minitest::Test
       HTTP_CONTRACT.respond(method, target, body)
     end
 
-    capture_io { HTTP_CONTRACT.drive("#{BASE_URL}/", sender) }
+    [
+      "GET /users/123",
+      "GET /users/456?fields=name&verbose=true",
+      "POST /items",
+      "GET /status/404",
+      "GET /status/500"
+    ].each_with_index do |expected, index|
+      with_environment(SCENARIO_INDEX, index.to_s) do
+        capture_io { HTTP_CONTRACT.drive("#{BASE_URL}/", sender) }
+      end
+      assert_equal [expected], sent.shift(sent.length)
+    end
+  end
 
-    assert_equal(
-      [
-        "GET /users/123",
-        "GET /users/456?fields=name&verbose=true",
-        "POST /items",
-        "GET /status/404",
-        "GET /status/500"
-      ],
-      sent
-    )
+  def test_rejects_an_index_that_selects_nothing
+    [nil, "", "5", "-1", "01", "1\n", "one"].each do |index|
+      with_environment(SCENARIO_INDEX, index) do
+        error = assert_raises(HTTP_CONTRACT::ConfigurationError, index.inspect) do
+          HTTP_CONTRACT.drive(BASE_URL, ->(*_arguments) { flunk "sent" })
+        end
+        assert_includes error.message, SCENARIO_INDEX
+      end
+    end
   end
 
   def test_compares_json_by_structure
