@@ -249,10 +249,10 @@ DEFAULT_HEALTH_PATH = "/health"
 class ServerSpec:
     """A server started for the session, reachable by the scenarios.
 
-    ``run`` is told which port to listen on through ``${PORT}``, and its base
-    URL is published to the scenarios as ``${MOCK_SERVER_URL}``. It inherits this
-    process's environment; anything else it needs it carries itself, e.g.
-    ``env VAR=value the-server --port ${PORT}``.
+    ``run`` gets its bind address and port through ``${HOST}`` and ``${PORT}``.
+    Its base URL uses ``host`` and reaches scenarios as ``${MOCK_SERVER_URL}``.
+    It inherits this process's environment and can supply additional values,
+    e.g. ``env VAR=value the-server --port ${PORT}``.
 
     Every field is ``None`` until declared, so a package can override one of
     them — a different health endpoint for the runner's server, say — without
@@ -262,6 +262,7 @@ class ServerSpec:
 
     run: tuple[str, ...] | None = None
     health: str | None = None
+    host: str | None = None
 
     @property
     def health_path(self) -> str:
@@ -272,6 +273,7 @@ class ServerSpec:
         return ServerSpec(
             run=self.run or defaults.run,
             health=self.health or defaults.health,
+            host=self.host or defaults.host,
         )
 
 
@@ -595,12 +597,16 @@ def _parse_weaver(value: object, where: str) -> WeaverSpec:
 
 def _parse_server(value: object, where: str) -> ServerSpec:
     server = _require_mapping(value or {}, where)
-    _check_keys(server, ("run", "health"), where)
+    _check_keys(server, ("run", "health", "host"), where)
+    host = _optional_string(server, "host", where)
+    if host not in (None, "localhost", "127.0.0.1"):
+        raise SpecError(f"{where}.host: expected localhost or 127.0.0.1")
     return ServerSpec(
         run=_parse_command(server["run"], f"{where}.run")
         if "run" in server
         else None,
         health=_optional_string(server, "health", where),
+        host=host,
     )
 
 

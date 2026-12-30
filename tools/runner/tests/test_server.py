@@ -8,6 +8,7 @@ from __future__ import annotations
 import socket
 import sys
 import urllib.request
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -50,6 +51,31 @@ def test_starts_and_publishes_its_url() -> None:
     with Server(command(CHATTY_SERVER)) as server:
         with urllib.request.urlopen(f"{server.url}/health") as response:
             assert response.status == 200
+
+
+@pytest.mark.parametrize("mock", ["http-mock-server", "genai-mock-server"])
+@pytest.mark.parametrize("ip", ["127.0.0.1", "::1"])
+def test_localhost_reaches_the_reserved_peer(
+    monkeypatch: pytest.MonkeyPatch, mock: str, ip: str
+) -> None:
+    addresses = socket.getaddrinfo("localhost", 0, type=socket.SOCK_STREAM)
+    selected = [entry for entry in addresses if entry[4][0] == ip]
+    if not selected:
+        pytest.skip(f"localhost does not resolve to {ip}")
+
+    # Select the listener family without changing how the client connects.
+    with monkeypatch.context() as patch:
+        patch.setattr(socket, "getaddrinfo", lambda *a, **kw: selected)
+        server = Server(
+            (mock, "--host", "${HOST}", "--port", "${PORT}"), host="localhost"
+        )
+    with server:
+        url = urlsplit(server.url)
+        assert url.hostname == "localhost"
+        with socket.create_connection(
+            (url.hostname, url.port), timeout=5
+        ) as connection:
+            assert connection.getpeername()[0] == server.ip == ip
 
 
 def test_a_chatty_server_does_not_wedge() -> None:

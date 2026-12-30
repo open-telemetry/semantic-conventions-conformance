@@ -642,6 +642,23 @@ scenarios as `MOCK_SERVER_URL`. To use another name, map it from
 the server in `conformance.yaml`: a scenario that talks to a mock should say
 which one.
 
+To distinguish the configured hostname from the socket peer, set
+`server.host: localhost` and pass `${HOST}` to the mock's bind option:
+
+```yaml
+server:
+  host: localhost
+  run: http-mock-server --host ${HOST} --port ${PORT}
+```
+
+The runner reserves one IPv4 or IPv6 loopback address for the listener and
+publishes `http://localhost:<port>` to the client. The default remains
+`127.0.0.1`. Under `expect.semantic_conventions`, use
+`server.address: localhost` and
+`network.peer.address: {if_present: "${MOCK_SERVER_IP}"}` to check the
+peer against that listener whenever the client records it. Equivalent IPv6
+spellings compare equal.
+
 `semconv_coverage(classify, model)` builds the reduction most wrappers want —
 per registry span type, metric and event, which of its declared attributes the
 run carried. It needs one thing the registry can't answer, which is how to

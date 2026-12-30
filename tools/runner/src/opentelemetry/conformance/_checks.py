@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import re
 from dataclasses import dataclass, field
+from ipaddress import ip_address
 from typing import TYPE_CHECKING, Hashable, Iterator, Mapping, Sequence, cast
 
 from ._report import carried_attributes
@@ -21,6 +22,7 @@ from ._spec import (
     ExpectedViolation,
     ScenarioSpec,
     SpanExpectation,
+    SpecError,
 )
 
 if TYPE_CHECKING:
@@ -188,7 +190,11 @@ def _semantic_checks(
                     if not group:
                         continue
                 failure = _check_attribute(
-                    group, attribute, matcher, strict_types=True
+                    group,
+                    attribute,
+                    matcher,
+                    strict_types=True,
+                    mock_server_ip=(variables or {}).get("MOCK_SERVER_IP"),
                 )
                 if failure is None:
                     continue
@@ -372,6 +378,7 @@ def _check_attribute(
     matcher: AttributeMatcher,
     *,
     strict_types: bool = False,
+    mock_server_ip: str | None = None,
 ) -> str | None:
     present = [span for span in spans if attribute in span.attributes]
     values = [span.attributes[attribute] for span in present]
@@ -397,21 +404,40 @@ def _check_attribute(
             )
         return None
 
+    expected = matcher.equals
+    if strict_types and expected == "${MOCK_SERVER_IP}":
+        if mock_server_ip is None:
+            raise SpecError(
+                "${MOCK_SERVER_IP} requires server.host: localhost"
+            )
+        expected = mock_server_ip
+        values = [_canonical_ip(value) for value in values]
+
     mismatched = [
         value
         for value in values
         if not (
-            _typed_equal(value, matcher.equals)
+            _typed_equal(value, expected)
             if strict_types
-            else value == matcher.equals
+            else value == expected
         )
     ]
     if mismatched or len(present) != len(spans):
         return (
-            f"{attribute} expected {matcher.equals!r} on every span, saw "
+            f"{attribute} expected {expected!r} on every span, saw "
             f"[{', '.join(_shown(span, attribute) for span in spans)}]"
         )
     return None
+
+
+def _canonical_ip(value: object) -> object:
+    """A Java client can spell ::1 as 0:0:0:0:0:0:0:1."""
+    if isinstance(value, str):
+        try:
+            return str(ip_address(value))
+        except ValueError:
+            pass
+    return value
 
 
 def _shown(span: ObservedSpan, attribute: str) -> str:

@@ -16,6 +16,7 @@ process the runner starts, and nothing it emits should reach the report.
 from __future__ import annotations
 
 import argparse
+import socket
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -56,14 +57,17 @@ class _Handler(BaseHTTPRequestHandler):
         """Quiet: the runner captures this process's output only on failure."""
 
 
+class _IPv6Server(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="http-mock-server")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--host", default="127.0.0.1")
     arguments = parser.parse_args()
-    ThreadingHTTPServer(
-        (arguments.host, arguments.port), _Handler
-    ).serve_forever()
+    server = _IPv6Server if ":" in arguments.host else ThreadingHTTPServer
+    server((arguments.host, arguments.port), _Handler).serve_forever()
 
 
 if __name__ == "__main__":

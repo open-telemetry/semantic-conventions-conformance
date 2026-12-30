@@ -12,6 +12,21 @@ weaver:
 setup: otel-conformance-java prepare okhttp:opentelemetry-library
 
 server:
-  run: http-mock-server --port ${PORT}
+  host: localhost
+  run: http-mock-server --host ${HOST} --port ${PORT}
 
 scenario_run: otel-conformance-java run okhttp:opentelemetry-library OkHttpLibraryClientScenario
+
+scenarios:
+  "0000":
+    spans:
+      - match:
+          kind: CLIENT
+          attributes:
+            http.request.method: GET
+        expect:
+          count: 1
+          semantic_conventions:
+            http.response.status_code: 200
+            server.address: localhost
+            network.peer.address: {if_present: "${MOCK_SERVER_IP}"}

@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 
+from opentelemetry.conformance import load_spec
 from opentelemetry.conformance._checks import check as _check
 from opentelemetry.conformance._coverage import coverage
 from opentelemetry.conformance._spec import (
@@ -804,3 +805,49 @@ def test_mapping_only_expectation_does_not_enforce_exact_validation() -> None:
 
     # It should pass without raising undeclared span error
     assert check(spec, report) == []
+
+
+@pytest.mark.parametrize("peer", ["127.0.0.1", "::1"])
+@pytest.mark.parametrize(
+    ("package", "scenario_name", "attributes"),
+    [
+        (
+            "http/java/okhttp/opentelemetry-library/client",
+            "0000",
+            {"http.request.method": "GET", "http.response.status_code": 200},
+        ),
+        (
+            "gen-ai/python/anthropic/opentelemetry-anthropic",
+            "inference",
+            {"gen_ai.operation.name": "chat"},
+        ),
+    ],
+)
+def test_mock_server_hostname_and_peer(
+    package: str, scenario_name: str, attributes: dict[str, object], peer: str
+) -> None:
+    directory = Path(__file__).parents[3] / "scenarios" / package
+    package_spec = load_spec(directory)
+    assert package_spec.server.host == "localhost"
+    spec = package_spec.scenarios[scenario_name]
+
+    def findings(host: str, address: str | None) -> list[str]:
+        values = {**attributes, "server.address": host}
+        if address is not None:
+            values["network.peer.address"] = address
+        report = Report(samples=[span_sample(**values)])
+        return _check(spec, report, variables={"MOCK_SERVER_IP": peer}).all()
+
+    assert findings("localhost", peer) == []
+    assert findings("localhost", None) == []
+    if peer == "::1":
+        assert findings("localhost", "0:0:0:0:0:0:0:1") == []
+    copied = findings(peer, peer)
+    assert len(copied) == 1
+    assert "[contract_attribute_mismatch] server.address" in copied[0]
+    wrong_peer = findings("localhost", "localhost")
+    assert len(wrong_peer) == 1
+    assert (
+        "[contract_attribute_mismatch] network.peer.address" in wrong_peer[0]
+    )
+    assert findings("localhost", "::1" if peer == "127.0.0.1" else "127.0.0.1")

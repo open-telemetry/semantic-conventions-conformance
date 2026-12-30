@@ -6,7 +6,8 @@ instrumented_library: anthropic
 instrumentation_library: opentelemetry-instrumentation-genai-anthropic
 
 server:
-  run: genai-mock-server --port ${PORT}
+  host: localhost
+  run: genai-mock-server --host ${HOST} --port ${PORT}
 
 env:
   ANTHROPIC_BASE_URL: ${MOCK_SERVER_URL}
@@ -17,6 +18,16 @@ env:
 scenarios:
   inference:
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/inference.py
+    spans:
+      - match:
+          kind: CLIENT
+          attributes:
+            gen_ai.operation.name: chat
+        expect:
+          count: 1
+          semantic_conventions:
+            server.address: localhost
+            network.peer.address: {if_present: "${MOCK_SERVER_IP}"}
 
   streaming:
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/streaming.py
