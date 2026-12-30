@@ -24,8 +24,6 @@ otel-conformance scenarios/gen-ai/js/tanstack-ai/native --report-only
 otel-conformance scenarios/gen-ai/js/vercel-ai/native --report-only
 ```
 
-The BeeAI scenario pins `beeai-framework` to `0.1.13` because the pinned
-`@opentelemetry/instrumentation-beeai` supports `>=0.1.9 <0.1.14`.
 The OpenAI scenario uses SDK 6 because the pinned
 `@opentelemetry/instrumentation-openai` does not support SDK 7.
 TanStack AI's native middleware enables content capture programmatically in
