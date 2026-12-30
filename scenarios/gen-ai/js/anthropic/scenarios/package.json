@@ -1,0 +1,9 @@
+{
+  "name": "@otel-conformance/anthropic-scenarios",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.133.0"
+  }
+}
