@@ -1,0 +1,11 @@
+{
+  "name": "@otel-conformance/beeai-framework-scenarios",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@ai-sdk/openai": "1.3.24",
+    "beeai-framework": "0.1.13",
+    "zod": "3.25.76"
+  }
+}
