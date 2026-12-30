@@ -297,7 +297,8 @@ class ConformanceSession:
     ) -> tuple[SpanExpectation, ...]:
         # A provider URL in the environment overrides the declared mock URL.
         if self._mock_server_checks:
-            for key, value in {**self._spec.env, **scenario.env}.items():
+            declared = {**self._default_env, **self._spec.env, **scenario.env}
+            for key, value in declared.items():
                 if "${MOCK_SERVER_URL}" in value and key in os.environ:
                     return ()
         return self._mock_server_checks
