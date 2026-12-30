@@ -33,6 +33,10 @@ class _SpanType:
     name_templates: tuple[str, ...] = ()
 
 
+INFERENCE_OPERATIONS = frozenset(
+    {"chat", "generate_content", "text_completion", "complete_text"}
+)
+
 _MEMORY_OPERATIONS = frozenset(
     {
         "create_memory",
@@ -81,7 +85,7 @@ _INTERNAL_AGENT = _SpanType(
 _SPAN_TYPES = (
     _SpanType(
         ("gen_ai.inference.client", "gen_ai.client.inference"),
-        frozenset({"chat", "generate_content", "text_completion", "complete_text"}),
+        INFERENCE_OPERATIONS,
     ),
     _SpanType(
         (

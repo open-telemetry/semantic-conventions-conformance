@@ -657,7 +657,9 @@ publishes `http://localhost:<port>` to the client. The default remains
 `server.address: localhost` and
 `network.peer.address: {if_present: "${MOCK_SERVER_IP}"}` to check the
 peer against that listener whenever the client records it. Equivalent IPv6
-spellings compare equal.
+spellings compare equal. With `server.host: localhost`, the GenAI runner
+already checks both attributes on inference client spans. Leave `spans`
+out of the package configuration for these checks.
 
 `semconv_coverage(classify, model)` builds the reduction most wrappers want —
 per registry span type, metric and event, which of its declared attributes the

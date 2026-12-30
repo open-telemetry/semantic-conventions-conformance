@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from opentelemetry.conformance import load_spec
+from opentelemetry.conformance import domain, load_spec
 from opentelemetry.conformance._checks import check as _check
 from opentelemetry.conformance._coverage import coverage
 from opentelemetry.conformance._spec import (
@@ -830,13 +830,21 @@ def test_mock_server_hostname_and_peer(
     package_spec = load_spec(directory)
     assert package_spec.server.host == "localhost"
     spec = package_spec.scenarios[scenario_name]
+    assert package_spec.runner
+    runner = domain(package_spec.runner)
+    assert runner is not None
 
     def findings(host: str, address: str | None) -> list[str]:
         values = {**attributes, "server.address": host}
         if address is not None:
             values["network.peer.address"] = address
         report = Report(samples=[span_sample(**values)])
-        return _check(spec, report, variables={"MOCK_SERVER_IP": peer}).all()
+        return _check(
+            spec,
+            report,
+            variables={"MOCK_SERVER_IP": peer},
+            mock_server_checks=runner.mock_server_checks,
+        ).all()
 
     assert findings("localhost", peer) == []
     assert findings("localhost", None) == []
@@ -851,3 +859,40 @@ def test_mock_server_hostname_and_peer(
         "[contract_attribute_mismatch] network.peer.address" in wrong_peer[0]
     )
     assert findings("localhost", "::1" if peer == "127.0.0.1" else "127.0.0.1")
+    assert len(findings(peer, "localhost")) == 2
+
+
+def test_genai_mock_checks_leave_the_trace_shape_open() -> None:
+    directory = (
+        Path(__file__).parents[3]
+        / "scenarios/gen-ai/python/anthropic/opentelemetry-anthropic"
+    )
+    spec = load_spec(directory).scenarios["inference"]
+    assert spec.spans is None
+    runner = domain("genai-conformance")
+    assert runner is not None
+    chat = span_sample(
+        **{"gen_ai.operation.name": "chat", "server.address": "localhost"}
+    )
+    tool = span_sample(
+        kind="INTERNAL", **{"gen_ai.operation.name": "execute_tool"}
+    )
+    report = Report(samples=[chat, tool, chat, span_sample(name="connect")])
+    findings = _check(
+        spec,
+        report,
+        variables={"MOCK_SERVER_IP": "::1"},
+        mock_server_checks=runner.mock_server_checks,
+    )
+    assert findings.all() == []
+
+    # Without the listener IP a provider's own address is valid.
+    external = span_sample(
+        **{"gen_ai.operation.name": "chat", "server.address": "example.org"}
+    )
+    findings = _check(
+        spec,
+        Report(samples=[external]),
+        mock_server_checks=runner.mock_server_checks,
+    )
+    assert findings.all() == []

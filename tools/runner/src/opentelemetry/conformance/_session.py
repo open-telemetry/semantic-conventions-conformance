@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import shlex
 import shutil
 import socket
@@ -47,6 +48,7 @@ from ._spec import (
     PackageSpec,
     ScenarioSpec,
     ServerSpec,
+    SpanExpectation,
     SpecError,
     WeaverSpec,
     load_spec,
@@ -166,6 +168,7 @@ class ConformanceSession:
         env: Mapping[str, str],
         data_file: Path,
         build_data: Callable[[Path, PackageSpec], object],
+        mock_server_checks: tuple[SpanExpectation, ...] = (),
     ) -> None:
         if weaver.registry is None:
             raise SpecError(
@@ -175,6 +178,7 @@ class ConformanceSession:
         self._spec = spec
         self._report_dir = report_dir
         self._variables = dict(variables)
+        self._mock_server_checks = mock_server_checks
         self._weaver = weaver
         self._registry = weaver.registry
         self._default_env = dict(env)
@@ -259,7 +263,12 @@ class ConformanceSession:
         # Record semantic findings even when the scenario fails.
         contract_checks: list[dict[str, object]] = []
         try:
-            findings = check(scenario, report, variables=self._variables)
+            findings = check(
+                scenario,
+                report,
+                variables=self._variables,
+                mock_server_checks=self._mock_checks_for(scenario),
+            )
             contract_checks = findings.contract_checks
         finally:
             self._dump(name, report, contract_checks=contract_checks)
@@ -282,6 +291,16 @@ class ConformanceSession:
             stdout=completed.stdout,
             stderr=completed.stderr,
         )
+
+    def _mock_checks_for(
+        self, scenario: ScenarioSpec
+    ) -> tuple[SpanExpectation, ...]:
+        # A provider URL in the environment overrides the declared mock URL.
+        if self._mock_server_checks:
+            for key, value in {**self._spec.env, **scenario.env}.items():
+                if "${MOCK_SERVER_URL}" in value and key in os.environ:
+                    return ()
+        return self._mock_server_checks
 
     @contextmanager
     def _scenario_policies(
@@ -539,6 +558,7 @@ def conformance_session(
     variables: Mapping[str, str] | None = None,
     weaver: WeaverSpec | None = None,
     server: ServerSpec | None = None,
+    mock_server_checks: tuple[SpanExpectation, ...] = (),
     env: Mapping[str, str] | None = None,
     build_data: Callable[[Path, PackageSpec], object] = coverage,
     spec: PackageSpec | None = None,
@@ -574,6 +594,7 @@ def conformance_session(
 
     with ExitStack() as stack:
         resolved = dict(variables or {})
+        active_checks: tuple[SpanExpectation, ...] = ()
         declared_server = spec.server.over(server or ServerSpec())
         if declared_server.run is not None:
             running = stack.enter_context(
@@ -586,11 +607,13 @@ def conformance_session(
             resolved["MOCK_SERVER_URL"] = running.url
             if declared_server.host == "localhost":
                 resolved["MOCK_SERVER_IP"] = running.ip
+                active_checks = mock_server_checks
 
         session = ConformanceSession(
             spec,
             reports,
             variables=resolved,
+            mock_server_checks=active_checks,
             weaver=spec.weaver.over(weaver or WeaverSpec()).over(
                 RUNNER_WEAVER_DEFAULTS
             ),

@@ -131,13 +131,14 @@ def check(
     report: LiveCheckReport,
     *,
     variables: Mapping[str, str] | None = None,
+    mock_server_checks: tuple[SpanExpectation, ...] = (),
 ) -> Findings:
     """Return every way the report fails to match the scenario spec."""
     statistics = report["statistics"]
     spans = observed_spans(report)
     failures = [] if spec.spans is None else _check_spans(spec, spans)
     contract_checks = [
-        *_semantic_checks(spec, spans, variables),
+        *_semantic_checks(spec, spans, variables, mock_server_checks),
         *_undeclared_spans(spec, spans, variables),
     ]
     for kind, expected in (("metric", spec.metrics), ("event", spec.events)):
@@ -162,10 +163,14 @@ def _semantic_checks(
     spec: ScenarioSpec,
     spans: Sequence[ObservedSpan],
     variables: Mapping[str, str] | None = None,
+    mock_server_checks: tuple[SpanExpectation, ...] = (),
 ) -> list[dict[str, object]]:
     """Attribute requirements the contract opts into conformance reporting."""
     advice: list[dict[str, object]] = []
-    for expectation in spec.spans or ():
+    expectations = spec.spans or ()
+    if variables and variables.get("MOCK_SERVER_IP"):
+        expectations += mock_server_checks
+    for expectation in expectations:
         matched = [span for span in spans if selects(expectation, span)]
         if not matched:
             continue

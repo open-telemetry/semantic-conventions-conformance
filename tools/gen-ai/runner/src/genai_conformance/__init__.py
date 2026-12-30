@@ -17,13 +17,16 @@ import shutil
 from pathlib import Path
 
 from opentelemetry.conformance import (
+    AttributeMatcher,
     Domain,
+    SpanExpectation,
+    SpanMatch,
     cache_dir,
     require_pin,
     resolve_coverage_model,
 )
 
-from ._coverage import classifier, span_types
+from ._coverage import INFERENCE_OPERATIONS, classifier, span_types
 
 _HERE = Path(__file__).parent
 
@@ -80,6 +83,20 @@ DOMAIN = Domain(
     classifier=classifier,
     policies=_HERE / "policies",
     advice_data=_advice_data,
+    mock_server_checks=tuple(
+        SpanExpectation(
+            match=SpanMatch(
+                kind="CLIENT", attributes={"gen_ai.operation.name": operation}
+            ),
+            semantic_conventions={
+                "server.address": AttributeMatcher(equals="localhost"),
+                "network.peer.address": AttributeMatcher(
+                    equals="${MOCK_SERVER_IP}", optional=True
+                ),
+            },
+        )
+        for operation in sorted(INFERENCE_OPERATIONS)
+    ),
 )
 
 # Named in pyproject.toml: the runner entry point and the console script.
