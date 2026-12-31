@@ -10,6 +10,7 @@ and hand it everything it parsed.
 
 from __future__ import annotations
 
+import json
 import sys
 from contextlib import contextmanager
 from inspect import signature
@@ -29,6 +30,7 @@ from opentelemetry.conformance import (
 )
 from opentelemetry.conformance._cli import _DataCommandError, main
 from opentelemetry.conformance._session import ConformanceSession
+from opentelemetry.test.weaver_live_check import LiveCheckReport
 
 # Emits {"library": …, "instrumentation": …, "reports": …} from the three
 # inputs and a glob.
@@ -81,6 +83,9 @@ class FakeSession:
             if name in self._violating
             else [],
         )
+
+    def package_failures(self) -> list[str]:
+        return []
 
 
 @pytest.fixture
@@ -405,3 +410,130 @@ def test_undeclared_scenario_is_an_error(directory: Path) -> None:
 def test_bad_key_value_option(directory: Path) -> None:
     with pytest.raises(SystemExit):
         main([str(directory), "--env", "NOEQUALS"], session=factory([], []))
+
+
+def _empty_check_session(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    reports: list[dict[str, Any]],
+    *,
+    spec_text: str | None = None,
+) -> tuple[Path, Callable[..., Any]]:
+    directory = tmp_path / "pkg"
+    directory.mkdir(parents=True)
+    noop = f"[{json.dumps(sys.executable)}, '-c', 'pass']"
+    (directory / "conformance.yaml").write_text(
+        spec_text
+        or (
+            "instrumented_library: demo\n"
+            "instrumentation_library: demo-instrumentation\n"
+            "scenarios:\n"
+            f"  inference:\n    run: {noop}\n"
+            f"  embeddings:\n    run: {noop}\n"
+        )
+    )
+    remaining = iter(reports)
+
+    class Weaver:
+        def __init__(self, **_kwargs: Any) -> None:
+            self.otlp_endpoint = "http://127.0.0.1:1"
+
+        def start(self) -> Weaver:
+            return self
+
+        def close(self) -> None:
+            pass
+
+        def end(self, **_kwargs: Any) -> LiveCheckReport:
+            return LiveCheckReport(next(remaining))
+
+    monkeypatch.setattr(
+        "opentelemetry.test.weaver_live_check.WeaverLiveCheck", Weaver
+    )
+
+    @contextmanager
+    def open_session(
+        _directory: Any, **_kwargs: Any
+    ) -> Iterator[ConformanceSession]:
+        with ConformanceSession(
+            load_spec(directory),
+            directory / "reports",
+            variables={},
+            weaver=WeaverSpec(registry=str(directory)),
+            env={},
+            data_file=directory / "data.json",
+            build_data=coverage,
+        ) as opened:
+            yield opened
+
+    return directory, open_session
+
+
+def test_all_empty_package_fails_even_under_report_only(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    empty: dict[str, Any] = {"samples": [], "statistics": {}}
+    directory, open_session = _empty_check_session(
+        tmp_path, monkeypatch, [empty, empty]
+    )
+
+    exit_code = main([str(directory), "--report-only"], session=open_session)
+
+    assert exit_code == 1
+    out = capsys.readouterr().out
+    assert "scenario: inference, status: WARN" in out
+    assert "scenario: embeddings, status: WARN" in out
+    assert "FAIL pkg: package emitted no telemetry across 2 scenario(s)" in out
+    data = json.loads((directory / "data.json").read_text())
+    assert [f["context"]["scenario"] for f in data["findings"]] == [
+        "embeddings",
+        "inference",
+    ]
+
+
+def test_partially_empty_package_warns_under_report_only_and_fails_strict(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with_span: dict[str, Any] = {
+        "samples": [
+            {"span": {"name": "chat", "kind": "client", "attributes": []}}
+        ],
+        "statistics": {},
+    }
+    empty: dict[str, Any] = {"samples": [], "statistics": {}}
+
+    directory, open_session = _empty_check_session(
+        tmp_path / "warn", monkeypatch, [with_span, empty]
+    )
+    assert main([str(directory), "--report-only"], session=open_session) == 0
+    out = capsys.readouterr().out
+    assert "scenario: inference, status: ok" in out
+    assert "scenario: embeddings, status: WARN" in out
+    data = json.loads((directory / "data.json").read_text())
+    assert [f["id"] for f in data["findings"]] == ["scenario_no_telemetry"]
+
+    strict_dir, strict_session = _empty_check_session(
+        tmp_path / "strict", monkeypatch, [with_span, empty]
+    )
+    assert main([str(strict_dir)], session=strict_session) == 1
+
+
+def test_filtered_empty_scenario_does_not_fail_package_under_report_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    empty: dict[str, Any] = {"samples": [], "statistics": {}}
+    directory, open_session = _empty_check_session(
+        tmp_path, monkeypatch, [empty]
+    )
+
+    exit_code = main(
+        [str(directory), "--report-only", "--scenario", "embeddings"],
+        session=open_session,
+    )
+
+    assert exit_code == 0
+    assert not (directory / "data.json").exists()

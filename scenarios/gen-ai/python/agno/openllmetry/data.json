@@ -100,6 +100,24 @@
       }
     },
     {
+      "id": "scenario_no_telemetry",
+      "message": "Scenario 'retrieval' emitted no telemetry.",
+      "signal_type": "scenario",
+      "signal_name": "retrieval",
+      "context": {
+        "scenario": "retrieval"
+      }
+    },
+    {
+      "id": "scenario_no_telemetry",
+      "message": "Scenario 'workflow' emitted no telemetry.",
+      "signal_type": "scenario",
+      "signal_name": "workflow",
+      "context": {
+        "scenario": "workflow"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.system' is deprecated; reason = 'uncategorized', note = 'Replaced by `gen_ai.provider.name`, which has moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "span",

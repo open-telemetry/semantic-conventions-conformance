@@ -380,6 +380,9 @@ def _run(
                         "dim",
                     )
                 )
+        for failure in opened.package_failures():
+            failed = True
+            _status(_FAIL, f"FAIL {failure}")
     return failed
 
 

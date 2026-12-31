@@ -48,6 +48,15 @@
   "entities": {},
   "findings": [
     {
+      "id": "scenario_no_telemetry",
+      "message": "Scenario 'workflow' emitted no telemetry.",
+      "signal_type": "scenario",
+      "signal_name": "workflow",
+      "context": {
+        "scenario": "workflow"
+      }
+    },
+    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",

@@ -40,6 +40,7 @@ const FINDING_KIND = {
   genai_expected_attribute_missing: "absent",
   http_route_not_present: "absent",
   error_type_missing_on_error: "absent",
+  scenario_no_telemetry: "absent",
 };
 const FINDING_LABEL = {
   missing_attribute: "Attribute not in the registry",
@@ -50,6 +51,7 @@ const FINDING_LABEL = {
   genai_expected_attribute_missing: "Expected GenAI attribute not emitted",
   http_route_not_present: "HTTP route not emitted",
   error_type_missing_on_error: "Error type not emitted on error",
+  scenario_no_telemetry: "Scenario emitted no telemetry",
   span_status_ok_set_by_instrumentation: "Span status set to OK",
   genai_span_name_format: "GenAI span name format",
   http_span_name_format: "HTTP span name format",
