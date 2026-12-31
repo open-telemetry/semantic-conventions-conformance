@@ -135,6 +135,7 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
     assert {
         (entry["signal_name"], entry["context"]["attribute_key"])
         for entry in findings.contract_checks
+        if entry["id"] != "contract_undeclared_span"
     } == (
         {("Command", key) for key in ("db.system.name", "db.query.text")}
         if mode == "native"
@@ -155,9 +156,8 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
         {"db.system.name": "postgresql", "db.operation.name": "SELECT"},
     )
     assert_undeclared_span(scenario, [write, read], postgres_select)
-    if mode == "native":
-        for span in setup:
-            assert_undeclared_span(scenario, [write, read], span)
+    for span in setup:
+        assert_undeclared_span(scenario, [write, read], span)
 
 
 @pytest.mark.parametrize("mode", ["native", "opentelemetry-javaagent"])
@@ -186,8 +186,18 @@ def test_vertx_redis_other_workloads_flag_undeclared_commands(
                 "db.namespace": "0",
                 "server.address": "127.0.0.1",
                 "server.port": 6379,
-                "error.type": "io.vertx.redis.client.impl.types.ErrorType",
-                "db.operation.batch.size": 2,
+                **(
+                    {
+                        "error.type": "io.vertx.redis.client.impl.types.ErrorType"
+                    }
+                    if operation == "LPUSH"
+                    else {}
+                ),
+                **(
+                    {"db.operation.batch.size": 2}
+                    if operation == "PIPELINE SET"
+                    else {}
+                ),
             },
         )
 
@@ -216,15 +226,14 @@ def test_vertx_redis_other_workloads_flag_undeclared_commands(
         {"db.system.name": "postgresql", "db.operation.name": "SELECT"},
     )
     assert_undeclared_span(scenario, spans, postgres_select)
-    if mode == "native" and with_setup:
-        # Native Vert.x declares no connection spans, so flag each one.
-        assert not _check_spans(scenario, spans)
-        for span in setup:
-            assert_undeclared_span(scenario, spans, span)
-        return
+    for span in setup:
+        assert_undeclared_span(scenario, spans, span)
     assert not _check_spans(scenario, [*setup, *spans])
-    assert not _undeclared_spans(scenario, [*setup, *spans])
-    assert_undeclared_span(scenario, [*setup, *spans], command("PING", "PING"))
+    assert {
+        entry["signal_name"]
+        for entry in _undeclared_spans(scenario, [*setup, *spans])
+    } == {span.name for span in setup}
+    assert_undeclared_span(scenario, spans, command("PING", "PING"))
     if mode == "opentelemetry-javaagent" and workload == "pipeline":
         # Keep two GETs, but read only one key. A total-count check would pass.
         for read in spans[1:]:
