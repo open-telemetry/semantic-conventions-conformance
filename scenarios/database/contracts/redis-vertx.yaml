@@ -6,7 +6,6 @@
 scenarios:
   set_get:
     spans:
-      - match: {kind: CLIENT}
       - match: {kind: CLIENT, attributes: {db.operation.name: set}}
         expect:
           count: 1
@@ -31,7 +30,6 @@ scenarios:
 
   pipeline:
     spans:
-      - match: {kind: CLIENT}
       - match: {kind: CLIENT, attributes: {db.operation.name: PIPELINE set}}
         expect:
           count: 1
@@ -72,7 +70,6 @@ scenarios:
 
   error:
     spans:
-      - match: {kind: CLIENT}
       - match: {kind: CLIENT, attributes: {db.operation.name: set}}
         expect:
           count: 1

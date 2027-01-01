@@ -18,6 +18,7 @@ from opentelemetry.conformance._checks import (
     _undeclared_spans,
     check,
 )
+from opentelemetry.conformance._spec import ScenarioSpec
 
 
 class Report(dict[str, Any]):
@@ -48,6 +49,45 @@ class Report(dict[str, Any]):
         ]
 
 
+def assert_undeclared_span(
+    scenario: ScenarioSpec,
+    workload: list[ObservedSpan],
+    extra: ObservedSpan,
+) -> None:
+    findings = check(
+        scenario,
+        Report(
+            [*workload, extra],
+            {name: 1 for name in scenario.metrics or ()},
+        ),
+    )
+    assert not findings.failures
+    assert [
+        entry["signal_name"]
+        for entry in findings.contract_checks
+        if entry["id"] == "contract_undeclared_span"
+    ] == [extra.name]
+
+
+def native_redis_command(operation: str) -> ObservedSpan:
+    # Match the Command spans in the saved native Vert.x reports.
+    return ObservedSpan(
+        "Command",
+        "CLIENT",
+        {
+            "db.operation.name": operation.lower(),
+            "db.system": "redis",
+            "db.namespace": "0",
+            "server.address": "127.0.0.1",
+            "network.peer.address": "127.0.0.1",
+            "server.port": "16379",
+            "network.peer.port": "16379",
+            "peer.address": "127.0.0.1:16379",
+            "span.kind": "client",
+        },
+    )
+
+
 @pytest.mark.parametrize(
     ("mode", "set_name", "get_name"),
     [
@@ -66,7 +106,7 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
 
     def command(operation: str, query: str) -> ObservedSpan:
         if mode == "native":
-            query = query.lower()
+            return native_redis_command(operation)
         return ObservedSpan(
             operation,
             "CLIENT",
@@ -83,23 +123,129 @@ def test_vertx_redis_requires_workload_but_not_connection_spans(
 
     write = command(set_name, "SET conformance:value ?")
     read = command(get_name, "GET conformance:value")
-    setup = ObservedSpan("connect", "CLIENT", {})
+    setup = [command(name, name) for name in ("HELLO", "CLIENT", "SELECT")]
     assert not _check_spans(scenario, [write, read])
+    setup_spans = setup if mode == "opentelemetry-javaagent" else []
     report = Report(
-        [setup, write, read], {name: 1 for name in scenario.metrics or ()}
+        [*setup_spans, write, read],
+        {name: 1 for name in scenario.metrics or ()},
     )
     findings = check(scenario, report)
     assert not findings.failures
     assert {
         (entry["signal_name"], entry["context"]["attribute_key"])
         for entry in findings.contract_checks
-    } == {
-        (name, "db.operation.name")
-        for name in (set_name, get_name)
-        if name.isupper()
-    }
-    assert _check_spans(scenario, [setup, write])
+        if entry["id"] != "contract_undeclared_span"
+    } == (
+        {("Command", key) for key in ("db.system.name", "db.query.text")}
+        if mode == "native"
+        else {
+            (name, "db.operation.name")
+            for name in (set_name, get_name)
+            if name.isupper()
+        }
+    )
+    assert _check_spans(scenario, [*setup_spans, write])
+    assert _check_spans(scenario, [*setup_spans, read])
+    assert _check_spans(scenario, [write, write, read])
     assert _check_spans(scenario, [write, read, read])
+    assert_undeclared_span(scenario, [write, read], command("PING", "PING"))
+    postgres_select = ObservedSpan(
+        "SELECT",
+        "CLIENT",
+        {"db.system.name": "postgresql", "db.operation.name": "SELECT"},
+    )
+    assert_undeclared_span(scenario, [write, read], postgres_select)
+    for span in setup:
+        assert_undeclared_span(scenario, [write, read], span)
+
+
+@pytest.mark.parametrize("mode", ["native", "opentelemetry-javaagent"])
+@pytest.mark.parametrize("workload", ["pipeline", "error"])
+@pytest.mark.parametrize("with_setup", [False, True])
+def test_vertx_redis_other_workloads_flag_undeclared_commands(
+    mode: str, workload: str, with_setup: bool
+) -> None:
+    root = Path(__file__).resolve().parents[4]
+    scenario = load_spec(
+        root / "scenarios/database/java/redis/vertx" / mode
+    ).scenarios[workload]
+
+    def command(operation: str, query: str) -> ObservedSpan:
+        if mode == "native":
+            return native_redis_command(operation)
+        # The Java agent reports operation names in uppercase.
+        operation = operation.upper()
+        return ObservedSpan(
+            operation,
+            "CLIENT",
+            {
+                "db.system.name": "redis",
+                "db.operation.name": operation,
+                "db.query.text": query,
+                "db.namespace": "0",
+                "server.address": "127.0.0.1",
+                "server.port": 6379,
+                **(
+                    {
+                        "error.type": "io.vertx.redis.client.impl.types.ErrorType"
+                    }
+                    if operation == "LPUSH"
+                    else {}
+                ),
+                **(
+                    {"db.operation.batch.size": 2}
+                    if operation == "PIPELINE SET"
+                    else {}
+                ),
+            },
+        )
+
+    if workload == "pipeline":
+        spans = [
+            command(
+                "batch" if mode == "native" else "PIPELINE SET",
+                "SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?",
+            ),
+            command("get", "GET conformance:pipeline:1"),
+            command("get", "GET conformance:pipeline:2"),
+        ]
+    else:
+        spans = [
+            command("set", "SET conformance:error ?"),
+            command("lpush", "LPUSH conformance:error ?"),
+        ]
+    setup = (
+        [command(name, name) for name in ("HELLO", "CLIENT", "SELECT")]
+        if with_setup
+        else []
+    )
+    postgres_select = ObservedSpan(
+        "SELECT",
+        "CLIENT",
+        {"db.system.name": "postgresql", "db.operation.name": "SELECT"},
+    )
+    assert_undeclared_span(scenario, spans, postgres_select)
+    for span in setup:
+        assert_undeclared_span(scenario, spans, span)
+    assert not _check_spans(scenario, [*setup, *spans])
+    assert {
+        entry["signal_name"]
+        for entry in _undeclared_spans(scenario, [*setup, *spans])
+    } == {span.name for span in setup}
+    assert_undeclared_span(scenario, spans, command("PING", "PING"))
+    if mode == "opentelemetry-javaagent" and workload == "pipeline":
+        # Keep two GETs, but read only one key. A total-count check would pass.
+        for read in spans[1:]:
+            failures = _check_spans(scenario, [*setup, spans[0], read, read])
+            assert len(failures) == 2
+            assert any("saw 0" in failure for failure in failures)
+            assert any("saw 2" in failure for failure in failures)
+    for index, span in enumerate(spans):
+        assert _check_spans(
+            scenario, [*setup, *spans[:index], *spans[index + 1 :]]
+        )
+        assert _check_spans(scenario, [*setup, *spans, span])
 
 
 @pytest.mark.parametrize(
