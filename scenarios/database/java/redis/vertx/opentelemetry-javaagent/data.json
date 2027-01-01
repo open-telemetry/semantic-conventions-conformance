@@ -68,6 +68,39 @@
   },
   "findings": [
     {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'CLIENT 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "CLIENT 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "CLIENT 127.0.0.1:${DATABASE_PORT}",
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'CLIENT 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "CLIENT 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "CLIENT 127.0.0.1:${DATABASE_PORT}",
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'CLIENT 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "CLIENT 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "CLIENT 127.0.0.1:${DATABASE_PORT}",
+        "scenario": "set_get"
+      }
+    },
+    {
       "id": "contract_attribute_mismatch",
       "message": "db.operation.name expected 'get' on every span, saw ['GET']",
       "signal_type": "span",
@@ -112,6 +145,39 @@
           },
           "type": "redis.client.operation"
         },
+        "scenario": "set_get"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'HELLO 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "HELLO 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "HELLO 127.0.0.1:${DATABASE_PORT}",
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'HELLO 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "HELLO 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "HELLO 127.0.0.1:${DATABASE_PORT}",
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'HELLO 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "HELLO 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "HELLO 127.0.0.1:${DATABASE_PORT}",
         "scenario": "set_get"
       }
     },
@@ -161,6 +227,39 @@
           "type": "redis.client.operation"
         },
         "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'SELECT 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "SELECT 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "SELECT 127.0.0.1:${DATABASE_PORT}",
+        "scenario": "error"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'SELECT 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "SELECT 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "SELECT 127.0.0.1:${DATABASE_PORT}",
+        "scenario": "pipeline"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'SELECT 127.0.0.1:${DATABASE_PORT}' is not declared",
+      "signal_type": "span",
+      "signal_name": "SELECT 127.0.0.1:${DATABASE_PORT}",
+      "context": {
+        "kind": "CLIENT",
+        "name": "SELECT 127.0.0.1:${DATABASE_PORT}",
+        "scenario": "set_get"
       }
     },
     {
