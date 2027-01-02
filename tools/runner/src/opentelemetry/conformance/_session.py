@@ -205,7 +205,9 @@ class ConformanceSession:
             )
         if scenario.skip is not None:
             # A report from before the skip would still be reduced.
-            (self._report_dir / f"{name}.json").unlink(missing_ok=True)
+            for report in self._report_dir.rglob("*.json"):
+                if report.stem == name:
+                    report.unlink(missing_ok=True)
             self._ran.add(name)
             return ScenarioReport(
                 name=scenario.display_name,

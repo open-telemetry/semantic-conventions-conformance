@@ -489,6 +489,11 @@ def test_a_skipped_scenario_completes_the_run_without_starting(
     stale = opened._report_dir / "tool_calling.json"
     stale.parent.mkdir(parents=True, exist_ok=True)
     stale.write_text("{}")
+    nested = stale.parent / "old" / "archive" / stale.name
+    nested.parent.mkdir(parents=True)
+    nested.write_text("{}")
+    unrelated = nested.with_name("metadata.json")
+    unrelated.write_text("{}")
 
     report = opened.run("tool_calling")
 
@@ -498,6 +503,8 @@ def test_a_skipped_scenario_completes_the_run_without_starting(
         [],
     )
     assert not stale.exists()
+    assert not nested.exists()
+    assert unrelated.exists()
     opened.close()
     assert data_file.exists()
 
