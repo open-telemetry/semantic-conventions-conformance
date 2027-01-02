@@ -67,6 +67,8 @@ class Domain:
     # A callable because some registries need patching on the way — see the
     # GenAI domain. It must not write into the registry it is given: that is
     # somebody's working tree whenever the pin has been overridden.
+    # A two-argument callback can opt into a keyword-only registry_pin.
+    # Explicit registry overrides always receive None for that argument.
     advice_data: Callable[..., str] | None = None
 
     @cached_property
@@ -134,14 +136,22 @@ class Domain:
         from whichever registry that is, so a local checkout is checked
         against its own schemas rather than the pinned ones.
         """
+        pin = self._pin if registry is None else None
         registry = registry if registry is not None else self.registry
         advice_data = None
         if self.advice_data:
-            params = list(
-                inspect.signature(self.advice_data).parameters.values()
-            )
-            if len(params) >= 2 or any(
-                p.kind == inspect.Parameter.VAR_POSITIONAL for p in params
+            params = inspect.signature(self.advice_data).parameters
+            if (
+                "registry_pin" in params
+                and params["registry_pin"].kind
+                == inspect.Parameter.KEYWORD_ONLY
+            ):
+                advice_data = self.advice_data(
+                    registry, model_path, registry_pin=pin
+                )
+            elif len(params) >= 2 or any(
+                p.kind == inspect.Parameter.VAR_POSITIONAL
+                for p in params.values()
             ):
                 advice_data = self.advice_data(registry, model_path)
             else:

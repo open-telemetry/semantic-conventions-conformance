@@ -148,3 +148,12 @@ def test_a_package_registry_drives_the_coverage_model(
         pass
 
     assert resolved == [(directory / "model", None)]
+
+
+def test_two_argument_advice_still_receives_the_model(domain, tmp_path):
+    def advice_data(registry, registry_pin):
+        return str(registry_pin)
+
+    model = tmp_path / "model.json"
+    defaults = domain(advice_data).weaver_defaults(tmp_path, model)
+    assert defaults.advice_data == str(model)
