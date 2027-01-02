@@ -23,6 +23,12 @@ SPEC_FILE = "conformance.yaml"
 OtlpProtocol = Literal["grpc", "http/protobuf"]
 DEFAULT_OTLP_PROTOCOL: OtlpProtocol = "grpc"
 _SCENARIO_CONTRACT_KEYS = ("spans", "metrics", "events")
+_INDEXED_OVERRIDE_KEYS = (
+    *_SCENARIO_CONTRACT_KEYS,
+    "env",
+    "expected_violations",
+    "skip",
+)
 CONTRACT_ATTRIBUTE_IDS = (
     "contract_attribute_assertion_failed",
     "contract_attribute_mismatch",
@@ -199,6 +205,9 @@ class ScenarioSpec:
     ``inherited_violations`` come from the package and only ever suppress —
     a gap the package declares because it is everywhere shouldn't fail the one
     scenario that happens not to reach it.
+
+    ``skip`` is why the package can't run the scenario, or ``None`` when it
+    can. A skipped scenario is never started, so nothing else applies to it.
     """
 
     name: str
@@ -213,6 +222,7 @@ class ScenarioSpec:
     description: str = ""
     index: int | None = None
     action: Mapping[str, object] | None = None
+    skip: str | None = None
 
     @property
     def display_name(self) -> str:
@@ -647,6 +657,7 @@ def _parse_scenario(
     description: str | None = None,
     index: int | None = None,
     action: Mapping[str, object] | None = None,
+    skip: str | None = None,
 ) -> ScenarioSpec:
     scenario = _require_mapping(value or {}, where)
     _check_keys(
@@ -700,6 +711,7 @@ def _parse_scenario(
         description=description or name,
         index=index,
         action=action,
+        skip=skip,
     )
 
 
@@ -780,15 +792,20 @@ def _list_contract_scenarios(
         expect = _require_mapping(entry["expect"], f"{where}.expect")
         _check_keys(expect, _SCENARIO_CONTRACT_KEYS, f"{where}.expect")
         name = f"{index:04d}"
-        override = _require_mapping(
-            overrides.get(name, {}),
-            f"{directory / SPEC_FILE}.scenarios.{name}",
+        override_where = f"{directory / SPEC_FILE}.scenarios.{name}"
+        override = dict(
+            _require_mapping(overrides.get(name, {}), override_where)
         )
-        _check_keys(
-            override,
-            (*_SCENARIO_CONTRACT_KEYS, "expected_violations"),
-            f"{directory / SPEC_FILE}.scenarios.{name}",
-        )
+        _check_keys(override, _INDEXED_OVERRIDE_KEYS, override_where)
+        skip: str | None = None
+        if "skip" in override:
+            skip = _required_string(override, "skip", override_where)
+            del override["skip"]
+            if override:
+                raise SpecError(
+                    f"{override_where}: a skipped scenario never runs, so "
+                    f"{sorted(override)} would have no effect"
+                )
         merged = {**expect, **override}
         for key, value in override.items():
             if value is None:
@@ -802,6 +819,11 @@ def _list_contract_scenarios(
             description=description,
             index=index,
             action=action,
+            skip=skip,
+        )
+    if all(scenario.skip is not None for scenario in parsed.values()):
+        raise SpecError(
+            f"{directory / SPEC_FILE}: skips every scenario in {path}"
         )
     return parsed
 

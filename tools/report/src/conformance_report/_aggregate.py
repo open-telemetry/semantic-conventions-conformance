@@ -189,7 +189,16 @@ def build(root: Path) -> Report:
                     target.spec.instrumentation_library
                 ),
                 "label": target.instrumentation,
-                "scenario_classes": sorted(target.spec.scenarios),
+                "scenario_classes": sorted(
+                    name
+                    for name, scenario in target.spec.scenarios.items()
+                    if scenario.skip is None
+                ),
+                "skipped_scenarios": {
+                    name: scenario.skip
+                    for name, scenario in sorted(target.spec.scenarios.items())
+                    if scenario.skip is not None
+                },
                 "signals": signals,
                 "entities": data.get("entities", {}),
                 "findings": data.get("findings", []),

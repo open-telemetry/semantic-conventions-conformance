@@ -363,6 +363,9 @@ function header(data, { found, pin }) {
     )[0]?.signal;
   const labelled = (label, value) =>
     el("span", {}, [el("b", { text: label }), value]);
+  const skipped = Object.entries(found.skipped_scenarios ?? {}).map(
+    ([name, reason]) => `${name} (${reason})`,
+  );
 
   return el("header", { class: "target-head" }, [
     el("p", { class: "crumbs", text: `${found.domain} / ${found.language}` }),
@@ -380,6 +383,7 @@ function header(data, { found, pin }) {
         ),
       found.scenario_classes.length > 0 &&
         labelled("Scenarios", found.scenario_classes.join(", ")),
+      skipped.length > 0 && labelled("Not supported", skipped.join(", ")),
       el("a", {
         href: `${REPO}/tree/main/${found.path}`,
         rel: "noreferrer",

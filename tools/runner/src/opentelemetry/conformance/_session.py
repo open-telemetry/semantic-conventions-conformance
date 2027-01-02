@@ -143,7 +143,11 @@ class SessionFactory(Protocol):
 
 @dataclass(frozen=True)
 class ScenarioReport:
-    """What one scenario produced, and every way it fell short."""
+    """What one scenario produced, and every way it fell short.
+
+    ``skipped`` is why the package doesn't support the scenario, which then
+    neither passed nor failed.
+    """
 
     name: str
     failures: list[str]
@@ -151,6 +155,7 @@ class ScenarioReport:
     report: LiveCheckReport | None = None
     stdout: str = ""
     stderr: str = ""
+    skipped: str | None = None
 
 
 class ConformanceSession:
@@ -187,12 +192,27 @@ class ConformanceSession:
         return self._spec
 
     def run(self, name: str) -> ScenarioReport:
-        """Run one scenario under a fresh weaver live-check."""
+        """Run one scenario under a fresh weaver live-check.
+
+        A scenario the package skips isn't started, but counts as handled so
+        the rest still make a complete run.
+        """
         scenario = self._spec.scenarios.get(name)
         if scenario is None:
             raise KeyError(
                 f"{name!r} is not declared in {self._spec.directory}; "
                 f"declared: {sorted(self._spec.scenarios)}"
+            )
+        if scenario.skip is not None:
+            # A report from before the skip would still be reduced.
+            for report in self._report_dir.rglob("*.json"):
+                if report.stem == name:
+                    report.unlink(missing_ok=True)
+            self._ran.add(name)
+            return ScenarioReport(
+                name=scenario.display_name,
+                failures=[],
+                skipped=scenario.skip,
             )
         from opentelemetry.test.weaver_live_check import (  # noqa: PLC0415
             WeaverLiveCheck,

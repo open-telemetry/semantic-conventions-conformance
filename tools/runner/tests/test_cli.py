@@ -80,6 +80,7 @@ class FakeSession:
             violations=[f"{name} is missing server.address, id=some_advice"]
             if name in self._violating
             else [],
+            skipped=self.spec.scenarios[name].skip,
         )
 
 
@@ -180,6 +181,22 @@ def test_indexed_scenario_filter_uses_the_internal_key(
     )
 
     assert sessions[0].ran == ["0001"]
+
+
+def test_a_skip_is_reported_apart_from_a_pass_or_a_failure(
+    indexed_directory: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with (indexed_directory / "conformance.yaml").open("a") as spec:
+        spec.write('scenarios: {"0001": {skip: No batch API.}}\n')
+    sessions: list[FakeSession] = []
+
+    assert main([str(indexed_directory)], session=factory(sessions, [])) == 0
+
+    # The session still hears about it, to know the run was complete.
+    assert sessions[0].ran == ["0000", "0001"]
+    out = capsys.readouterr().out
+    assert "scenario: [0] Same label., status: ok" in out
+    assert "scenario: [1] Same label., status: SKIP (No batch API.)" in out
 
 
 def test_failures_become_a_non_zero_exit(directory: Path) -> None:

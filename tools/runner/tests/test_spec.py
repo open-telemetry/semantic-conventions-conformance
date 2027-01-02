@@ -15,6 +15,7 @@ from textwrap import indent
 import pytest
 
 from opentelemetry.conformance import (
+    PackageSpec,
     ServerSpec,
     SpanMatch,
     SpecError,
@@ -307,6 +308,82 @@ scenarios:
     assert first.events == ()
     assert second.action == {"kind": "query", "sql": "SELECT 2"}
     assert second.metrics == ("duration",)
+
+
+THREE_ENTRIES = """
+scenarios:
+  - description: Runs a query.
+    action: {kind: query}
+    expect: {metrics: [duration]}
+  - description: Calls a procedure.
+    action: {kind: call}
+    expect: {metrics: [duration]}
+  - description: Runs a batch.
+    action: {kind: batch}
+    expect: {metrics: [duration]}
+"""
+
+
+def indexed(tmp_path: Path, scenarios: str) -> PackageSpec:
+    (tmp_path / "client.yaml").write_text(THREE_ENTRIES)
+    return load_spec(
+        write(
+            tmp_path,
+            f"""
+instrumented_library: demo
+instrumentation_library: demo-instrumentation
+scenario_contract: client.yaml
+scenario_run: run
+env: {{MODE: package, KEPT: package}}
+scenarios: {scenarios}
+""",
+        )
+    )
+
+
+def test_a_package_sets_env_and_skips_by_ordinal(tmp_path: Path) -> None:
+    spec = indexed(
+        tmp_path,
+        '{"0000": {env: {MODE: direct}}, "0001": {skip: No procedure API.}}',
+    )
+
+    query, call, batch = spec.scenarios.values()
+    assert query.env == {"MODE": "direct"}
+    assert query.metrics == ("duration",)
+    assert call.skip == "No procedure API."
+    assert call.display_name == "[1] Calls a procedure."
+    assert (query.skip, batch.skip, batch.env) == (None, None, {})
+
+
+@pytest.mark.parametrize(
+    ("scenarios", "message"),
+    [
+        ('{"0001": {skip: true}}', "skip: expected a non-empty string"),
+        ('{"0001": {skip: ""}}', "skip: expected a non-empty string"),
+        ('{"0001": {skip: null}}', "skip is required"),
+        ('{"0003": {skip: Gone.}}', r"unknown: \['0003'\]"),
+        (
+            '{"0001": {skip: No API., env: {MODE: x}, metrics: []}}',
+            r"\['env', 'metrics'\] would have no effect",
+        ),
+        ('{"0001": {env: {MODE: 1}}}', "must be strings"),
+        (
+            '{"0000": {skip: a}, "0001": {skip: b}, "0002": {skip: c}}',
+            "skips every scenario",
+        ),
+    ],
+)
+def test_an_invalid_env_or_skip_is_rejected(
+    tmp_path: Path, scenarios: str, message: str
+) -> None:
+    with pytest.raises(SpecError, match=message):
+        indexed(tmp_path, scenarios)
+
+
+def test_only_an_indexed_contract_has_skips(tmp_path: Path) -> None:
+    """A package that lists its own scenarios leaves one out instead."""
+    with pytest.raises(SpecError, match="unknown key"):
+        load_spec(write(tmp_path, MINIMAL + "    skip: No API.\n"))
 
 
 @pytest.mark.parametrize(

@@ -472,6 +472,43 @@ def test_a_filtered_run_leaves_the_data_file_alone(
     assert not data_file.exists()
 
 
+def test_a_skipped_scenario_completes_the_run_without_starting(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        _session, "_start_weaver", lambda _: pytest.fail("started weaver")
+    )
+    data_file = tmp_path / "data.json"
+    opened = session(directory, data_file)
+    skipped = replace(opened.spec.scenarios["tool_calling"], skip="No tools.")
+    opened._spec = replace(  # noqa: SLF001
+        opened.spec,
+        scenarios={**opened.spec.scenarios, "tool_calling": skipped},
+    )
+    opened._ran.add("inference")
+    stale = opened._report_dir / "tool_calling.json"
+    stale.parent.mkdir(parents=True, exist_ok=True)
+    stale.write_text("{}")
+    nested = stale.parent / "old" / "archive" / stale.name
+    nested.parent.mkdir(parents=True)
+    nested.write_text("{}")
+    unrelated = nested.with_name("metadata.json")
+    unrelated.write_text("{}")
+
+    report = opened.run("tool_calling")
+
+    assert (report.skipped, report.failures, report.violations) == (
+        "No tools.",
+        [],
+        [],
+    )
+    assert not stale.exists()
+    assert not nested.exists()
+    assert unrelated.exists()
+    opened.close()
+    assert data_file.exists()
+
+
 def test_a_run_that_raised_leaves_the_data_file_alone(
     directory: Path, tmp_path: Path
 ) -> None:
