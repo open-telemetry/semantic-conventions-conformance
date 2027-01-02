@@ -34,6 +34,9 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/site"
           cp -R docs/index.html docs/assets docs/data "$RUNNER_TEMP/site/"
+          # Keep the report readable in git and minify only the copy served by Pages.
+          python3 -m json.tool --compact docs/data/conformance.json \
+            "$RUNNER_TEMP/site/data/conformance.json"
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
