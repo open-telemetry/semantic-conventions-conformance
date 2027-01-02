@@ -11,7 +11,6 @@ server:
 env:
   OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1
   OPENAI_API_KEY: test_openai_api_key
-  COLBERT_URL: ${MOCK_SERVER_URL}/colbert/api/search
   # OpenInference records its own `llm.*` attributes by default;
   # this is the switch that adds the GenAI conventions beside them.
   OPENINFERENCE_ENABLE_GENAI_SEMCONV: "true"
@@ -42,6 +41,8 @@ scenarios:
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/embeddings.py
 
   retrieval:
+    env:
+      COLBERT_URL: ${MOCK_SERVER_URL}/colbert/api/search
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/retrieval.py
 
   execute_tool:
