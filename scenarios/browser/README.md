@@ -10,8 +10,9 @@ js/<browser>/<instrumentation>/
 ```
 
 These scenarios use [`browser-conformance`](../../tools/browser/runner) to
-check emitted events against a registry pinned independently of the HTTP
-domain. The runner does not classify spans.
+check emitted events against the
+[client-side registry](https://github.com/open-telemetry/semantic-conventions-client-side),
+pinned independently of the HTTP domain. The runner does not classify spans.
 
 [`tools/js/browser-runner`](../../tools/js/browser-runner), which the HTTP
 Fetch scenario also uses, serves each page and relays its OTLP exports to the

@@ -27,6 +27,8 @@ def _model():
     return DOMAIN.coverage_model
 
 
-@pytest.mark.parametrize("event", ["exception", "browser.web_vital"])
+@pytest.mark.parametrize(
+    "event", ["exception", "browser.console", "browser.web_vital"]
+)
 def test_registry_declares_the_browser_event(model, event: str) -> None:
     assert event in model["events"]

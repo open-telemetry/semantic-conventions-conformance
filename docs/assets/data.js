@@ -65,18 +65,22 @@ export const languageColor = (language) =>
  *  paths and anchors, the registry in directory names. */
 const dashed = (text) => text.replaceAll(/[._]/g, "-");
 
+/** Namespaces that link to the pinned source of their own registry. */
+const FEDERATED_NAMESPACES = new Set(["browser", "gen_ai"]);
+
 /**
  * Where an attribute is documented. opentelemetry.io publishes a page per
- * namespace of the released registry; the incubating GenAI registry is not
- * published there, so `gen_ai.*` goes to the pinned source it was read from.
+ * namespace of the core registry; the GenAI and client-side registries are
+ * not published there, so `gen_ai.*` and `browser.*` go to the pinned source
+ * they were read from.
  *
  * @param {string} attribute a declared attribute, e.g. `http.request.method`
  * @param {Pin} [pin] the registry pin of the runner that declared it
- * @returns {string|null} a URL, or null for `gen_ai.*` without a pin
+ * @returns {string|null} a URL, or null for a federated namespace without a pin
  */
 export function attributeUrl(attribute, pin) {
   const [namespace] = attribute.split(".");
-  if (namespace === "gen_ai") {
+  if (FEDERATED_NAMESPACES.has(namespace)) {
     if (!pin) return null;
     const { registry_repo: repo, registry_ref: ref, registry_dir: dir } = pin;
     return `https://github.com/${repo}/tree/${ref}/${dir}/${dashed(namespace)}`;
