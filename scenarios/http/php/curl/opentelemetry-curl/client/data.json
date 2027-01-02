@@ -118,6 +118,70 @@
       }
     },
     {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected 'localhost' on every span, saw ['127.0.0.1']",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected 'localhost' on every span, saw ['127.0.0.1']",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected 'localhost' on every span, saw ['127.0.0.1']",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected 'localhost' on every span, saw ['127.0.0.1']",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
       "id": "type_mismatch",
       "message": "Attribute 'http.request.body.size' has type 'double'. Type should be 'int'.",
       "signal_type": "span",
@@ -147,6 +211,22 @@
       "context": {
         "attribute_key": "network.protocol.version",
         "kind": "client"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "server.address expected 'localhost' on every span, saw ['127.0.0.1']",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "server.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "POST"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0002"
       }
     }
   ]
