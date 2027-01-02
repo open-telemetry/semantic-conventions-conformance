@@ -8,12 +8,13 @@ instrumentation on, and nothing here may: naming one would defeat the sharing.
 
 The agent is served over JSON-RPC on a local port, in the same process as the
 client, so one run records both sides of every exchange. No model is behind
-it: it opens a task for the message it receives, starts work on it and
-completes it.
+it: the stub agent opens a task for the message it receives, starts work on
+it and completes it, and a scenario that needs another outcome serves its
+own.
 
 Every request is scoped to a tenant, through the agent's interface, and the
-message references an earlier task. The conventions have an attribute for
-each, so a run that left them out could not tell a gap from a missing
+first message references an earlier task. The conventions have an attribute
+for each, so a run that left them out could not tell a gap from a missing
 stimulus.
 """
 
@@ -74,9 +75,12 @@ def user_message() -> Message:
 
 @asynccontextmanager
 async def connect(
-    *, streaming: bool = False, task_store: TaskStore | None = None
+    *,
+    streaming: bool = False,
+    task_store: TaskStore | None = None,
+    agent: AgentExecutor | None = None,
 ) -> AsyncIterator[Client]:
-    """Serve the stub agent and yield a client connected to it."""
+    """Serve ``agent``, the stub agent by default, and yield a client."""
     # Bound before the card is written, so the card names the port the
     # server then listens on.
     listener = socket.socket()
@@ -108,7 +112,7 @@ async def connect(
         ],
     )
     handler = DefaultRequestHandlerV2(
-        agent_executor=StubAgent(),
+        agent_executor=agent or StubAgent(),
         task_store=task_store or InMemoryTaskStore(),
         agent_card=card,
     )

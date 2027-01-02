@@ -27,3 +27,9 @@ scenarios:
 
   task_not_found:
     run: uv run --frozen --project . otel-conformance-python task_not_found.py
+
+  cancel_task:
+    run: uv run --frozen --project . otel-conformance-python cancel_task.py
+
+  input_required:
+    run: uv run --frozen --project . otel-conformance-python input_required.py
