@@ -10,6 +10,8 @@ scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/cl
 scenario_run: otel-conformance-java run shared:clickhouse:client-v2:opentelemetry-javaagent ClickHouseJavaagentScenario
 
 env:
+  # The client talks to ClickHouse over Apache HttpClient, which the agent also traces.
+  OTEL_INSTRUMENTATION_APACHE_HTTPCLIENT_5_0_ENABLED: "false"
   OTEL_SEMCONV_STABILITY_OPT_IN: database
 
 weaver:
