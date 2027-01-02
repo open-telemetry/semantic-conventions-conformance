@@ -59,6 +59,7 @@ from database_conformance._opensearch import (
 from database_conformance._oracle import ORACLE_IMAGE, Oracle
 from database_conformance._postgres import POSTGRES_IMAGE, Postgres
 from database_conformance._redis import REDIS_IMAGE, Redis
+from database_conformance._registry import BACKENDS
 from database_conformance._sql_server import SQL_SERVER_IMAGE, SQLServer
 
 
@@ -1327,3 +1328,37 @@ def test_hbase_fixture_falls_back_across_apache_mirrors() -> None:
     assert "--retry 5 " in dockerfile
     assert "--retry-all-errors" in dockerfile
     assert "ADD https://" not in dockerfile
+
+
+def test_every_registered_backend_separates_bind_address_from_client_host(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(_hbase, "DockerImage", lambda **_: StubImage())
+    assert BACKENDS
+    for name, registration in BACKENDS.items():
+        spec = registration.factory()._spec
+        container = StubContainer(port=spec.port)
+        with DatabaseContainer(
+            spec,
+            container_factory=lambda _image, c=container: c,  # type: ignore[misc]
+            client_host="localhost",
+        ) as running:
+            assert running.variables["DATABASE_HOST"] == "localhost", name
+            assert running.variables["DATABASE_PORT"] == "32768", name
+            assert running.variables["DATABASE_NAME"] == spec.database, name
+            assert running.variables["DATABASE_USER"] == spec.user, name
+            assert (
+                running.variables["DATABASE_PASSWORD"] == spec.password
+            ), name
+            for key, value in spec.variables:
+                assert running.variables[key] == value, name
+        expected_ports = (
+            {f"{port}/tcp": ("127.0.0.1", port) for port in spec.fixed_ports}
+            if spec.fixed_ports
+            else {f"{spec.port}/tcp": ("127.0.0.1", 0)}
+        )
+        assert container.ports == expected_ports, name
+        assert all(
+            binding[0] == _container.DATABASE_BIND_HOST
+            for binding in container.ports.values()
+        ), name

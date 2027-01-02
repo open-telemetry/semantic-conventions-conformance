@@ -4,6 +4,7 @@
 runner: database-conformance
 runner_config:
   backend: redis
+  host: localhost
 instrumented_library: jedis
 instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent
 scenario_contract: ../../../../contracts/redis-jedis.yaml

@@ -22,8 +22,11 @@ runner_config:
   backend: postgresql
 ```
 
-`runner_config` must contain exactly one string key, `backend`. The authoritative
-selector-to-factory and semantic-convention registration is in
+`runner_config` must contain a string key `backend`, and may set `host` to
+`localhost` or `127.0.0.1` (default). Containers always bind Docker ports to
+`127.0.0.1`; setting `host: localhost` passes `localhost` as `DATABASE_HOST`
+so scenarios can distinguish `server.address` from `network.peer.address`. The
+authoritative selector-to-factory and semantic-convention registration is in
 [`_registry.py`](src/database_conformance/_registry.py). A session starts one
 container, waits for its declared readiness check, applies any declared
 initialization, and removes the container when the session closes. Workloads

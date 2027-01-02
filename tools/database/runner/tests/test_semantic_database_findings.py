@@ -16,6 +16,17 @@ from opentelemetry.test.weaver_live_check import LiveCheckReport
 
 ROOT = Path(__file__).resolve().parents[4] / "scenarios/database/java"
 CASES = [
+    (
+        "redis/jedis/opentelemetry-javaagent",
+        "error",
+        -1,
+        {
+            "db.operation.name": "LPUSH",
+            "server.address": "localhost",
+            "network.peer.address": "127.0.0.1",
+        },
+        {"db.response.status_code": "WRONGTYPE"},
+    ),
     *[
         (
             f"redis/{client}/{mode}",
@@ -25,7 +36,6 @@ CASES = [
             {"db.response.status_code": "WRONGTYPE"},
         )
         for client, mode in [
-            ("jedis", "opentelemetry-javaagent"),
             ("lettuce", "opentelemetry-javaagent"),
             ("lettuce", "opentelemetry-library"),
             ("rediscala", "opentelemetry-javaagent"),

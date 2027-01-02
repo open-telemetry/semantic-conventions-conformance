@@ -18,7 +18,8 @@ from testcontainers.core.wait_strategies import ExecWaitStrategy
 
 from opentelemetry.conformance._env import timeout_seconds
 
-DATABASE_HOST = "127.0.0.1"
+DATABASE_BIND_HOST = "127.0.0.1"
+DATABASE_HOST = DATABASE_BIND_HOST
 _STARTUP_TIMEOUT = ("OTEL_CONFORMANCE_DATABASE_STARTUP_TIMEOUT", 60.0)
 _POLL_INTERVAL_SECONDS = 0.25
 
@@ -59,9 +60,11 @@ class DatabaseContainer:
         spec: BackendSpec,
         *,
         container_factory: Callable[[str], DockerContainer],
+        client_host: str = DATABASE_HOST,
     ) -> None:
         self._spec = spec
         self._container_factory = container_factory
+        self._client_host = client_host
         self._container: DockerContainer | None = None
         self._published_port: int | None = None
 
@@ -72,7 +75,7 @@ class DatabaseContainer:
                 f"{self._spec.name} has not been started"
             )
         variables = {
-            "DATABASE_HOST": DATABASE_HOST,
+            "DATABASE_HOST": self._client_host,
             "DATABASE_PORT": str(self._published_port),
             "DATABASE_NAME": self._spec.database,
             "DATABASE_USER": self._spec.user,
@@ -117,9 +120,9 @@ class DatabaseContainer:
         port_bindings = cast(dict[str, _PortBinding], container.ports)
         if self._spec.fixed_ports:
             for port in self._spec.fixed_ports:
-                port_bindings[f"{port}/tcp"] = (DATABASE_HOST, port)
+                port_bindings[f"{port}/tcp"] = (DATABASE_BIND_HOST, port)
         else:
-            port_bindings[f"{self._spec.port}/tcp"] = (DATABASE_HOST, 0)
+            port_bindings[f"{self._spec.port}/tcp"] = (DATABASE_BIND_HOST, 0)
 
         self._container = container
         try:
