@@ -12,13 +12,14 @@ answers a health endpoint.
 from __future__ import annotations
 
 import contextlib
-import http.client
 import os
 import signal
 import socket
 import subprocess
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from string import Template
 from types import TracebackType
@@ -35,26 +36,21 @@ _POLL_INTERVAL_SECONDS = 0.1
 class Server:
     """Runs a declared command for the session and waits for it to answer.
 
-    The command gets the numeric bind address and port through ``${HOST}``
-    and ``${PORT}``. The URL keeps the configured host. The command
+    The command is told which port to listen on through ``${PORT}`` and
     inherits this process's environment; anything else it needs it carries
     itself, e.g. ``env VAR=value the-server --port ${PORT}``.
     """
 
     def __init__(
-        self,
-        command: tuple[str, ...],
-        *,
-        health_path: str = "/health",
-        host: str = "127.0.0.1",
+        self, command: tuple[str, ...], *, health_path: str = "/health"
     ) -> None:
         # The socket is held open until the child is spawned; releasing it
         # here would leave the port free for a parallel run to take.
-        self._host = host
-        self._reservation = _reserve_loopback(host)
-        self.ip, self._port = self._reservation.getsockname()[:2]
+        self._reservation = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._reservation.bind(("127.0.0.1", 0))
+        self._port = int(self._reservation.getsockname()[1])
         self._command = tuple(
-            Template(part).safe_substitute(HOST=self.ip, PORT=str(self._port))
+            Template(part).safe_substitute(PORT=str(self._port))
             for part in command
         )
         self._health_path = health_path
@@ -66,7 +62,7 @@ class Server:
 
     @property
     def url(self) -> str:
-        return f"http://{self._host}:{self._port}"
+        return f"http://localhost:{self._port}"
 
     def start(self) -> Server:
         descriptor, name = tempfile.mkstemp(
@@ -113,14 +109,12 @@ class Server:
         )
 
     def _is_ready(self) -> bool:
-        # Probe the listener we reserved, even when localhost has two IPs.
         try:
-            with contextlib.closing(
-                http.client.HTTPConnection(self.ip, self._port, timeout=1)
-            ) as connection:
-                connection.request("GET", self._health_path)
-                return connection.getresponse().status == 200
-        except (http.client.HTTPException, OSError):
+            with urllib.request.urlopen(  # noqa: S310
+                f"{self.url}{self._health_path}", timeout=1
+            ) as response:
+                return response.status == 200
+        except (urllib.error.URLError, TimeoutError, OSError):
             return False
 
     def _signal(self, number: int) -> None:
@@ -176,15 +170,3 @@ class Server:
         traceback: TracebackType | None,
     ) -> None:
         self.close()
-
-
-def _reserve_loopback(host: str) -> socket.socket:
-    """Bind one concrete loopback address, even when localhost has two."""
-    for family, _, _, _, address in socket.getaddrinfo(
-        host, 0, type=socket.SOCK_STREAM
-    ):
-        if address[0] not in ("127.0.0.1", "::1"):
-            continue
-        with contextlib.suppress(OSError):
-            return socket.create_server((address[0], 0), family=family)
-    raise OSError(f"No usable loopback address for {host}")

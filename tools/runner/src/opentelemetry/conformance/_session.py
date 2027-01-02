@@ -602,13 +602,10 @@ def conformance_session(
                 Server(
                     declared_server.run,
                     health_path=declared_server.health_path,
-                    host=declared_server.host or "127.0.0.1",
                 )
             )
             resolved["MOCK_SERVER_URL"] = running.url
-            if declared_server.host == "localhost":
-                resolved["MOCK_SERVER_IP"] = running.ip
-                active_checks = mock_server_checks
+            active_checks = mock_server_checks
 
         session = ConformanceSession(
             spec,

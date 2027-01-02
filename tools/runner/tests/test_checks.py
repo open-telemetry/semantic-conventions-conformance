@@ -807,7 +807,6 @@ def test_mapping_only_expectation_does_not_enforce_exact_validation() -> None:
     assert check(spec, report) == []
 
 
-@pytest.mark.parametrize("peer", ["127.0.0.1", "::1"])
 @pytest.mark.parametrize(
     ("package", "scenario_name", "attributes"),
     [
@@ -824,32 +823,34 @@ def test_mapping_only_expectation_does_not_enforce_exact_validation() -> None:
     ],
 )
 def test_mock_server_hostname_and_peer(
-    package: str, scenario_name: str, attributes: dict[str, object], peer: str
+    package: str, scenario_name: str, attributes: dict[str, object]
 ) -> None:
     directory = Path(__file__).parents[3] / "scenarios" / package
     package_spec = load_spec(directory)
-    assert package_spec.server.host == "localhost"
+    peer = "127.0.0.1"
     spec = package_spec.scenarios[scenario_name]
     assert package_spec.runner
     runner = domain(package_spec.runner)
     assert runner is not None
 
-    def findings(host: str, address: str | None) -> list[str]:
-        values = {**attributes, "server.address": host}
+    def findings(host: str | None, address: str | None) -> list[str]:
+        values = dict(attributes)
+        if host is not None:
+            values["server.address"] = host
         if address is not None:
             values["network.peer.address"] = address
         report = Report(samples=[span_sample(**values)])
         return _check(
             spec,
             report,
-            variables={"MOCK_SERVER_IP": peer},
             mock_server_checks=runner.mock_server_checks,
         ).all()
 
     assert findings("localhost", peer) == []
     assert findings("localhost", None) == []
-    if peer == "::1":
-        assert findings("localhost", "0:0:0:0:0:0:0:1") == []
+    assert findings(None, None) == []
+    assert findings(None, peer) == []
+    assert len(findings(None, "localhost")) == 1
     copied = findings(peer, peer)
     assert len(copied) == 1
     assert "[contract_attribute_mismatch] server.address" in copied[0]
@@ -858,7 +859,7 @@ def test_mock_server_hostname_and_peer(
     assert (
         "[contract_attribute_mismatch] network.peer.address" in wrong_peer[0]
     )
-    assert findings("localhost", "::1" if peer == "127.0.0.1" else "127.0.0.1")
+    assert findings("localhost", "::1")
     assert len(findings(peer, "localhost")) == 2
 
 
@@ -881,18 +882,6 @@ def test_genai_mock_checks_leave_the_trace_shape_open() -> None:
     findings = _check(
         spec,
         report,
-        variables={"MOCK_SERVER_IP": "::1"},
-        mock_server_checks=runner.mock_server_checks,
-    )
-    assert findings.all() == []
-
-    # Without the listener IP a provider's own address is valid.
-    external = span_sample(
-        **{"gen_ai.operation.name": "chat", "server.address": "example.org"}
-    )
-    findings = _check(
-        spec,
-        Report(samples=[external]),
         mock_server_checks=runner.mock_server_checks,
     )
     assert findings.all() == []

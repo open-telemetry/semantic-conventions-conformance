@@ -89,9 +89,11 @@ DOMAIN = Domain(
                 kind="CLIENT", attributes={"gen_ai.operation.name": operation}
             ),
             semantic_conventions={
-                "server.address": AttributeMatcher(equals="localhost"),
+                "server.address": AttributeMatcher(
+                    equals="localhost", optional=True
+                ),
                 "network.peer.address": AttributeMatcher(
-                    equals="${MOCK_SERVER_IP}", optional=True
+                    equals="127.0.0.1", optional=True
                 ),
             },
         )

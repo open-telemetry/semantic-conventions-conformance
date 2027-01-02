@@ -6,8 +6,7 @@ instrumented_library: anthropic
 instrumentation_library: opentelemetry-instrumentation-genai-anthropic
 
 server:
-  host: localhost
-  run: genai-mock-server --host ${HOST} --port ${PORT}
+  run: genai-mock-server --port ${PORT}
 
 env:
   ANTHROPIC_BASE_URL: ${MOCK_SERVER_URL}
