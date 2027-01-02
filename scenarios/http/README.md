@@ -39,7 +39,10 @@ beyond that is in `scenarios/`.
 A Python instrumentation has nothing to build. Its workload is a module in
 `python/<library>/scenarios/`, and each `<side>/` directory holds the
 `pyproject.toml` and `uv.lock` that pin one instrumentation, next to the
-`scenario.py` that turns it on before handing the workload to the harness.
+`scenario.py` that turns it on before handing the workload to the harness. The
+`obi` directories turn nothing on: their `scenario.py` waits at
+[`otel-conformance-obi`](../../tools/obi)'s gate and is instrumented from
+outside.
 
 See [`ruby/`](ruby/README.md) for its runtime, locked package setup, and
 exporter configuration, and [`php/`](php/README.md) for Composer installation

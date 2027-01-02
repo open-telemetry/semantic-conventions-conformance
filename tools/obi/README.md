@@ -38,10 +38,11 @@ and maps each digest to the new release's archive.
    pipe and waits for the scenario to open it. Use
    [`scenario.Run` or `scenario.RunServer`](../go/scenario) in Go, or
    [`ScenarioLauncher`](../java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java)
-   to launch the scenario's `main` in Java. In other languages, open the pipe
-   for reading before the workload and read to EOF. Start the workload only
-   if the entire payload is the single ASCII byte `1`; otherwise exit without
-   running it.
+   to launch the scenario's `main` in Java, or call
+   [`wait_at_gate`](src/otel_conformance_obi/scenario.py) after the imports in
+   Python. In other languages, open the pipe for reading before the workload
+   and read to EOF. Start the workload only if the entire payload is the single
+   ASCII byte `1`; otherwise exit without running it.
 2. Starts OBI with [`obi.yaml`](src/otel_conformance_obi/obi.yaml). `--exe`
    matches the resolved executable path; `--args` matches the command line
    without `argv[0]`. With neither option, OBI selects `COMMAND`'s resolved
