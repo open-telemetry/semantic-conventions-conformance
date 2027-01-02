@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Hashable, Iterator, Mapping, Sequence, cast
 from ._report import carried_attributes
 from ._spans import span_kind
 from ._spec import (
+    CONTRACT_ATTRIBUTE_IDS,
     AttributeMatcher,
     ExpectedViolation,
     ScenarioSpec,
@@ -133,11 +134,9 @@ def check(
     """Return every way the report fails to match the scenario spec."""
     statistics = report["statistics"]
     spans = observed_spans(report)
-    failures = [] if spec.spans is None else _check_spans(spec, spans)
-    contract_checks = [
-        *_semantic_checks(spec, spans, variables),
-        *_undeclared_spans(spec, spans, variables),
-    ]
+    contract_checks: list[dict[str, object]] = []
+    failures = _check_spans(spec, spans, contract_checks, variables)
+    contract_checks += _undeclared_spans(spec, spans, variables)
     for kind, expected in (("metric", spec.metrics), ("event", spec.events)):
         if expected is None:
             continue
@@ -156,64 +155,52 @@ def check(
     )
 
 
-def _semantic_checks(
-    spec: ScenarioSpec,
-    spans: Sequence[ObservedSpan],
-    variables: Mapping[str, str] | None = None,
-) -> list[dict[str, object]]:
-    """Attribute requirements the contract opts into conformance reporting."""
-    advice: list[dict[str, object]] = []
-    for expectation in spec.spans or ():
-        matched = [span for span in spans if selects(expectation, span)]
-        if not matched:
-            continue
-        for attribute, matcher in expectation.semantic_conventions.items():
-            groups = (
-                [matched]
-                if matcher.distinct is not None
-                else [[span] for span in matched]
-            )
-            for group in groups:
-                if matcher.optional:
-                    group = [
-                        span
-                        for span in group
-                        if attribute
-                        in (
-                            span.emitted_attributes
-                            if span.emitted_attributes is not None
-                            else span.attributes
-                        )
-                    ]
-                    if not group:
-                        continue
-                failure = _check_attribute(
-                    group, attribute, matcher, strict_types=True
+def _attribute_findings(
+    violation: Mapping[str, object],
+    matched: Sequence[ObservedSpan],
+    attribute: str,
+    matcher: AttributeMatcher,
+    variables: Mapping[str, str] | None,
+    *,
+    strict_types: bool,
+) -> Iterator[dict[str, object]]:
+    groups = (
+        [matched]
+        if matcher.distinct is not None
+        else [[span] for span in matched]
+    )
+    for group in groups:
+        if matcher.optional:
+            group = [
+                span
+                for span in group
+                if attribute
+                in (
+                    span.emitted_attributes
+                    if span.emitted_attributes is not None
+                    else span.attributes
                 )
-                if failure is None:
-                    continue
-                for name in sorted(
-                    {
-                        _stable_name(span.name, span.attributes, variables)
-                        for span in group
-                    }
-                ):
-                    finding: dict[str, object] = {
-                        "id": "contract_attribute_mismatch",
-                        "level": "violation",
-                        "message": failure,
-                        "context": {
-                            "attribute_key": attribute,
-                            "scenario": spec.name,
-                            "match": expectation.match.as_dict(),
-                        },
-                        "signal_type": "span",
-                        "signal_name": name,
-                    }
-                    # Spans sharing a name and a failure are one finding.
-                    if finding not in advice:
-                        advice.append(finding)
-    return advice
+            ]
+            if not group:
+                continue
+        failure = _check_attribute(
+            group, attribute, matcher, strict_types=strict_types
+        )
+        if failure is None:
+            continue
+        for name in sorted(
+            {
+                _stable_name(span.name, span.attributes, variables)
+                for span in group
+            }
+        ):
+            yield {
+                **violation,
+                "level": "violation",
+                "message": failure,
+                "signal_type": "span",
+                "signal_name": name,
+            }
 
 
 def stable_signal_names(
@@ -343,26 +330,58 @@ def _undeclared_spans(
 
 
 def _check_spans(
-    spec: ScenarioSpec, spans: Sequence[ObservedSpan]
+    spec: ScenarioSpec,
+    spans: Sequence[ObservedSpan],
+    contract_checks: list[dict[str, object]] | None = None,
+    variables: Mapping[str, str] | None = None,
 ) -> list[str]:
-    """Check each declared expectation's count and hard attributes."""
+    """Return hard failures and record accepted attribute mismatches."""
+    accepted = spec.expected_violations + spec.inherited_violations
     failures: list[str] = []
+    advice: list[dict[str, object]] = (
+        [] if contract_checks is None else contract_checks
+    )
     for expectation in spec.spans or ():
-        if expectation.count is None:
-            continue
-
         matched = [span for span in spans if selects(expectation, span)]
-        if len(matched) != expectation.count:
+        if expectation.count is not None and len(matched) != expectation.count:
             failures.append(
                 f"{spec.display_name}: expected {expectation.count} span(s) matching "
                 f"{expectation.describe()}, saw {len(matched)}"
             )
-        for attribute, matcher in expectation.attributes.items():
-            failure = _check_attribute(matched, attribute, matcher)
-            if failure:
-                failures.append(
-                    f"{spec.display_name}: {expectation.describe()}: {failure}"
+        for finding_id, semantic, attributes in (
+            ("contract_attribute_assertion_failed", False, expectation.attributes),
+            ("contract_attribute_mismatch", True, expectation.semantic_conventions),
+        ):
+            for attribute, matcher in attributes.items():
+                violation: dict[str, object] = {
+                    "id": finding_id,
+                    "context": {
+                        "attribute_key": attribute,
+                        "scenario": spec.name,
+                        "match": expectation.match.as_dict(),
+                    },
+                }
+                report_mismatch = semantic or (
+                    bool(matched)
+                    and any(_matches(violation, entry) for entry in accepted)
                 )
+                if not report_mismatch:
+                    failure = _check_attribute(matched, attribute, matcher)
+                    if failure:
+                        failures.append(
+                            f"{spec.display_name}: {expectation.describe()}: {failure}"
+                        )
+                    continue
+                for finding in _attribute_findings(
+                    violation,
+                    matched,
+                    attribute,
+                    matcher,
+                    variables,
+                    strict_types=semantic,
+                ):
+                    if finding not in advice:
+                        advice.append(finding)
     return failures
 
 
@@ -480,7 +499,14 @@ def _matches(
         return False
     if expected.context is None:  # declared without one: any context matches
         return True
-    return (violation.get("context") or {}) == dict(expected.context)
+    context = cast("Mapping[str, object]", violation.get("context") or {})
+    if expected.context and expected.id in CONTRACT_ATTRIBUTE_IDS:
+        # Leaving out scenario or match accepts the gap on every one.
+        return all(
+            key in context and context[key] == value
+            for key, value in expected.context.items()
+        )
+    return context == dict(expected.context)
 
 
 def _check_violations(

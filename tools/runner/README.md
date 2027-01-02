@@ -386,11 +386,12 @@ expect:
 
 It accepts the same matchers as `attributes`, with exact value types. Findings
 use `contract_attribute_mismatch` and context `{attribute_key, scenario, match}`,
-where `match` is the expectation's full selector. An accepted gap on one
+where `match` is the expectation's full selector. A declaration naming one
 selection does not suppress a gap on another.
 They persist in `data.json`, respect `expected_violations`, and fail strict
-runs. `--report-only` tolerates them. Counts, ordinary `attributes`, and
-workload failures remain hard failures. Raw reports keep runner findings under
+runs. `--report-only` tolerates them. Counts, workload failures, and
+undeclared mismatches under `expect.attributes` fail in both modes.
+Raw reports keep runner findings under
 `contract_checks`, separate from Weaver samples. When a span name ends in the
 runtime endpoint the runner injected, both runner and Weaver findings name it
 with the port variable, such as `LPUSH 127.0.0.1:${DATABASE_PORT}`. A Weaver
@@ -456,7 +457,8 @@ scenario_contract: ../../contracts/http-client.yaml
 scenario_run: node client.js
 ```
 
-The runner creates one scenario per indexed entry. A package can override its
+The runner creates one scenario per indexed entry. A package can declare
+`expected_violations` for an entry under its quoted ordinal. It can override its
 `spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
 quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
 override fields are rejected; the action and command remain shared.
@@ -482,6 +484,37 @@ instead of a mock. What the runner injects — the OTLP endpoint, the server URL
 — wins over both, since those name what this run actually started.
 
 ### Known violations
+
+A package can keep a shared contract's `expect.attributes` checks and record
+a known mismatch in `data.json` by declaring it under `expected_violations`.
+For example, this package accepts a missing or incorrect PostgreSQL namespace
+for the first query:
+
+```yaml
+scenarios:
+  "0000":
+    expected_violations:
+      - id: contract_attribute_assertion_failed
+        context:
+          scenario: "0000"
+          match: {attributes: {db.system.name: postgresql}}
+          attribute_key: db.namespace
+        reason: The instrumentation reports the database name without the schema.
+```
+
+For `contract_attribute_assertion_failed` and `contract_attribute_mismatch`,
+`context.attribute_key` is enough: leaving out `scenario` or `match` accepts
+the gap on every scenario or span selector. Declared at the top level, this
+accepts the namespace gap in every scenario:
+
+```yaml
+expected_violations:
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: db.namespace}
+    reason: The instrumentation reports the database name without the schema.
+```
+
+A `contract_attribute_assertion_failed` entry must set `attribute_key`.
 
 Violations weaver reports are failures unless you declare them, with a reason:
 
