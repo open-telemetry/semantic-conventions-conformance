@@ -410,6 +410,30 @@ and events are recorded as `contract_undeclared_metric` and
 `events: []` records every emitted event. Extra spans follow the `count` rule
 above.
 
+An entry under `metrics` or `events` is a name the scenario must emit, or a
+`match` and `expect` pair that also checks attributes:
+
+```yaml
+metrics:
+  - gen_ai.client.token.usage
+  - match:
+      name: gen_ai.client.operation.duration
+      attributes:
+        gen_ai.provider.name: openai
+    expect:
+      attributes:
+        openai.response.service_tier: {present: true}
+```
+
+`match` needs a `name` and selects the metric's data points, or the event's log
+records, that carry all of its `attributes`. At least one has to match. Each
+selected one is then checked on its own with the same matchers as a span's
+`expect.attributes`, so a value carried by another data point doesn't count.
+A `match` without `expect` allows the signal without requiring it.
+
+There is no `count` here. An SDK exports a cumulative metric's data points again
+on every interval, so their number depends on how long the scenario ran.
+
 Assert [SDK self-observability metrics](https://opentelemetry.io/docs/specs/otel/self-observability/#sdk-self-observability-metrics)
 only in dedicated SDK scenarios that deliberately exercise the behavior those
 metrics describe.
@@ -504,7 +528,7 @@ scenarios:
 
 For `contract_attribute_assertion_failed` and `contract_attribute_mismatch`,
 `context.attribute_key` is enough: leaving out `scenario` or `match` accepts
-the gap on every scenario or span selector. Declared at the top level, this
+the gap on every scenario or selector, metrics and events included. Declared at the top level, this
 accepts the namespace gap in every scenario:
 
 ```yaml
@@ -723,9 +747,9 @@ what is fetched is a GitHub archive.
   variables and names its own `run` command, so another language only needs
   its own adapter.
 - **Weaver live-check is the only backend**, so what it can't observe can't be
-  checked. Expectations select spans only, by attribute value or kind — not by
-  name, status or parent — and add count and attribute assertions on top of
-  weaver's own conformance checks. Metrics and events are matched by name.
+  checked. Expectations select spans by name, kind or attribute value — not by
+  status or parent — and metrics and events by name or attribute value, and add
+  assertions on top of weaver's own conformance checks.
   Content isn't checked: whether a tool call round-tripped through the
   messages belongs in unit tests.
 - **Servers are started, not managed.** A declared `server` must listen on

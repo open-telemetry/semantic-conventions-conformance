@@ -14,24 +14,39 @@ import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Hashable, Iterator, Mapping, Sequence, cast
 
-from ._report import carried_attributes
+from ._report import carried_attributes, metric_data_points
 from ._spans import span_kind
 from ._spec import (
     CONTRACT_ATTRIBUTE_IDS,
     AttributeMatcher,
     ExpectedViolation,
     ScenarioSpec,
+    SignalExpectation,
+    SignalMatch,
     SpanExpectation,
+    SpanMatch,
 )
 
 if TYPE_CHECKING:
     from opentelemetry.test.weaver_live_check import LiveCheckReport
+
+# What one record of each kind is called in a failure message.
+_RECORDS = {"span": "span", "metric": "data point", "event": "log record"}
 
 
 @dataclass(frozen=True)
 class ObservedSpan:
     name: str
     kind: str
+    attributes: Mapping[str, object]
+    emitted_attributes: Mapping[str, object] | None = None
+
+
+@dataclass(frozen=True)
+class ObservedSignal:
+    """One metric data point, or one event's log record."""
+
+    name: str
     attributes: Mapping[str, object]
     emitted_attributes: Mapping[str, object] | None = None
 
@@ -56,6 +71,34 @@ def observed_spans(report: LiveCheckReport) -> list[ObservedSpan]:
         )
         for entry in report["samples"]
         if "span" in entry
+    ]
+
+
+def _observed_signals(
+    report: LiveCheckReport, kind: str
+) -> list[ObservedSignal]:
+    """One entry per metric data point or event record in the report."""
+    records: list[tuple[str, Mapping[str, object]]] = []
+    for sample in report["samples"]:
+        entry = cast("Mapping[str, Mapping[str, object]]", sample)
+        if kind == "metric" and "metric" in entry:
+            metric = entry["metric"]
+            records += [
+                (str(metric.get("name") or ""), point)
+                for point in metric_data_points(metric)
+            ]
+        elif kind == "event" and "log" in entry:
+            log = entry["log"]
+            records.append((str(log.get("event_name") or ""), log))
+    return [
+        ObservedSignal(
+            name=name,
+            attributes=carried_attributes(record),
+            emitted_attributes=carried_attributes(
+                record, include_rejected=True
+            ),
+        )
+        for name, record in records
     ]
 
 
@@ -140,14 +183,27 @@ def check(
     for kind, expected in (("metric", spec.metrics), ("event", spec.events)):
         if expected is None:
             continue
+        structured = [e for e in expected if isinstance(e, SignalExpectation)]
+        # A match with nothing to expect allows the signal, as it does a span.
+        required = {e for e in expected if isinstance(e, str)} | {
+            e.match.name for e in structured if e.attributes
+        }
+        declared = required | {e.match.name for e in structured}
         seen = _seen_expected_names(
             statistics,
-            expected=set(expected),
+            expected=declared,
             registry_key=f"seen_registry_{kind}s",
             non_registry_key=f"seen_non_registry_{kind}s",
         )
-        failures += _check_names(kind, expected=set(expected), seen=seen)
-        contract_checks += _undeclared_names(spec, kind, seen - set(expected))
+        failures += _check_names(kind, expected=required, seen=seen)
+        failures += _check_signals(
+            spec,
+            kind,
+            [e for e in structured if e.attributes and e.match.name in seen],
+            _observed_signals(report, kind),
+            contract_checks,
+        )
+        contract_checks += _undeclared_names(spec, kind, seen - declared)
     return Findings(
         failures=failures,
         violations=_check_violations(spec, report, additional=contract_checks),
@@ -157,48 +213,49 @@ def check(
 
 def _attribute_findings(
     violation: Mapping[str, object],
-    matched: Sequence[ObservedSpan],
+    matched: Sequence[ObservedSpan | ObservedSignal],
     attribute: str,
     matcher: AttributeMatcher,
     variables: Mapping[str, str] | None,
     *,
     strict_types: bool,
+    kind: str,
 ) -> Iterator[dict[str, object]]:
     groups = (
         [matched]
         if matcher.distinct is not None
-        else [[span] for span in matched]
+        else [[signal] for signal in matched]
     )
     for group in groups:
         if matcher.optional:
             group = [
-                span
-                for span in group
+                signal
+                for signal in group
                 if attribute
                 in (
-                    span.emitted_attributes
-                    if span.emitted_attributes is not None
-                    else span.attributes
+                    signal.emitted_attributes
+                    if signal.emitted_attributes is not None
+                    else signal.attributes
                 )
             ]
             if not group:
                 continue
         failure = _check_attribute(
-            group, attribute, matcher, strict_types=strict_types
+            group, attribute, matcher, strict_types=strict_types, kind=kind
         )
         if failure is None:
             continue
         for name in sorted(
             {
-                _stable_name(span.name, span.attributes, variables)
-                for span in group
+                _stable_name(signal.name, signal.attributes, variables)
+                for signal in group
             }
         ):
             yield {
                 **violation,
                 "level": "violation",
                 "message": failure,
-                "signal_type": "span",
+                "signal_type": "log" if kind == "event" else kind,
                 "signal_name": name,
             }
 
@@ -336,7 +393,6 @@ def _check_spans(
     variables: Mapping[str, str] | None = None,
 ) -> list[str]:
     """Return hard failures and record accepted attribute mismatches."""
-    accepted = spec.expected_violations + spec.inherited_violations
     failures: list[str] = []
     advice: list[dict[str, object]] = (
         [] if contract_checks is None else contract_checks
@@ -348,58 +404,135 @@ def _check_spans(
                 f"{spec.display_name}: expected {expectation.count} span(s) matching "
                 f"{expectation.describe()}, saw {len(matched)}"
             )
-        for finding_id, semantic, attributes in (
-            ("contract_attribute_assertion_failed", False, expectation.attributes),
-            ("contract_attribute_mismatch", True, expectation.semantic_conventions),
+        for semantic, attributes in (
+            (False, expectation.attributes),
+            (True, expectation.semantic_conventions),
         ):
-            for attribute, matcher in attributes.items():
-                violation: dict[str, object] = {
-                    "id": finding_id,
-                    "context": {
-                        "attribute_key": attribute,
-                        "scenario": spec.name,
-                        "match": expectation.match.as_dict(),
-                    },
-                }
-                report_mismatch = semantic or (
-                    bool(matched)
-                    and any(_matches(violation, entry) for entry in accepted)
+            failures += _check_attributes(
+                spec,
+                "span",
+                expectation.match,
+                matched,
+                attributes,
+                advice,
+                variables,
+                semantic=semantic,
+            )
+    return failures
+
+
+def _check_signals(
+    spec: ScenarioSpec,
+    kind: str,
+    expectations: Sequence[SignalExpectation],
+    signals: Sequence[ObservedSignal],
+    contract_checks: list[dict[str, object]],
+) -> list[str]:
+    """Check emitted metric data points or event records, each on its own.
+
+    A metric reports one point per attribute set and repeats it on every
+    export, so this asserts what the selected points carry, not how many.
+    """
+    record = _RECORDS[kind]
+    failures: list[str] = []
+    for expectation in expectations:
+        match = expectation.match
+        named = [signal for signal in signals if signal.name == match.name]
+        matched = [
+            signal
+            for signal in named
+            if match.selects(signal.name, signal.attributes)
+        ]
+        if matched:
+            failures += _check_attributes(
+                spec,
+                kind,
+                match,
+                matched,
+                expectation.attributes,
+                contract_checks,
+            )
+        elif named:
+            failures.append(
+                f"{spec.display_name}: expected a {record} matching "
+                f"{match.describe()}, saw {len(named)} that did not match"
+            )
+        else:
+            # Weaver can count a signal without keeping a sample of it.
+            failures.append(
+                f"{spec.display_name}: weaver kept no {record} of {kind} "
+                f"{match.name!r}, so its attributes cannot be checked"
+            )
+    return failures
+
+
+def _check_attributes(
+    spec: ScenarioSpec,
+    kind: str,
+    match: SpanMatch | SignalMatch,
+    matched: Sequence[ObservedSpan | ObservedSignal],
+    attributes: Mapping[str, AttributeMatcher],
+    contract_checks: list[dict[str, object]],
+    variables: Mapping[str, str] | None = None,
+    *,
+    semantic: bool = False,
+) -> list[str]:
+    """Return hard failures and record accepted or semantic mismatches."""
+    accepted = spec.expected_violations + spec.inherited_violations
+    failures: list[str] = []
+    for attribute, matcher in attributes.items():
+        violation: dict[str, object] = {
+            "id": "contract_attribute_mismatch"
+            if semantic
+            else "contract_attribute_assertion_failed",
+            "context": {
+                "attribute_key": attribute,
+                "scenario": spec.name,
+                "match": match.as_dict(),
+            },
+        }
+        report_mismatch = semantic or (
+            bool(matched)
+            and any(_matches(violation, entry) for entry in accepted)
+        )
+        if not report_mismatch:
+            failure = _check_attribute(matched, attribute, matcher, kind=kind)
+            if failure:
+                failures.append(
+                    f"{spec.display_name}: {match.describe()}: {failure}"
                 )
-                if not report_mismatch:
-                    failure = _check_attribute(matched, attribute, matcher)
-                    if failure:
-                        failures.append(
-                            f"{spec.display_name}: {expectation.describe()}: {failure}"
-                        )
-                    continue
-                for finding in _attribute_findings(
-                    violation,
-                    matched,
-                    attribute,
-                    matcher,
-                    variables,
-                    strict_types=semantic,
-                ):
-                    if finding not in advice:
-                        advice.append(finding)
+            continue
+        for finding in _attribute_findings(
+            violation,
+            matched,
+            attribute,
+            matcher,
+            variables,
+            strict_types=semantic,
+            kind=kind,
+        ):
+            if finding not in contract_checks:
+                contract_checks.append(finding)
     return failures
 
 
 def _check_attribute(
-    spans: Sequence[ObservedSpan],
+    signals: Sequence[ObservedSpan | ObservedSignal],
     attribute: str,
     matcher: AttributeMatcher,
     *,
     strict_types: bool = False,
+    kind: str = "span",
 ) -> str | None:
-    present = [span for span in spans if attribute in span.attributes]
-    values = [span.attributes[attribute] for span in present]
+    record = _RECORDS[kind]
+    present = [signal for signal in signals if attribute in signal.attributes]
+    values = [signal.attributes[attribute] for signal in present]
 
     if matcher.present is not None:
-        if matcher.present and len(present) != len(spans):
-            return f"{attribute} expected on every span, set on {len(present)}/{len(spans)}"
+        if matcher.present and len(present) != len(signals):
+            return f"{attribute} expected on every {record}, set on {len(present)}/{len(signals)}"
         if not matcher.present and present:
-            return f"{attribute} expected on no span, set on {len(present)}/{len(spans)}"
+            return f"{attribute} expected on no {record}, set on {len(present)}/{len(signals)}"
         return None
 
     if matcher.distinct is not None:
@@ -425,23 +558,23 @@ def _check_attribute(
             else value == matcher.equals
         )
     ]
-    if mismatched or len(present) != len(spans):
+    if mismatched or len(present) != len(signals):
         return (
-            f"{attribute} expected {matcher.equals!r} on every span, saw "
-            f"[{', '.join(_shown(span, attribute) for span in spans)}]"
+            f"{attribute} expected {matcher.equals!r} on every {record}, saw "
+            f"[{', '.join(_shown(signal, attribute) for signal in signals)}]"
         )
     return None
 
 
-def _shown(span: ObservedSpan, attribute: str) -> str:
-    """The span's value, saying so when weaver rejected it.
+def _shown(signal: ObservedSpan | ObservedSignal, attribute: str) -> str:
+    """The signal's value, saying so when weaver rejected it.
 
     A rejected value doesn't count, but showing it as ``None`` would read as
-    if the span never set the attribute.
+    if the signal never set the attribute.
     """
-    if attribute in span.attributes:
-        return repr(span.attributes[attribute])
-    emitted = span.emitted_attributes or {}
+    if attribute in signal.attributes:
+        return repr(signal.attributes[attribute])
+    emitted = signal.emitted_attributes or {}
     if attribute in emitted:
         return f"{emitted[attribute]!r} (rejected by Weaver)"
     return repr(None)
