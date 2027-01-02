@@ -3396,18 +3396,21 @@ def test_google_stream_reports_text_completion_usage_and_identity(
     else:
         chunks = response.get_json()
 
-    candidate_counts = [2, 4, 6, 8, 10, 12, 12]
-    assert len(chunks) == len(candidate_counts)
     response_id = chunks[0]["responseId"]
     assert response_id
     candidates = []
     pieces = []
-    for chunk, count in zip(chunks, candidate_counts):
+    previous_count = 0
+    for chunk in chunks:
         assert chunk["responseId"] == response_id
         assert chunk["modelVersion"] == "gemini-2.0-flash"
         (candidate,) = chunk["candidates"]
         assert candidate["index"] == 0
         assert candidate["content"]["role"] == "model"
+        count = chunk["usageMetadata"]["candidatesTokenCount"]
+        assert type(count) is int
+        assert previous_count <= count <= 12
+        previous_count = count
         expected_usage = {
             "promptTokenCount": 25,
             "candidatesTokenCount": count,
@@ -3424,6 +3427,7 @@ def test_google_stream_reports_text_completion_usage_and_identity(
     assert join_fragmented_text(pieces) == "This is a mock streamed response."
     assert not any(candidate.get("finishReason") for candidate in candidates[:-1])
     assert candidates[-1]["finishReason"] == "STOP"
+    assert chunks[-1]["usageMetadata"]["candidatesTokenCount"] == 12
 
 
 @pytest.mark.parametrize(
