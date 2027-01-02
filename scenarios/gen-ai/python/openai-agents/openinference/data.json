@@ -48,6 +48,65 @@
       "id": "missing_attribute",
       "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
       "signal_type": "span",
+      "signal_name": "conformance_nested_agent",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'conformance_nested_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "conformance_nested_agent",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'conformance_nested_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "conformance_nested_agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'conformance_nested_agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "conformance_nested_agent",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'conformance_nested_agent' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "conformance_nested_agent",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent', got 'conformance_nested_agent'",
+      "signal_type": "span",
+      "signal_name": "conformance_nested_agent",
+      "context": {
+        "expected_form": "invoke_agent",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
       "signal_name": "conformance_workflow",
       "context": {
         "attribute_key": "openinference.span.kind"
@@ -101,6 +160,83 @@
         "expected_form": "invoke_agent",
         "operation": "invoke_agent",
         "template": "{gen_ai.operation.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'agent.name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "coordinator",
+      "context": {
+        "attribute_key": "agent.name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'graph.node.id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "coordinator",
+      "context": {
+        "attribute_key": "graph.node.id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "coordinator",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'coordinator' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "coordinator",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'coordinator' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "coordinator",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'coordinator' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "coordinator",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'coordinator' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "coordinator",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent coordinator', got 'coordinator'",
+      "signal_type": "span",
+      "signal_name": "coordinator",
+      "context": {
+        "expected_form": "invoke_agent coordinator",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
     },
     {
@@ -184,6 +320,166 @@
         "expected_form": "execute_tool get_current_weather",
         "operation": "execute_tool",
         "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.description' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "attribute_key": "tool.description"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "attribute_key": "tool.name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.parameters' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "attribute_key": "tool.parameters"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'research' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "execute_tool span name should be 'execute_tool research', got 'research'",
+      "signal_type": "span",
+      "signal_name": "research",
+      "context": {
+        "expected_form": "execute_tool research",
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'agent.name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "researcher",
+      "context": {
+        "attribute_key": "agent.name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'graph.node.id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "researcher",
+      "context": {
+        "attribute_key": "graph.node.id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "researcher",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'researcher' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "researcher",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'researcher' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "researcher",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'researcher' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "researcher",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'researcher' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "researcher",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent researcher', got 'researcher'",
+      "signal_type": "span",
+      "signal_name": "researcher",
+      "context": {
+        "expected_form": "invoke_agent researcher",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
     },
     {
@@ -560,6 +856,17 @@
     },
     {
       "id": "genai_span_name_format",
+      "message": "chat span name should be 'chat gpt-4o', got 'response'",
+      "signal_type": "span",
+      "signal_name": "response",
+      "context": {
+        "expected_form": "chat gpt-4o",
+        "operation": "chat",
+        "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
       "message": "chat span name should be 'chat gpt-4o-mini', got 'response'",
       "signal_type": "span",
       "signal_name": "response",
@@ -567,6 +874,89 @@
         "expected_form": "chat gpt-4o-mini",
         "operation": "chat",
         "template": "{gen_ai.operation.name} {gen_ai.request.model}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.mime_type' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "attribute_key": "input.mime_type"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'input.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "attribute_key": "input.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'output.value' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "attribute_key": "output.value"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.description' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "attribute_key": "tool.description"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "attribute_key": "tool.name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'tool.parameters' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "attribute_key": "tool.parameters"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'search' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "execute_tool span name should be 'execute_tool search', got 'search'",
+      "signal_type": "span",
+      "signal_name": "search",
+      "context": {
+        "expected_form": "execute_tool search",
+        "operation": "execute_tool",
+        "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
       }
     },
     {
@@ -660,6 +1050,83 @@
       "signal_name": "weather_assistant",
       "context": {
         "expected_form": "invoke_agent weather_assistant",
+        "operation": "invoke_agent",
+        "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'agent.name' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "web_search",
+      "context": {
+        "attribute_key": "agent.name"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'graph.node.id' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "web_search",
+      "context": {
+        "attribute_key": "graph.node.id"
+      }
+    },
+    {
+      "id": "missing_attribute",
+      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
+      "signal_type": "span",
+      "signal_name": "web_search",
+      "context": {
+        "attribute_key": "openinference.span.kind"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'web_search' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
+      "signal_type": "span",
+      "signal_name": "web_search",
+      "context": {
+        "missing_attribute": "gen_ai.response.finish_reasons",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'web_search' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'",
+      "signal_type": "span",
+      "signal_name": "web_search",
+      "context": {
+        "missing_attribute": "gen_ai.usage.input_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "genai_expected_attribute_missing",
+      "message": "Span 'web_search' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'",
+      "signal_type": "span",
+      "signal_name": "web_search",
+      "context": {
+        "missing_attribute": "gen_ai.usage.output_tokens",
+        "operation": "invoke_agent"
+      }
+    },
+    {
+      "id": "span_status_ok_set_by_instrumentation",
+      "message": "Span 'web_search' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
+      "signal_type": "span",
+      "signal_name": "web_search",
+      "context": {
+        "status_code": "ok"
+      }
+    },
+    {
+      "id": "genai_span_name_format",
+      "message": "invoke_agent span name should be 'invoke_agent web_search', got 'web_search'",
+      "signal_type": "span",
+      "signal_name": "web_search",
+      "context": {
+        "expected_form": "invoke_agent web_search",
         "operation": "invoke_agent",
         "template": "{gen_ai.operation.name} {gen_ai.agent.name}"
       }
