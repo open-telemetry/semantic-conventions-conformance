@@ -1,0 +1,47 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: genai-conformance
+instrumented_library: beeai-framework
+instrumentation_library: "@opentelemetry/instrumentation-beeai"
+
+setup: otel-conformance-js install
+
+server:
+  run: genai-mock-server --port ${PORT}
+
+env:
+  OPENAI_API_ENDPOINT: ${MOCK_SERVER_URL}/v1
+  OPENAI_API_KEY: test_openai_api_key
+  OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT: span_only
+
+scenarios:
+  invoke_agent:
+    run: node invoke_agent.js
+
+  automatic_tool_calling:
+    run: node automatic_tool_calling.js
+
+  execute_tool:
+    run: node execute_tool.js
+
+  workflow:
+    run: node workflow.js
+
+  inference:
+    run: node inference.js
+
+  streaming:
+    run: node streaming.js
+
+  tool_calling:
+    run: node tool_calling.js
+
+  structured_output:
+    run: node structured_output.js
+
+  multimodal:
+    run: node multimodal.js
+
+  embeddings:
+    run: node embeddings.js

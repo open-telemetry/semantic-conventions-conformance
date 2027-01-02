@@ -21,7 +21,7 @@ HTTPContract = OpenTelemetry::Conformance::HTTP
 
 ## Client scenarios
 
-`drive` sends only measured requests. The sender must return an `HTTPContract::Response`:
+`drive` sends the request the runner selected. The sender must return an `HTTPContract::Response`:
 
 ```ruby
 HTTPContract.drive(HTTPContract.mock_server_url) do |method, url, body|

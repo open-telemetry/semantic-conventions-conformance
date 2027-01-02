@@ -132,8 +132,8 @@ under test.
   `HttpClientWorkload.DriveAsync` sends one runner-selected request through a
   caller-supplied sender.
 - [`ruby/`](ruby/README.md) — `OpenTelemetry::Conformance::HTTP` reads the file,
-  `respond` looks up answers for any Ruby framework, and `drive` sends the
-  measured requests together in one run through a caller-supplied sender.
+  `respond` looks up answers for any Ruby framework, and `drive` sends one
+  runner-selected request through a caller-supplied sender.
 - [`php/`](php) — `Contract` reads the file, `ServerWorkload::respond` looks up
   answers, and `ClientWorkload::drive` sends one runner-selected request
   through a caller-supplied function. Its unit tests drive both halves against

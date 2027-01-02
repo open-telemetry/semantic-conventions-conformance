@@ -272,6 +272,163 @@ def test_expected_semantic_findings_still_persist_and_expire(
     ).violations
 
 
+def test_empty_context_only_accepts_findings_without_context(
+    tmp_path: Path,
+) -> None:
+    spec = load_spec(package(tmp_path)).scenarios["error"]
+    expected = ExpectedViolation(
+        id="contract_attribute_mismatch", context={}, reason="Known gap."
+    )
+    spec = replace(spec, expected_violations=(expected,))
+    assert any(
+        "db.response.status_code" in finding
+        for finding in check(spec, report({})).violations
+    )
+
+
+def test_expected_wrong_value_still_requires_the_attribute(tmp_path: Path) -> None:
+    spec = load_spec(package(tmp_path)).scenarios["error"]
+    key = "db.response.status_code"
+    expected = ExpectedViolation(
+        id="contract_attribute_mismatch",
+        context={"attribute_key": key, "scenario": "error", "match": LPUSH_MATCH},
+        reason="The instrumentation reports a different status.",
+    )
+    span = replace(spec.spans[0], attributes={key: AttributeMatcher(present=True)})
+    spec = replace(spec, spans=(span,), expected_violations=(expected,))
+
+    assert check(spec, report({key: "OTHER"})).all() == []
+    missing = check(spec, report({}))
+    (failure,) = missing.failures
+    assert f"{key} expected on every span" in failure
+    assert missing.violations == []
+
+
+@pytest.mark.parametrize(
+    "context", [None, {}, {"scenario": "error"}], ids=["absent", "empty", "no_key"]
+)
+def test_expected_assertion_failure_requires_an_attribute_key(
+    tmp_path: Path, context: dict[str, str] | None
+) -> None:
+    directory = package(tmp_path)
+    path = directory / "conformance.yaml"
+    document = yaml.safe_load(path.read_text())
+    entry = {"id": "contract_attribute_assertion_failed", "reason": "Known gap."}
+    if context is not None:
+        entry["context"] = context
+    document["expected_violations"] = [entry]
+    path.write_text(yaml.safe_dump(document))
+    with pytest.raises(SpecError, match="requires context.attribute_key"):
+        load_spec(directory)
+
+
+def test_package_wide_attribute_gap_applies_to_every_scenario(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "contract.yaml").write_text(
+        """
+scenarios:
+  - description: Run a query.
+    action: {kind: query}
+    expect:
+      spans:
+        - match: {kind: CLIENT}
+          expect: {count: 1, attributes: {db.namespace: conformance}}
+  - description: Run another query.
+    action: {kind: query}
+    expect:
+      spans:
+        - match: {name: LPUSH}
+          expect: {count: 1, attributes: {db.namespace: conformance}}
+"""
+    )
+    config = {
+        "instrumented_library": "demo",
+        "instrumentation_library": "test",
+        "scenario_contract": "contract.yaml",
+        "scenario_run": "run",
+        "expected_violations": [
+            {
+                "id": "contract_attribute_assertion_failed",
+                "context": {"attribute_key": "db.namespace"},
+                "reason": "The instrumentation omits the namespace.",
+            }
+        ],
+    }
+    (tmp_path / "conformance.yaml").write_text(yaml.safe_dump(config))
+    scenarios = load_spec(tmp_path).scenarios
+    for name in ("0000", "0001"):
+        findings = check(scenarios[name], report({}))
+        assert findings.failures == findings.violations == []
+        (finding,) = findings.contract_checks
+        assert finding["context"]["scenario"] == name
+        assert check(scenarios[name], report({"db.namespace": "conformance"})).all() == []
+
+
+@pytest.mark.parametrize("package_wide", [False, True])
+def test_expected_attribute_mismatch_in_an_indexed_contract(
+    tmp_path: Path, package_wide: bool
+) -> None:
+    (tmp_path / "contract.yaml").write_text(
+        """
+scenarios:
+  - description: Run a query.
+    action: {kind: query}
+    expect:
+      spans:
+        - match: {kind: CLIENT}
+          expect:
+            count: 1
+            attributes: {db.namespace: conformance, db.query.summary: SELECT}
+"""
+    )
+    context = {
+        "scenario": "0000",
+        "match": {"kind": "CLIENT"},
+        "attribute_key": "db.namespace",
+    }
+    declaration = {
+        "expected_violations": [
+            {
+                "id": "contract_attribute_assertion_failed",
+                "context": context,
+                "reason": "The instrumentation omits the namespace.",
+            }
+        ]
+    }
+    config = {
+        "instrumented_library": "demo",
+        "instrumentation_library": "test",
+        "scenario_contract": "contract.yaml",
+        "scenario_run": "run",
+        **(declaration if package_wide else {"scenarios": {"0000": declaration}}),
+    }
+    (tmp_path / "conformance.yaml").write_text(yaml.safe_dump(config))
+    spec = load_spec(tmp_path).scenarios["0000"]
+    findings = check(spec, report({"db.query.summary": "SELECT"}))
+    assert findings.failures == findings.violations == []
+    (finding,) = findings.contract_checks
+    assert finding["id"] == "contract_attribute_assertion_failed"
+    assert finding["context"] == context
+    assert finding["signal_name"] == "LPUSH"
+
+    unrelated = check(spec, report({}))
+    assert len(unrelated.failures) == 1
+    assert "db.query.summary" in unrelated.failures[0]
+    missing = check(spec, LiveCheckReport({"statistics": {}, "samples": []}))
+    assert any("expected 1 span" in failure for failure in missing.failures)
+    assert missing.contract_checks == []
+
+    fixed = check(
+        spec, report({"db.namespace": "conformance", "db.query.summary": "SELECT"})
+    )
+    assert fixed.contract_checks == []
+    if package_wide:
+        assert fixed.violations == []
+    else:
+        assert "no longer reported" in fixed.violations[0]
+
+
 @pytest.mark.parametrize("value", [True, 1.0, "1", [1]])
 def test_semantic_equality_preserves_attribute_types(
     tmp_path: Path, value: object
