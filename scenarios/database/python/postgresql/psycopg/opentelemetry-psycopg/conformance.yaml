@@ -1,0 +1,78 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+runner: database-conformance
+runner_config:
+  backend: postgresql
+instrumented_library: psycopg
+instrumentation_library: opentelemetry-instrumentation-psycopg
+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/postgresql.yaml
+scenario_run: uv run --frozen --project . otel-conformance-python scenario.py
+
+env:
+  # The instrumentation emits the pre-stable database attributes by default.
+  OTEL_SEMCONV_STABILITY_OPT_IN: database
+
+# Each gap stays a finding in `data.json`.
+expected_violations:
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: db.namespace}
+    reason: The instrumentation reports the database without the schema.
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: db.query.summary}
+    reason: The instrumentation doesn't set a query summary.
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: server.address}
+    reason: Spans use `net.peer.name` unless the `http` opt-in is also set.
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: server.port}
+    reason: Spans use `net.peer.port` unless the `http` opt-in is also set.
+  - id: contract_attribute_assertion_failed
+    context: {scenario: "0000", attribute_key: db.query.text}
+    reason: The instrumentation doesn't sanitize the query text.
+  - id: contract_attribute_assertion_failed
+    context: {scenario: "0002", attribute_key: db.query.text}
+    reason: The instrumentation doesn't sanitize the query text.
+  - id: contract_attribute_assertion_failed
+    context: {scenario: "0003", attribute_key: db.stored_procedure.name}
+    reason: The instrumentation doesn't set the stored procedure name.
+  - id: deprecated
+    reason: Spans use `net.peer.*` unless the `http` opt-in is also set.
+
+scenarios:
+  "0000":
+    metrics:
+      - db.client.operation.duration
+      - db.client.response.returned_rows
+  "0001":
+    metrics:
+      - db.client.operation.duration
+      - db.client.response.returned_rows
+    spans:
+      - match:
+          attributes: {db.system.name: postgresql}
+        expect:
+          count: 1
+          attributes:
+            db.namespace: conformance|conformance
+            db.query.summary: SELECT conformance.items
+            # The shared contract expects JDBC's `?`. `%s` is psycopg's own
+            # bind marker, so it is the parameterized text here.
+            db.query.text: SELECT name FROM conformance.items WHERE id = %s
+            server.address: 127.0.0.1
+            server.port: {present: true}
+  "0002":
+    spans:
+      - match:
+          attributes: {db.system.name: postgresql}
+        expect:
+          # The shared contract expects one span with a batch size of 2.
+          # psycopg's pipeline mode runs one `execute` per statement and each
+          # gets a span for a single operation, so this checks two spans and
+          # can't check `db.operation.batch.size`.
+          count: 2
+          attributes:
+            db.namespace: conformance|conformance
+            db.query.text: INSERT INTO conformance.items (id, name) VALUES (?, ?)
+            server.address: 127.0.0.1
+            server.port: {present: true}

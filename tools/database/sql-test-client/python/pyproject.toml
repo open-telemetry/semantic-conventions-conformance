@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "otel-sql-test-client"
+version = "0.1.0.dev0"
+description = "The SQL operation a database conformance scenario runs."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/otel_sql_test_client"]
