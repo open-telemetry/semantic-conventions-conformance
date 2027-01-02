@@ -10,39 +10,50 @@ scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/po
 scenario_run: uv run --frozen --project . otel-conformance-python scenario.py
 
 env:
-  # Not libpq's `PG*` variables: the ambient environment wins over this file,
-  # so a machine that exports them would run the workload on its own server.
-  PSYCOPG_CONNINFO: host=${DATABASE_HOST} port=${DATABASE_PORT} dbname=${DATABASE_NAME} user=${DATABASE_USER} password=${DATABASE_PASSWORD}
   # The instrumentation emits the pre-stable database attributes by default.
   OTEL_SEMCONV_STABILITY_OPT_IN: database
 
-# The shared contract requires every attribute below. This instrumentation
-# omits the schema from `db.namespace`, doesn't sanitize `db.query.text`, and
-# omits the query summary and stored procedure name. Its spans use
-# `net.peer.*` in place of `server.*` unless the `http` opt-in is also set.
-# The overrides check these attributes as semantic conventions, so each gap is
-# recorded as a finding instead of failing the run. The span counts and the
-# shared contract's duration metric are still required.
+# Each gap stays a finding in `data.json`.
+expected_violations:
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: db.namespace}
+    reason: The instrumentation reports the database without the schema.
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: db.query.summary}
+    reason: The instrumentation doesn't set a query summary.
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: server.address}
+    reason: Spans use `net.peer.name` unless the `http` opt-in is also set.
+  - id: contract_attribute_assertion_failed
+    context: {attribute_key: server.port}
+    reason: Spans use `net.peer.port` unless the `http` opt-in is also set.
+  - id: contract_attribute_assertion_failed
+    context: {scenario: "0000", attribute_key: db.query.text}
+    reason: The instrumentation doesn't sanitize the query text.
+  - id: contract_attribute_assertion_failed
+    context: {scenario: "0002", attribute_key: db.query.text}
+    reason: The instrumentation doesn't sanitize the query text.
+  - id: contract_attribute_assertion_failed
+    context: {scenario: "0003", attribute_key: db.stored_procedure.name}
+    reason: The instrumentation doesn't set the stored procedure name.
+  - id: deprecated
+    reason: Spans use `net.peer.*` unless the `http` opt-in is also set.
+
 scenarios:
   "0000":
-    spans:
-      - match:
-          attributes: {db.system.name: postgresql}
-        expect:
-          count: 1
-          semantic_conventions:
-            db.namespace: conformance|conformance
-            db.query.summary: SELECT conformance.items
-            db.query.text: SELECT count(*) >= ? FROM conformance.items
-            server.address: 127.0.0.1
-            server.port: {present: true}
+    metrics:
+      - db.client.operation.duration
+      - db.client.response.returned_rows
   "0001":
+    metrics:
+      - db.client.operation.duration
+      - db.client.response.returned_rows
     spans:
       - match:
           attributes: {db.system.name: postgresql}
         expect:
           count: 1
-          semantic_conventions:
+          attributes:
             db.namespace: conformance|conformance
             db.query.summary: SELECT conformance.items
             # The shared contract expects JDBC's `?`. `%s` is psycopg's own
@@ -60,21 +71,8 @@ scenarios:
           # gets a span for a single operation, so this checks two spans and
           # can't check `db.operation.batch.size`.
           count: 2
-          semantic_conventions:
+          attributes:
             db.namespace: conformance|conformance
             db.query.text: INSERT INTO conformance.items (id, name) VALUES (?, ?)
-            server.address: 127.0.0.1
-            server.port: {present: true}
-  "0003":
-    spans:
-      - match:
-          attributes: {db.system.name: postgresql}
-        expect:
-          count: 1
-          semantic_conventions:
-            db.namespace: conformance|conformance
-            db.query.summary: CALL conformance.noop
-            db.query.text: CALL conformance.noop()
-            db.stored_procedure.name: conformance.noop
             server.address: 127.0.0.1
             server.port: {present: true}

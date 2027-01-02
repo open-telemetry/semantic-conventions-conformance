@@ -48,26 +48,6 @@
   },
   "findings": [
     {
-      "id": "contract_undeclared_metric",
-      "message": "metric 'db.client.response.returned_rows' is not declared",
-      "signal_type": "metric",
-      "signal_name": "db.client.response.returned_rows",
-      "context": {
-        "name": "db.client.response.returned_rows",
-        "scenario": "0000"
-      }
-    },
-    {
-      "id": "contract_undeclared_metric",
-      "message": "metric 'db.client.response.returned_rows' is not declared",
-      "signal_type": "metric",
-      "signal_name": "db.client.response.returned_rows",
-      "context": {
-        "name": "db.client.response.returned_rows",
-        "scenario": "0001"
-      }
-    },
-    {
       "id": "deprecated",
       "message": "Attribute 'net.peer.name' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` on client spans and `client.address` on server spans.'.",
       "signal_type": "span",
@@ -94,7 +74,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.namespace expected 'conformance|conformance' on every span, saw ['conformance']",
       "signal_type": "span",
       "signal_name": "CALL",
@@ -109,7 +89,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.query.summary expected 'CALL conformance.noop' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "CALL",
@@ -124,7 +104,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.stored_procedure.name expected 'conformance.noop' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "CALL",
@@ -139,7 +119,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "server.address expected '127.0.0.1' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "CALL",
@@ -154,7 +134,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "server.port expected on every span, set on 0/1",
       "signal_type": "span",
       "signal_name": "CALL",
@@ -195,7 +175,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.namespace expected 'conformance|conformance' on every span, saw ['conformance']",
       "signal_type": "span",
       "signal_name": "INSERT",
@@ -210,7 +190,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.query.text expected 'INSERT INTO conformance.items (id, name) VALUES (?, ?)' on every span, saw [\"INSERT INTO conformance.items (id, name) VALUES (1, 'first')\"]",
       "signal_type": "span",
       "signal_name": "INSERT",
@@ -225,7 +205,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.query.text expected 'INSERT INTO conformance.items (id, name) VALUES (?, ?)' on every span, saw [\"INSERT INTO conformance.items (id, name) VALUES (2, 'second')\"]",
       "signal_type": "span",
       "signal_name": "INSERT",
@@ -240,7 +220,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "server.address expected '127.0.0.1' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "INSERT",
@@ -255,7 +235,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "server.port expected on every span, set on 0/1",
       "signal_type": "span",
       "signal_name": "INSERT",
@@ -296,7 +276,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.namespace expected 'conformance|conformance' on every span, saw ['conformance']",
       "signal_type": "span",
       "signal_name": "SELECT",
@@ -311,7 +291,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.namespace expected 'conformance|conformance' on every span, saw ['conformance']",
       "signal_type": "span",
       "signal_name": "SELECT",
@@ -326,7 +306,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "SELECT",
@@ -341,7 +321,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.query.summary expected 'SELECT conformance.items' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "SELECT",
@@ -356,7 +336,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "db.query.text expected 'SELECT count(*) >= ? FROM conformance.items' on every span, saw ['SELECT count(*) >= 0 FROM conformance.items']",
       "signal_type": "span",
       "signal_name": "SELECT",
@@ -371,7 +351,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "server.address expected '127.0.0.1' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "SELECT",
@@ -386,7 +366,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "server.address expected '127.0.0.1' on every span, saw [None]",
       "signal_type": "span",
       "signal_name": "SELECT",
@@ -401,7 +381,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "server.port expected on every span, set on 0/1",
       "signal_type": "span",
       "signal_name": "SELECT",
@@ -416,7 +396,7 @@
       }
     },
     {
-      "id": "contract_attribute_mismatch",
+      "id": "contract_attribute_assertion_failed",
       "message": "server.port expected on every span, set on 0/1",
       "signal_type": "span",
       "signal_name": "SELECT",

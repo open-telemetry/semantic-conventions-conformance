@@ -9,6 +9,7 @@ Nothing here turns instrumentation on, so its results stay comparable.
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 
 # Not `from psycopg import connect`: an instrumentation may replace that name
 # after this module is imported.
@@ -27,13 +28,22 @@ def run() -> None:
     """Run the selected SQL operation."""
     operation = selected_scenario()
     with psycopg.connect(
-        os.environ["PSYCOPG_CONNINFO"], autocommit=True
+        host=os.environ["DATABASE_HOST"],
+        # Without it, an exported `PGHOSTADDR` replaces the host.
+        hostaddr=os.environ["DATABASE_HOST"],
+        port=os.environ["DATABASE_PORT"],
+        dbname=os.environ["DATABASE_NAME"],
+        user=os.environ["DATABASE_USER"],
+        password=os.environ["DATABASE_PASSWORD"],
+        autocommit=True,
     ) as connection:
         if isinstance(operation, Query):
             connection.execute(operation.sql).fetchall()
         elif isinstance(operation, PreparedQuery):
+            # psycopg reads a literal `%` as the start of a bind marker.
+            escaped = replace(operation, sql=operation.sql.replace("%", "%%"))
             connection.execute(
-                operation.render_sql(lambda _: "%s"),
+                escaped.render_sql(lambda _: "%s"),
                 operation.parameters,
                 prepare=True,
             ).fetchall()
