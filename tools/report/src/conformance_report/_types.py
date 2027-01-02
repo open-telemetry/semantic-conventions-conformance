@@ -48,6 +48,8 @@ class ReportTarget(TypedDict):
     instrumentation_library: str
     label: str
     scenario_classes: list[str]
+    # Why the package can't run each scenario it skips, by scenario name.
+    skipped_scenarios: dict[str, str]
     signals: list[Signal]
     # These objects pass through from the runner without reinterpretation.
     entities: dict[str, Any]

@@ -63,6 +63,7 @@ def _paint(text: str, colour: str) -> str:
 _OK = ("green", "\u2714 ", "+ ")
 _WARN = ("yellow", "\u25b2 ", "! ")
 _FAIL = ("red", "\u2716 ", "x ")
+_SKIP = ("dim", "\u25cb ", "- ")
 
 
 def _symbol(mark: tuple[str, str, str]) -> str:
@@ -358,6 +359,12 @@ def _run(
         )
         for name in args.scenarios or opened.spec.scenarios:
             report = opened.run(name)
+            if report.skipped is not None:
+                _status(
+                    _SKIP,
+                    f"scenario: {report.name}, status: SKIP ({report.skipped})",
+                )
+                continue
             # --report-only downgrades violations to warnings; a scenario that
             # crashed or missed what it declared still fails.
             violation_mark = _WARN if args.report_only else _FAIL

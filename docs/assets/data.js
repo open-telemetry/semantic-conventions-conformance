@@ -158,6 +158,7 @@ export const signalKey = (type, name) => `${type}:${name}`;
  * @property {{id: string, message: string, signal_type?: string, signal_name?: string}[]} findings
  * @property {Object<string,{identity: string[], description: string[]}>} entities
  * @property {string[]} scenario_classes
+ * @property {Object<string,string>} [skipped_scenarios] reason by scenario
  * @property {ReportSignal[]} signals
  * @typedef {{attributes: Object<string,string>, kind?: string,
  *   refinements?: Object<string,{attributes: Object<string,string>}>}} Declaration

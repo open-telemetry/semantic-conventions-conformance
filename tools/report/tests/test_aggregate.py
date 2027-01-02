@@ -181,6 +181,26 @@ def test_a_target_with_no_runner_is_a_failure_not_an_empty_score(
 
 
 @pytest.mark.usefixtures("one_domain")
+def test_a_skipped_scenario_is_not_listed_as_measured(tmp_path: Path) -> None:
+    target = write_target(tmp_path, "demo/python/demo/opentelemetry-demo")
+    entry = "{description: Runs., action: {kind: query}, expect: {}}"
+    (target / "contract.yaml").write_text(f"scenarios: [{entry}, {entry}]")
+    (target / "conformance.yaml").write_text(
+        """\
+runner: demo-conformance
+instrumented_library: demo
+instrumentation_library: opentelemetry-demo
+scenario_contract: contract.yaml
+scenario_run: run
+scenarios: {"0001": {skip: No batch API.}}
+"""
+    )
+    (built,) = build(tmp_path)["targets"]
+    assert built["scenario_classes"] == ["0000"]
+    assert built["skipped_scenarios"] == {"0001": "No batch API."}
+
+
+@pytest.mark.usefixtures("one_domain")
 def test_findings_pass_through_verbatim(tmp_path: Path) -> None:
     """The report must not reinterpret a finding. Weaver already decided."""
     finding = {

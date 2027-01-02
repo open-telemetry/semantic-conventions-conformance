@@ -98,6 +98,8 @@ class ConformanceItem(pytest.Item):
     def runtest(self) -> None:
         session = _session_for(self.config, self.path.parent)
         report = session.run(self.scenario_name)
+        if report.skipped is not None:
+            pytest.skip(report.skipped)
         problems = [*report.failures, *report.violations]
         if problems:
             raise ConformanceFailure("\n".join(problems))

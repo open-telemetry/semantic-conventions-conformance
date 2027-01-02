@@ -458,12 +458,28 @@ scenario_run: node client.js
 ```
 
 The runner creates one scenario per indexed entry. A package can declare
-`expected_violations` for an entry under its quoted ordinal. It can override its
-`spans`, `metrics`, or `events` by field under `scenarios`, keyed by the
-quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
+`env` and `expected_violations` for an entry under its quoted ordinal. It can
+override its `spans`, `metrics`, or `events` by field under `scenarios`, keyed by
+the quoted zero-padded ordinal (for example `"0000"`). Unknown ordinals and other
 override fields are rejected; the action and command remain shared.
 Set a field to `null` to leave that signal unchecked instead of inheriting the
 shared expectation.
+
+When a client can't run an entry at all, `skip` it with the reason:
+
+```yaml
+scenarios:
+  "0002":
+    skip: The Vert.x SQL client has no stored procedure API.
+```
+
+A skipped scenario isn't started. The CLI prints `SKIP` with the reason, pytest
+reports a skip, and the published report lists it as not supported instead of
+with the scenarios that ran. It doesn't fail the run or hold back `data.json`.
+`skip` can't be combined with other overrides or cover every entry. Use
+`expected_violations` when the client runs the scenario but its telemetry has a
+known gap.
+
 Semantic-only span expectations may omit `count`, so they check every matching
 span without requiring a particular number of spans.
 

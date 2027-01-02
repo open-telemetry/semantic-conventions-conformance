@@ -41,13 +41,19 @@ scenarios:
 class FakeSession:
     """A session that never starts weaver, failing whichever scenarios it is told."""
 
-    def __init__(self, failing: frozenset[str]) -> None:
+    def __init__(
+        self,
+        failing: frozenset[str],
+        skipped: dict[str, str] | None = None,
+    ) -> None:
         self._failing = failing
+        self._skipped = skipped or {}
 
     def run(self, name: str) -> ScenarioReport:
         return ScenarioReport(
             name=name,
             failures=[f"{name}: nope"] if name in self._failing else [],
+            skipped=self._skipped.get(name),
         )
 
 
@@ -61,13 +67,16 @@ def _scenarios(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch):
     """
     monkeypatch.setattr(pytest_plugin, "check_weaver", lambda: None)
 
-    def build(failing: frozenset[str] = frozenset()) -> None:
+    def build(
+        failing: frozenset[str] = frozenset(),
+        skipped: dict[str, str] | None = None,
+    ) -> None:
         @contextmanager
         def factory(directory: Path, **_kwargs: object):
             # Where the session was opened, for the test that counts them.
             with Path("opened.log").open("a") as log:
                 log.write(f"{directory}\n")
-            yield FakeSession(failing)
+            yield FakeSession(failing, skipped)
 
         entry = SimpleNamespace(
             name="demo-conformance",
@@ -89,6 +98,15 @@ def test_each_declared_scenario_becomes_a_test(pytester, scenarios) -> None:
     result.stdout.fnmatch_lines(
         ["*conformance.yaml::inference*", "*conformance.yaml::tool_calling*"]
     )
+
+
+def test_a_skipped_scenario_is_a_skipped_test(pytester, scenarios) -> None:
+    scenarios(skipped={"tool_calling": "No tool API."})
+
+    result = pytester.runpytest("-rs")
+
+    result.assert_outcomes(passed=1, skipped=1)
+    result.stdout.fnmatch_lines(["SKIPPED*No tool API."])
 
 
 def test_list_entries_use_descriptions_without_merging_duplicates(

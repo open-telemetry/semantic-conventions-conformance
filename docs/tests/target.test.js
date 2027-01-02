@@ -19,6 +19,7 @@ function detailed() {
   const document = report([
     target({
       scenario_classes: ["query"],
+      skipped_scenarios: { batch: "No batch API." },
       signals: [
         {
           type: "metric",
@@ -109,6 +110,7 @@ test("header, verdict, section order and comparison links", async (t) => {
     ),
   );
   assert.match(meta.textContent, /Scenarios.*query/);
+  assert.match(meta.textContent, /Not supported.*batch \(No batch API\.\)/);
   assert.deepEqual(
     [...page.querySelectorAll(":scope > section[aria-label]")].map((node) =>
       node.getAttribute("aria-label"),
