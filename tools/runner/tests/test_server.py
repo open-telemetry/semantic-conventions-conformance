@@ -48,6 +48,7 @@ def command(program: str) -> tuple[str, ...]:
 
 def test_starts_and_publishes_its_url() -> None:
     with Server(command(CHATTY_SERVER)) as server:
+        assert server.url.startswith("http://localhost:")
         with urllib.request.urlopen(f"{server.url}/health") as response:
             assert response.status == 200
 

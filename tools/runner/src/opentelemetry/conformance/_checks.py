@@ -130,12 +130,15 @@ def check(
     report: LiveCheckReport,
     *,
     variables: Mapping[str, str] | None = None,
+    mock_server_checks: tuple[SpanExpectation, ...] = (),
 ) -> Findings:
     """Return every way the report fails to match the scenario spec."""
     statistics = report["statistics"]
     spans = observed_spans(report)
     contract_checks: list[dict[str, object]] = []
-    failures = _check_spans(spec, spans, contract_checks, variables)
+    failures = _check_spans(
+        spec, spans, contract_checks, variables, mock_server_checks
+    )
     contract_checks += _undeclared_spans(spec, spans, variables)
     for kind, expected in (("metric", spec.metrics), ("event", spec.events)):
         if expected is None:
@@ -334,6 +337,7 @@ def _check_spans(
     spans: Sequence[ObservedSpan],
     contract_checks: list[dict[str, object]] | None = None,
     variables: Mapping[str, str] | None = None,
+    mock_server_checks: tuple[SpanExpectation, ...] = (),
 ) -> list[str]:
     """Return hard failures and record accepted attribute mismatches."""
     accepted = spec.expected_violations + spec.inherited_violations
@@ -341,7 +345,7 @@ def _check_spans(
     advice: list[dict[str, object]] = (
         [] if contract_checks is None else contract_checks
     )
-    for expectation in spec.spans or ():
+    for expectation in (spec.spans or ()) + mock_server_checks:
         matched = [span for span in spans if selects(expectation, span)]
         if expectation.count is not None and len(matched) != expectation.count:
             failures.append(

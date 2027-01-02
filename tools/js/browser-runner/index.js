@@ -246,7 +246,7 @@ async function runInBrowser({
     const result = await within(
       Promise.race([
         (async () => {
-          await tab.goto(`http://127.0.0.1:${server.address().port}/`);
+          await tab.goto(`http://localhost:${server.address().port}/`);
           await tab.waitForFunction(
             () => typeof globalThis.runScenario === "function",
             null,

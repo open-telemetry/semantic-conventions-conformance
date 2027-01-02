@@ -47,5 +47,86 @@
       ]
     }
   },
-  "findings": []
+  "findings": [
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "network.peer.address expected '127.0.0.1' on every span, saw ['localhost']",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "network.peer.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "network.peer.address expected '127.0.0.1' on every span, saw ['localhost']",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "network.peer.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "network.peer.address expected '127.0.0.1' on every span, saw ['localhost']",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "network.peer.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "network.peer.address expected '127.0.0.1' on every span, saw ['localhost']",
+      "signal_type": "span",
+      "signal_name": "GET",
+      "context": {
+        "attribute_key": "network.peer.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "GET"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0004"
+      }
+    },
+    {
+      "id": "contract_attribute_mismatch",
+      "message": "network.peer.address expected '127.0.0.1' on every span, saw ['localhost']",
+      "signal_type": "span",
+      "signal_name": "POST",
+      "context": {
+        "attribute_key": "network.peer.address",
+        "match": {
+          "attributes": {
+            "http.request.method": "POST"
+          },
+          "kind": "CLIENT"
+        },
+        "scenario": "0002"
+      }
+    }
+  ]
 }

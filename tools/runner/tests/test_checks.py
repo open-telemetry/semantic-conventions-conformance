@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 
+from opentelemetry.conformance import domain, load_spec
 from opentelemetry.conformance._checks import check as _check
 from opentelemetry.conformance._coverage import coverage
 from opentelemetry.conformance._spec import (
@@ -804,3 +805,83 @@ def test_mapping_only_expectation_does_not_enforce_exact_validation() -> None:
 
     # It should pass without raising undeclared span error
     assert check(spec, report) == []
+
+
+@pytest.mark.parametrize(
+    ("package", "scenario_name", "attributes"),
+    [
+        (
+            "http/java/okhttp/opentelemetry-library/client",
+            "0000",
+            {"http.request.method": "GET", "http.response.status_code": 200},
+        ),
+        (
+            "gen-ai/python/anthropic/opentelemetry-anthropic",
+            "inference",
+            {"gen_ai.operation.name": "chat"},
+        ),
+    ],
+)
+def test_mock_server_hostname_and_peer(
+    package: str, scenario_name: str, attributes: dict[str, object]
+) -> None:
+    directory = Path(__file__).parents[3] / "scenarios" / package
+    package_spec = load_spec(directory)
+    peer = "127.0.0.1"
+    spec = package_spec.scenarios[scenario_name]
+    assert package_spec.runner
+    runner = domain(package_spec.runner)
+    assert runner is not None
+
+    def findings(host: str | None, address: str | None) -> list[str]:
+        values = dict(attributes)
+        if host is not None:
+            values["server.address"] = host
+        if address is not None:
+            values["network.peer.address"] = address
+        report = Report(samples=[span_sample(**values)])
+        return _check(
+            spec,
+            report,
+            mock_server_checks=runner.mock_server_checks,
+        ).all()
+
+    assert findings("localhost", peer) == []
+    assert findings("localhost", None) == []
+    assert findings(None, None) == []
+    assert findings(None, peer) == []
+    assert len(findings(None, "localhost")) == 1
+    copied = findings(peer, peer)
+    assert len(copied) == 1
+    assert "[contract_attribute_mismatch] server.address" in copied[0]
+    wrong_peer = findings("localhost", "localhost")
+    assert len(wrong_peer) == 1
+    assert (
+        "[contract_attribute_mismatch] network.peer.address" in wrong_peer[0]
+    )
+    assert findings("localhost", "::1")
+    assert len(findings(peer, "localhost")) == 2
+
+
+def test_genai_mock_checks_leave_the_trace_shape_open() -> None:
+    directory = (
+        Path(__file__).parents[3]
+        / "scenarios/gen-ai/python/anthropic/opentelemetry-anthropic"
+    )
+    spec = load_spec(directory).scenarios["inference"]
+    assert spec.spans is None
+    runner = domain("genai-conformance")
+    assert runner is not None
+    chat = span_sample(
+        **{"gen_ai.operation.name": "chat", "server.address": "localhost"}
+    )
+    tool = span_sample(
+        kind="INTERNAL", **{"gen_ai.operation.name": "execute_tool"}
+    )
+    report = Report(samples=[chat, tool, chat, span_sample(name="connect")])
+    findings = _check(
+        spec,
+        report,
+        mock_server_checks=runner.mock_server_checks,
+    )
+    assert findings.all() == []

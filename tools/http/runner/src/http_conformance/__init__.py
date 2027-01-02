@@ -10,7 +10,13 @@ HTTP span, and one advice policy. Everything a directory declaring
 
 from pathlib import Path
 
-from opentelemetry.conformance import Domain, require_pin
+from opentelemetry.conformance import (
+    AttributeMatcher,
+    Domain,
+    SpanExpectation,
+    SpanMatch,
+    require_pin,
+)
 
 from ._coverage import classifier, classify_span
 
@@ -22,6 +28,22 @@ DOMAIN = Domain(
     ref=require_pin(_HERE / "versions.env", "SEMCONV_REF"),
     classifier=classifier,
     policies=_HERE / "policies",
+    mock_server_checks=tuple(
+        SpanExpectation(
+            match=SpanMatch(
+                kind="CLIENT", attributes={"http.request.method": method}
+            ),
+            semantic_conventions={
+                "server.address": AttributeMatcher(
+                    equals="localhost", optional=True
+                ),
+                "network.peer.address": AttributeMatcher(
+                    equals="127.0.0.1", optional=True
+                ),
+            },
+        )
+        for method in ("GET", "POST")
+    ),
 )
 
 # Named in pyproject.toml: the runner entry point and the console script.

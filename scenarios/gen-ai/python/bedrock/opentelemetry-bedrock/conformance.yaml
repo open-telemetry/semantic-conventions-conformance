@@ -12,7 +12,6 @@ env:
   # Per-service overrides, so only Bedrock runtime services go to the mock.
   # The credentials are needed to sign requests; nothing verifies them.
   AWS_ENDPOINT_URL_BEDROCK_RUNTIME: ${MOCK_SERVER_URL}
-  AWS_ENDPOINT_URL_BEDROCK_AGENT_RUNTIME: ${MOCK_SERVER_URL}
   AWS_ACCESS_KEY_ID: test_access_key_id
   AWS_SECRET_ACCESS_KEY: test_secret_access_key
   AWS_DEFAULT_REGION: us-east-1
@@ -38,16 +37,26 @@ scenarios:
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/invoke_model_streaming.py
 
   invoke_agent:
+    env:
+      AWS_ENDPOINT_URL_BEDROCK_AGENT_RUNTIME: ${MOCK_SERVER_URL}
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/invoke_agent.py
 
   invoke_inline_agent:
+    env:
+      AWS_ENDPOINT_URL_BEDROCK_AGENT_RUNTIME: ${MOCK_SERVER_URL}
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/invoke_inline_agent.py
 
   retrieval:
+    env:
+      AWS_ENDPOINT_URL_BEDROCK_AGENT_RUNTIME: ${MOCK_SERVER_URL}
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/retrieval.py
 
   retrieve_and_generate:
+    env:
+      AWS_ENDPOINT_URL_BEDROCK_AGENT_RUNTIME: ${MOCK_SERVER_URL}
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/retrieve_and_generate.py
 
   retrieve_and_generate_streaming:
+    env:
+      AWS_ENDPOINT_URL_BEDROCK_AGENT_RUNTIME: ${MOCK_SERVER_URL}
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/retrieve_and_generate_streaming.py

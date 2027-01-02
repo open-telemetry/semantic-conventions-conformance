@@ -160,6 +160,61 @@
       "signal_name": "target.info"
     },
     {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'CONNECT' is not declared",
+      "signal_type": "span",
+      "signal_name": "CONNECT",
+      "context": {
+        "kind": "CLIENT",
+        "name": "CONNECT",
+        "scenario": "0000"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'CONNECT' is not declared",
+      "signal_type": "span",
+      "signal_name": "CONNECT",
+      "context": {
+        "kind": "CLIENT",
+        "name": "CONNECT",
+        "scenario": "0001"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'CONNECT' is not declared",
+      "signal_type": "span",
+      "signal_name": "CONNECT",
+      "context": {
+        "kind": "CLIENT",
+        "name": "CONNECT",
+        "scenario": "0002"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'CONNECT' is not declared",
+      "signal_type": "span",
+      "signal_name": "CONNECT",
+      "context": {
+        "kind": "CLIENT",
+        "name": "CONNECT",
+        "scenario": "0003"
+      }
+    },
+    {
+      "id": "contract_undeclared_span",
+      "message": "CLIENT span 'CONNECT' is not declared",
+      "signal_type": "span",
+      "signal_name": "CONNECT",
+      "context": {
+        "kind": "CLIENT",
+        "name": "CONNECT",
+        "scenario": "0004"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'service.peer.name' is deprecated; reason = 'uncategorized', note = 'Use `server.service.name` on the client side or `client.service.name` on the server side.'.",
       "signal_type": "span",

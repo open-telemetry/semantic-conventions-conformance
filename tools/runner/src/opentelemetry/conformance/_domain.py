@@ -32,7 +32,13 @@ from ._session import (
     conformance_session,
     registry_path,
 )
-from ._spec import PackageSpec, ServerSpec, WeaverSpec, load_spec
+from ._spec import (
+    PackageSpec,
+    ServerSpec,
+    SpanExpectation,
+    WeaverSpec,
+    load_spec,
+)
 
 # Span invariants every domain is checked against; see policies/.
 _RUNNER_POLICIES = Path(__file__).parent / "policies"
@@ -68,6 +74,9 @@ class Domain:
     # GenAI domain. It must not write into the registry it is given: that is
     # somebody's working tree whenever the pin has been overridden.
     advice_data: Callable[..., str] | None = None
+    # Semantic checks for clients of a localhost mock, independent of the
+    # scenario's span counts and declarations.
+    mock_server_checks: tuple[SpanExpectation, ...] = ()
 
     @cached_property
     def checkout(self) -> Path:
@@ -215,6 +224,7 @@ class Domain:
                 self.weaver_defaults(override, model_path)
             ),
             server=server,
+            mock_server_checks=self.mock_server_checks,
             env=env,
             build_data=build_data,
             spec=spec,

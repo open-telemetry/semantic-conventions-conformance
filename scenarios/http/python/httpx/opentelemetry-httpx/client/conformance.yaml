@@ -13,3 +13,8 @@ server:
   run: http-mock-server --port ${PORT}
 
 scenario_run: uv run --frozen --project . otel-conformance-python scenario.py
+
+expected_violations:
+  - id: contract_attribute_mismatch
+    context: {attribute_key: network.peer.address}
+    reason: HTTPX records the configured hostname instead of the connected peer IP.

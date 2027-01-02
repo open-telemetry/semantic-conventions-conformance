@@ -62,7 +62,7 @@ class Server:
 
     @property
     def url(self) -> str:
-        return f"http://127.0.0.1:{self._port}"
+        return f"http://localhost:{self._port}"
 
     def start(self) -> Server:
         descriptor, name = tempfile.mkstemp(

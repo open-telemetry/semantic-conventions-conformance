@@ -630,6 +630,31 @@ def test_a_preloaded_spec_is_not_read_again(
         assert opened.spec is spec
 
 
+def test_ambient_provider_overrides_session_mock_url(
+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checks = (SpanExpectation(match=SpanMatch(attributes={})),)
+    opened = ConformanceSession(
+        load_spec(directory),
+        tmp_path,
+        variables={"MOCK_SERVER_URL": "http://localhost:1234"},
+        weaver=WeaverSpec(registry="model"),
+        env={"CUSTOM_BASE_URL": "${MOCK_SERVER_URL}/v1"},
+        data_file=tmp_path / "data.json",
+        build_data=lambda *_: {},
+        mock_server_checks=checks,
+    )
+    scenario = opened.spec.scenarios["inference"]
+    monkeypatch.delenv("CUSTOM_BASE_URL", raising=False)
+    assert opened._mock_checks_for(scenario) == checks
+
+    monkeypatch.setenv("CUSTOM_BASE_URL", "https://provider.example/v1")
+    assert opened._env(scenario.env, {})["CUSTOM_BASE_URL"] == (
+        "https://provider.example/v1"
+    )
+    assert opened._mock_checks_for(scenario) == ()
+
+
 def test_started_server_url_reaches_scenario_and_declared_env(
     directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
