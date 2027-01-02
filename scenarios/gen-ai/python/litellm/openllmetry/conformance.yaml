@@ -35,3 +35,12 @@ scenarios:
 
   embeddings:
     run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/embeddings.py
+
+  fetch_response:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/fetch_response.py
+
+  error:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/error.py
+
+  cached:
+    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/cached.py

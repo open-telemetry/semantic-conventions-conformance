@@ -183,7 +183,7 @@ classes than the row, the row says so.
 | `groq` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`, `openllmetry` |
 | `haystack` | workflow, invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry`: does not support Haystack 3 |
 | `langchain` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-langchain`, `openinference`, `openllmetry` |
-| `litellm` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `native`, `openinference`, `openllmetry` |
+| `litellm` | inference, streaming, tool_calling, structured_output, multimodal, embeddings, fetch_response, error, cached. fetch_response and the non-streaming cached call use the Responses API | `native`, `openinference`, `openllmetry` |
 | `llama-index` | workflow, invoke_agent, automatic_tool_calling, retrieval | `opentelemetry-llama-index`, `native`, `openinference`<br>no `openllmetry`:  does not record anything for modern versions |
 | `mistral` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `native`, `openinference`<br>no `openllmetry`: does not support mistralai 3's client namespace |
 | `ollama` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `opentelemetry-ollama`, `openinference`, `openllmetry` |
