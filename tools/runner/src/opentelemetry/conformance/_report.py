@@ -244,9 +244,14 @@ def _data_point_attributes(metric: _Json) -> set[str]:
     """
     return {
         name
-        for point in _list(metric.get("data_points"))
-        for name in carried_attributes(_mapping(point))
+        for point in metric_data_points(metric)
+        for name in carried_attributes(point)
     }
+
+
+def metric_data_points(metric: _Json) -> list[_Json]:
+    """A metric sample's data points."""
+    return [_mapping(point) for point in _list(metric.get("data_points"))]
 
 
 def carried_attributes(

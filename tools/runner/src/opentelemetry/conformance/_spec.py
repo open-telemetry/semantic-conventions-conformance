@@ -154,6 +154,51 @@ class SpanExpectation:
 
 
 @dataclass(frozen=True)
+class SignalMatch:
+    """What selects a metric data point or an event record.
+
+    The attributes are those of one data point or one log record, never the
+    union across several.
+    """
+
+    name: str
+    attributes: Mapping[str, object] = field(default_factory=dict[str, object])
+
+    def selects(self, name: str, attributes: Mapping[str, object]) -> bool:
+        return self.name == name and all(
+            attributes.get(key) == value
+            for key, value in self.attributes.items()
+        )
+
+    def as_dict(self) -> dict[str, object]:
+        """This selection the way ``conformance.yaml`` writes it."""
+        selection: dict[str, object] = {"name": self.name}
+        if self.attributes:
+            selection["attributes"] = dict(sorted(self.attributes.items()))
+        return selection
+
+    def describe(self) -> str:
+        return ", ".join(
+            f"{key}={value!r}"
+            for key, value in (("name", self.name), *self.attributes.items())
+        )
+
+
+@dataclass(frozen=True)
+class SignalExpectation:
+    """What every metric data point or event record ``match`` selects carries.
+
+    Without ``attributes`` it only declares the name, which allows the signal
+    without requiring it.
+    """
+
+    match: SignalMatch
+    attributes: Mapping[str, AttributeMatcher] = field(
+        default_factory=dict[str, AttributeMatcher]
+    )
+
+
+@dataclass(frozen=True)
 class ExpectedViolation:
     """One known-and-accepted semconv violation, or a class of them.
 
@@ -189,7 +234,8 @@ class ScenarioSpec:
     ``spans``, ``metrics`` and ``events`` are ``None`` when the scenario
     doesn't declare them, which means "not checked" — a scenario with no
     expectations at all only has to run and stay free of semconv violations.
-    Declaring one makes its check exact.
+    Declaring one makes its check exact. A plain string under ``metrics`` or
+    ``events`` is a name the scenario must emit.
 
     ``action`` is the protocol-neutral mapping from an indexed contract. The
     runner passes only the selected mapping to the scenario process as JSON.
@@ -206,8 +252,8 @@ class ScenarioSpec:
     env: Mapping[str, str]
     run: tuple[str, ...]
     spans: tuple[SpanExpectation, ...] | None
-    metrics: tuple[str, ...] | None
-    events: tuple[str, ...] | None
+    metrics: tuple[str | SignalExpectation, ...] | None
+    events: tuple[str | SignalExpectation, ...] | None
     expected_violations: tuple[ExpectedViolation, ...]
     inherited_violations: tuple[ExpectedViolation, ...] = ()
     description: str = ""
@@ -637,6 +683,66 @@ def _parse_string_list(value: object, where: str) -> tuple[str, ...]:
     return tuple(cast("list[str]", items))
 
 
+def _parse_signal(value: object, where: str) -> str | SignalExpectation:
+    if isinstance(value, str):
+        return value
+    if not isinstance(value, Mapping):
+        raise SpecError(
+            f"{where}: expected a name or a match/expect mapping, "
+            f"got {type(value).__name__}"
+        )
+    signal = cast("Mapping[str, object]", value)
+    _check_keys(signal, ("match", "expect"), where)
+    if "match" not in signal:
+        raise SpecError(f"{where}: match is required")
+
+    match = _require_mapping(signal["match"], f"{where}.match")
+    _check_keys(match, ("name", "attributes"), f"{where}.match")
+    selected = SignalMatch(
+        name=_required_string(match, "name", f"{where}.match"),
+        attributes=dict(
+            _require_mapping(
+                match.get("attributes") or {}, f"{where}.match.attributes"
+            )
+        ),
+    )
+    if "expect" not in signal:
+        if selected.attributes:
+            # Allowing a signal goes by name, so these would do nothing.
+            raise SpecError(
+                f"{where}.match: attributes need an expect to select for"
+            )
+        return SignalExpectation(match=selected)
+
+    expect = _require_mapping(signal["expect"], f"{where}.expect")
+    _check_keys(expect, ("attributes",), f"{where}.expect")
+    attributes = _require_mapping(
+        expect.get("attributes") or {}, f"{where}.expect.attributes"
+    )
+    if not attributes:
+        raise SpecError(
+            f"{where}.expect.attributes: declare at least one to check"
+        )
+    return SignalExpectation(
+        match=selected,
+        attributes={
+            name: _parse_matcher(matcher, f"{where}.expect.attributes.{name}")
+            for name, matcher in attributes.items()
+        },
+    )
+
+
+def _parse_signals(
+    value: object, where: str
+) -> tuple[str | SignalExpectation, ...]:
+    return tuple(
+        _parse_signal(signal, f"{where}[{index}]")
+        for index, signal in enumerate(
+            [] if value is None else _require_list(value, where)
+        )
+    )
+
+
 def _parse_scenario(
     name: str,
     value: object,
@@ -689,10 +795,10 @@ def _parse_scenario(
             _parse_span(span, f"{where}.spans[{index}]")
             for index, span in enumerate(spans)
         ),
-        metrics=_parse_string_list(scenario["metrics"], f"{where}.metrics")
+        metrics=_parse_signals(scenario["metrics"], f"{where}.metrics")
         if "metrics" in scenario
         else None,
-        events=_parse_string_list(scenario["events"], f"{where}.events")
+        events=_parse_signals(scenario["events"], f"{where}.events")
         if "events" in scenario
         else None,
         expected_violations=own,
