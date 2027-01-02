@@ -7,7 +7,11 @@
       "db.system.name",
       "oracle.db.instance.name",
       "oracle.db.pdb",
+      "oracle.db.query.sql.id",
+      "oracle.db.server.pid",
       "oracle.db.service",
+      "oracle.db.session.id",
+      "oracle.db.shard.name",
       "server.address",
       "server.port"
     ]
@@ -51,6 +55,46 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'oracle.db.query.sql.id' is in the 'oracle' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "oracle.db.query.sql.id",
+        "namespace": "oracle"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'oracle.db.server.pid' is in the 'oracle' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "oracle.db.server.pid",
+        "namespace": "oracle"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'oracle.db.session.id' is in the 'oracle' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "oracle.db.session.id",
+        "namespace": "oracle"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'oracle.db.shard.name' is in the 'oracle' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "Execute query",
+      "context": {
+        "attribute_key": "oracle.db.shard.name",
+        "namespace": "oracle"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
       "signal_type": "span",
@@ -61,42 +105,6 @@
           "note": "Removed, no replacement at this time.",
           "reason": "obsoleted"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'oracle.db.query.sql.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Execute query",
-      "context": {
-        "attribute_key": "oracle.db.query.sql.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'oracle.db.server.pid' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Execute query",
-      "context": {
-        "attribute_key": "oracle.db.server.pid"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'oracle.db.session.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Execute query",
-      "context": {
-        "attribute_key": "oracle.db.session.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'oracle.db.shard.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Execute query",
-      "context": {
-        "attribute_key": "oracle.db.shard.name"
       }
     },
     {
@@ -233,6 +241,36 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'oracle.db.server.pid' is in the 'oracle' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "Logoff of ORACLE",
+      "context": {
+        "attribute_key": "oracle.db.server.pid",
+        "namespace": "oracle"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'oracle.db.session.id' is in the 'oracle' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "Logoff of ORACLE",
+      "context": {
+        "attribute_key": "oracle.db.session.id",
+        "namespace": "oracle"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'oracle.db.shard.name' is in the 'oracle' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "Logoff of ORACLE",
+      "context": {
+        "attribute_key": "oracle.db.shard.name",
+        "namespace": "oracle"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.user' is deprecated; reason = 'obsoleted', note = 'Removed, no replacement at this time.'.",
       "signal_type": "span",
@@ -243,33 +281,6 @@
           "note": "Removed, no replacement at this time.",
           "reason": "obsoleted"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'oracle.db.server.pid' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Logoff of ORACLE",
-      "context": {
-        "attribute_key": "oracle.db.server.pid"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'oracle.db.session.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Logoff of ORACLE",
-      "context": {
-        "attribute_key": "oracle.db.session.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'oracle.db.shard.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Logoff of ORACLE",
-      "context": {
-        "attribute_key": "oracle.db.shard.name"
       }
     },
     {

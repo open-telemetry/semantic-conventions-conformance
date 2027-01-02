@@ -1,5 +1,11 @@
 {
-  "spans": {},
+  "spans": {
+    "unclassified spans": [
+      "db.hbase.container_operations",
+      "db.hbase.regions",
+      "db.hbase.table"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {
@@ -48,6 +54,26 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'db.hbase.regions' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "AsyncRegionLocator.getRegionLocation",
+      "context": {
+        "attribute_key": "db.hbase.regions",
+        "namespace": "db"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'db.hbase.table' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "AsyncRegionLocator.getRegionLocation",
+      "context": {
+        "attribute_key": "db.hbase.table",
+        "namespace": "db"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
       "signal_type": "span",
@@ -58,24 +84,6 @@
           "note": "Replaced by `server.address` and `server.port`.\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.regions' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "AsyncRegionLocator.getRegionLocation",
-      "context": {
-        "attribute_key": "db.hbase.regions"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.table' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "AsyncRegionLocator.getRegionLocation",
-      "context": {
-        "attribute_key": "db.hbase.table"
       }
     },
     {
@@ -136,6 +144,26 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'db.hbase.container_operations' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "BATCH conformance:items",
+      "context": {
+        "attribute_key": "db.hbase.container_operations",
+        "namespace": "db"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'db.hbase.table' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "BATCH conformance:items",
+      "context": {
+        "attribute_key": "db.hbase.table",
+        "namespace": "db"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
       "signal_type": "span",
@@ -146,24 +174,6 @@
           "note": "Replaced by `server.address` and `server.port`.\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.container_operations' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "BATCH conformance:items",
-      "context": {
-        "attribute_key": "db.hbase.container_operations"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.table' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "BATCH conformance:items",
-      "context": {
-        "attribute_key": "db.hbase.table"
       }
     },
     {
@@ -273,6 +283,16 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'db.hbase.table' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "GET conformance:items",
+      "context": {
+        "attribute_key": "db.hbase.table",
+        "namespace": "db"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
       "signal_type": "span",
@@ -283,15 +303,6 @@
           "note": "Replaced by `server.address` and `server.port`.\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.table' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET conformance:items",
-      "context": {
-        "attribute_key": "db.hbase.table"
       }
     },
     {
@@ -356,6 +367,16 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'db.hbase.table' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "GET conformance:missing",
+      "context": {
+        "attribute_key": "db.hbase.table",
+        "namespace": "db"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
       "signal_type": "span",
@@ -366,15 +387,6 @@
           "note": "Replaced by `server.address` and `server.port`.\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.table' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "GET conformance:missing",
-      "context": {
-        "attribute_key": "db.hbase.table"
       }
     },
     {
@@ -439,6 +451,16 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'db.hbase.table' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "PUT conformance:items",
+      "context": {
+        "attribute_key": "db.hbase.table",
+        "namespace": "db"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
       "signal_type": "span",
@@ -449,15 +471,6 @@
           "note": "Replaced by `server.address` and `server.port`.\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.table' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "PUT conformance:items",
-      "context": {
-        "attribute_key": "db.hbase.table"
       }
     },
     {
@@ -549,6 +562,16 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'db.hbase.table' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "SCAN conformance:items",
+      "context": {
+        "attribute_key": "db.hbase.table",
+        "namespace": "db"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
       "signal_type": "span",
@@ -559,15 +582,6 @@
           "note": "Replaced by `server.address` and `server.port`.\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.table' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "SCAN conformance:items",
-      "context": {
-        "attribute_key": "db.hbase.table"
       }
     },
     {
@@ -632,6 +646,16 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'db.hbase.table' is in the 'db' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "SCAN hbase:meta",
+      "context": {
+        "attribute_key": "db.hbase.table",
+        "namespace": "db"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'db.connection_string' is deprecated; reason = 'uncategorized', note = 'Replaced by `server.address` and `server.port`.\n'.",
       "signal_type": "span",
@@ -642,15 +666,6 @@
           "note": "Replaced by `server.address` and `server.port`.\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.hbase.table' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "SCAN hbase:meta",
-      "context": {
-        "attribute_key": "db.hbase.table"
       }
     },
     {

@@ -5,6 +5,7 @@
       "gen_ai.request.max_tokens",
       "gen_ai.request.model",
       "gen_ai.request.temperature",
+      "gen_ai.response.finish_reason",
       "gen_ai.response.id",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens",
@@ -24,10 +25,37 @@
       "gen_ai.operation.name",
       "gen_ai.output.messages",
       "gen_ai.tool.definitions"
+    ],
+    "unclassified spans": [
+      "sk.available_functions"
     ]
   },
-  "events": {},
-  "metrics": {},
+  "events": {
+    "gen_ai.assistant.message": [
+      "CHAT_MESSAGE_INDEX",
+      "gen_ai.system"
+    ],
+    "gen_ai.choice": [
+      "gen_ai.system"
+    ],
+    "gen_ai.system.message": [
+      "CHAT_MESSAGE_INDEX",
+      "gen_ai.system"
+    ],
+    "gen_ai.tool.message": [
+      "CHAT_MESSAGE_INDEX",
+      "gen_ai.system"
+    ],
+    "gen_ai.user.message": [
+      "CHAT_MESSAGE_INDEX",
+      "gen_ai.system"
+    ]
+  },
+  "metrics": {
+    "semantic_kernel.function.invocation.duration": [
+      "semantic_kernel.function.name"
+    ]
+  },
   "entities": {},
   "findings": [
     {
@@ -79,12 +107,12 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'CHAT_MESSAGE_INDEX' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.assistant.message' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "gen_ai.assistant.message",
       "context": {
-        "attribute_key": "CHAT_MESSAGE_INDEX"
+        "namespace": "gen_ai"
       }
     },
     {
@@ -101,10 +129,13 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.assistant.message' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.choice' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
-      "signal_name": "gen_ai.assistant.message"
+      "signal_name": "gen_ai.choice",
+      "context": {
+        "namespace": "gen_ai"
+      }
     },
     {
       "id": "deprecated",
@@ -120,18 +151,12 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.choice' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "gen_ai.choice"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'CHAT_MESSAGE_INDEX' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.system.message' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "gen_ai.system.message",
       "context": {
-        "attribute_key": "CHAT_MESSAGE_INDEX"
+        "namespace": "gen_ai"
       }
     },
     {
@@ -148,18 +173,12 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.system.message' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "gen_ai.system.message"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'CHAT_MESSAGE_INDEX' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.tool.message' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "gen_ai.tool.message",
       "context": {
-        "attribute_key": "CHAT_MESSAGE_INDEX"
+        "namespace": "gen_ai"
       }
     },
     {
@@ -176,18 +195,12 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.tool.message' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "gen_ai.tool.message"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'CHAT_MESSAGE_INDEX' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.user.message' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "gen_ai.user.message",
       "context": {
-        "attribute_key": "CHAT_MESSAGE_INDEX"
+        "namespace": "gen_ai"
       }
     },
     {
@@ -204,42 +217,13 @@
       }
     },
     {
-      "id": "missing_event",
-      "message": "Event 'gen_ai.user.message' does not exist in the registry.",
-      "signal_type": "log",
-      "signal_name": "gen_ai.user.message"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'semantic_kernel.function.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "semantic_kernel.function.invocation.duration",
-      "context": {
-        "attribute_key": "semantic_kernel.function.name"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "semantic_kernel.function.invocation.duration"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'sk.available_functions' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "AutoFunctionInvocationLoop",
-      "context": {
-        "attribute_key": "sk.available_functions"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.response.finish_reason' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.response.finish_reason' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "chat gpt-4o-mini",
       "context": {
-        "attribute_key": "gen_ai.response.finish_reason"
+        "attribute_key": "gen_ai.response.finish_reason",
+        "namespace": "gen_ai"
       }
     },
     {

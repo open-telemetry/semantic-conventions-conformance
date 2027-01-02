@@ -7,7 +7,29 @@
       "gen_ai.request.model",
       "gen_ai.response.finish_reasons",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens"
+      "gen_ai.usage.output_tokens",
+      "llm.input_messages.0.message.content",
+      "llm.input_messages.0.message.role",
+      "llm.input_messages.1.message.content",
+      "llm.input_messages.1.message.role",
+      "llm.input_messages.2.message.role",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.function.name",
+      "llm.input_messages.2.message.tool_calls.0.tool_call.id",
+      "llm.input_messages.3.function.0",
+      "llm.input_messages.3.message.role",
+      "llm.model_name",
+      "llm.output_messages.0.message.content",
+      "llm.output_messages.0.message.role",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+      "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+      "llm.token_count.completion",
+      "llm.token_count.prompt",
+      "llm.token_count.total",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ],
     "gen_ai.execute_tool": [
       "gen_ai.operation.name",
@@ -15,10 +37,22 @@
       "gen_ai.tool.call.result",
       "gen_ai.tool.description",
       "gen_ai.tool.name",
-      "gen_ai.tool.type"
+      "gen_ai.tool.type",
+      "input.mime_type",
+      "input.value",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value",
+      "tool.description",
+      "tool.name",
+      "tool.parameters"
     ],
     "gen_ai.invoke_agent.internal": [
-      "gen_ai.operation.name"
+      "gen_ai.operation.name",
+      "graph.node.id",
+      "graph.node.parent_id",
+      "input.value",
+      "openinference.span.kind"
     ]
   },
   "events": {},
@@ -53,204 +87,6 @@
       "signal_name": "OpenAIChatCompletionClient.create",
       "context": {
         "attribute": "gen_ai.output.messages"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.1.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.1.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.2.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.2.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.function.0' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.3.function.0"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.input_messages.3.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.input_messages.3.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.model_name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.model_name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.content"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.role' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.role"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.function.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.output_messages.0.message.tool_calls.0.tool_call.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.output_messages.0.message.tool_calls.0.tool_call.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.completion' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.token_count.completion"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.prompt' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.token_count.prompt"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'llm.token_count.total' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "llm.token_count.total"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "OpenAIChatCompletionClient.create",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {
@@ -334,78 +170,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.get_current_weather",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.get_current_weather",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.get_current_weather",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.get_current_weather",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.get_current_weather",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.description' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.get_current_weather",
-      "context": {
-        "attribute_key": "tool.description"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.get_current_weather",
-      "context": {
-        "attribute_key": "tool.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.get_current_weather",
-      "context": {
-        "attribute_key": "tool.parameters"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'weather_assistant.get_current_weather' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -447,42 +211,6 @@
           "note": "It's no longer recommended to record exceptions that are handled and do not escape the scope of a span.\n",
           "reason": "obsoleted"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'graph.node.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.on_messages_stream",
-      "context": {
-        "attribute_key": "graph.node.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'graph.node.parent_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.on_messages_stream",
-      "context": {
-        "attribute_key": "graph.node.parent_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.on_messages_stream",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.on_messages_stream",
-      "context": {
-        "attribute_key": "openinference.span.kind"
       }
     },
     {

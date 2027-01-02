@@ -6,10 +6,49 @@
       "gen_ai.tool.call.result",
       "gen_ai.tool.description",
       "gen_ai.tool.name",
-      "gen_ai.tool.type"
+      "gen_ai.tool.type",
+      "input.mime_type",
+      "input.value",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value",
+      "tool.cache_function",
+      "tool.current_usage_count",
+      "tool.description",
+      "tool.description_updated",
+      "tool.name",
+      "tool.parameters",
+      "tool.result_as_answer"
     ],
     "gen_ai.invoke_agent.internal": [
-      "gen_ai.operation.name"
+      "agent.backstory",
+      "agent.goal",
+      "agent.tools",
+      "crew_id",
+      "crew_key",
+      "gen_ai.operation.name",
+      "graph.node.id",
+      "input.mime_type",
+      "input.value",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value",
+      "task_id",
+      "task_key"
+    ],
+    "unclassified spans": [
+      "crew_agents",
+      "crew_id",
+      "crew_inputs",
+      "crew_key",
+      "crew_tasks",
+      "flow.node.name",
+      "flow.node.type",
+      "flow_id",
+      "flow_inputs",
+      "openinference.span.kind",
+      "output.mime_type",
+      "output.value"
     ]
   },
   "events": {},
@@ -29,129 +68,12 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'crew_agents' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Crew_<id>.kickoff",
-      "context": {
-        "attribute_key": "crew_agents"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crew_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Crew_<id>.kickoff",
-      "context": {
-        "attribute_key": "crew_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crew_inputs' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Crew_<id>.kickoff",
-      "context": {
-        "attribute_key": "crew_inputs"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crew_key' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Crew_<id>.kickoff",
-      "context": {
-        "attribute_key": "crew_key"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crew_tasks' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Crew_<id>.kickoff",
-      "context": {
-        "attribute_key": "crew_tasks"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Crew_<id>.kickoff",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Crew_<id>.kickoff",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Crew_<id>.kickoff",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'Crew_<id>.kickoff' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
       "signal_name": "Crew_<id>.kickoff",
       "context": {
         "status_code": "ok"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'flow.node.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.answer",
-      "context": {
-        "attribute_key": "flow.node.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'flow.node.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.answer",
-      "context": {
-        "attribute_key": "flow.node.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.answer",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.answer",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.answer",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {
@@ -164,165 +86,12 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'flow_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.kickoff",
-      "context": {
-        "attribute_key": "flow_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'flow_inputs' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.kickoff",
-      "context": {
-        "attribute_key": "flow_inputs"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.kickoff",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.kickoff",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "Flow_<id>.kickoff",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'Flow_<id>.kickoff' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
       "signal_name": "Flow_<id>.kickoff",
       "context": {
         "status_code": "ok"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.cache_function' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "tool.cache_function"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.current_usage_count' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "tool.current_usage_count"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.description' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "tool.description"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.description_updated' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "tool.description_updated"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "tool.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "tool.parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.result_as_answer' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "add.run",
-      "context": {
-        "attribute_key": "tool.result_as_answer"
       }
     },
     {
@@ -346,114 +115,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.cache_function' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "tool.cache_function"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.current_usage_count' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "tool.current_usage_count"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.description' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "tool.description"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.description_updated' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "tool.description_updated"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "tool.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.parameters' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "tool.parameters"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'tool.result_as_answer' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "get_current_weather.run",
-      "context": {
-        "attribute_key": "tool.result_as_answer"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'get_current_weather.run' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -471,78 +132,6 @@
         "expected_form": "execute_tool get_current_weather",
         "operation": "execute_tool",
         "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'agent.backstory' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "media_assistant.kickoff",
-      "context": {
-        "attribute_key": "agent.backstory"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'agent.goal' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "media_assistant.kickoff",
-      "context": {
-        "attribute_key": "agent.goal"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'graph.node.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "media_assistant.kickoff",
-      "context": {
-        "attribute_key": "graph.node.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "media_assistant.kickoff",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "media_assistant.kickoff",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "media_assistant.kickoff",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "media_assistant.kickoff",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "media_assistant.kickoff",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {
@@ -596,96 +185,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'crew_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "crew_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'crew_key' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "crew_key"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'graph.node.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "graph.node.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "output.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'task_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "task_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'task_key' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant._execute_core",
-      "context": {
-        "attribute_key": "task_key"
-      }
-    },
-    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'weather_assistant._execute_core' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
@@ -733,87 +232,6 @@
         "expected_form": "invoke_agent",
         "operation": "invoke_agent",
         "template": "{gen_ai.operation.name}"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'agent.backstory' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "agent.backstory"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'agent.goal' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "agent.goal"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'agent.tools' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "agent.tools"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'graph.node.id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "graph.node.id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "input.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'input.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "input.value"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'openinference.span.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "openinference.span.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.mime_type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "output.mime_type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'output.value' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "weather_assistant.kickoff",
-      "context": {
-        "attribute_key": "output.value"
       }
     },
     {

@@ -1,5 +1,12 @@
 {
-  "spans": {},
+  "spans": {
+    "unclassified spans": [
+      "component",
+      "error.kind",
+      "http.version",
+      "message"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {
@@ -39,21 +46,23 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'component' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'error.kind' is in the 'error' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "HTTP Request",
       "context": {
-        "attribute_key": "component"
+        "attribute_key": "error.kind",
+        "namespace": "error"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'error.kind' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'http.version' is in the 'http' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "HTTP Request",
       "context": {
-        "attribute_key": "error.kind"
+        "attribute_key": "http.version",
+        "namespace": "http"
       }
     },
     {
@@ -93,24 +102,6 @@
           "reason": "renamed",
           "renamed_to": "url.full"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'http.version' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "HTTP Request",
-      "context": {
-        "attribute_key": "http.version"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'message' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "HTTP Request",
-      "context": {
-        "attribute_key": "message"
       }
     },
     {

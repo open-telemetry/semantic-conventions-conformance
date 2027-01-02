@@ -120,6 +120,14 @@ export async function load() {
 export const signalKey = (type, name) => `${type}:${name}`;
 
 /**
+ * The key of the spans that match no registry span type, or carry none of the
+ * attributes their type declares. A target lists them as one signal, with only
+ * the attributes no registry defines. The name is copied from `UNCLASSIFIED` in
+ * `tools/runner/src/opentelemetry/conformance/_report.py`.
+ */
+export const UNCLASSIFIED = signalKey("span", "unclassified spans");
+
+/**
  * @typedef {object} Signal
  * @property {string} key `${type}:${name}`, as a `#/signals/` link spells it
  * @property {string} name the signal's name in the registry
@@ -130,6 +138,7 @@ export const signalKey = (type, name) => `${type}:${name}`;
  *   requirement level, or null where no target's registry declares the signal
  * @property {Set<string>} refinementAttributes attributes only its
  *   refinements declare
+ * @property {boolean} undeclared whether no runner emitting it declares it
  * @property {{target: Target, signal: ReportSignal}[]} rows one per target emitting it
  */
 
@@ -175,7 +184,8 @@ export const signalKey = (type, name) => `${type}:${name}`;
  * @property {Report} report the report as committed
  * @property {Target[]} targets `report.targets`, unwrapped
  * @property {Map<string,Target>} byId targets keyed by id
- * @property {Map<string,Signal>} signals keyed by `${type}:${name}`
+ * @property {Map<string,Signal>} signals the signals targets can be compared
+ *   on, keyed by `${type}:${name}`
  */
 
 /**
@@ -194,12 +204,17 @@ function index(report) {
   const signals = new Map();
   for (const target of targets) {
     for (const signal of target.signals) {
+      const key = signalKey(signal.type, signal.name);
+      // Two targets' unclassified spans need not have anything in common.
+      if (key === UNCLASSIFIED) continue;
       const declared =
         report.registry?.[target.runner]?.[`${signal.type}s`]?.[signal.name] ??
         null;
-      const key = signalKey(signal.type, signal.name);
+      // A runner that doesn't declare a signal has nothing to compare, and
+      // another runner's declaration takes its place.
+      const undeclared = signal.declared === null;
       let entry = signals.get(key);
-      if (!entry) {
+      if (!entry || (entry.undeclared && !undeclared)) {
         entry = {
           key,
           name: signal.name,
@@ -208,12 +223,14 @@ function index(report) {
           runner: target.runner,
           attributes: declared?.attributes ?? null,
           refinementAttributes: new Set(),
-          rows: [],
+          rows: entry?.rows ?? [],
+          undeclared,
         };
         signals.set(key, entry);
       } else if (
-        entry.kind !== (declared?.kind ?? null) ||
-        !sameAttributes(entry.attributes, declared?.attributes ?? null)
+        !undeclared &&
+        (entry.kind !== (declared?.kind ?? null) ||
+          !sameAttributes(entry.attributes, declared?.attributes ?? null))
       ) {
         throw new Error(
           `Conflicting declarations for ${key} in ${entry.runner} and ${target.runner}`,

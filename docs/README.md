@@ -23,7 +23,8 @@ Serve locally with `python -m http.server -d docs`, then open
 
 The browser compares signals by type and name. If two runners provide conflicting
 declarations, loading fails rather than comparing targets against the wrong
-registry. Coverage interpretation is documented in [`tools/report`](../tools/report).
+registry. `unclassified spans` are listed on their target and not compared.
+Coverage interpretation is documented in [`tools/report`](../tools/report).
 
 Heatmap column labels have two vertical lines: the library, then an indented
 qualifier and shortened distribution name. Labels are capped at 10rem; tooltips

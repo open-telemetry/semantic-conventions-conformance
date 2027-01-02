@@ -38,6 +38,13 @@
       "server.address",
       "server.port",
       "url.scheme"
+    ],
+    "http.client.request.time_in_queue": [
+      "http.request.method",
+      "network.protocol.version",
+      "server.address",
+      "server.port",
+      "url.scheme"
     ]
   },
   "entities": {
@@ -83,10 +90,13 @@
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'http.client.request.time_in_queue' is in the 'http' namespace, but the registry doesn't define it.",
       "signal_type": "metric",
-      "signal_name": "http.client.request.time_in_queue"
+      "signal_name": "http.client.request.time_in_queue",
+      "context": {
+        "namespace": "http"
+      }
     }
   ]
 }

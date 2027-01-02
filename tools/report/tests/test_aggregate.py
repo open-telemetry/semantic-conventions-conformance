@@ -12,6 +12,7 @@ import pytest
 
 from conformance_report import _aggregate, build, render, signal_coverage
 from conftest import MODEL, write_target
+from opentelemetry.conformance._report import UNCLASSIFIED
 
 EMPTY: dict[str, Any] = {
     "spans": {},
@@ -52,7 +53,7 @@ def test_missing_is_what_was_declared_and_did_not_arrive() -> None:
 
 
 def test_an_attribute_outside_the_registry_is_not_counted() -> None:
-    """The `data.json` already dropped it, and the join must not restore it."""
+    """The signal lists it, but it has no level to be counted at."""
     signals = coverage_of(
         {**EMPTY, "spans": {"demo.client": ["demo.required", "made.up"]}}
     )
@@ -67,6 +68,32 @@ def test_a_signal_the_registry_does_not_declare_has_no_denominator() -> None:
     signals = coverage_of({**EMPTY, "spans": {"mystery.client": ["a"]}})
     assert signals["mystery.client"]["declared"] is None
     assert "coverage" not in signals["mystery.client"]
+
+
+@pytest.mark.usefixtures("one_domain")
+def test_unclassified_spans_are_listed_and_not_scored(tmp_path: Path) -> None:
+    reports = []
+    for unclassified in ({}, {UNCLASSIFIED: ["acme.tier"]}):
+        spans = {"demo.client": ["demo.required"], **unclassified}
+        write_target(
+            tmp_path,
+            "demo/python/demo/opentelemetry-demo",
+            data={**EMPTY, "spans": spans},
+        )
+        reports.append(build(tmp_path))
+    before, after = reports
+    assert after["registry"] == before["registry"]
+
+    (old,), (new,) = before["targets"], after["targets"]
+    assert new["summary"] == old["summary"]
+    assert [s for s in new["signals"] if s not in old["signals"]] == [
+        {
+            "type": "span",
+            "name": UNCLASSIFIED,
+            "emitted": ["acme.tier"],
+            "declared": None,
+        }
+    ]
 
 
 def test_spans_carry_the_identity_the_explorer_keys_on() -> None:

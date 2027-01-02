@@ -15,6 +15,10 @@
       "url.query",
       "url.scheme",
       "user_agent.original"
+    ],
+    "unclassified spans": [
+      "express.name",
+      "express.type"
     ]
   },
   "events": {},
@@ -92,42 +96,6 @@
         "expected": {
           "present": true
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'express.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "middleware - textParser",
-      "context": {
-        "attribute_key": "express.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'express.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "middleware - textParser",
-      "context": {
-        "attribute_key": "express.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'express.name' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "request handler",
-      "context": {
-        "attribute_key": "express.name"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'express.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "request handler",
-      "context": {
-        "attribute_key": "express.type"
       }
     }
   ]

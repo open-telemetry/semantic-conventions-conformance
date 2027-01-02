@@ -1,6 +1,8 @@
 {
   "spans": {
     "gen_ai.client.inference": [
+      "gcp.vertex.agent.event_id",
+      "gcp.vertex.agent.invocation_id",
       "gen_ai.conversation.id",
       "gen_ai.input.messages",
       "gen_ai.operation.name",
@@ -17,6 +19,7 @@
       "gen_ai.usage.reasoning.output_tokens"
     ],
     "gen_ai.execute_tool": [
+      "gcp.vertex.agent.event_id",
       "gen_ai.agent.name",
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
@@ -35,6 +38,8 @@
   },
   "events": {
     "gen_ai.client.inference.operation.details": [
+      "gcp.vertex.agent.event_id",
+      "gcp.vertex.agent.invocation_id",
       "gen_ai.conversation.id",
       "gen_ai.input.messages",
       "gen_ai.output.messages",
@@ -49,11 +54,80 @@
     ]
   },
   "metrics": {
+    "adk.experimental.invoke_agent.cache_read.input_tokens": [
+      "gen_ai.agent.name"
+    ],
+    "adk.experimental.invoke_agent.input_tokens": [
+      "gen_ai.agent.name"
+    ],
+    "adk.experimental.invoke_agent.output_tokens": [
+      "gen_ai.agent.name"
+    ],
+    "adk.experimental.invoke_agent.reasoning.output_tokens": [
+      "gen_ai.agent.name"
+    ],
+    "adk.experimental.invoke_agent.skill.loads": [
+      "gen_ai.agent.name"
+    ],
+    "adk.experimental.invoke_agent.tool.input_tokens": [
+      "gen_ai.agent.name"
+    ],
+    "adk.experimental.invoke_agent.total_tokens": [
+      "gen_ai.agent.name"
+    ],
+    "adk.experimental.invoke_workflow.cache_read.input_tokens": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.compactions": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.inference_calls": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.input_tokens": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.output_tokens": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.reasoning.output_tokens": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.skill.loads": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.tool.input_tokens": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.tool_calls": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
+    "adk.experimental.invoke_workflow.total_tokens": [
+      "adk.experimental.root_agent.name",
+      "gen_ai.workflow.name"
+    ],
     "gen_ai.client.operation.duration": [
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.model",
       "gen_ai.response.model"
+    ],
+    "gen_ai.client.token.usage": [
+      "gen_ai.agent.name",
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.model",
+      "gen_ai.token.type"
     ],
     "gen_ai.execute_tool.duration": [
       "gen_ai.agent.name",
@@ -68,6 +142,10 @@
     ],
     "gen_ai.invoke_agent.tool_calls": [
       "gen_ai.agent.name"
+    ],
+    "gen_ai.invoke_workflow.duration": [
+      "gen_ai.operation.name",
+      "gen_ai.workflow.name"
     ]
   },
   "entities": {},
@@ -85,21 +163,23 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.event_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.event_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "gen_ai.client.inference.operation.details",
       "context": {
-        "attribute_key": "gcp.vertex.agent.event_id"
+        "attribute_key": "gcp.vertex.agent.event_id",
+        "namespace": "gcp"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.invocation_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.invocation_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "log",
       "signal_name": "gen_ai.client.inference.operation.details",
       "context": {
-        "attribute_key": "gcp.vertex.agent.invocation_id"
+        "attribute_key": "gcp.vertex.agent.invocation_id",
+        "namespace": "gcp"
       }
     },
     {
@@ -112,57 +192,6 @@
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_agent.cache_read.input_tokens"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_agent.input_tokens"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_agent.output_tokens"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_agent.reasoning.output_tokens"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_agent.skill.loads"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_agent.tool.input_tokens"
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_agent.total_tokens"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.cache_read.input_tokens",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
-      }
-    },
-    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -173,21 +202,6 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.cache_read.input_tokens"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.compactions",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
       }
     },
     {
@@ -204,21 +218,6 @@
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.compactions"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.inference_calls",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
-      }
-    },
-    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -229,21 +228,6 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.inference_calls"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.input_tokens",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
       }
     },
     {
@@ -260,21 +244,6 @@
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.input_tokens"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.output_tokens",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
-      }
-    },
-    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -285,21 +254,6 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.output_tokens"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.reasoning.output_tokens",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
       }
     },
     {
@@ -316,21 +270,6 @@
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.reasoning.output_tokens"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.skill.loads",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
-      }
-    },
-    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -341,21 +280,6 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.skill.loads"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.tool.input_tokens",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
       }
     },
     {
@@ -372,21 +296,6 @@
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.tool.input_tokens"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.tool_calls",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
-      }
-    },
-    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -397,21 +306,6 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.tool_calls"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'adk.experimental.root_agent.name' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.total_tokens",
-      "context": {
-        "attribute_key": "adk.experimental.root_agent.name"
       }
     },
     {
@@ -426,12 +320,6 @@
           "reason": "uncategorized"
         }
       }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "adk.experimental.invoke_workflow.total_tokens"
     },
     {
       "id": "histogram_bucket_boundaries",
@@ -474,6 +362,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.client.token.usage' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.token.usage",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -485,12 +382,6 @@
           "reason": "uncategorized"
         }
       }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
     },
     {
       "id": "histogram_bucket_boundaries",
@@ -697,6 +588,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.invoke_workflow.duration' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.invoke_workflow.duration",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.workflow.name' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -710,36 +610,33 @@
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.invoke_workflow.duration"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.event_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.event_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "execute_tool get_current_weather",
       "context": {
-        "attribute_key": "gcp.vertex.agent.event_id"
+        "attribute_key": "gcp.vertex.agent.event_id",
+        "namespace": "gcp"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.event_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.event_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "generate_content gemini-2.0-flash",
       "context": {
-        "attribute_key": "gcp.vertex.agent.event_id"
+        "attribute_key": "gcp.vertex.agent.event_id",
+        "namespace": "gcp"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gcp.vertex.agent.invocation_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gcp.vertex.agent.invocation_id' is in the 'gcp' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "generate_content gemini-2.0-flash",
       "context": {
-        "attribute_key": "gcp.vertex.agent.invocation_id"
+        "attribute_key": "gcp.vertex.agent.invocation_id",
+        "namespace": "gcp"
       }
     },
     {

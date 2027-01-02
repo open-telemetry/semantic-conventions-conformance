@@ -1,6 +1,12 @@
 {
   "spans": {
     "gen_ai.client.inference": [
+      "anthropic.beta",
+      "anthropic.message.stop_reason",
+      "anthropic.request.service_tier",
+      "anthropic.response.service_tier",
+      "anthropic.usage.cache_creation.ephemeral_1h_input_tokens",
+      "anthropic.usage.cache_creation.ephemeral_5m_input_tokens",
       "gen_ai.input.messages",
       "gen_ai.operation.name",
       "gen_ai.output.messages",
@@ -25,6 +31,7 @@
       "server.port"
     ],
     "gen_ai.execute_tool": [
+      "anthropic.tool_result.content",
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.id",
@@ -54,15 +61,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'anthropic.tool_result.content' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "anthropic.custom_tool_use get_current_weather",
-      "context": {
-        "attribute_key": "anthropic.tool_result.content"
-      }
-    },
-    {
       "id": "span_status_ok_set_by_instrumentation",
       "message": "Span 'anthropic.custom_tool_use get_current_weather' has status.code='ok'; instrumentations must leave status UNSET on success (OK is reserved for application code).",
       "signal_type": "span",
@@ -80,60 +78,6 @@
         "expected_form": "execute_tool get_current_weather",
         "operation": "execute_tool",
         "template": "{gen_ai.operation.name} {gen_ai.tool.name}"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'anthropic.beta' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.create",
-      "context": {
-        "attribute_key": "anthropic.beta"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'anthropic.message.stop_reason' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.create",
-      "context": {
-        "attribute_key": "anthropic.message.stop_reason"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'anthropic.request.service_tier' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.create",
-      "context": {
-        "attribute_key": "anthropic.request.service_tier"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'anthropic.response.service_tier' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.create",
-      "context": {
-        "attribute_key": "anthropic.response.service_tier"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_1h_input_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.create",
-      "context": {
-        "attribute_key": "anthropic.usage.cache_creation.ephemeral_1h_input_tokens"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'anthropic.usage.cache_creation.ephemeral_5m_input_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "anthropic.messages.create",
-      "context": {
-        "attribute_key": "anthropic.usage.cache_creation.ephemeral_5m_input_tokens"
       }
     },
     {

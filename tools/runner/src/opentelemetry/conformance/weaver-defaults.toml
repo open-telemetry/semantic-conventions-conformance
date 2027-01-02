@@ -1,8 +1,15 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Findings filtered out for every domain. A domain's own config is appended to
-# this file; a caller's `weaver.config` replaces both.
+# Findings lowered or filtered out for every domain. A domain's own config is
+# appended to this file; a caller's `weaver.config` replaces both.
+
+# A name no registry defines is usually the library's own. It is listed on the
+# signal that carried it, and `policies/namespace_validation.rego` reports the
+# ones in a namespace a registry uses.
+[[live-check.finding_level_overrides]]
+ids = ["missing_attribute", "missing_metric", "missing_event"]
+level = "information"
 
 # Resource attributes the OTel SDK sets that no registry in the chain defines.
 [[live-check.finding_filters]]

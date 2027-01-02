@@ -1,14 +1,19 @@
 {
   "spans": {
     "gen_ai.client.embeddings": [
+      "gen_ai.is_streaming",
+      "gen_ai.openai.api_base",
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.request.model",
       "gen_ai.response.model",
-      "gen_ai.usage.input_tokens"
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.total_tokens"
     ],
     "gen_ai.client.inference": [
       "gen_ai.input.messages",
+      "gen_ai.is_streaming",
+      "gen_ai.openai.api_base",
       "gen_ai.operation.name",
       "gen_ai.output.messages",
       "gen_ai.provider.name",
@@ -16,6 +21,7 @@
       "gen_ai.request.max_tokens",
       "gen_ai.request.model",
       "gen_ai.request.presence_penalty",
+      "gen_ai.request.structured_output_schema",
       "gen_ai.request.temperature",
       "gen_ai.request.top_p",
       "gen_ai.response.finish_reasons",
@@ -24,22 +30,56 @@
       "gen_ai.tool.definitions",
       "gen_ai.usage.cache_read.input_tokens",
       "gen_ai.usage.input_tokens",
-      "gen_ai.usage.output_tokens"
+      "gen_ai.usage.output_tokens",
+      "gen_ai.usage.reasoning_tokens",
+      "gen_ai.usage.total_tokens"
     ]
   },
   "events": {},
   "metrics": {
+    "gen_ai.client.generation.choices": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.response.finish_reason",
+      "gen_ai.response.model",
+      "server.address",
+      "stream"
+    ],
     "gen_ai.client.operation.duration": [
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.response.model",
-      "server.address"
+      "server.address",
+      "stream"
+    ],
+    "gen_ai.client.token.usage": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.response.model",
+      "gen_ai.token.type",
+      "server.address",
+      "stream"
     ],
     "gen_ai.server.time_to_first_token": [
       "gen_ai.operation.name",
       "gen_ai.provider.name",
       "gen_ai.response.model",
-      "server.address"
+      "server.address",
+      "stream"
+    ],
+    "llm.chat_completions.streaming_time_to_generate": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.response.model",
+      "server.address",
+      "stream"
+    ],
+    "llm.openai.embeddings.vector_size": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.response.model",
+      "server.address",
+      "stream"
     ]
   },
   "entities": {},
@@ -57,36 +97,22 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.response.finish_reason' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.client.generation.choices' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.generation.choices",
       "context": {
-        "attribute_key": "gen_ai.response.finish_reason"
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'stream' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'gen_ai.response.finish_reason' is in the 'gen_ai' namespace, but the registry doesn't define it.",
       "signal_type": "metric",
       "signal_name": "gen_ai.client.generation.choices",
       "context": {
-        "attribute_key": "stream"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.generation.choices"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'stream' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.operation.duration",
-      "context": {
-        "attribute_key": "stream"
+        "attribute_key": "gen_ai.response.finish_reason",
+        "namespace": "gen_ai"
       }
     },
     {
@@ -130,6 +156,15 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.client.token.usage' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "metric",
+      "signal_name": "gen_ai.client.token.usage",
+      "context": {
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "deprecated",
       "message": "Attribute 'gen_ai.token.type' is deprecated; reason = 'uncategorized', note = 'Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n'.",
       "signal_type": "metric",
@@ -140,30 +175,6 @@
           "note": "Moved to the [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai).\n",
           "reason": "uncategorized"
         }
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'stream' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage",
-      "context": {
-        "attribute_key": "stream"
-      }
-    },
-    {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.client.token.usage"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'stream' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "gen_ai.server.time_to_first_token",
-      "context": {
-        "attribute_key": "stream"
       }
     },
     {
@@ -208,34 +219,54 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'stream' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "llm.chat_completions.streaming_time_to_generate",
+      "id": "extends_namespace",
+      "message": "'gen_ai.is_streaming' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
       "context": {
-        "attribute_key": "stream"
+        "attribute_key": "gen_ai.is_streaming",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "llm.chat_completions.streaming_time_to_generate"
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'stream' does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "llm.openai.embeddings.vector_size",
+      "id": "extends_namespace",
+      "message": "'gen_ai.openai.api_base' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
       "context": {
-        "attribute_key": "stream"
+        "attribute_key": "gen_ai.openai.api_base",
+        "namespace": "gen_ai"
       }
     },
     {
-      "id": "missing_metric",
-      "message": "Metric does not exist in the registry.",
-      "signal_type": "metric",
-      "signal_name": "llm.openai.embeddings.vector_size"
+      "id": "extends_namespace",
+      "message": "'gen_ai.request.structured_output_schema' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute_key": "gen_ai.request.structured_output_schema",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.usage.reasoning_tokens' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute_key": "gen_ai.usage.reasoning_tokens",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.usage.total_tokens' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.chat",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens",
+        "namespace": "gen_ai"
+      }
     },
     {
       "id": "genai_content_part_type",
@@ -257,24 +288,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.chat",
-      "context": {
-        "attribute_key": "gen_ai.is_streaming"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.openai.api_base' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.chat",
-      "context": {
-        "attribute_key": "gen_ai.openai.api_base"
-      }
-    },
-    {
       "id": "genai_content_json_string",
       "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
@@ -284,39 +297,12 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.request.structured_output_schema' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.chat",
-      "context": {
-        "attribute_key": "gen_ai.request.structured_output_schema"
-      }
-    },
-    {
       "id": "genai_content_json_string",
       "message": "Attribute 'gen_ai.tool.definitions' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "openai.chat",
       "context": {
         "attribute": "gen_ai.tool.definitions"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.reasoning_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.chat",
-      "context": {
-        "attribute_key": "gen_ai.usage.reasoning_tokens"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.chat",
-      "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
       }
     },
     {
@@ -397,6 +383,36 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.is_streaming' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "attribute_key": "gen_ai.is_streaming",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.openai.api_base' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "attribute_key": "gen_ai.openai.api_base",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.usage.total_tokens' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.completion",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens",
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "genai_content_json_string",
       "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
@@ -406,39 +422,12 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.completion",
-      "context": {
-        "attribute_key": "gen_ai.is_streaming"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.openai.api_base' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.completion",
-      "context": {
-        "attribute_key": "gen_ai.openai.api_base"
-      }
-    },
-    {
       "id": "genai_content_json_string",
       "message": "Attribute 'gen_ai.output.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "openai.completion",
       "context": {
         "attribute": "gen_ai.output.messages"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.completion",
-      "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
       }
     },
     {
@@ -482,39 +471,42 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.is_streaming' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.embeddings",
+      "context": {
+        "attribute_key": "gen_ai.is_streaming",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.openai.api_base' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.embeddings",
+      "context": {
+        "attribute_key": "gen_ai.openai.api_base",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.usage.total_tokens' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.embeddings",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens",
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "genai_content_json_string",
       "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "openai.embeddings",
       "context": {
         "attribute": "gen_ai.input.messages"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.embeddings",
-      "context": {
-        "attribute_key": "gen_ai.is_streaming"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.openai.api_base' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.embeddings",
-      "context": {
-        "attribute_key": "gen_ai.openai.api_base"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.embeddings",
-      "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
       }
     },
     {
@@ -559,21 +551,42 @@
       }
     },
     {
+      "id": "extends_namespace",
+      "message": "'gen_ai.is_streaming' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "attribute_key": "gen_ai.is_streaming",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.usage.reasoning_tokens' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "attribute_key": "gen_ai.usage.reasoning_tokens",
+        "namespace": "gen_ai"
+      }
+    },
+    {
+      "id": "extends_namespace",
+      "message": "'gen_ai.usage.total_tokens' is in the 'gen_ai' namespace, but the registry doesn't define it.",
+      "signal_type": "span",
+      "signal_name": "openai.response",
+      "context": {
+        "attribute_key": "gen_ai.usage.total_tokens",
+        "namespace": "gen_ai"
+      }
+    },
+    {
       "id": "genai_content_json_string",
       "message": "Attribute 'gen_ai.input.messages' is a JSON-encoded string; emit a structured AnyValue instead.",
       "signal_type": "span",
       "signal_name": "openai.response",
       "context": {
         "attribute": "gen_ai.input.messages"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.is_streaming' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.response",
-      "context": {
-        "attribute_key": "gen_ai.is_streaming"
       }
     },
     {
@@ -592,24 +605,6 @@
       "signal_name": "openai.response",
       "context": {
         "attribute": "gen_ai.tool.definitions"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.reasoning_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.response",
-      "context": {
-        "attribute_key": "gen_ai.usage.reasoning_tokens"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'gen_ai.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "openai.response",
-      "context": {
-        "attribute_key": "gen_ai.usage.total_tokens"
       }
     },
     {

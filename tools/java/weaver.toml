@@ -3,7 +3,12 @@
 #
 # Findings filtered out for the Java scenarios. A declared config replaces the
 # runner's weaver-defaults.toml outright rather than extending it, so the shared
-# resource filter is repeated below.
+# level override and resource filter are repeated below.
+
+# Names no registry defines are listed on their signal instead.
+[[live-check.finding_level_overrides]]
+ids = ["missing_attribute", "missing_metric", "missing_event"]
+level = "information"
 
 # Resource attributes the OTel SDK sets that no registry in the chain defines.
 [[live-check.finding_filters]]

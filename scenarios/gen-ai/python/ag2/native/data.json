@@ -1,6 +1,7 @@
 {
   "spans": {
     "gen_ai.client.inference": [
+      "ag2.span.type",
       "gen_ai.input.messages",
       "gen_ai.operation.name",
       "gen_ai.output.messages",
@@ -12,6 +13,7 @@
       "gen_ai.usage.output_tokens"
     ],
     "gen_ai.execute_tool": [
+      "ag2.span.type",
       "gen_ai.operation.name",
       "gen_ai.tool.call.arguments",
       "gen_ai.tool.call.id",
@@ -20,23 +22,21 @@
       "gen_ai.tool.type"
     ],
     "gen_ai.invoke_agent.internal": [
+      "ag2.span.type",
       "gen_ai.agent.name",
       "gen_ai.operation.name"
+    ],
+    "unclassified spans": [
+      "ag2.span.type",
+      "ag2.usage.event_id",
+      "ag2.usage.kind",
+      "ag2.usage.total_tokens"
     ]
   },
   "events": {},
   "metrics": {},
   "entities": {},
   "findings": [
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'ag2.span.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "chat gpt-4o-mini",
-      "context": {
-        "attribute_key": "ag2.span.type"
-      }
-    },
     {
       "id": "genai_content_missing_parts",
       "message": "Attribute 'gen_ai.input.messages' contains a message with unmapped content fields instead of a 'parts' array.",
@@ -104,24 +104,6 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'ag2.span.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "execute_tool get_current_weather",
-      "context": {
-        "attribute_key": "ag2.span.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'ag2.span.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "invoke_agent weather_assistant",
-      "context": {
-        "attribute_key": "ag2.span.type"
-      }
-    },
-    {
       "id": "genai_expected_attribute_missing",
       "message": "Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'",
       "signal_type": "span",
@@ -149,42 +131,6 @@
       "context": {
         "missing_attribute": "gen_ai.usage.output_tokens",
         "operation": "invoke_agent"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'ag2.span.type' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "record_usage model_call",
-      "context": {
-        "attribute_key": "ag2.span.type"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'ag2.usage.event_id' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "record_usage model_call",
-      "context": {
-        "attribute_key": "ag2.usage.event_id"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'ag2.usage.kind' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "record_usage model_call",
-      "context": {
-        "attribute_key": "ag2.usage.kind"
-      }
-    },
-    {
-      "id": "missing_attribute",
-      "message": "Attribute 'ag2.usage.total_tokens' does not exist in the registry.",
-      "signal_type": "span",
-      "signal_name": "record_usage model_call",
-      "context": {
-        "attribute_key": "ag2.usage.total_tokens"
       }
     }
   ]

@@ -1,5 +1,16 @@
 {
-  "spans": {},
+  "spans": {
+    "unclassified spans": [
+      "db.couchbase.collection",
+      "db.couchbase.document_id",
+      "db.couchbase.durability",
+      "db.couchbase.local_id",
+      "db.couchbase.operation_id",
+      "db.couchbase.retries",
+      "db.couchbase.scope",
+      "db.couchbase.service"
+    ]
+  },
   "events": {},
   "metrics": {},
   "entities": {
@@ -39,57 +50,63 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.collection' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.collection' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "dispatch_to_server",
       "context": {
-        "attribute_key": "db.couchbase.collection"
+        "attribute_key": "db.couchbase.collection",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.document_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.document_id' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "dispatch_to_server",
       "context": {
-        "attribute_key": "db.couchbase.document_id"
+        "attribute_key": "db.couchbase.document_id",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.durability' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.durability' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "dispatch_to_server",
       "context": {
-        "attribute_key": "db.couchbase.durability"
+        "attribute_key": "db.couchbase.durability",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.local_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.local_id' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "dispatch_to_server",
       "context": {
-        "attribute_key": "db.couchbase.local_id"
+        "attribute_key": "db.couchbase.local_id",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.operation_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.operation_id' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "dispatch_to_server",
       "context": {
-        "attribute_key": "db.couchbase.operation_id"
+        "attribute_key": "db.couchbase.operation_id",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.scope' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.scope' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "dispatch_to_server",
       "context": {
-        "attribute_key": "db.couchbase.scope"
+        "attribute_key": "db.couchbase.scope",
+        "namespace": "db"
       }
     },
     {
@@ -184,48 +201,53 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.collection' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.collection' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "get",
       "context": {
-        "attribute_key": "db.couchbase.collection"
+        "attribute_key": "db.couchbase.collection",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.document_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.document_id' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "get",
       "context": {
-        "attribute_key": "db.couchbase.document_id"
+        "attribute_key": "db.couchbase.document_id",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.retries' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.retries' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "get",
       "context": {
-        "attribute_key": "db.couchbase.retries"
+        "attribute_key": "db.couchbase.retries",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.scope' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.scope' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "get",
       "context": {
-        "attribute_key": "db.couchbase.scope"
+        "attribute_key": "db.couchbase.scope",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.service' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.service' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "get",
       "context": {
-        "attribute_key": "db.couchbase.service"
+        "attribute_key": "db.couchbase.service",
+        "namespace": "db"
       }
     },
     {
@@ -351,48 +373,53 @@
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.collection' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.collection' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "upsert",
       "context": {
-        "attribute_key": "db.couchbase.collection"
+        "attribute_key": "db.couchbase.collection",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.document_id' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.document_id' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "upsert",
       "context": {
-        "attribute_key": "db.couchbase.document_id"
+        "attribute_key": "db.couchbase.document_id",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.retries' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.retries' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "upsert",
       "context": {
-        "attribute_key": "db.couchbase.retries"
+        "attribute_key": "db.couchbase.retries",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.scope' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.scope' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "upsert",
       "context": {
-        "attribute_key": "db.couchbase.scope"
+        "attribute_key": "db.couchbase.scope",
+        "namespace": "db"
       }
     },
     {
-      "id": "missing_attribute",
-      "message": "Attribute 'db.couchbase.service' does not exist in the registry.",
+      "id": "extends_namespace",
+      "message": "'db.couchbase.service' is in the 'db' namespace, but the registry doesn't define it.",
       "signal_type": "span",
       "signal_name": "upsert",
       "context": {
-        "attribute_key": "db.couchbase.service"
+        "attribute_key": "db.couchbase.service",
+        "namespace": "db"
       }
     },
     {
