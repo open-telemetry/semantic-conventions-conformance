@@ -1330,9 +1330,10 @@ def test_hbase_fixture_falls_back_across_apache_mirrors() -> None:
     assert "ADD https://" not in dockerfile
 
 
-def test_every_registered_backend_separates_bind_address_from_client_host() -> (
-    None
-):
+def test_every_registered_backend_separates_bind_address_from_client_host(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(_hbase, "DockerImage", lambda **_: StubImage())
     assert BACKENDS
     for name, registration in BACKENDS.items():
         spec = registration.factory()._spec
