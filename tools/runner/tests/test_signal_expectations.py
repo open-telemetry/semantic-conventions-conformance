@@ -108,6 +108,29 @@ def _check(
     )
 
 
+@KINDS
+def test_name_checks_skip_record_observation(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+    name: str,
+    record: str,
+) -> None:
+    monkeypatch.setattr(
+        "opentelemetry.conformance._checks._observed_signals",
+        lambda *_: pytest.fail(f"unexpected {record} observation"),
+    )
+    report = _report(kind, name, OPENAI)
+    assert _check(tmp_path, kind, [name], report).all() == []
+    assert (
+        _check(tmp_path, kind, [{"match": {"name": name}}], report).all() == []
+    )
+    unseen = _expectation("other", {"error.type": {"present": False}})
+    assert _check(tmp_path, kind, [name, unseen], report).failures == [
+        f"expected {kind}s ['other'] but they were not emitted"
+    ]
+
+
 def test_names_and_expectations_share_a_list(tmp_path: Path) -> None:
     scenario = _load(
         tmp_path,

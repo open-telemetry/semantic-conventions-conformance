@@ -196,13 +196,17 @@ def check(
             non_registry_key=f"seen_non_registry_{kind}s",
         )
         failures += _check_names(kind, expected=required, seen=seen)
-        failures += _check_signals(
-            spec,
-            kind,
-            [e for e in structured if e.attributes and e.match.name in seen],
-            _observed_signals(report, kind),
-            contract_checks,
-        )
+        to_check = [
+            e for e in structured if e.attributes and e.match.name in seen
+        ]
+        if to_check:
+            failures += _check_signals(
+                spec,
+                kind,
+                to_check,
+                _observed_signals(report, kind),
+                contract_checks,
+            )
         contract_checks += _undeclared_names(spec, kind, seen - declared)
     return Findings(
         failures=failures,
